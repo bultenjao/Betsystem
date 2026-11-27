@@ -1,0 +1,107 @@
+"""Flaggning enligt de förregistrerade nivåerna i docs/utveckling-plan.md (avsnitt 0).
+
+- Felodds (singel): EV >= +5 %, nedre gräns i 80 %-intervallet > 0, och klarar
+  Benjamini–Hochberg (FDR 20 %) över dagens alla granskade marknader.
+- Bevakning (singel): EV >= +3 %. Visas, flaggas inte.
+- Kombo: 2–3 ben från OLIKA matcher, varje ben minst Bevakning, kombinerat EV >= +10 %
+  och nedre gräns > 0. Kombos inom samma match flaggas inte (korrelationen är oskattad).
+Alla flaggor märks "obevisad" tills systemets edge är bekräftad (avsnitt 8).
+"""
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .evaluate import benjamini_hochberg, p_value_positive_ev
+
+Z80 = 1.2816
+FELODDS_EV = 0.05
+BEVAKNING_EV = 0.03
+KOMBO_EV = 0.10
+FDR_Q = 0.20
+
+
+@dataclass
+class Bet:
+    match: str
+    marknad: str
+    val: str
+    odds: float
+    p: float
+    se: float
+    skal: list = field(default_factory=list)
+    bevisad: bool = False
+
+    @property
+    def ev(self) -> float:
+        return self.p * self.odds - 1
+
+    @property
+    def ev_lag(self) -> float:
+        return max(0.0, self.p - Z80 * self.se) * self.odds - 1
+
+    @property
+    def p_value(self) -> float:
+        return p_value_positive_ev(self.p, self.se, self.odds)
+
+
+def classify(bets: list[Bet]) -> dict:
+    """Delar in dagens granskade marknader. Antalet granskade ingår i korrigeringen."""
+    if not bets:
+        return {"felodds": [], "bevakning": [], "antal_granskade": 0}
+    passed_bh = benjamini_hochberg([b.p_value for b in bets], q=FDR_Q)
+    fel, bev = [], []
+    for b, ok in zip(bets, passed_bh):
+        if b.ev >= FELODDS_EV and b.ev_lag > 0 and ok:
+            fel.append(b)
+        elif b.ev >= BEVAKNING_EV:
+            bev.append(b)
+    key = lambda b: -b.ev
+    return {"felodds": sorted(fel, key=key), "bevakning": sorted(bev, key=key), "antal_granskade": len(bets)}
+
+
+@dataclass
+class Combo:
+    ben: tuple
+
+    @property
+    def odds(self) -> float:
+        return float(np.prod([b.odds for b in self.ben]))
+
+    @property
+    def p(self) -> float:
+        return float(np.prod([b.p for b in self.ben]))
+
+    @property
+    def se(self) -> float:
+        # deltametoden för en produkt av oberoende skattningar
+        p = np.array([b.p for b in self.ben])
+        s = np.array([b.se for b in self.ben])
+        return float(self.p * np.sqrt(np.sum((s / np.clip(p, 1e-9, None)) ** 2)))
+
+    @property
+    def ev(self) -> float:
+        return self.p * self.odds - 1
+
+    @property
+    def ev_lag(self) -> float:
+        return max(0.0, self.p - Z80 * self.se) * self.odds - 1
+
+
+def find_combos(candidates: list[Bet], max_legs: int = 3, min_odds: float = 1.0, max_odds: float = 1e9,
+                top: int = 10) -> list[Combo]:
+    """Kombos av ben från olika matcher som klarar kombonivån. Sorteras efter nedre gräns för EV."""
+    legs = [b for b in candidates if b.ev >= BEVAKNING_EV]
+    out = []
+    for k in range(2, max_legs + 1):
+        for combo in itertools.combinations(legs, k):
+            if len({b.match for b in combo}) < k:
+                continue  # samma match: korrelation oskattad -> flaggas inte
+            c = Combo(combo)
+            if not (min_odds <= c.odds <= max_odds):
+                continue
+            if c.ev >= KOMBO_EV and c.ev_lag > 0:
+                out.append(c)
+    return sorted(out, key=lambda c: -c.ev_lag)[:top]

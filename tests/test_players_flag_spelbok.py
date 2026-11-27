@@ -1,0 +1,81 @@
+import numpy as np
+import pytest
+
+from felodds.flagging import Bet, classify, find_combos, Combo
+from felodds.players import PlayerInput, count_distribution, hit_rate, p_at_least, p_over
+from felodds.spelbok import Spelbok, simulerad_kelly_insats
+
+
+def player(**kw):
+    base = dict(namn="X", position="F", season_count=60, season_toi_min=25 * 18, recent_counts=[3, 2, 4, 3, 1],
+                recent_toi_min=[18, 19, 17, 18, 18])
+    base.update(kw)
+    return PlayerInput(**base)
+
+
+def test_shot_distribution_mean_reasonable():
+    dist, mean = count_distribution(player())
+    assert 2.0 < mean < 3.0
+    assert dist.var() > mean  # överspridning
+
+
+def test_p_over_monotone_in_line_and_opponent():
+    p = player()
+    assert p_over(p, 1.5) > p_over(p, 2.5) > p_over(p, 3.5)
+    assert p_over(player(opp_factor=1.15), 2.5) > p_over(p, 2.5)
+
+
+def test_shrinkage_low_sample():
+    rookie = player(season_count=8, season_toi_min=60, recent_counts=[4, 4], recent_toi_min=[15, 15])
+    _, m = count_distribution(rookie)
+    raw = 8 / 60 * 15
+    assert m < raw  # dras mot priorn
+
+
+def test_points_probability():
+    p = player(season_count=25, recent_counts=[1, 0, 2, 1, 0])
+    assert 0 < p_at_least(p, 1, "poang") < 1
+    assert p_at_least(p, 2, "poang") < p_at_least(p, 1, "poang")
+
+
+def test_hit_rate():
+    assert hit_rate([3, 2, 4, 3, 1], 2.5) == (3, 5)
+    assert hit_rate([0, 1, 2], 1.5, over=False) == (2, 3)
+
+
+def test_classify_thresholds_and_bh():
+    strong = Bet("A-B", "skott", "över", 2.2, 0.62, 0.03)
+    weak = Bet("C-D", "mål", "över", 1.9, 0.545, 0.05)
+    noise = [Bet(f"M{i}", "x", "y", 2.0, 0.5, 0.05) for i in range(50)]
+    out = classify([strong, weak] + noise)
+    assert strong in out["felodds"]
+    assert weak in out["bevakning"]
+    assert out["antal_granskade"] == 52
+    assert classify([])["felodds"] == []
+
+
+def test_combos_only_cross_match():
+    a = Bet("A-B", "x", "1", 2.0, 0.56, 0.02)
+    b = Bet("A-B", "y", "1", 2.0, 0.56, 0.02)
+    c = Bet("C-D", "z", "1", 2.0, 0.56, 0.02)
+    combos = find_combos([a, b, c], max_legs=2)
+    assert all(len({l.match for l in co.ben}) == len(co.ben) for co in combos)
+    co = Combo((a, c))
+    assert co.odds == pytest.approx(4.0)
+    assert co.p == pytest.approx(0.3136)
+    assert co.ev == pytest.approx(0.2544)
+    assert co.ev_lag < co.ev
+
+
+def test_spelbok_limits(tmp_path):
+    sb = Spelbok(tmp_path / "sb.json", budget=100, forlustgrans=30)
+    sb.lagg_till("test", 2.0, 20)
+    sb.avgor(0, False)
+    sb.lagg_till("test2", 2.0, 20)
+    sb.avgor(1, False)  # förlust 40 >= 30
+    with pytest.raises(ValueError):
+        sb.lagg_till("test3", 2.0, 10)
+    s = Spelbok.load(tmp_path / "sb.json").sammanfattning()
+    assert s["resultat"] == -40 and "Spelpaus" in s["varning"]
+    ins, warn = simulerad_kelly_insats(1000, 0.6, 2.0)
+    assert 0 < ins <= 50 and "Simulering" in warn
