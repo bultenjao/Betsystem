@@ -1,0 +1,35 @@
+# felodds – privat analysverktyg för ishockeyodds
+
+Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem med odds som du själv laddat ner och flaggar spel bara när de klarar förregistrerade trösklar. Det lägger **aldrig** spel och har ingen koppling till spelkonton.
+
+> **Viktigt.** Inga garantier. Spelbolagen tar en marginal på varje odds och de flesta spelstrategier förlorar pengar över tid. Systemet har ännu inte visat någon edge mot stängningsodds, så alla flaggor är märkta "obevisad". 18+. Stäng av dig från allt licensierat spel i Sverige via **Spelpaus.se**. Stöd för spelare och anhöriga: **Stödlinjen 020-81 91 00**, stodlinjen.se.
+
+## Innehåll
+| Modul | Vad den gör |
+|---|---|
+| `felodds/odds.py` | Oddskonvertering, marginalborttagning (proportionell, power, Shin), väntevärde, CLV, kombinationsodds med korrelation, fraktionell Kelly (endast simulering) |
+| `felodds/goals.py` | Tidsviktad Dixon-Coles-målmodell, oavgjort-faktor, förlängning/straffar, alla matchmarknader (1X2, moneyline, totals, lagtotals, puck line, perioder, båda lagen gör mål) |
+| `felodds/elo.py` | Elo med marginal, hemmafördel och säsongsregression |
+| `felodds/features.py` | Vila, back-to-back, matchtäthet, resor, tidsviktad form (mål, xG, skott), PP/BP, målvakt, skador |
+| `felodds/ensemble.py` | ML-lager, prestandaviktad ensemble, kalibrering och osäkerhetsintervall, allt walk-forward utan läckage |
+| `felodds/evaluate.py`, `calibrate.py`, `backtest.py` | Brier, log loss, kalibrering, bootstrap-KI, ROI/CLV, Benjamini–Hochberg, reality check, ablation |
+| `felodds/players.py` | Spelarmodeller (skott, poäng, assist, mål) med istid och krympning mot positionssnitt |
+| `felodds/flagging.py` | Förregistrerade nivåer: felodds, bevakning, kombos |
+| `felodds/live.py`, `report.py` | Matchdagsanalys mot oddsfiler och HTML-rapport |
+| `felodds/spelbok.py` | Spelbok i övningsläge med frivillig budget- och förlustgräns |
+| `felodds/ingest.py` | Läser manuellt nedladdade oddsfiler (Kambi-JSON), NHL-data och MoneyPuck |
+
+## Köra
+```bash
+./run_tests.sh                      # tester (lokal CI)
+python3 scripts/hamta_nhl.py        # hämtar NHL-resultat (på din dator; arbetsytan i chatten blockerar API:et)
+python3 scripts/backtest_nhl.py     # walk-forward-backtest
+python3 scripts/verifiera.py        # läckage, kalibrering, reproducerbarhet, nycklar
+```
+Resultat: `docs/backtest-resultat.md`. Plan och förregistrerade kriterier: `docs/utveckling-plan.md`.
+
+## Data och villkor
+- NHL:s öppna API: används med låg frekvens för privat bruk.
+- MoneyPuck.com: fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras.
+- Odds: bara filer du själv laddat ner. Verktyget skrapar aldrig spelbolagens sidor, loggar aldrig in och automatiserar inget mot spelkonton.
+- API-nycklar läses från miljövariabler och skrivs aldrig i kod, loggar eller dokument. Inga affiliatelänkar.
