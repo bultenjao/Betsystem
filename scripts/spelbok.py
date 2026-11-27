@@ -30,6 +30,7 @@ from felodds.spelbok import VARNING, Spelbok, simulerad_kelly_insats  # noqa: E4
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--utdata", help="mapp med data/spelbok.json m.m. (standard: repot)")
+    ap.add_argument("--publicera", action="store_true", help="ladda upp dashboarden (privat länk som fungerar överallt)")
     sub = ap.add_subparsers(dest="kommando", required=True)
     sub.add_parser("visa")
     g = sub.add_parser("granser")
@@ -107,6 +108,12 @@ def main(argv=None) -> int:
         print(f"Värsta möjliga förlust just nu: {s['varsta_forlust']:.0f} av gränsen {s['forlustgrans']:.0f}.")
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))
     print(f"Dashboard: {dash}")
+    if a.publicera:
+        from felodds.publicera import publicera
+        try:
+            print(publicera(ROOT, dash))
+        except RuntimeError as e:
+            print(f"Uppladdningen misslyckades: {e}")
     return 0
 
 

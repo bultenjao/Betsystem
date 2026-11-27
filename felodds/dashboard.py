@@ -484,7 +484,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1'><title>felodds – dashboard</title><style>{CSS}</style></head>"
          f"<body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>felodds"
-         f"<span>NHL · övningsläge</span></div><nav>{nav}</nav></div></header><main class='wrap'>",
+         f"<span>NHL · övningsläge · uppdaterad {now}</span></div><nav>{nav}</nav></div></header><main class='wrap'>",
          f"<p class='varning'>{E(VARNING)} <b>Ingen edge är bevisad.</b> Allt här är papperspengar tills mätningen "
          "visar positiv CLV med konfidensintervall över noll på minst 300 ben (förregistrerat).</p>"]
 

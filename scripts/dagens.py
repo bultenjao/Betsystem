@@ -202,6 +202,7 @@ def main(argv=None) -> int:
     ap.add_argument("--utan-resultat", action="store_true", help="hämta inte nya NHL-resultat för avgörande")
     ap.add_argument("--utdata", help="mapp för data/ och rapporter/ (standard: repot)")
     ap.add_argument("--visa", action="store_true", help="öppna dashboarden i webbläsaren efteråt")
+    ap.add_argument("--publicera", action="store_true", help="ladda upp dashboarden (privat länk som fungerar överallt)")
     a = ap.parse_args(argv)
     out_root = Path(a.utdata) if a.utdata else ROOT
     udata = out_root / "data"
@@ -233,6 +234,12 @@ def main(argv=None) -> int:
         print(f"\nÖvningsspelbok: {len(done)} spel avgjorda.")
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))
     print(f"Dashboard: {dash}")
+    if a.publicera:
+        from felodds.publicera import publicera
+        try:
+            print(publicera(ROOT, dash))
+        except RuntimeError as e:
+            print(f"Uppladdningen misslyckades: {e}")
     if a.visa:
         import webbrowser
         webbrowser.open(dash.resolve().as_uri())
