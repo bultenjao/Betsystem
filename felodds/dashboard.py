@@ -148,6 +148,11 @@ table.odds tr.godk td{background:color-mix(in srgb,var(--good) 10%,transparent)}
 .scroll{overflow-x:auto}.mvstart{margin:4px 0 6px}ol.steg{font-size:.85rem;line-height:1.6;padding-left:20px}
 @media (max-width:640px){.tavla{grid-template-columns:1fr auto 1fr;gap:6px}.lagnamn{display:none}.rekord{font-size:.7rem}
  .mrad{grid-template-columns:1fr}.formrad{grid-template-columns:1fr}.formrad .hoger{text-align:left}}
+details.korlogg{margin-top:8px}details.korlogg ul{list-style:none;padding:0;margin:6px 0 0;background:var(--surface-1);
+ border:1px solid var(--border);border-radius:10px}
+details.korlogg li{display:grid;grid-template-columns:90px 130px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--grid);
+ font-size:.82rem}details.korlogg li:last-child{border-bottom:none}.kt{color:var(--text-secondary)}.kn{font-weight:600}
+@media (max-width:640px){details.korlogg li{grid-template-columns:80px 1fr}.kd{grid-column:1/-1}}
 .spelkort{margin-bottom:10px;border-left:4px solid var(--series-1)}
 .spelhuvud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:6px}
 .spelnr{font-weight:700;font-size:1.05rem}.speltal{color:var(--text-secondary);font-size:.88rem}
@@ -451,6 +456,45 @@ av slump; CLV mot Pinnacles stängning visar om metoden har en verklig fördel. 
 konfidensintervall över noll på minst 300 ben.</p></div>"""
 
 
+# ------------------------------------------------------------------ körlogg
+SYFTE = {"analys": "Analys", "stangning": "Stängningsodds"}
+
+
+def _korlogg(udata: Path, n: int = 8) -> str:
+    """Vad systemet har gjort: senaste körningarna i svensk tid."""
+    dbp = udata / "felodds.db"
+    if not dbp.exists():
+        return ""
+    from zoneinfo import ZoneInfo
+    from . import databas as DB
+    con = DB.connect(dbp)
+    try:
+        rows = con.execute(
+            "SELECT h.id, h.hamtad, h.syfte, h.kvar, (SELECT COUNT(DISTINCT event_id) FROM odds o WHERE o.hamtning_id = h.id),"
+            " (SELECT a.spel FROM dagens_analys a WHERE a.hamtning_id = h.id),"
+            " (SELECT a.godkanda_ben FROM dagens_analys a WHERE a.hamtning_id = h.id)"
+            " FROM hamtningar h ORDER BY h.id DESC LIMIT ?", (n,)).fetchall()
+    finally:
+        con.close()
+    if not rows:
+        return ""
+    items = []
+    for _, hamtad, syfte, kvar, matcher, spel, godk in rows:
+        try:
+            t = pd.Timestamp(hamtad)
+            t = (t.tz_convert(ZoneInfo("Europe/Stockholm")) if t.tzinfo else t).strftime("%d/%m %H:%M")
+        except (ValueError, TypeError):
+            t = str(hamtad)[:16]
+        typ = SYFTE.get(str(syfte).split(" ")[0], str(syfte))
+        detalj = f"{matcher} matcher"
+        if spel is not None:
+            detalj += f" · {godk} godkända ben · <b>{spel} spel</b>"
+        items.append(f"<li><span class='kt'>{E(t)}</span><span class='kn'>{E(typ)}</span><span class='kd'>{detalj}"
+                     f"{'' if kvar is None else f' · {kvar} anrop kvar'}</span></li>")
+    return ("<details class='korlogg'><summary>Körlogg: vad systemet har gjort</summary><ul>" + "".join(items)
+            + "</ul></details>")
+
+
 # ------------------------------------------------------------------ sidan
 def _sektion(id_: str, titel: str, under: str, innehall: str) -> str:
     return (f"<section id='{id_}' class='sektion'><div class='sekhuvud'><h2>{E(titel)}</h2>"
@@ -512,7 +556,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     root = Path(root)
     data = root / "data"
     udata = Path(user_dir) / "data" if user_dir else data
-    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d %H:%M")
 
     snaps = pd.read_csv(udata / "odds_snapshots.csv") if (udata / "odds_snapshots.csv").exists() else pd.DataFrame()
     closing = closing_fair_probs(snaps) if not snaps.empty else pd.DataFrame()
@@ -565,7 +610,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append(f"<div class='hero'><h1>{E(rubrik)}</h1><p class='sub'>"
              + (f"{an[1]} utfall i dagens matcher jämförda mot marknadens rättvisa pris (Pinnacle). "
                 f"{an[2]} godkända ben." if an else "Kör python3 scripts/dagens.py för dagens analys.")
-             + f"{E(igar)}</p></div>")
+             + f"{E(igar)}</p>{_korlogg(udata)}</div>")
     p.append("<div class='kpi'>"
              + _kort("Papperskassa", f"{s['kassa']:,.0f} kr".replace(",", " "),
                      f"{_fmt_kr(s['resultat'])} kr sedan start ({s['roi']:+.1%} ROI)")

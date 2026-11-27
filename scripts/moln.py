@@ -1,7 +1,8 @@
 """Hela dagliga flödet i molnet (GitHub Actions), utan att din dator behöver vara igång.
 
-    python3 scripts/moln.py analys       # hämta data, analysera, dagens spel, avgör, dashboard
-    python3 scripts/moln.py stangning    # stängningsodds för CLV, dashboard
+    python3 scripts/moln.py analys       # morgon: hämta data, avgör nattens spel, analysera, dagens spel
+    python3 scripts/moln.py uppdatering  # kväll: ny analys med färska odds; ersätter dagens spel
+    python3 scripts/moln.py stangning    # före nedsläpp: stängningsodds för CLV
 
 1. Återställer läget (databas, spelbok, sparade hämtningar) från grenen `data`.
 2. Analys: hämtar NHL-data och MoneyPucks filer för pågående säsong och kör scripts/dagens.py.
@@ -50,21 +51,21 @@ def sasong(now: datetime) -> tuple[str, str]:
 def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     lage_namn = argv[0] if argv else "analys"
-    if lage_namn not in ("analys", "stangning"):
-        print("Ange analys eller stangning.")
+    if lage_namn not in ("analys", "uppdatering", "stangning"):
+        print("Ange analys, uppdatering eller stangning.")
         return 2
     if not os.environ.get("ODDS_API_KEY"):
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
     import dagens
-    if lage_namn == "analys":
+    if lage_namn in ("analys", "uppdatering"):
         import hamta_nhl
         s, y = sasong(datetime.now(timezone.utc))
         a0 = int(s[:4])
         tidigare = [f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}"]   # modellen tränas på tre säsonger
         hamta_nhl.main(tidigare + [s, "--moneypuck-ar", y, "--forny"])
-        kod = dagens.main(["--utdata", str(lage), "--utan-resultat"])
+        kod = dagens.main(["--utdata", str(lage), "--utan-resultat"] + (["--om"] if lage_namn == "uppdatering" else []))
     else:
         kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--stangning"])
     html = lage / "rapporter" / "dashboard.html"

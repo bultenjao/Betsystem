@@ -63,11 +63,11 @@ Starta den som en webbsida med `python3 scripts/webb.py` och gå till **http://l
 Alla diagram visar värden när du håller musen över dem och kan visas som tabell. Startkassan sätts med `python3 scripts/spelbok.py granser --startkassa 10000`.
 
 ## Webbplats som fungerar överallt (GitHub Actions + Render, gratis)
-GitHub Actions kör analysen automatiskt varje dag (kl. 16 analys, kl. 00:30 stängningsodds), även när din dator är avstängd. Render visar dashboarden på en egen adress.
+GitHub Actions kör analysen automatiskt varje dag, även när din dator är avstängd: **07:30** analys (avgör nattens spel och läser in kvällens matcher), **18:00** uppdatering (ny analys när startmålvakter och uppställningar släppts; ersätter dagens spel), **00:30** stängningsodds (CLV). Tiderna gäller svensk vintertid; på sommartid blir allt en timme senare. Render visar dashboarden på en egen adress.
 
 1. **Nyckeln som hemlighet i GitHub:** repot → Settings → Secrets and variables → Actions → New repository secret. Namn `ODDS_API_KEY`, värde = din nyckel.
 2. **Koden på `main`:** GitHub kör schemalagda körningar bara från huvudgrenen. Slå ihop grenen med koden till `main` (pull request).
-3. **Första körningen:** repot → Actions → "Dagens spel" → Run workflow (välj `analys`). Efter några minuter finns grenarna `dashboard` och `data`.
+3. **Första körningen:** repot → Actions → "Dagens spel" → Run workflow (välj `analys`). Välj `uppdatering` för att köra om analysen manuellt samma dag. Efter några minuter finns grenarna `dashboard` och `data`.
 4. **Render:** New → Static Site → koppla GitHub och välj repot (ge Render åtkomst till det) → Branch: `dashboard` → Build Command: `echo klart` → Publish Directory: `.` → Create Static Site. Adressen blir ungefär `https://<namn>.onrender.com`. Render publicerar om automatiskt vid varje ny körning.
 5. Valfritt: under Settings → Headers i Render, lägg till `X-Robots-Tag: noindex` för hela sajten (sidan har redan `noindex` i HTML).
 
