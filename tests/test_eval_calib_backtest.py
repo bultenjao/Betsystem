@@ -63,6 +63,19 @@ def test_calibrator_fixes_overconfidence():
     assert lo < 0.6 < hi
 
 
+def test_calibrator_never_returns_extreme_probabilities():
+    # Isotonisk regression gav 0,000001/0,999999 i ändarna (log loss 12,6 för en match i backtestet).
+    rng = np.random.default_rng(5)
+    p = rng.uniform(0.3, 0.75, 600)
+    y = (rng.random(600) < p).astype(int)
+    y[np.argsort(p)[-15:]] = 1   # alla de mest säkra blev hemmasegrar
+    y[np.argsort(p)[:15]] = 0
+    for method in ("isotonisk", "platt", "auto"):
+        cal = Calibrator(method=method).fit(p, y)
+        out = cal.transform(np.r_[p, 0.001, 0.999])
+        assert out.min() >= 0.02 and out.max() <= 0.98
+
+
 def test_calibrator_small_sample_does_nothing():
     cal = Calibrator().fit([0.3, 0.6, 0.7], [0, 1, 1])
     assert cal.chosen == "ingen"
