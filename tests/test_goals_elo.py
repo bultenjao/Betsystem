@@ -80,3 +80,16 @@ def test_elo_learns(league):
     e = Elo(k=8)
     e.run(games)
     assert e.ratings[best] > e.ratings[worst]
+
+
+def test_tie_boost_fitted_to_observed_draws(league):
+    games, _ = league
+    g = games.copy()
+    # gör fler oavgjorda än Poisson ger: sätt var femte match till lika
+    idx = g.index[::5]
+    g.loc[idx, "ag_reg"] = g.loc[idx, "hg_reg"]
+    gm = GoalModel(half_life_days=10_000).fit(g)
+    assert gm.tie_boost > 1.05
+    m = MatchProbs(3.3, 3.45, tie_boost=1.35)
+    assert m.p_draw > MatchProbs(3.3, 3.45, tie_boost=1.0).p_draw
+    assert sum(m.reg_1x2().values()) == pytest.approx(1)

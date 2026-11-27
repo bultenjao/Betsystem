@@ -1,0 +1,130 @@
+"""Datainläsning.
+
+- Kambi-JSON (t.ex. Unibets oddsfiler) som DU har laddat ner manuellt. Verktyget hämtar aldrig
+  något från spelbolagens sidor och automatiserar inget mot spelkonton.
+- Ögonblicksbilder av odds sparas med tidsstämpel, så att CLV kan mätas framåt.
+- MoneyPuck (lag per match) och NHL:s öppna API-JSON (schema/resultat) för historik.
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+# ------------------------------------------------------------------ Kambi
+def read_kambi(path: str | Path) -> pd.DataFrame:
+    d = json.loads(Path(path).read_text())
+    ev = {e["id"]: e for e in d.get("events", [])}
+    rows = []
+    for o in d.get("betOffers", []):
+        e = ev.get(o["eventId"], {})
+        crit = o["criterion"]
+        for x in o["outcomes"]:
+            if x.get("status", "OPEN") != "OPEN" or "odds" not in x:
+                continue
+            rows.append(dict(
+                event_id=o["eventId"], home=e.get("homeName"), away=e.get("awayName"), start=e.get("start"),
+                kriterium=crit.get("label"), kriterium_en=crit.get("englishLabel", crit.get("label")),
+                typ=o["betOfferType"]["id"], deltagare=x.get("participant", ""), val=x.get("englishLabel", x.get("label")),
+                val_sv=x.get("label"), utfallstyp=x.get("type"), linje=x["line"] / 1000 if "line" in x else np.nan,
+                odds=x["odds"] / 1000, andrad=x.get("changedDate"), offer_id=o["id"],
+            ))
+    return pd.DataFrame(rows)
+
+
+def save_snapshot(df: pd.DataFrame, directory: str | Path, source: str) -> Path:
+    """Sparar en tidsstämplad ögonblicksbild (append) för senare CLV-mätning."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    out = directory / "odds_snapshots.csv"
+    df = df.copy()
+    df["hamtad"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    df["kalla"] = source
+    df.to_csv(out, mode="a", header=not out.exists(), index=False)
+    return out
+
+
+# Mappning av Kambis engelska kriterier till modellens marknader.
+_RULES = [
+    (r"^Match Odds - Regular Time$", "reg_1x2"),
+    (r"^Moneyline - Including Overtime and penalty shootout$", "ml"),
+    (r"^Draw No Bet - Regular Time$", "dnb_reg"),
+    (r"^Double Chance - Regular Time$", "dc_reg"),
+    (r"^Total Goals - Regular Time$", "total_reg"),
+    (r"^Total Goals - Including Overtime and Penalty Shootout$", "total_ot"),
+    (r"^Total Goals by (.+) - Regular Time$", "team_total_reg"),
+    (r"^Total Goals by (.+) - Including Overtime and Penalty Shootout$", "team_total_ot"),
+    (r"^Puck Line - Regular Time$", "handicap_reg"),
+    (r"^Puck Line - Including Overtime and Penalty Shootout$", "handicap_ot"),
+    (r"^Both Teams To Score - Regular Time$", "btts_reg"),
+    (r"^Match to reach Overtime$", "to_ot"),
+    (r"^Total Shots on Goal - Including Overtime$", "shots_total"),
+    (r"^Total Shots on Goal by (.+) - Including Overtime$", "shots_team"),
+    (r"^Total Power Play Goals - Including Overtime$", "ppg_total"),
+    (r"^Total Power Play Goals by (.+) - Including Overtime$", "ppg_team"),
+    (r"^Player's shots on goal - Including Overtime$", "player_shots"),
+    (r"^Player to score at least (\d) points - Including Overtime$", "player_points"),
+    (r"^Player to record at least (\d) assists - Including Overtime$", "player_assists"),
+    (r"^To score - Including Overtime$", "player_goal"),
+]
+
+
+def classify_market(label_en: str) -> tuple[str | None, str | None]:
+    for pat, key in _RULES:
+        m = re.match(pat, label_en or "")
+        if m:
+            return key, (m.group(1) if m.groups() else None)
+    return None, None
+
+
+# --------------------------------------------------------------- MoneyPuck
+def moneypuck_games(path: str | Path) -> pd.DataFrame:
+    """Läser MoneyPucks 'all_teams.csv' (lag per match) och gör en rad per match.
+
+    Data: MoneyPuck.com, fritt för icke-kommersiellt bruk med kreditering.
+    Observera: målen här gäller hela matchen (förlängning ingår, straffar inte). Resultat i
+    ordinarie tid och förlängningstyp hämtas från NHL:s schema (nhl_schedule_games) och slås ihop på gameId.
+    """
+    df = pd.read_csv(path)
+    df = df[df["situation"] == "all"]
+    keep = {"gameId": "game_id", "gameDate": "date", "playerTeam": "team", "opposingTeam": "opp", "home_or_away": "ha",
+            "season": "season", "xGoalsFor": "xgf", "goalsFor": "gf", "shotsOnGoalFor": "sogf",
+            "penaltiesAgainst": "pp_opp_proxy"}
+    df = df[[c for c in keep if c in df.columns]].rename(columns=keep)
+    h = df[df["ha"] == "HOME"].set_index("game_id")
+    a = df[df["ha"] == "AWAY"].set_index("game_id")
+    g = pd.DataFrame({
+        "date": pd.to_datetime(h["date"].astype(str), format="%Y%m%d", errors="coerce"),
+        "season": h["season"], "home": h["team"], "away": h["opp"],
+        "hxg": h["xgf"], "axg": a["xgf"].reindex(h.index), "hsog": h["sogf"], "asog": a["sogf"].reindex(h.index),
+        "hg_total": h["gf"], "ag_total": a["gf"].reindex(h.index),
+    })
+    return g.reset_index().rename(columns={"index": "game_id"})
+
+
+def nhl_schedule_games(json_paths: list[str | Path]) -> pd.DataFrame:
+    """Läser sparade svar från NHL:s API (/v1/schedule/{datum} eller /v1/score/{datum}).
+
+    Ger resultat och förlängningstyp (REG/OT/SO) per match.
+    """
+    rows = []
+    for p in json_paths:
+        d = json.loads(Path(p).read_text())
+        games = d.get("games") or [g for day in d.get("gameWeek", []) for g in day.get("games", [])]
+        for g in games:
+            if g.get("gameType") != 2 or g.get("gameState") not in ("OFF", "FINAL"):
+                continue
+            hs, as_ = g["homeTeam"].get("score"), g["awayTeam"].get("score")
+            ptype = (g.get("gameOutcome") or {}).get("lastPeriodType", "REG")
+            home_win = hs > as_
+            # resultat i ordinarie tid: förlängning/straffar gav vinnaren ett mål
+            hg_reg, ag_reg = (hs, as_) if ptype == "REG" else ((hs - 1, as_) if home_win else (hs, as_ - 1))
+            rows.append(dict(game_id=g["id"], date=pd.to_datetime(g.get("gameDate") or g["startTimeUTC"][:10]),
+                             season=g.get("season"), home=g["homeTeam"]["abbrev"], away=g["awayTeam"]["abbrev"],
+                             hg=hs, ag=as_, hg_reg=hg_reg, ag_reg=ag_reg, outcome=ptype, home_win=home_win))
+    return pd.DataFrame(rows).drop_duplicates("game_id")

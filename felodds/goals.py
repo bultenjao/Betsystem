@@ -26,6 +26,9 @@ MAX_GOALS = 14
 PERIOD_SHARE = (0.31, 0.355, 0.335)
 # Förlängning: andel av oavgjorda matcher som avgörs i förlängningen (övriga går till straffar).
 P_OT_DECIDED = 0.60
+# Hockey har fler oavgjorda resultat i ordinarie tid än ren Poisson ger (lag spelar för förlängningspoängen).
+# Standardvärdet ersätts av en faktor som anpassas mot träningsdatan i GoalModel.fit.
+TIE_BOOST = 1.35
 
 
 def dc_tau(x: int, y: int, lh: float, la: float, rho: float) -> float:
@@ -52,6 +55,7 @@ class GoalModel:
     att: dict = field(default_factory=dict)
     dfn: dict = field(default_factory=dict)
     fitted_until: pd.Timestamp | None = None
+    tie_boost: float = TIE_BOOST
 
     # ------------------------------------------------------------------ fit
     def fit(self, games: pd.DataFrame, as_of: pd.Timestamp | None = None) -> "GoalModel":
@@ -114,6 +118,16 @@ class GoalModel:
         self.att = {t: float(a[i]) for t, i in idx.items()}
         self.dfn = {t: float(d[i]) for t, i in idx.items()}
         self.fitted_until = ref
+        # anpassa oavgjort-faktorn så att modellens oavgjort-andel matchar den observerade (viktad)
+        lh_all = np.exp(mu + h + a[hi] - d[ai])
+        la_all = np.exp(mu + a[ai] - d[hi])
+        pred_draw = np.array([np.trace(score_matrix(x, y, self.rho)) for x, y in zip(lh_all, la_all)])
+        obs_draw = (g["hg_reg"].to_numpy() == g["ag_reg"].to_numpy()).astype(float)
+        pd_ = np.average(pred_draw, weights=w)
+        od_ = np.average(obs_draw, weights=w)
+        # b löses ur od = b*pd / (b*pd + 1 - pd)
+        b = od_ * (1 - pd_) / max(pd_ * (1 - od_), 1e-9)
+        self.tie_boost = float(np.clip(b, 0.8, 1.8))
         return self
 
     # -------------------------------------------------------------- predict
@@ -126,8 +140,10 @@ class GoalModel:
         return float(lh), float(la)
 
 
-def score_matrix(lh: float, la: float, rho: float = 0.0, max_goals: int = MAX_GOALS) -> np.ndarray:
-    """Sannolikhet för varje resultat i ordinarie tid, M[i, j] = P(hemma i, borta j)."""
+def score_matrix(lh: float, la: float, rho: float = 0.0, max_goals: int = MAX_GOALS, tie_boost: float = 1.0) -> np.ndarray:
+    """Sannolikhet för varje resultat i ordinarie tid, M[i, j] = P(hemma i, borta j).
+
+    tie_boost multiplicerar diagonalen (oavgjort) innan normering."""
     gh = poisson.pmf(np.arange(max_goals + 1), lh)
     ga = poisson.pmf(np.arange(max_goals + 1), la)
     M = np.outer(gh, ga)
@@ -135,6 +151,8 @@ def score_matrix(lh: float, la: float, rho: float = 0.0, max_goals: int = MAX_GO
         for x in (0, 1):
             for y in (0, 1):
                 M[x, y] *= dc_tau(x, y, lh, la, rho)
+    if tie_boost != 1.0:
+        M[np.diag_indices_from(M)] *= tie_boost
     return M / M.sum()
 
 
@@ -152,9 +170,10 @@ class MatchProbs:
     rho: float = 0.0
     period_share: tuple = PERIOD_SHARE
     p_ot_decided: float = P_OT_DECIDED
+    tie_boost: float = TIE_BOOST
 
     def __post_init__(self):
-        self.M = score_matrix(self.lh, self.la, self.rho)
+        self.M = score_matrix(self.lh, self.la, self.rho, tie_boost=self.tie_boost)
         n = self.M.shape[0]
         self.i, self.j = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
         self.p_draw = float(np.trace(self.M))
@@ -231,7 +250,7 @@ class MatchProbs:
     # --- perioder
     def period(self, k: int) -> "MatchProbs":
         s = self.period_share[k - 1]
-        return MatchProbs(self.lh * s, self.la * s, 0.0, self.period_share, self.p_ot_decided)
+        return MatchProbs(self.lh * s, self.la * s, 0.0, self.period_share, self.p_ot_decided, tie_boost=1.0)
 
     def correct_score_reg(self, h: int, a: int) -> float:
         return float(self.M[h, a])

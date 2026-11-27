@@ -80,7 +80,7 @@ def run_ensemble(games: pd.DataFrame, start, step_days: int = 7, groups: list[st
         gm = GoalModel(**goal_kw).fit(tr.drop(columns=[c for c in ("home_win",) if c in tr.columns]), as_of=t)
         comp = pd.DataFrame(index=te.index)
         lam = [gm.lambdas(r.home, r.away) for r in te.itertuples()]
-        mp = [MatchProbs(lh, la, gm.rho) for lh, la in lam]
+        mp = [MatchProbs(lh, la, gm.rho, tie_boost=gm.tie_boost) for lh, la in lam]
         comp["p_goal"] = [m.moneyline()["1"] for m in mp]
         comp["p_elo"] = elo_p.loc[te.index].to_numpy()
         # ML: tränas på tidigare matcher (faktorer + Elo före matchen) mot utfallet
