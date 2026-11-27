@@ -58,6 +58,8 @@ Starta den som en webbsida med `python3 scripts/webb.py` och gå till **http://l
 - **Datakontroll:** om NHL-resultat, MoneyPuck, odds, stängningsodds och startmålvakter är färska och kompletta.
 - **Modellen** och **Hur vi räknar:** kalibrering, jämförelse mot Elo och formlerna i klartext.
 
+**Länk som fungerar överallt:** din privata sida på claude.ai: https://claude.ai/artifact/LMhnRCwao5pTi7GPGeJUkn (bara du kan öppna den, i webbläsaren eller Claude-appen). Lägg till `--publicera` när du kör, t.ex. `python3 scripts/dagens.py --publicera`, så laddas dashboarden upp till grenen `dashboard` i ditt privata repo. Därifrån uppdateras sidan, antingen av en schemalagd uppgift eller när du ber Claude "uppdatera dashboard-länken". Sidan innehåller dina övningsspel men aldrig nycklar.
+
 Alla diagram visar värden när du håller musen över dem och kan visas som tabell. Startkassan sätts med `python3 scripts/spelbok.py granser --startkassa 10000`.
 
 ## Uppställningar från DailyFaceoff (sparade sidor)
