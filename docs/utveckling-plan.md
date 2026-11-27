@@ -150,3 +150,33 @@ Uteslutet: skrapning av spelbolag eller oddsaggregatorer, inloggning hos spelbol
 4. **Steg 4:** ärlig rapport med backtestresultat, begränsningar och nästa steg.
 
 Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
+
+---
+
+## 10. Förregistrering steg 3: spelarmarknader (2026-11-27, skrivet innan testresultaten setts)
+
+**Mål:** spelarmarknader får flaggas bara om modellen är kalibrerad mot riktiga matchloggar och slår en enkel basnivå på osedda matcher.
+
+**Data:** MoneyPucks matchfiler för utespelare 2024–2026 (skott på mål, poäng, assist och mål per match, inklusive förlängning). Motståndarens tillåtna skott och mål kommer från MoneyPucks lagfil.
+
+**Indata:** spelarens indata byggs på samma sätt i backtestet och på matchdagen (`felodds/spelarlogg.py`). Bara matcher före matchdagen används: säsongen hittills, de 10 senaste matcherna och väntad istid från de senaste matcherna. Den faktiska istiden i matchen används aldrig.
+
+**Kalibrering (bara på träningsdata, matcher före 2025-10-01):**
+- Ligasnitt per 60 minuter per position och statistik.
+- Priorns styrka skattas med empirisk Bayes (spridningen mellan spelare utöver Poisson).
+- Överspridningen mellan matcher skattas per statistik ur modellens prognoser på träningssäsongen.
+- Motståndarfaktorn hålls som i v1.
+
+**Testperiod:** 2025-10-01 till 2026-11-25. Population: alla utespelarmatcher där spelaren har minst 10 tidigare matcher i datan.
+
+**Marknader och linjer (9 st):** skott över 1,5, 2,5 och 3,5; minst 1, 2 och 3 poäng; minst 1 och 2 assist; minst 1 mål.
+
+**Basnivå:** spelarens träffandel i de 20 senaste matcherna, krympt mot positionens andel på träningsdatan med 5 låtsasmatcher.
+
+**Kriterium per marknad och linje** (alla fyra måste klaras):
+1. Den kalibrerade modellens log loss är lägre än basnivåns. Övre gränsen i 95 % KI för skillnaden är < 0. KI tas fram med bootstrap där hela matcher dras, eftersom spelare i samma match beror av varandra.
+2. Klarar Benjamini–Hochberg med FDR 0,20 över de 9 linjerna (ensidiga p-värden från samma bootstrap).
+3. Snittprognosen avviker högst 1,0 procentenhet från den faktiska andelen.
+4. ECE (10 fack) ≤ 0,02.
+
+**Följd:** endast de linjer som klarar kriteriet får flaggas (`VALIDATED_PLAYER` i `felodds/flagging.py`). Spelarflaggor märks fortsatt "obevisad". Att slå en enkel basnivå är inte detsamma som att slå spelbolaget: marginalen på spelarmarknader är ofta 8–15 %.
