@@ -5,3 +5,5 @@ data/cache/
 __pycache__/
 .venv/
 *.pyc
+data/raw/
+data/*.csv

@@ -52,6 +52,7 @@ def pool(P: np.ndarray, w: np.ndarray) -> np.ndarray:
 
 def run_ensemble(games: pd.DataFrame, start, step_days: int = 7, groups: list[str] | None = None,
                  goal_kw: dict | None = None, elo_kw: dict | None = None, ml_kind: str = "logreg",
+                 components: tuple = ("p_goal", "p_elo", "p_ml"), ml_C: float = 0.05,
                  min_train: int = 300, min_history: int = 400) -> pd.DataFrame:
     """Returnerar en rad per testmatch med komponenternas, ensemblens och den kalibrerade sannolikheten
     för att hemmalaget vinner (inkl. förlängning), samt 1X2 i ordinarie tid och väntade mål."""
@@ -91,14 +92,14 @@ def run_ensemble(games: pd.DataFrame, start, step_days: int = 7, groups: list[st
             ml = HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, max_iter=150, l2_regularization=1.0,
                                                 min_samples_leaf=40)
         else:
-            ml = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=0.3, max_iter=500))
+            ml = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=ml_C, max_iter=500))
         Xtr_f = Xtr.dropna(axis=1, how="all")
         ml.fit(Xtr_f, ytr)
-        comp["p_ml"] = ml.predict_proba(Xte[Xtr_f.columns])[:, 1]
+        comp["p_ml"] = np.clip(ml.predict_proba(Xte[Xtr_f.columns])[:, 1], 0.05, 0.95)
 
         # vikter och kalibrering från tidigare osedda prognoser
         H = pd.concat(hist) if hist else pd.DataFrame()
-        cols = ["p_goal", "p_elo", "p_ml"]
+        cols = list(components)
         if len(H) >= min_history:
             w = fit_weights(H[cols].to_numpy(), H["home_win"].to_numpy(int))
         else:

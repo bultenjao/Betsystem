@@ -62,12 +62,15 @@ def build_features(games: pd.DataFrame, half_life_games: float = 10.0) -> pd.Dat
     for team, d in tl.groupby("team", sort=False):
         d = d.sort_values("date").copy()
         prev_date = d["date"].shift(1)
-        d["rest"] = (d["date"] - prev_date).dt.total_seconds() / 86400
+        # vila kapas vid 4 dygn (längre uppehåll, t.ex. sommaren, ger annars orimliga värden)
+        d["rest"] = ((d["date"] - prev_date).dt.total_seconds() / 86400).clip(upper=4.0)
         d["b2b"] = (d["rest"] < 1.6).astype(float)
         d["g7"] = [((d["date"] < t) & (d["date"] >= t - pd.Timedelta(days=7))).sum() for t in d["date"]]
         loc = [ARENA.get(team if h else o) for h, o in zip(d["is_home"], d["opp"])]
         prev_loc = [None] + loc[:-1]
-        d["travel_km"] = [haversine_km(p, c) if p is not None else 0.0 for p, c in zip(prev_loc, loc)]
+        gap = (d["date"] - prev_date).dt.days.fillna(99).to_numpy()
+        d["travel_km"] = [min(haversine_km(p, c), 4500.0) if (p is not None and gp < 5) else 0.0
+                          for p, c, gp in zip(prev_loc, loc, gap)]
         for k in ("gf", "ga", "xgf", "xga", "sf", "sa"):
             d[f"f_{k}"] = d[k].shift(1).ewm(alpha=alpha, ignore_na=True).mean()
         ppo = d["ppo"].shift(1).ewm(alpha=alpha / 2, ignore_na=True).mean()

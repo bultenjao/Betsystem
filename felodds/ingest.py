@@ -107,6 +107,24 @@ def moneypuck_games(path: str | Path) -> pd.DataFrame:
     return g.reset_index().rename(columns={"index": "game_id"})
 
 
+def nhl_stats_games(games_rows: list[dict], teams_rows: list[dict]) -> pd.DataFrame:
+    """Matcher från NHL:s statistik-API (/stats/rest/en/game). period 3 = ordinarie, 4 = förlängning, 5 = straffar."""
+    tri = {t["id"]: t.get("triCode") for t in teams_rows}
+    rows = []
+    for g in games_rows:
+        if g.get("gameType") != 2 or g.get("gameStateId") not in (6, 7) or g.get("homeScore") is None:
+            continue
+        hs, vs = int(g["homeScore"]), int(g["visitingScore"])
+        per = int(g.get("period") or 3)
+        ptype = "REG" if per <= 3 else ("OT" if per == 4 else "SO")
+        home_win = hs > vs
+        hg_reg, ag_reg = (hs, vs) if ptype == "REG" else ((hs - 1, vs) if home_win else (hs, vs - 1))
+        rows.append(dict(game_id=g["id"], date=pd.to_datetime(g["gameDate"]), season=g["season"],
+                         home=tri.get(g["homeTeamId"]), away=tri.get(g["visitingTeamId"]), hg=hs, ag=vs,
+                         hg_reg=hg_reg, ag_reg=ag_reg, outcome=ptype, home_win=home_win))
+    return pd.DataFrame(rows).drop_duplicates("game_id").sort_values("date").reset_index(drop=True)
+
+
 def nhl_schedule_games(json_paths: list[str | Path]) -> pd.DataFrame:
     """Läser sparade svar från NHL:s API (/v1/schedule/{datum} eller /v1/score/{datum}).
 
