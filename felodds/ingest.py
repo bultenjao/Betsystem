@@ -83,6 +83,10 @@ def classify_market(label_en: str) -> tuple[str | None, str | None]:
 
 
 # --------------------------------------------------------------- MoneyPuck
+# MoneyPucks lagkoder som skiljer sig från NHL:s triCode.
+MONEYPUCK_TEAM_CODES = {"L.A": "LAK", "N.J": "NJD", "S.J": "SJS", "T.B": "TBL"}
+
+
 def moneypuck_games(path: str | Path) -> pd.DataFrame:
     """Läser MoneyPucks 'all_teams.csv' (lag per match) och gör en rad per match.
 
@@ -96,6 +100,12 @@ def moneypuck_games(path: str | Path) -> pd.DataFrame:
             "season": "season", "xGoalsFor": "xgf", "goalsFor": "gf", "shotsOnGoalFor": "sogf",
             "penaltiesAgainst": "pp_opp_proxy"}
     df = df[[c for c in keep if c in df.columns]].rename(columns=keep)
+    df["team"] = df["team"].replace(MONEYPUCK_TEAM_CODES)
+    df["opp"] = df["opp"].replace(MONEYPUCK_TEAM_CODES)
+    # Källfilen har trasiga rader (t.ex. 2011 där ARI står som både lag och motståndare).
+    # Sådana rader och matcher som ändå inte har exakt en hemma- och en bortarad tas bort.
+    df = df[df["team"] != df["opp"]]
+    df = df[~df.duplicated(["game_id", "ha"], keep=False)]
     h = df[df["ha"] == "HOME"].set_index("game_id")
     a = df[df["ha"] == "AWAY"].set_index("game_id")
     g = pd.DataFrame({
