@@ -1,0 +1,94 @@
+"""Automatiskt avgörande av övningsspel mot riktiga resultat.
+
+Matchmarknader (ml, reg_1x2, dnb_reg) avgörs mot NHL:s resultat (data/raw/nhl_games_<säsong>.json).
+Spelarmarknader avgörs mot MoneyPucks spelarloggar (inklusive förlängning, som Kambis spelarmarknader).
+En spelare som inte spelade ger "ogiltigt" (insatsen tillbaka), som hos spelbolagen.
+Marknader som inte kan avgöras automatiskt lämnas öppna och avgörs för hand.
+Data: NHL.com, MoneyPuck.com (krediteras enligt villkoren).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from .ingest import nhl_stats_games
+from .livemodel import FULLNAME_TO_ABBR
+
+VANN, FORLORADE, OGILTIGT = "vann", "forlorade", "ogiltigt"
+AUTO_FAMILJER = {"ml", "reg_1x2", "dnb_reg", "player_shots", "player_points", "player_assists", "player_goal"}
+
+
+def load_results(raw_dir: str | Path) -> pd.DataFrame:
+    """Färdigspelade grundseriematcher från NHL:s statistik-API (alla hämtade säsonger)."""
+    raw = Path(raw_dir)
+    rows = [g for p in sorted(raw.glob("nhl_games_2*.json")) for g in json.loads(p.read_text())]
+    teams = json.loads((raw / "nhl_teams.json").read_text())["data"] if (raw / "nhl_teams.json").exists() else []
+    if not rows or not teams:
+        return pd.DataFrame(columns=["game_id", "date", "home", "away", "hg_reg", "ag_reg", "outcome", "home_win"])
+    return nhl_stats_games(rows, teams)
+
+
+def find_game(results: pd.DataFrame, home: str, away: str, start) -> pd.Series | None:
+    """Matchen med samma lag vars datum (lokal tid i NHL-datan) ligger inom ett dygn från starttiden (UTC)."""
+    if results.empty or not isinstance(start, str) or not start:
+        return None
+    h, a = FULLNAME_TO_ABBR.get(home, home), FULLNAME_TO_ABBR.get(away, away)
+    d = pd.Timestamp(start).tz_localize(None) if pd.Timestamp(start).tzinfo is None else pd.Timestamp(start).tz_convert(None)
+    c = results[(results["home"] == h) & (results["away"] == a)]
+    if c.empty:
+        return None
+    diff = (pd.to_datetime(c["date"]).dt.normalize() - d.normalize()).abs()
+    c = c[diff <= pd.Timedelta(days=1)]
+    return None if c.empty else c.loc[diff[c.index].idxmin()]
+
+
+def _side_home(spel: dict) -> bool:
+    return spel.get("utfallstyp") == "OT_ONE" or (spel.get("deltagare") or "") == spel.get("home")
+
+
+def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None = None) -> tuple[str | None, str]:
+    """(status, förklaring). status None = kan inte avgöras än (eller inte automatiskt)."""
+    fam = spel.get("familj")
+    if fam not in AUTO_FAMILJER:
+        return None, "avgörs för hand (marknadstypen avgörs inte automatiskt)"
+    g = find_game(results, spel.get("home"), spel.get("away"), spel.get("start"))
+    if g is None:
+        return None, "matchen är inte färdigspelad i NHL-datan än"
+    score = f"{g['away']} {int(g['ag'])}–{int(g['hg'])} {g['home']} ({g['outcome']}, ordinarie tid {int(g['ag_reg'])}–{int(g['hg_reg'])})"
+    if fam == "ml":
+        won = bool(g["home_win"]) == _side_home(spel)
+        return (VANN if won else FORLORADE), score
+    if fam in ("reg_1x2", "dnb_reg"):
+        hr, ar = int(g["hg_reg"]), int(g["ag_reg"])
+        res = "OT_ONE" if hr > ar else ("OT_CROSS" if hr == ar else "OT_TWO")
+        if fam == "dnb_reg":
+            if res == "OT_CROSS":
+                return OGILTIGT, score + "; oavgjort i ordinarie tid ger insatsen tillbaka"
+            pick = "OT_ONE" if _side_home(spel) else "OT_TWO"
+            return (VANN if res == pick else FORLORADE), score
+        pick = spel.get("utfallstyp")
+        return (VANN if res == pick else FORLORADE), score
+    # spelarmarknader
+    if player_logs is None or player_logs.empty:
+        return None, "spelarloggar saknas (kör scripts/hamta_nhl.py)"
+    from .spelarlogg import match_names
+    gl = player_logs[player_logs["gameId"] == g["game_id"]]
+    if gl.empty:
+        return None, "MoneyPuck har inte matchen än"
+    name = spel.get("deltagare") or ""
+    m = match_names([name], list(gl["namn"]))
+    if name not in m:
+        return OGILTIGT, f"{name} spelade inte (eller kunde inte identifieras entydigt); insatsen tillbaka"
+    row = gl[gl["namn"] == m[name]].iloc[0]
+    stat = {"player_shots": "skott", "player_points": "poang", "player_assists": "assist", "player_goal": "mal"}[fam]
+    val = float(row[stat])
+    line = float(spel.get("marknadslinje") if spel.get("marknadslinje") is not None else spel.get("linje"))
+    typ = spel.get("utfallstyp")
+    if fam == "player_shots":
+        won = val > line if typ == "OT_OVER" else val < line
+    else:
+        yes = typ in ("OT_YES", None) and str(spel.get("val", "")).lower() not in ("no", "nej")
+        won = (val >= line) if yes else (val < line)
+    return (VANN if won else FORLORADE), f"{m[name]}: {val:.0f} {stat} ({score})"
