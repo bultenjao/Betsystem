@@ -8,6 +8,7 @@
 Sparar i data/raw/ (gitignorerad):
 - nhl_games_<säsong>.json, nhl_teams.json            (NHL:s öppna statistik-API)
 - nhl_goalie_starts_<säsong>.json                     (målvakt per match, vem som startade)
+- nhl_team_games_<säsong>.json                        (lagstatistik per match: skott, PP, BP, blockeringar)
 - moneypuck/all_teams.csv                             (lag per match, alla säsonger)
 - moneypuck/goalies_<år>.zip, moneypuck/skaters_<år>.zip   (målvakter/utespelare per match;
   år = säsongens startår, 2026 = 2026/27). pandas läser zip-filerna direkt med pd.read_csv.
@@ -84,6 +85,13 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
     if not teams.exists():
         download(TEAMS_URL, teams, timeout=30)
         time.sleep(1.0)
+    target = OUT / f"nhl_team_games_{current}.json"   # lagstatistik per match, pågående säsong
+    if not target.exists() or forny:
+        rows = fetch_team_games(current)
+        target.write_text(json.dumps(rows))
+        print(f"NHL lagstatistik {current}: {len(rows)} lagmatcher")
+    else:
+        print(f"NHL lagstatistik {current}: finns redan i cache")
     for s in seasons:
         target = OUT / f"nhl_goalie_starts_{s}.json"
         if target.exists() and not (forny and s == current):
@@ -92,6 +100,46 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
         rows = fetch_goalie_games(s)
         target.write_text(json.dumps(rows))
         print(f"NHL målvakter {s}: {len(rows)} målvaktsmatcher ({sum(r['gamesStarted'] for r in rows)} starter)")
+
+
+TEAM_REPORTS = {
+    "summary": ("goalsFor", "goalsAgainst", "shotsForPerGame", "shotsAgainstPerGame", "faceoffWinPct", "wins",
+                "losses", "otLosses", "points"),
+    "powerplay": ("ppOpportunities", "powerPlayGoalsFor", "shGoalsAgainst"),
+    "penaltykill": ("timesShorthanded", "ppGoalsAgainst", "shGoalsFor"),
+    "realtime": ("blockedShots", "hits", "giveaways", "takeaways"),
+}
+
+
+def _fetch_report(path: str, season: str, page: int = 100) -> list:
+    """Sidvis hämtning av en rapport per match från NHL:s statistik-API (max en förfrågan per sekund)."""
+    sort = json.dumps([{"property": "gameId", "direction": "ASC"}, {"property": "teamId", "direction": "ASC"}])
+    out, start, total = [], 0, None
+    while total is None or start < total:
+        q = urllib.parse.urlencode({"isAggregate": "false", "isGame": "true", "start": start, "limit": page,
+                                    "sort": sort, "cayenneExp": f"seasonId={season} and gameTypeId=2"})
+        req = urllib.request.Request(f"https://api.nhle.com/stats/rest/en/{path}?" + q, headers=UA)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.loads(r.read())
+        total = d["total"]
+        if not d["data"]:
+            break
+        out += d["data"]
+        start += len(d["data"])
+        time.sleep(1.0)
+    return out
+
+
+def fetch_team_games(season: str) -> list:
+    """Lagstatistik per match: mål, skott, PP, BP, blockeringar m.m. (fyra rapporter ihopslagna)."""
+    rows = {}
+    for rep, keys in TEAM_REPORTS.items():
+        for x in _fetch_report(f"team/{rep}", season):
+            r = rows.setdefault((x["gameId"], x["teamId"]), dict(
+                gameId=x["gameId"], gameDate=x.get("gameDate"), teamId=x["teamId"], team=x.get("teamFullName"),
+                opp=x.get("opponentTeamAbbrev"), homeRoad=x.get("homeRoad")))
+            r.update({k: x.get(k) for k in keys})
+    return sorted(rows.values(), key=lambda r: (r["gameId"], r["teamId"]))
 
 
 def fetch_goalie_games(season: str, page: int = 100) -> list:
