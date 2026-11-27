@@ -26,7 +26,7 @@ KELLY_VARNING = ("Simulering: Kelly förutsätter exakt rätt sannolikhet. Model
                  "ingen edge är bevisad; använd inte detta för riktiga spel.")
 MIN_FOR_KI = 10  # konfidensintervall för ROI visas först från så många avgjorda spel
 META_KEYS = ("match", "home", "away", "start", "familj", "marknad", "val", "utfallstyp", "deltagare", "linje",
-             "marknadslinje", "offer_id", "event_id", "niva", "ev", "kalla")
+             "marknadslinje", "offer_id", "event_id", "niva", "ev", "kalla", "ben", "bolag", "dagens_spel_id")
 
 
 def _key(d: dict) -> tuple:
@@ -90,12 +90,15 @@ class Spelbok:
         self.save()
         return s
 
-    def avgor(self, index: int, vann: bool | None, status: str | None = None, forklaring: str = ""):
-        """vann=True/False, eller status="ogiltigt" (insatsen tillbaka)."""
+    def avgor(self, index: int, vann: bool | None, status: str | None = None, forklaring: str = "",
+              odds: float | None = None):
+        """vann=True/False, eller status="ogiltigt" (insatsen tillbaka). odds: faktiska odds om ett
+        ben i en kombo blev ogiltigt (standard: spelets odds)."""
         s = self.spel[index]
         status = status or ("vann" if vann else "forlorade")
+        o = s["odds"] if odds is None else odds
         s["status"] = status
-        s["utfall"] = {"vann": s["insats"] * (s["odds"] - 1), "forlorade": -s["insats"], "ogiltigt": 0.0}[status]
+        s["utfall"] = {"vann": s["insats"] * (o - 1), "forlorade": -s["insats"], "ogiltigt": 0.0}[status]
         s["avgjord"] = datetime.now().isoformat(timespec="minutes")
         if forklaring:
             s["forklaring"] = forklaring
@@ -103,14 +106,17 @@ class Spelbok:
 
     def avgor_automatiskt(self, results: pd.DataFrame, player_logs: pd.DataFrame | None = None) -> list[tuple[int, str, str]]:
         """Avgör öppna spel som går att avgöra. Returnerar [(index, status, förklaring)]."""
-        from .avgorande import settle
+        from .avgorande import settle, settle_combo
         done = []
         for i, s in enumerate(self.spel):
             if s.get("utfall") is not None:
                 continue
-            status, why = settle(s, results, player_logs)
+            if s.get("ben"):
+                status, odds, why = settle_combo(s, results, player_logs)
+            else:
+                (status, why), odds = settle(s, results, player_logs), None
             if status is not None:
-                self.avgor(i, status == "vann", status=status, forklaring=why)
+                self.avgor(i, status == "vann", status=status, forklaring=why, odds=odds)
                 done.append((i, status, why))
         return done
 

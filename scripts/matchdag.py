@@ -37,6 +37,20 @@ from felodds.spelbok import Spelbok  # noqa: E402
 from spelare_nhl import SK_COLS, TM_COLS  # noqa: E402
 
 
+def load_current_games() -> pd.DataFrame:
+    """Alla hämtade säsongsfiler (data/raw/nhl_games_<säsong>.json, uppdateras av hamta_nhl.py --forny).
+    Faller tillbaka på backtestets fil om de saknas. Backtestet själv använder alltid sin fasta fil."""
+    import json as _json
+    from backtest_nhl import TEAMS
+    from felodds.ingest import nhl_stats_games
+    files = sorted((ROOT / "data" / "raw").glob("nhl_games_2*.json"))
+    if not files:
+        return load_games()
+    rows = [g for f in files for g in _json.loads(f.read_text())]
+    g = nhl_stats_games(rows, [{"id": k, "triCode": v} for k, v in TEAMS.items()])
+    return g.dropna(subset=["home", "away"]).reset_index(drop=True)
+
+
 def load_goalie_rows() -> list:
     """Målvakt per match för den senaste hämtade säsongen (data/raw/nhl_goalie_starts_<säsong>.json)."""
     files = sorted((ROOT / "data" / "raw").glob("nhl_goalie_starts_*.json"))
@@ -72,7 +86,7 @@ def main(argv=None):
     inj = json.loads(Path(a.skador).read_text()) if a.skador else {}
     today = datetime.now().strftime("%Y-%m-%d")
 
-    games = load_games()
+    games = load_current_games()
     bp_path = ROOT / "data" / "backtest_prognoser.csv"
     bp = pd.read_csv(bp_path) if bp_path.exists() else None
     model = LiveModel.train(games, today, bp)

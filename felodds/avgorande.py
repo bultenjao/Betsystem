@@ -17,7 +17,8 @@ from .ingest import nhl_stats_games
 from .livemodel import FULLNAME_TO_ABBR
 
 VANN, FORLORADE, OGILTIGT = "vann", "forlorade", "ogiltigt"
-AUTO_FAMILJER = {"ml", "reg_1x2", "dnb_reg", "player_shots", "player_points", "player_assists", "player_goal"}
+AUTO_FAMILJER = {"ml", "reg_1x2", "dnb_reg", "total_ot", "player_shots", "player_points", "player_assists",
+                 "player_goal"}
 
 
 def load_results(raw_dir: str | Path) -> pd.DataFrame:
@@ -60,6 +61,14 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
     if fam == "ml":
         won = bool(g["home_win"]) == _side_home(spel)
         return (VANN if won else FORLORADE), score
+    if fam == "total_ot":
+        # mål inklusive förlängning; NHL:s slutresultat räknar straffläggningen som ett mål för vinnaren,
+        # vilket är hur totalmål inklusive förlängning och straffar normalt avgörs
+        tot, line = int(g["hg"]) + int(g["ag"]), float(spel.get("linje"))
+        if tot == line:
+            return OGILTIGT, score + f"; {tot} mål = linjen, insatsen tillbaka"
+        over = spel.get("utfallstyp") == "OT_OVER"
+        return (VANN if (tot > line) == over else FORLORADE), score + f"; {tot} mål"
     if fam in ("reg_1x2", "dnb_reg"):
         hr, ar = int(g["hg_reg"]), int(g["ag_reg"])
         res = "OT_ONE" if hr > ar else ("OT_CROSS" if hr == ar else "OT_TWO")
@@ -92,3 +101,27 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
         yes = typ in ("OT_YES", None) and str(spel.get("val", "")).lower() not in ("no", "nej")
         won = (val >= line) if yes else (val < line)
     return (VANN if won else FORLORADE), f"{m[name]}: {val:.0f} {stat} ({score})"
+
+
+def settle_combo(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None = None
+                 ) -> tuple[str | None, float | None, str]:
+    """Avgör ett spel med flera ben (spel["ben"]). Returnerar (status, faktiska odds, förklaring).
+
+    Ett förlorat ben avgör direkt. Ogiltiga ben stryks och oddset räknas på resten; är alla ogiltiga
+    blir spelet ogiltigt. Annars väntar spelet tills alla ben är avgjorda.
+    """
+    odds, texts, open_ = 1.0, [], False
+    for b in spel["ben"]:
+        st, why = settle(b, results, player_logs)
+        texts.append(f"{b.get('val', '')}: {st or 'öppet'}")
+        if st == FORLORADE:
+            return FORLORADE, None, "; ".join(texts)
+        if st is None:
+            open_ = True
+        elif st == VANN:
+            odds *= float(b["odds"])
+    if open_:
+        return None, None, "; ".join(texts)
+    if odds == 1.0:
+        return OGILTIGT, 1.0, "; ".join(texts)
+    return VANN, odds, "; ".join(texts)

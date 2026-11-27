@@ -151,6 +151,63 @@ hit.addEventListener('pointermove',show);hit.addEventListener('pointerleave',hid
             f"<th>Kumulativt resultat</th></tr>{rows}</table></details>{js}")
 
 
+# ------------------------------------------------------------------ dagens spel
+def _dagens_spel(udata: Path, sb: Spelbok) -> str:
+    """Sektion för Dagens spel (oddsjämförelse mot Pinnacle) ur data/felodds.db."""
+    dbp = udata / "felodds.db"
+    if not dbp.exists():
+        return ("<h2>Dagens spel</h2><p class='sub'>Ingen analys körd än: python3 scripts/dagens.py "
+                "(kräver ODDS_API_KEY i .env).</p>")
+    from . import databas as DB
+    from .evaluate import bootstrap_ci
+    con = DB.connect(dbp)
+    try:
+        last = con.execute("SELECT datum, jamforda, godkanda_ben, spel FROM dagens_analys ORDER BY datum DESC "
+                           "LIMIT 1").fetchone()
+        kvar = DB.senaste_kvot(con)
+        alla = DB.alla_spel(con)
+        clv = DB.alla_clv(con)
+    finally:
+        con.close()
+    p = ["<h2>Dagens spel</h2>"]
+    if not last:
+        p.append("<p class='sub'>Ingen analys körd än.</p>")
+        return "".join(p)
+    datum, jamf, godk, nspel = last
+    p.append(f"<p class='sub'>Analys {E(datum)}: {jamf} utfall jämförda mot Pinnacle, {godk} godkända ben, "
+             f"{nspel} spel (högst 3). Anrop kvar denna månad: {'–' if kvar is None else kvar}. "
+             "Regler: docs/utveckling-plan.md avsnitt 11.</p>")
+    idag = [x for x in alla if x["datum"] == datum]
+    if not idag:
+        p.append("<p>Inget spel klarar kraven idag. Det är ett giltigt svar.</p>")
+    for x in idag:
+        rows = "".join(f"<tr><td>{E(b['match'])}</td><td>{E(b['val'])}</td><td>{E(b['bolag'])}</td>"
+                       f"<td>{b['odds']:.2f}</td><td>{1 / b['p_fair']:.2f}</td><td>{b['ev']:+.1%}</td>"
+                       f"<td>{'–' if b.get('p_modell') is None else format(b['p_modell'], '.1%')}</td></tr>"
+                       for b in x["ben"])
+        p.append(f"<div class='panel' style='margin-bottom:8px'><b>Spel {x['nr']} ({E(x['typ'])})</b>: odds "
+                 f"{x['odds']:.2f}, väntevärde {x['ev']:+.1%} (nedre {x['ev_lag']:+.1%}), "
+                 f"{(x['insats'] or 0):.0f} kr papperspengar<table><tr><th>Match</th><th>Spel</th><th>Bolag</th>"
+                 f"<th>Odds</th><th>Pinnacle rättvist</th><th>EV</th><th>Vår modell</th></tr>{rows}</table></div>")
+    # över tid
+    ds = [x for x in sb.spel if x.get("kalla") == "dagens-spel"]
+    avg = [x for x in ds if x.get("utfall") is not None and x.get("status") != "ogiltigt"]
+    res = sum(x["utfall"] for x in avg)
+    ins = sum(x["insats"] for x in avg)
+    p.append("<div class='rad'>" + _kort("Dagens spel totalt", f"{len(alla)}",
+                                         f"{len(avg)} avgjorda, {sum(1 for x in avg if x['utfall'] > 0)} vunna") +
+             _kort("Resultat (papperspengar)", _fmt_kr(res), f"ROI {res / ins:+.1%}" if ins else ""))
+    if not clv.empty:
+        m, lo, hi = bootstrap_ci(clv["clv"].to_numpy())
+        p.append(_kort("CLV mot Pinnacles stängning", f"{m:+.1%}",
+                       f"{len(clv)} ben, 95 % KI {lo:+.1%} till {hi:+.1%}; kriterium: minst 300 ben, KI över 0",
+                       _mater(len(clv) / 300)))
+    else:
+        p.append(_kort("CLV mot Pinnacles stängning", "–", "kör scripts/dagens.py --stangning nära nedsläpp"))
+    p.append("</div>")
+    return "".join(p)
+
+
 # ------------------------------------------------------------------ sidan
 def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats: dict | None = None,
           antal_granskade: int | None = None, antal_bevakning: int | None = None,
@@ -189,6 +246,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
          f"<p class='varning'>{E(VARNING)} <b>Ingen edge är bevisad.</b> Alla flaggor är obevisade tills framåttestet "
          "visar positiv CLV med konfidensintervall över noll på minst 300 flaggor (förregistrerat, "
          "docs/utveckling-plan.md avsnitt 8).</p>"]
+
+    p.append(_dagens_spel(udata, sb))
 
     # läget i korthet
     n, clv, ki = fw.get("antal_flaggor", 0), fw.get("clv"), fw.get("clv_ki")
