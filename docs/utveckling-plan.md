@@ -1,8 +1,25 @@
 # Utvecklingsplan: felodds-verktyg för ishockey (NHL först, SHL sedan)
 
-Version 1, 2026-11-27. Status: **väntar på godkännande**. Inget i steg 2 byggs innan planen är godkänd. Tröskeln för flaggade spel och kriteriet för "edge" (avsnitt 8) skrivs in här i förväg och ändras inte efter att testdata har öppnats.
+Version 2, 2026-11-27. Status: **väntar på godkännande**. Dina svar är inarbetade i avsnitt 0. Inget i steg 2 byggs innan planen är godkänd. Tröskeln för flaggade spel och kriteriet för "edge" (avsnitt 8) skrivs in här i förväg och ändras inte efter att testdata har öppnats.
 
 Verktyget är privat. Det lägger aldrig spel, har ingen koppling till spelkonton och lovar inga vinster. De flesta spelstrategier förlorar pengar över tid, eftersom spelbolagen tar en marginal på varje odds.
+
+---
+
+## 0. Beslut efter frågorna (2026-11-27)
+
+| Område | Ditt svar | Så tolkas det |
+|---|---|---|
+| Körmiljö och data | Din dator + här i chatten, gratis data | Koden skrivs så att den körs likadant på båda ställena. På din dator hämtas NHL API och MoneyPuck direkt; här laddar du upp filer. Inga betalda källor. **Följd:** utan historiska stängningsodds kan CLV och ROI inte mätas bakåt, bara modellens kalibrering mot utfall. CLV mäts i stället framåt från de oddsögonblicksbilder vi samlar från och med nu. |
+| Marknader | Allt på en match | Byggs i denna ordning: (1) 1X2 ordinarie tid och vinnare inkl. förlängning, (2) över/under och lagets mål, (3) puck line, (4) perioder, (5) spelarmarknader (skott, poäng, mål). Allt härleds ur samma målmodell respektive spelarmodell. Spelarmarknader saknar historiska odds och märks därför "obevisad" tills tillräckligt med egna ögonblicksbilder finns. |
+| Funktioner | Mitt val | (a) Kombinationsanalys av 2–3 singlar med korrelation, eftersom du uttryckligen vill ha bra kombos. (b) Spelbok i övningsläge med frivillig budget- och förlustgräns. (c) En enkel rapport per matchdag (HTML) med flaggor, skäl och osäkerhet. SHL inventeras efter NHL. Live/inplay byggs inte nu: störst insats, minst bevisbar nytta. |
+| Tröskel | Flagga felodds och väldigt bra kombos | Tre nivåer, förregistrerade nedan. |
+
+**Förregistrerade nivåer för flaggning**
+- **Felodds (singel):** väntevärde minst +5 % och nedre gräns i 80 %-osäkerhetsintervallet över 0, efter korrigering för antalet marknader som granskats den dagen.
+- **Bevakning (singel):** väntevärde minst +3 %, visas men flaggas inte.
+- **Kombo:** 2–3 singlar där varje ben minst klarar Bevakning, kombinerad sannolikhet räknas med korrelation (samma match/kedja), och kombinerat väntevärde minst +10 % med nedre gräns över 0. Kombos från samma match flaggas bara om korrelationen kan skattas.
+- Alla flaggor märks "obevisad" så länge systemets edge inte är bekräftad enligt avsnitt 8.
 
 ---
 
