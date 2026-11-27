@@ -16,14 +16,20 @@ from .evaluate import bootstrap_ci, roi_summary
 from .odds import devig
 
 LEDGER_COLS = ["registrerad", "event_id", "offer_id", "match", "marknad", "val", "deltagare", "linje", "utfallstyp",
-               "odds", "p", "se", "ev", "niva", "start"]
+               "odds", "p", "se", "ev", "niva", "start", "familj", "marknadslinje"]
 
 
 def register_flags(path: str | Path, rows: list[dict]) -> Path:
+    """Lägger till flaggor i registret. Ett äldre register med färre kolumner skrivs om med de nya."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     df = pd.DataFrame([{**{c: r.get(c) for c in LEDGER_COLS}, "registrerad": now} for r in rows], columns=LEDGER_COLS)
+    if path.exists():
+        old = pd.read_csv(path)
+        if list(old.columns) != LEDGER_COLS:
+            pd.concat([old.reindex(columns=LEDGER_COLS), df]).to_csv(path, index=False)
+            return path
     df.to_csv(path, mode="a", header=not path.exists(), index=False)
     return path
 
@@ -45,7 +51,13 @@ def closing_fair_probs(snapshots: pd.DataFrame) -> pd.DataFrame:
         g = g.drop_duplicates(["utfallstyp", "deltagare", "linje"])
         if len(g) < 2:
             continue  # ensidig marknad (t.ex. målskytt Ja) kan inte avmarginaliseras säkert
-        p = devig(g["odds"].to_numpy(), "shin")
+        implied = float((1 / g["odds"]).sum())
+        if not 1.0 <= implied <= 1.5:
+            continue  # utfallen utesluter inte varandra (t.ex. dubbelchans, summa ~2) eller saknar marginal
+        try:
+            p = devig(g["odds"].to_numpy(), "shin")
+        except ValueError:
+            continue
         g = g.assign(stangning_odds=g["odds"], stangning_p=p)
         out.append(g[["offer_id", "utfallstyp", "deltagare", "linje", "stangning_odds", "stangning_p", "hamtad"]])
     return pd.concat(out) if out else pd.DataFrame()

@@ -70,14 +70,53 @@ def test_combos_only_cross_match():
 
 
 def test_spelbok_limits(tmp_path):
+    # Förlustgränsen räknar med värsta utfallet, så den kan aldrig överskridas
+    # (tidigare kunde förlusten bli 40 trots gränsen 30).
     sb = Spelbok(tmp_path / "sb.json", budget=100, forlustgrans=30)
     sb.lagg_till("test", 2.0, 20)
-    sb.avgor(0, False)
-    sb.lagg_till("test2", 2.0, 20)
-    sb.avgor(1, False)  # förlust 40 >= 30
+    sb.avgor(0, False)                      # förlorat 20
     with pytest.raises(ValueError):
-        sb.lagg_till("test3", 2.0, 10)
+        sb.lagg_till("test2", 2.0, 20)      # 20 + 20 > 30
+    sb.lagg_till("test2", 2.0, 10)          # 20 + 10 = 30: tillåtet
+    with pytest.raises(ValueError):
+        sb.lagg_till("test3", 2.0, 1)       # öppen insats räknas: 20 + 10 + 1 > 30
+    sb.avgor(1, False)
+    with pytest.raises(ValueError):
+        sb.lagg_till("test3", 2.0, 1)
     s = Spelbok.load(tmp_path / "sb.json").sammanfattning()
-    assert s["resultat"] == -40 and "Spelpaus" in s["varning"]
+    assert s["resultat"] == -30 and "Spelpaus" in s["varning"]
+    sb2 = Spelbok(tmp_path / "sb2.json", budget=25)
+    sb2.lagg_till("a", 2.0, 20)
+    with pytest.raises(ValueError):
+        sb2.lagg_till("b", 2.0, 10)         # budget = max total insats
     ins, warn = simulerad_kelly_insats(1000, 0.6, 2.0)
     assert 0 < ins <= 50 and "Simulering" in warn
+
+
+def test_combo_family_size_mot_upprakning():
+    import itertools
+    from felodds.flagging import combo_family_size
+    bets = [Bet(f"M{i % 4}", "x", str(i), 2.0, 0.5, 0.05, meta={"familj": "ml"}) for i in range(11)]
+    bets.append(Bet("M9", "x", "ej", 2.0, 0.5, 0.05, meta={"familj": "total_reg"}))   # ej validerad: räknas inte
+    val = bets[:-1]
+    brute = sum(1 for k in (2, 3) for c in itertools.combinations(val, k) if len({b.match for b in c}) == k)
+    assert combo_family_size(bets, 3) == brute
+    assert combo_family_size(bets, 2) == sum(1 for c in itertools.combinations(val, 2) if c[0].match != c[1].match)
+
+
+def test_combos_bh_korrigering():
+    # två starka ben: klarar kombonivån även efter korrigering när familjen är liten
+    a = Bet("A-B", "x", "1", 2.0, 0.60, 0.01, meta={"familj": "ml"})
+    c = Bet("C-D", "z", "1", 2.0, 0.60, 0.01, meta={"familj": "ml"})
+    st = {}
+    assert len(find_combos([a, c], max_legs=2, stats=st)) == 1
+    assert st["antal_mojliga"] == 1 and st["antal_klarade_bh"] == 1
+    # svagare ben (EV +6 %) bland många granskade marknader: klarar EV-kraven men inte BH
+    w1 = Bet("E-F", "x", "1", 2.0, 0.53, 0.02, meta={"familj": "ml"})
+    w2 = Bet("G-H", "x", "1", 2.0, 0.53, 0.02, meta={"familj": "ml"})
+    w3 = Bet("I-J", "x", "1", 2.0, 0.53, 0.02, meta={"familj": "ml"})
+    noise = [Bet(f"N{i}", "x", "1", 2.0, 0.48, 0.05, meta={"familj": "ml"}) for i in range(60)]
+    st = {}
+    out = find_combos([w1, w2, w3] + noise, max_legs=3, stats=st)
+    assert st["antal_klarade_ev"] >= 1 and out == [] and st["antal_klarade_bh"] == 0
+    assert st["antal_mojliga"] > 30000

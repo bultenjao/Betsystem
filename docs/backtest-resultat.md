@@ -53,3 +53,121 @@ En kontrollkörning på kvällens oddsfiler flaggade 32 "felodds", nästan alla 
 - **Målvaktsjusteringen** räknade den ordinarie målvakten dubbelt (den ingår redan i lagets försvarsvärde). Nu justeras bara relativt lagets egen räddningsprocent, och utan den görs ingen justering.
 
 Efter åtgärderna: 747 granskade marknader, **0 felodds**, 130 bevakning.
+
+---
+
+# Version 3: alla faktorer med ablation (steg 2, 2026-11-27)
+
+## Upplägg (bestämt innan körningen)
+- **Samma matcher och testperiod som v1:** 3 023 grundseriematcher 2024/25–2026/27, test från 2025-10-01 (1 711 matcher), samma walk-forward.
+- **Nya data:** MoneyPucks matchfiler (lag, målvakter och utespelare per match 2024–2026) och NHL:s `gamesStarted` för målvaktsstarter. Alla 3 023 matcher finns i MoneyPuck och lag och mål stämmer mot NHL:s resultat.
+- **Nya faktorer** (`felodds/moneypuck.py`), alla beräknade från tidigare matcher:
+  - *xG-form* och *skott-form*: tidsviktade snitt av xG och skott på mål, för och emot.
+  - *PP/BP*: PP-mål per tillfälle och BP-procent. Tillfällen skattas som istid i 5 mot 4 delat med 2 minuter.
+  - *Målvakt*: startmålvaktens krympta GSAx per 60 före matchen och skillnaden mot lagets vanliga målvakt. Startern tas från NHL, inte från "mest istid". Det senare läcker utfallet: i de 165 lagmatcher där målvakten med mest istid inte var startern vann laget bara 17,6 %.
+  - *Skador/frånvaro*: summerat spelarvärde (krympt, tidsviktat gameScore) för ordinarie spelare som saknas i matchen.
+  - *xG i målmodellen*: målmodellen anpassas mot 50 % mål och 50 % xG.
+  - *Kalibrering* prövades också som en faktor (utan den: okalibrerad ensemble).
+- **Antagande:** startmålvakt och laguppställning anses kända före nedsläpp. Målvakts- och frånvarofaktorernas nytta är alltså en övre gräns.
+- **Beslutsregel:** en faktor i taget tas bort ur hela modellen. Måttet är log loss för den slutliga sannolikheten, parvis på samma matcher. Faktorn behålls bara om nedre gränsen i 95 % KI för försämringen utan den är > 0 **och** den klarar Benjamini–Hochberg (FDR 0,20) över de 10 prövade faktorerna.
+- Körs med `python3 scripts/ablation_nhl.py`. Tabellen finns i `data/ablation.csv` och sammanfattningen i `data/ablation_sammanfattning.json`.
+
+## Resultat: ingen ny faktor klarar kriteriet
+
+| Faktor som tas bort | Försämring utan faktorn (log loss) | 95 % KI | p (ensidigt) | Behålls |
+|---|---|---|---|---|
+| Vila | +0,0036 | [−0,0005; +0,0093] | 0,049 | nej |
+| Resor | +0,0015 | [−0,0007; +0,0055] | 0,23 | nej |
+| Skador/frånvaro | +0,0013 | [−0,0014; +0,0055] | 0,29 | nej |
+| xG-form | +0,0011 | [−0,0013; +0,0051] | 0,34 | nej |
+| Målform | −0,0001 | [−0,0003; +0,0001] | 0,88 | nej |
+| Skott | −0,0003 | [−0,0050; +0,0047] | 0,56 | nej |
+| PP/BP | −0,0011 | [−0,0021; −0,0003] | 1,00 | nej (gör modellen **sämre**) |
+| Målvakt | −0,0012 | [−0,0060; +0,0037] | 0,70 | nej |
+| xG i målmodellen | −0,0013 | [−0,0061; +0,0024] | 0,70 | nej |
+| Kalibrering | −0,0025 | [−0,0067; +0,0008] | 0,92 | nej |
+
+Positivt värde betyder att modellen blir sämre utan faktorn, alltså att faktorn hjälper.
+
+| Modell (1 711 osedda matcher) | Log loss |
+|---|---|
+| v2 (nuvarande modell, oförändrad) | 0,6830 |
+| Hela modellen med alla faktorer | 0,6826 (mot v2: −0,0004, KI [−0,0051; +0,0048]) |
+| Strikt: alla faktorer bort samtidigt | 0,6847 (mot v2: +0,0017, KI [−0,0019; +0,0054]) |
+
+- **Beslut enligt regeln:** inga nya faktorer läggs till. Modellen förblir v2: målmodell, Elo och ML-lager med vila, resor och målform.
+- v2:s egna faktorer (vila, resor, målform) klarar inte heller kriteriet i den här prövningen. Att ta bort alla samtidigt är inte vad som testades, och det gav ett sämre (men inte signifikant sämre) resultat. De ligger därför kvar tills vidare, och frågan är öppen.
+- Slutmodellen jämfört med Elo ensam: 0,0019 bättre, KI [−0,0020; +0,0061]. Det är fortfarande inte signifikant. Mot en konstant basnivå: 0,0094 bättre, KI [+0,0021; +0,0165].
+
+## Fel som hittades och rättades
+- **Isotonisk kalibrering gav 0,000001 och 0,999999** i ändarna, där få observationer finns. En enda sådan match gav log loss 12,6. Felet fanns redan i v1 och påverkade även livemodellen och därmed matchdagens flaggor. Kalibrerade sannolikheter kapas nu till 2–98 %. v1-siffrorna blir oförändrade (0,6830).
+- **MoneyPuck-läsaren kraschade** på trasiga rader i källfilen (2011) och använde andra lagkoder än NHL. Båda delarna är rättade.
+
+## Verifiering
+- Läckagetest med alla faktorer: 213 prognoser före brytpunkten är oförändrade när framtida utfall och all framtida MoneyPuck-statistik manipuleras.
+- Enhetstester visar att målvaktsvärdet inte påverkas av matchens eget utfall och att den riktiga startern används.
+- Omkörning ger exakt samma siffror. Antal provade varianter totalt: 16.
+
+## Ärlig tolkning
+- Med 1 711 testmatcher syns inga förbättringar på 0,001–0,004 i log loss med säkerhet. Det är ungefär den storlek man kan vänta sig av sådana här faktorer. "Inte visad" betyder alltså inte "verkningslös", men det räcker inte för att lägga in dem.
+- **PP/BP gör modellen mätbart sämre** i den här formen. Troligen beror det på brus i PP-andelar över få matcher och på att PP-tillfällen bara skattas. Faktorn ska inte användas.
+- **Kalibreringen gav ingen säker nytta** med den rikare modellen (−0,0025 utan den, inte signifikant). Den ligger kvar i v2 eftersom regeln inte ger stöd för en ändring åt något håll.
+- **En iakttagelse, inget beslut:** målmodellen ensam blev bättre med xG (log loss 0,6808 mot 0,6855). Det syntes inte i den slutliga sannolikheten. Det kan prövas igen, förregistrerat, på nya matcher framåt.
+- Målvakts- och frånvarofaktorerna bygger på perfekt kunskap om starter och uppställning. Ändå visade de ingen nytta. Det talar emot att de skulle hjälpa mer i skarpt läge.
+- Ingenting här säger något om marknaden. Det kräver fortfarande historiska odds eller CLV framåt.
+
+Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
+
+---
+
+# Version 4: spelarmarknader kalibrerade och validerade (steg 3, 2026-11-27)
+
+## Upplägg
+Upplägget förregistrerades i `docs/utveckling-plan.md`, avsnitt 10, och committades innan testresultaten sågs.
+
+- **Data:** MoneyPucks matchloggar för utespelare 2024–2026 (108 799 spelarmatcher). Spelarnas skott stämmer mot lagets skott i 99,6 % av lagmatcherna och målen i 99,9 %.
+- **Indata före matchen** (`felodds/spelarlogg.py`), byggd på samma sätt i backtestet och på matchdagen:
+  - spelarens senaste 82 matcher och de 10 senaste av dem
+  - väntad istid från de senaste matcherna
+  - motståndarens tillåtna skott respektive mål
+  
+  Den faktiska istiden i matchen används aldrig. Den vektoriserade beräkningen i backtestet ger exakt samma sannolikheter som skalärvägen i `felodds/live.py`.
+- **Kalibrering**, bara på matcher före 2025-10-01: ligasnitt per 60, priorns styrka med empirisk Bayes, och överspridning ur prognoserna på träningssäsongen. Resultatet sparas i `data/spelarkalibrering.json`.
+- **Test:** 59 617 spelarmatcher i 1 711 matcher (2025-10-01 till 2026-11-25), utespelare med minst 10 tidigare matcher.
+- **Basnivå:** spelarens träffandel i de 20 senaste matcherna, krympt mot positionens andel.
+- **Kriterium:** log loss bättre än basnivån med 95 % KI under 0 (bootstrap där hela matcher dras), Benjamini–Hochberg FDR 0,20, snittavvikelse ≤ 1,0 pe och ECE ≤ 0,02.
+- Körs med `python3 scripts/spelare_nhl.py`. Resultaten finns i `data/spelarvalidering.csv`.
+
+## Resultat: alla 9 linjer godkända
+
+| Marknad | Utfall | Modell (snitt) | Log loss modell | Log loss basnivå | Vinst mot basnivå, 95 % KI | ECE |
+|---|---|---|---|---|---|---|
+| Skott över 1,5 | 42,9 % | 43,8 % | 0,6090 | 0,6234 | 0,0144 [0,0129; 0,0160] | 0,011 |
+| Skott över 2,5 | 22,0 % | 22,4 % | 0,4568 | 0,4701 | 0,0134 [0,0118; 0,0149] | 0,005 |
+| Skott över 3,5 | 10,2 % | 10,5 % | 0,2797 | 0,2916 | 0,0119 [0,0103; 0,0134] | 0,003 |
+| Minst 1 poäng | 35,3 % | 35,9 % | 0,5963 | 0,6089 | 0,0126 [0,0111; 0,0141] | 0,014 |
+| Minst 2 poäng | 9,2 % | 9,3 % | 0,2706 | 0,2837 | 0,0131 [0,0115; 0,0147] | 0,003 |
+| Minst 3 poäng | 2,1 % | 2,1 % | 0,0856 | 0,0971 | 0,0114 [0,0098; 0,0131] | 0,000 |
+| Minst 1 assist | 24,5 % | 24,9 % | 0,5229 | 0,5356 | 0,0127 [0,0112; 0,0142] | 0,010 |
+| Minst 2 assist | 4,3 % | 4,3 % | 0,1591 | 0,1720 | 0,0130 [0,0113; 0,0147] | 0,002 |
+| Minst 1 mål | 15,4 % | 15,7 % | 0,3973 | 0,4108 | 0,0134 [0,0121; 0,0149] | 0,008 |
+
+- Linjerna ligger nu i `VALIDATED_PLAYER` i `felodds/flagging.py`. Grinden gäller per linje: till exempel är skott över 4,5 inte validerad.
+- Antal provade varianter totalt: 18. Två nya: spelarmodellen med v1-konstanter och med kalibrerade konstanter.
+
+## Ärlig tolkning
+- **Basnivån är låg.** Det som är visat är att modellen är välkalibrerad och bättre än att titta på spelarens senaste 20 matcher. Det är **inte** visat att modellen slår spelbolagets pris. Marginalen på spelarmarknader är stor: på kvällens oddsfil var väntevärdet i snitt −7 till −22 % per marknad.
+- **Kalibreringen ändrade nästan ingenting.** v1:s ungefärliga konstanter var redan nära (skillnad i log loss cirka 0,0004). Det viktiga steget var att mäta.
+- **Modellen överskattar systematiskt lite**, med 0,0–0,9 procentenheter på alla linjer, mest för skott över 1,5 (0,85 pe, nära gränsen 1,0). Det gynnar överspel något. Den bör följas framåt.
+- Osäkerheten per spelarspel (`se` i `felodds/live.py`) är fortfarande en tumregel och inte kalibrerad. Den är ganska bred (cirka 0,10 vid p = 0,77), vilket gör det svårare att klara felodds-tröskeln.
+
+## Inkopplat på matchdagen
+- `scripts/matchdag.py` bygger nu spelarindata ur MoneyPuck-loggarna och använder de kalibrerade konstanterna. Tidigare skickades inga spelare med, så spelarmarknaderna granskades aldrig.
+- **Fel som rättades:** samma spelarindata användes tidigare för alla statistiktyper. Nu finns en indata per statistik.
+- **Namnmatchning:** MoneyPuck tar bort tecken utanför ASCII ("Lafrenire"), medan oddsfilen behåller dem. Matchningen sker därför i tre steg: först normaliserat namn, sedan samma efternamn med samma förnamnsinitial, och tvetydiga namn hoppas över. På kvällens oddsfil matchades 315 av 321 spelare. De 6 som saknas har färre än 10 matcher eller är tvetydiga, som de två Elias Pettersson i Vancouver.
+- **Torrkörning på kvällens oddsfil:** 2 560 granskade marknader, varav 1 813 spelarmarknader. Resultatet blev **0 felodds**, 318 bevakning och 10 kombos.
+
+## Att uppmärksamma: kombos
+Komboregeln (förregistrerad: varje ben minst +3 %, kombinerat minst +10 % och nedre gräns > 0) har **ingen korrigering för multipla tester**. Med 227 möjliga ben blir det miljontals kombinationer. Redan innan steg 3 gav regeln 10 kombos, byggda av oavgjort-ben. Nu ingår spelarben i 7 av de 10. Kombos bör läsas med stor försiktighet tills regeln har prövats.
+
+Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.

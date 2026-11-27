@@ -1,6 +1,9 @@
 """Matchdag: oddsfiler in -> ögonblicksbild, analys, flaggor (förregistrerade), rapport och dashboard.
 
-    python3 scripts/matchdag.py data/odds/2026-11-28/*.json [--malvakter malvakter.json] [--skador skador.json]
+    python3 scripts/matchdag.py data/odds/2026-11-28/*.json [--dailyfaceoff sparade/*.html] [--malvakter m.json]
+
+--dailyfaceoff: sidor du sparat i webbläsaren från dailyfaceoff.com: starting-goalies (startmålvakter) och
+                lagens line-combinations (kedjor, PP, skador). Verktyget hämtar inget därifrån självt.
 
 malvakter.json: {"Washington Capitals": [0.878, 14, 0.872], ...}  (startmålvaktens räddnings-%, matcher, lagets räddnings-%)
 skador.json:    {"Colorado Avalanche": 0.93, ...}           (anfallsmultiplikator för frånvaro)
@@ -21,63 +24,166 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from backtest_nhl import load_games  # noqa: E402
 from felodds import dashboard, report  # noqa: E402
-from felodds.clv import closing_fair_probs, ledger_clv, register_flags, summarize  # noqa: E402
+from felodds.avgorande import load_results  # noqa: E402
+from felodds.clv import register_flags  # noqa: E402
+from felodds.dailyfaceoff import malvakts_indata, read_files, spelar_ej  # noqa: E402
 from felodds.flagging import classify, find_combos  # noqa: E402
 from felodds.ingest import read_kambi, save_snapshot  # noqa: E402
 from felodds.live import GameInput, evaluate_game  # noqa: E402
-from felodds.livemodel import LiveModel  # noqa: E402
+from felodds.livemodel import FULLNAME_TO_ABBR, LiveModel  # noqa: E402
+from felodds.players import load_params  # noqa: E402
+from felodds.spelarlogg import latest_opp_factors, match_names, matchday_players, skater_logs  # noqa: E402
 from felodds.spelbok import Spelbok  # noqa: E402
+from spelare_nhl import SK_COLS, TM_COLS  # noqa: E402
+
+
+def load_current_games() -> pd.DataFrame:
+    """Alla hämtade säsongsfiler (data/raw/nhl_games_<säsong>.json, uppdateras av hamta_nhl.py --forny).
+    Faller tillbaka på backtestets fil om de saknas. Backtestet själv använder alltid sin fasta fil."""
+    import json as _json
+    from backtest_nhl import TEAMS
+    from felodds.ingest import nhl_stats_games
+    files = sorted((ROOT / "data" / "raw").glob("nhl_games_2*.json"))
+    if not files:
+        return load_games()
+    rows = [g for f in files for g in _json.loads(f.read_text())]
+    g = nhl_stats_games(rows, [{"id": k, "triCode": v} for k, v in TEAMS.items()])
+    return g.dropna(subset=["home", "away"]).reset_index(drop=True)
+
+
+def load_goalie_rows() -> list:
+    """Målvakt per match för den senaste hämtade säsongen (data/raw/nhl_goalie_starts_<säsong>.json)."""
+    files = sorted((ROOT / "data" / "raw").glob("nhl_goalie_starts_*.json"))
+    return json.loads(files[-1].read_text()) if files else []
+
+
+def load_player_logs(today: str):
+    """Spelarloggar och motståndarfaktorer ur MoneyPuck (data/raw/moneypuck). Saknas filerna: (None, {})."""
+    mp = ROOT / "data" / "raw" / "moneypuck"
+    files = sorted(mp.glob("skaters_*.zip"))
+    if not files or not (mp / "all_teams.csv").exists():
+        print("Inga MoneyPuck-filer: spelarmarknader granskas inte (kör scripts/hamta_nhl.py).")
+        return None, {}
+    sk = pd.concat([pd.read_csv(f, usecols=SK_COLS) for f in files])
+    tm = pd.read_csv(mp / "all_teams.csv", usecols=TM_COLS)
+    return skater_logs(sk), latest_opp_factors(tm[tm["gameId"] >= 2024_000_000], today)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("oddsfiler", nargs="+")
-    ap.add_argument("--malvakter")
+    ap.add_argument("--malvakter", help="manuella målvaktsuppgifter (överstyr DailyFaceoff)")
+    ap.add_argument("--dailyfaceoff", nargs="+", default=[],
+                    help="sparade sidor från DailyFaceoff: starting-goalies och/eller lagens line-combinations")
     ap.add_argument("--skador")
     ap.add_argument("--ingen-registrering", action="store_true", help="registrera inte flaggor (t.ex. efter nedsläpp)")
+    ap.add_argument("--ovningsinsats", type=float, help="lägg dagens felodds i övningsspelboken med denna insats")
+    ap.add_argument("--utdata", help="mapp för oddsbilder, register, spelbok och rapporter (standard: repot)")
     a = ap.parse_args(argv)
+    out_root = Path(a.utdata) if a.utdata else ROOT
+    udata = out_root / "data"
     goalies = json.loads(Path(a.malvakter).read_text()) if a.malvakter else {}
     inj = json.loads(Path(a.skador).read_text()) if a.skador else {}
     today = datetime.now().strftime("%Y-%m-%d")
 
-    games = load_games()
+    games = load_current_games()
     bp_path = ROOT / "data" / "backtest_prognoser.csv"
     bp = pd.read_csv(bp_path) if bp_path.exists() else None
     model = LiveModel.train(games, today, bp)
+    logs, opp_latest = load_player_logs(today)
+    player_params = load_params(ROOT / "data" / "spelarkalibrering.json")
+    dfo = read_files(a.dailyfaceoff) if a.dailyfaceoff else None
+    goalie_rows = load_goalie_rows() if dfo else []
+    uppst = dict(filer=len(a.dailyfaceoff), malvakter={}, uteslutna=[])
 
-    all_bets, meta = [], {}
+    all_bets = []
     for f in a.oddsfiler:
         offers = read_kambi(f)
         if offers.empty:
             continue
-        save_snapshot(offers, ROOT / "data", "manuell-oddsfil")
+        save_snapshot(offers, udata, "manuell-oddsfil")
         home, away = offers["home"].iloc[0], offers["away"].iloc[0]
+        h_ab, a_ab = FULLNAME_TO_ABBR.get(home, home), FULLNAME_TO_ABBR.get(away, away)
+        goalie_txt = []
+        for full, ab in ((home, h_ab), (away, a_ab)):
+            if full in goalies or dfo is None:
+                continue
+            st = dfo.starter(ab)
+            if st and st["status"] in ("Confirmed", "Likely"):
+                ind = malvakts_indata(goalie_rows, ab, st["namn"])
+                if ind:
+                    goalies[full] = ind
+                    goalie_txt.append(f"{ab}: {st['namn']} ({st['status']}, räddning {ind[0]:.3f} på {ind[1]} "
+                                      f"matcher, laget {ind[2]:.3f})")
+                    uppst["malvakter"][ab] = st["namn"]
+            elif st:
+                goalie_txt.append(f"{ab}: {st['namn']} ej bekräftad, ingen målvaktsjustering")
         gh, ga = goalies.get(home, [None, 0, None]), goalies.get(away, [None, 0, None])
         gh, ga = (list(gh) + [None])[:3], (list(ga) + [None])[:3]
         m = model.match(home, away, gh[0], gh[1], ga[0], ga[1], inj.get(home, 1.0), inj.get(away, 1.0), gh[2], ga[2])
-        g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False)
+        players = {}
+        if logs is not None:
+            odds_names = offers["deltagare"].dropna().unique()
+            for team, opp in ((h_ab, a_ab), (a_ab, h_ab)):
+                mp_players = matchday_players(logs, team, opp, today, opp_latest)
+                for o, mp in match_names(odds_names, mp_players).items():
+                    pins, roll = mp_players[mp]
+                    if dfo is not None and dfo.har_lag(team):
+                        df_name = match_names([o], list(dfo.spelare(team))).get(o, o)
+                        why = spelar_ej(dfo, team, df_name)
+                        if why:
+                            uppst["uteslutna"].append(f"{o} ({team}): {why}")
+                            continue
+                        roll = f"{dfo.roll(team, df_name)}; {roll}" if dfo.roll(team, df_name) else roll
+                    players[o] = (pins, roll)
+        g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False,
+                      players=players, player_params=player_params)
         bets = evaluate_game(g, offers)
         for b in bets:
             b.skal.append(f"Elo {m['p_elo']:.1%}, målmodell {m['p_goal']:.1%}, kalibrerad {m['p_cal']:.1%}")
+            if goalie_txt and not str(b.meta.get("familj", "")).startswith("player"):
+                b.skal.append("målvakter: " + "; ".join(goalie_txt) + " (målvaktsjusteringen är inte testad bakåt)")
         all_bets += bets
-        meta[f"{home} - {away}"] = (offers, m)
 
     cl = classify(all_bets)
-    combos = find_combos(all_bets)
-    out = report.write(ROOT / "rapporter" / f"{today}.html", report.render(cl, combos, today))
-    if not a.ingen_registrering and cl["felodds"]:
-        register_flags(ROOT / "data" / "flaggor.csv", [dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds,
-                                                            p=b.p, se=b.se, ev=b.ev, niva="felodds", **b.meta)
-                                                       for b in cl["felodds"]])
-    snaps = pd.read_csv(ROOT / "data" / "odds_snapshots.csv")
-    ledger = pd.read_csv(ROOT / "data" / "flaggor.csv") if (ROOT / "data" / "flaggor.csv").exists() else pd.DataFrame()
-    summ = summarize(ledger_clv(ledger, closing_fair_probs(snaps))) if not ledger.empty else {"antal_flaggor": 0}
-    sb = Spelbok.load(ROOT / "data" / "spelbok.json").sammanfattning()
-    ft = pd.DataFrame([dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, modell=b.p, ev=b.ev, ev_nedre=b.ev_lag)
-                       for b in cl["felodds"]])
-    dashboard.write(ROOT / "rapporter" / "dashboard.html", dashboard.render(ft, summ, sb))
+    combo_stats = {}
+    combos = find_combos(all_bets, stats=combo_stats)
+    out = report.write(out_root / "rapporter" / f"{today}.html",
+                       report.render(cl, combos, today, combo_stats=combo_stats))
+    rows = [dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, p=b.p, se=b.se, ev=b.ev, niva="felodds",
+                 **b.meta) for b in cl["felodds"]]
+    if not a.ingen_registrering and rows:
+        register_flags(udata / "flaggor.csv", rows)
+    sb = Spelbok.load(udata / "spelbok.json")
+    if a.ovningsinsats and rows:
+        added = sb.lagg_till_fran_flaggor(pd.DataFrame(rows).assign(registrerad=today), a.ovningsinsats)
+        print(f"Övningsspelbok: {len(added)} spel tillagda med insats {a.ovningsinsats:g} (hypotetiskt).")
+    settled = settle_open(sb)
+    if settled:
+        print(f"Övningsspelbok: {len(settled)} öppna spel avgjorda.")
+    ft = pd.DataFrame([dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, modell=b.p, ev=b.ev,
+                            ev_nedre=b.ev_lag) for b in cl["felodds"]])
+    last = dict(datum=today, antal_granskade=cl["antal_granskade"], antal_bevakning=len(cl["bevakning"]),
+                combo_stats=combo_stats, felodds=ft.to_dict("records"), uppstallning=uppst)
+    if dfo is not None:
+        print(f"DailyFaceoff: {len(a.dailyfaceoff)} filer, startmålvakter använda för {len(uppst['malvakter'])} lag, "
+              f"{len(uppst['uteslutna'])} spelare inte granskade (skadade eller utanför uppställningen).")
+    udata.mkdir(parents=True, exist_ok=True)
+    (udata / "senaste_matchdag.json").write_text(json.dumps(last, ensure_ascii=False, indent=1, default=float))
+    dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))
     print(f"Granskade {cl['antal_granskade']} marknader; felodds {len(cl['felodds'])}, bevakning {len(cl['bevakning'])}, "
-          f"kombos {len(combos)}. Rapport: {out}")
+          f"kombos {len(combos)} (av {combo_stats.get('antal_mojliga', 0)} möjliga, efter BH). Rapport: {out}. "
+          f"Dashboard: {dash}")
+
+
+def settle_open(sb: Spelbok) -> list:
+    """Avgör öppna övningsspel mot NHL:s resultat och MoneyPucks spelarloggar (om de finns)."""
+    if not sb.oppna():
+        return []
+    results = load_results(ROOT / "data" / "raw")
+    logs, _ = load_player_logs(datetime.now().strftime("%Y-%m-%d")) if (ROOT / "data" / "raw" / "moneypuck").exists() \
+        else (None, {})
+    return sb.avgor_automatiskt(results, logs)
 
 
 if __name__ == "__main__":

@@ -191,5 +191,827 @@
     "faktisk_oavgjort": 0.24079485680888368
    }
   }
+ },
+ {
+  "namn": "v3_alla",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6827448474237942,
+    "brier": 0.24491547929492413
+   },
+   "p_ens": {
+    "log_loss": 0.6801164481113637,
+    "brier": 0.24364907302652783
+   },
+   "p_cal": {
+    "log_loss": 0.6826164355610156,
+    "brier": 0.2442998121458999
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_vila",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6831689104984006,
+    "brier": 0.24514893835827054
+   },
+   "p_ens": {
+    "log_loss": 0.6812326792573595,
+    "brier": 0.2441615333901802
+   },
+   "p_cal": {
+    "log_loss": 0.6862012299311708,
+    "brier": 0.24516624907127213
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_resor",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6825883094159045,
+    "brier": 0.2448431370466031
+   },
+   "p_ens": {
+    "log_loss": 0.6800459767611662,
+    "brier": 0.24361574725400087
+   },
+   "p_cal": {
+    "log_loss": 0.6841570805852213,
+    "brier": 0.24459961928921758
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_form_mal",
+  "parametrar": {
+   "faktorer": [
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6827285723459233,
+    "brier": 0.24491070395064762
+   },
+   "p_ens": {
+    "log_loss": 0.6800961279011848,
+    "brier": 0.2436394353988449
+   },
+   "p_cal": {
+    "log_loss": 0.6825110954412531,
+    "brier": 0.24424995341288105
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_form_xg",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6826486622787347,
+    "brier": 0.24486178523183702
+   },
+   "p_ens": {
+    "log_loss": 0.6800160983379713,
+    "brier": 0.24360344344623747
+   },
+   "p_cal": {
+    "log_loss": 0.683692921401388,
+    "brier": 0.24439209975490267
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_skott",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.683485531580981,
+    "brier": 0.24522666170484617
+   },
+   "p_ens": {
+    "log_loss": 0.6808607691829134,
+    "brier": 0.24397864560252228
+   },
+   "p_cal": {
+    "log_loss": 0.6822976228683729,
+    "brier": 0.24423145358742174
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_pp_bp",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "resor",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6815946909323214,
+    "brier": 0.2443854339057275
+   },
+   "p_ens": {
+    "log_loss": 0.6794988652465954,
+    "brier": 0.24335843991066092
+   },
+   "p_cal": {
+    "log_loss": 0.6814953882251259,
+    "brier": 0.2438272703079333
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_malvakt",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6817046269630981,
+    "brier": 0.24442399060744116
+   },
+   "p_ens": {
+    "log_loss": 0.6799502541581548,
+    "brier": 0.24357512819384888
+   },
+   "p_cal": {
+    "log_loss": 0.6813865648682724,
+    "brier": 0.24382686702473877
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_skador",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6829460653425916,
+    "brier": 0.24502629958746452
+   },
+   "p_ens": {
+    "log_loss": 0.6803352936185958,
+    "brier": 0.24375147851964624
+   },
+   "p_cal": {
+    "log_loss": 0.6838697292339883,
+    "brier": 0.24452864674630795
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_xg_malmodell",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "kalibrering",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "vila"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.0
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6854809551244501,
+    "brier": 0.24616446888387047
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6827448474237942,
+    "brier": 0.24491547929492413
+   },
+   "p_ens": {
+    "log_loss": 0.6811820818145408,
+    "brier": 0.24417998747769726
+   },
+   "p_cal": {
+    "log_loss": 0.6813290795164799,
+    "brier": 0.24422303918540791
+   },
+   "reg_1x2": {
+    "log_loss": 1.062795637293923,
+    "brier": 0.6417397019889607
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_utan_kalibrering",
+  "parametrar": {
+   "faktorer": [
+    "form_mal",
+    "form_xg",
+    "malvakt",
+    "pp_bp",
+    "resor",
+    "skador",
+    "skott",
+    "vila",
+    "xg_malmodell"
+   ],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.5
+   },
+   "groups": [
+    "vila",
+    "resor",
+    "form_mal",
+    "form_xg",
+    "skott",
+    "pp_bp",
+    "malvakt",
+    "skador"
+   ],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6808022279484522,
+    "brier": 0.2439452761604186
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6827448474237942,
+    "brier": 0.24491547929492413
+   },
+   "p_ens": {
+    "log_loss": 0.6801164481113637,
+    "brier": 0.24364907302652783
+   },
+   "p_cal": {
+    "log_loss": 0.6801164481113637,
+    "brier": 0.24364907302652783
+   },
+   "reg_1x2": {
+    "log_loss": 1.058996290603886,
+    "brier": 0.6391602671911432
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "v3_strikt",
+  "parametrar": {
+   "faktorer": [],
+   "goal_kw": {
+    "half_life_days": 120,
+    "ridge": 4.0,
+    "xg_weight": 0.0
+   },
+   "groups": [],
+   "step_days": 7,
+   "min_train": 600,
+   "min_history": 400
+  },
+  "matt": {
+   "p_goal": {
+    "log_loss": 0.6854809551244501,
+    "brier": 0.24616446888387047
+   },
+   "p_elo": {
+    "log_loss": 0.6849352742090148,
+    "brier": 0.24594030896330396
+   },
+   "p_ml": {
+    "log_loss": 0.6859090264133118,
+    "brier": 0.24640514410143066
+   },
+   "p_ens": {
+    "log_loss": 0.6846858188563066,
+    "brier": 0.24582350801014372
+   },
+   "p_cal": {
+    "log_loss": 0.6846858188563066,
+    "brier": 0.24582350801014372
+   },
+   "reg_1x2": {
+    "log_loss": 1.062795637293923,
+    "brier": 0.6417397019889607
+   },
+   "antal": {
+    "matcher": 1711
+   }
+  }
+ },
+ {
+  "namn": "spelare_v1",
+  "parametrar": {
+   "konstanter": "v1",
+   "test_start": "2025-10-01",
+   "min_prior": 10
+  },
+  "matt": {
+   "player_shots_1.5": {
+    "log_loss": 0.6093933129307212,
+    "ece": 0.01527137094496647
+   },
+   "player_shots_2.5": {
+    "log_loss": 0.45723031070165643,
+    "ece": 0.012433568260917122
+   },
+   "player_shots_3.5": {
+    "log_loss": 0.28012528904361295,
+    "ece": 0.00785892566828673
+   },
+   "player_points_1": {
+    "log_loss": 0.5970744646336574,
+    "ece": 0.024403861384101846
+   },
+   "player_points_2": {
+    "log_loss": 0.2710525786403539,
+    "ece": 0.009085154547698166
+   },
+   "player_points_3": {
+    "log_loss": 0.0857925843084947,
+    "ece": 0.001473096991566417
+   },
+   "player_assists_1": {
+    "log_loss": 0.5234862248746748,
+    "ece": 0.018071581516761952
+   },
+   "player_assists_2": {
+    "log_loss": 0.15925378628545298,
+    "ece": 0.003946627395790883
+   },
+   "player_goal_1": {
+    "log_loss": 0.39714436653436447,
+    "ece": 0.006530761662475847
+   }
+  }
+ },
+ {
+  "namn": "spelare_kalibrerad",
+  "parametrar": {
+   "konstanter": "kalibrerade på matcher före test",
+   "test_start": "2025-10-01",
+   "min_prior": 10
+  },
+  "matt": {
+   "player_shots_1.5": {
+    "log_loss": 0.6089597788275598,
+    "ece": 0.01067744680599652
+   },
+   "player_shots_2.5": {
+    "log_loss": 0.456763256930595,
+    "ece": 0.004985006014359843
+   },
+   "player_shots_3.5": {
+    "log_loss": 0.27970220466639467,
+    "ece": 0.0031468412692137807
+   },
+   "player_points_1": {
+    "log_loss": 0.5962727608163296,
+    "ece": 0.01382628972415368
+   },
+   "player_points_2": {
+    "log_loss": 0.27062157270213877,
+    "ece": 0.003409085858165144
+   },
+   "player_points_3": {
+    "log_loss": 0.08564386134286997,
+    "ece": 0.00012756705280739152
+   },
+   "player_assists_1": {
+    "log_loss": 0.5229428875021362,
+    "ece": 0.009609871956023917
+   },
+   "player_assists_2": {
+    "log_loss": 0.15905258275777498,
+    "ece": 0.002363556566971815
+   },
+   "player_goal_1": {
+    "log_loss": 0.39733744551111766,
+    "ece": 0.008066565857476053
+   }
+  }
  }
 ]

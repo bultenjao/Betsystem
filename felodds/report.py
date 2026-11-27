@@ -15,7 +15,8 @@ def _row(b) -> str:
             f"<td>{html.escape('; '.join(b.skal))}</td></tr>")
 
 
-def render(classified: dict, combos: list[Combo], datum: str | None = None, marginal_info: str = "") -> str:
+def render(classified: dict, combos: list[Combo], datum: str | None = None, marginal_info: str = "",
+           combo_stats: dict | None = None) -> str:
     datum = datum or datetime.now().strftime("%Y-%m-%d")
     head = ("<tr><th>Match</th><th>Marknad</th><th>Val</th><th>Odds</th><th>Modell</th><th>Rättvist odds</th>"
             "<th>EV</th><th>EV nedre (80 %)</th><th>Skäl</th></tr>")
@@ -33,6 +34,10 @@ def render(classified: dict, combos: list[Combo], datum: str | None = None, marg
     else:
         parts.append("<p>Inget hittat idag.</p>")
     parts.append("<h2>Kombos (ben från olika matcher)</h2>")
+    if combo_stats:
+        parts.append(f"<p>Möjliga kombinationer idag: {combo_stats['antal_mojliga']:,}".replace(",", " ") +
+                     f". Klarade EV-kraven: {combo_stats['antal_klarade_ev']}. Efter korrigering för multipla tester "
+                     f"(Benjamini–Hochberg, FDR {combo_stats['fdr']:.0%}): {combo_stats['antal_klarade_bh']}.</p>")
     if combos:
         parts.append("<table><tr><th>Ben</th><th>Odds</th><th>Modell</th><th>EV</th><th>EV nedre (80 %)</th></tr>")
         for c in combos:

@@ -14,7 +14,7 @@ from scipy.stats import norm
 from .flagging import Bet
 from .goals import MatchProbs
 from .ingest import classify_market
-from .players import PlayerInput, count_distribution, hit_rate, p_at_least, p_over
+from .players import PlayerInput, PlayerParams, count_distribution, hit_rate, p_at_least, p_over
 
 LEAGUE_GOALS = 3.13
 LEAGUE_SHOTS = 27.3
@@ -68,7 +68,8 @@ class GameInput:
     tie_boost: float = 1.35
     lam_rel_se: float = 0.08          # relativ osäkerhet i väntade mål (från kalibrering/ensemble när den finns)
     provisorisk: bool = True
-    players: dict = field(default_factory=dict)  # namn -> (PlayerInput, roll-text)
+    players: dict = field(default_factory=dict)  # namn -> ({statistik: PlayerInput} eller PlayerInput, roll-text)
+    player_params: PlayerParams | None = None    # kalibrerade konstanter (players.load_params); None = v1
 
 
 def _se_by_perturb(f, lh, la, rel, tb=1.35):
@@ -133,22 +134,28 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             pl = g.players.get(r.deltagare)
             if pl is None:
                 continue
-            pin, roll = pl
+            pins, roll = pl
             stat = {"player_shots": "skott", "player_points": "poang", "player_assists": "assist", "player_goal": "mal"}[key]
+            pin = pins.get(stat) if isinstance(pins, dict) else pins
+            if pin is None:
+                continue
+            pp = g.player_params
             if key == "player_shots":
-                po = p_over(pin, line, "skott")
+                po = p_over(pin, line, "skott", params=pp)
+                meta["marknadslinje"] = float(line)
                 yes = r.utfallstyp == "OT_OVER"
                 p = po if yes else 1 - po
                 hits, n = hit_rate(pin.recent_counts, line, over=yes)
                 txt = f"{r.deltagare} skott {r.val_sv} {line}"
             else:
                 k = int(who) if who else 1
-                pk = p_at_least(pin, k, stat)
+                pk = p_at_least(pin, k, stat, params=pp)
+                meta["marknadslinje"] = float(k)
                 yes = r.utfallstyp in ("OT_YES",) or r.val in ("Yes",)
                 p = pk if yes else 1 - pk
                 hits, n = 0, 0
                 txt = f"{r.deltagare} {r.kriterium} {r.val_sv}"
-            _, mean = count_distribution(pin, stat)
+            _, mean = count_distribution(pin, stat, params=pp)
             se = float(np.clip(0.25 * np.sqrt(p * (1 - p)), 0.02, 0.12))
             sk = [f"väntat {mean:.2f} ({stat})", f"roll: {roll}"] + ([f"träff senaste {n}: {hits}/{n}"] if n else [])
             bets.append(Bet(match, r.kriterium, txt, r.odds, p, se, sk + ["spelarmarknad: obevisad"], meta=meta))

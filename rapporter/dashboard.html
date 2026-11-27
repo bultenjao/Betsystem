@@ -1,19 +1,123 @@
-<html><head><meta charset='utf-8'><title>felodds dashboard</title><style>
-body{font-family:system-ui;margin:2rem;max-width:1100px;color:#222}h2{margin-top:2rem}
-.kort{display:inline-block;border:1px solid #ddd;border-radius:8px;padding:12px 16px;margin:4px;min-width:150px}
-.tal{font-size:1.6rem;font-weight:600}table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #eee;padding:4px 6px;font-size:13px;text-align:left}
-.varning{background:#f6f6f6;padding:10px;border-left:4px solid #999;margin:1rem 0}</style></head><body>
-<h1>felodds</h1><p>Uppdaterad 2026-11-27 20:59. Privat verktyg, lägger aldrig spel.</p>
-<p class='varning'>Övningsläge: inga riktiga pengar. Spelbolagen tar en marginal på varje odds och de flesta spelstrategier förlorar över tid. 18+. Stäng av dig från allt licensierat spel via Spelpaus.se. Stöd för spelare och anhöriga: Stödlinjen 020-81 91 00, stodlinjen.se. Ingen edge är bevisad: alla flaggor är obevisade tills framåttestet visar positiv CLV med konfidensintervall över noll (minst 300 spel).</p>
-<h2>Framåttest (förregistrerade flaggor)</h2>
-<div class='kort'><div>Flaggor med stängningsodds</div><div class='tal'>0</div></div>
-<div class='kort'><div>Genomsnittlig CLV</div><div class='tal'>–</div><div></div></div>
-<div class='kort'><div>Status</div><div class='tal' style='font-size:1.1rem'>för få spel</div></div>
-<h2>Dagens flaggor</h2>
-<p>Inget hittat idag.</p>
-<h2>Spelbok (övningsläge)</h2>
-<div class='kort'><div>Hypotetiska spel</div><div class='tal'>0</div></div>
-<div class='kort'><div>Resultat</div><div class='tal'>+0</div></div>
-<div class='kort'><div>ROI</div><div class='tal'>+0.0%</div></div>
-<p><small>Data: MoneyPuck.com, NHL.com. Odds från filer du själv laddat ner.</small></p></body></html>
+<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>felodds – dashboard</title><style>
+.viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f4f5f7;--text-primary:#191919;--text-secondary:#666666;
+ --grid:#e7e7e7;--axis:#c2c2c2;--series-1:#257de0;--series-2:#f47230;--neg:#ec4647;--border:rgba(11,11,11,.10);
+ --good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--neutral:#9c9c9c;--shadow:0 1px 2px rgba(0,0,0,.05),
+ 0 4px 14px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+ --surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
+ --series-1:#338ced;--series-2:#e76624;--neg:#eb6263;--border:rgba(255,255,255,.10);--neutral:#666666;
+ --shadow:none}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;
+ --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--series-2:#e76624;--neg:#eb6263;
+ --border:rgba(255,255,255,.10);--neutral:#666666;--shadow:none}
+*{box-sizing:border-box}body{margin:0}
+.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh;
+ font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--series-1);text-decoration:none}a:hover{text-decoration:underline}
+.topp{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--page) 88%,transparent);
+ backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.toppin{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.marke{font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+.marke span{font-weight:400;color:var(--text-secondary);font-size:.8rem;margin-left:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--text-secondary);padding:5px 10px;border-radius:999px;font-size:.85rem}
+nav a:hover{background:var(--surface-1);color:var(--text-primary);text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
+.sektion{margin-top:34px;scroll-margin-top:70px}
+.sekhuvud{margin-bottom:12px}.sekhuvud h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+h2{font-size:1.25rem;margin:34px 0 10px;scroll-margin-top:70px}h3{font-size:1rem;margin:22px 0 8px}
+.sub{color:var(--text-secondary);margin:4px 0 10px;font-size:.88rem}
+.varning{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--neutral);
+ padding:10px 14px;border-radius:8px;font-size:.85rem;line-height:1.5;margin:6px 0 0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}
+.kpi .kort .tal{font-size:1.9rem}
+.rad{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.kort{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:170px;
+ flex:1;box-shadow:var(--shadow)}
+.kort .etikett{color:var(--text-secondary);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.kort .tal{font-size:1.5rem;font-weight:650;margin:4px 0 2px;letter-spacing:-.01em}
+.kort .liten{color:var(--text-secondary);font-size:.8rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin:12px 0}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
+ box-shadow:var(--shadow);overflow-x:auto}
+.diagram .dtitel{font-weight:600;font-size:.95rem}.diagram .dunder{color:var(--text-secondary);font-size:.8rem;
+ margin-bottom:8px}
+.diagram svg{display:block;width:100%;height:auto;overflow:visible}
+svg .ax{font-size:11px;fill:var(--text-secondary)}svg .lbl{font-size:12px;fill:var(--text-primary)}
+svg .mark{cursor:default}svg .mark:hover{opacity:.8}
+.tomt{color:var(--text-secondary);font-size:.85rem;padding:36px 0;text-align:center}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.prick{width:10px;height:10px;border-radius:50%;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--grid);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--text-secondary);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:none}
+.mater{height:6px;background:var(--grid);border-radius:3px;overflow:hidden;margin-top:8px}
+.mater > div{height:100%;background:var(--series-1);border-radius:3px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;
+ padding:7px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.16);display:none;z-index:20;
+ color:var(--text-secondary)}
+.tip strong{font-size:14px;display:block;color:var(--text-primary)}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--text-secondary);padding:4px 0}
+details.tabellvy{margin-top:4px}details.tabellvy table{margin-top:6px}
+details.panel > summary{color:var(--text-primary);list-style-position:outside;margin-left:14px}
+.bricka{white-space:nowrap;display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border)}
+.bricka.vann{border-color:var(--good)}.bricka.förlorade{border-color:var(--critical)}
+.bricka.vann::before,.bricka.förlorade::before,.bricka.öppet::before,.bricka.ogiltigt::before{content:"";
+ display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--neutral)}
+.bricka.vann::before{background:var(--good)}.bricka.förlorade::before{background:var(--critical)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.8rem}
+small{color:var(--text-secondary)}
+.spelkort{margin-bottom:10px;border-left:4px solid var(--series-1)}
+.spelhuvud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:6px}
+.spelnr{font-weight:700;font-size:1.05rem}.speltal{color:var(--text-secondary);font-size:.88rem}
+.speltal b{color:var(--text-primary);font-size:1.05rem}
+@media (max-width:640px){.topp{position:static}.wrap{padding:14px 14px 40px}.kpi{grid-template-columns:1fr 1fr}
+ .kpi .kort .tal{font-size:1.4rem}.kort{min-width:140px;padding:12px}}
+</style></head><body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>felodds<span>NHL · övningsläge</span></div><nav><a href='#dagens'>Dagens spel</a><a href='#matcher'>Matcher</a><a href='#kassa'>Papperskassa</a><a href='#matning'>Mätning</a><a href='#data'>Datakontroll</a><a href='#modell'>Modellen</a><a href='#metod'>Hur vi räknar</a></nav></div></header><main class='wrap'>
+<p class='varning'>Övningsläge: inga riktiga pengar. Spelbolagen tar en marginal på varje odds och de flesta spelstrategier förlorar över tid. 18+. Stäng av dig från allt licensierat spel via Spelpaus.se. Stöd för spelare och anhöriga: Stödlinjen 020-81 91 00, stodlinjen.se. <b>Ingen edge är bevisad.</b> Allt här är papperspengar tills mätningen visar positiv CLV med konfidensintervall över noll på minst 300 ben (förregistrerat).</p>
+<div class='kpi'><div class='kort'><div class='etikett'>Papperskassa</div><div class='tal'>10 000 kr</div><div class='liten'>+0 kr sedan start (+0.0% ROI)</div></div><div class='kort'><div class='etikett'>Dagens spel</div><div class='tal'>–</div><div class='liten'>ingen analys än</div></div><div class='kort'><div class='etikett'>CLV mot marknaden</div><div class='tal'>–</div><div class='liten'>mäts när stängningsodds hämtats</div></div><div class='kort'><div class='etikett'>Anrop kvar (Odds API)</div><div class='tal'>–</div><div class='liten'>av 500 per månad</div></div></div>
+<section id='dagens' class='sektion'><div class='sekhuvud'><h2>Dagens spel</h2></div><p class='sub'>Ingen analys körd än: python3 scripts/dagens.py (kräver ODDS_API_KEY i .env).</p></section>
+<section id='matcher' class='sektion'><div class='sekhuvud'><h2>Dagens matcher</h2></div><div class='grid2'><div class='panel diagram'><div class='dtitel'>Hemmaseger: vår modell mot marknaden</div><div class='dunder'>Stor skillnad = antingen felodds eller modellfel</div><div class='tomt'>Inga matcher i senaste analysen.</div></div><div class='panel diagram'><div class='dtitel'>Dagens högsta väntevärden</div><div class='dunder'>Bästa odds hos Unibet/ATG mot Pinnacles rättvisa pris</div><div class='tomt'>Inga jämförda utfall än.</div></div></div><p class='sub'>Visas efter första körningen av scripts/dagens.py.</p></section>
+<section id='kassa' class='sektion'><div class='sekhuvud'><h2>Papperskassa</h2><p class='sub'>Övningsläge med låtsaspengar. Inga riktiga spel läggs.</p></div><div class='rad'><div class='kort'><div class='etikett'>Kassa</div><div class='tal'>10 000 kr</div><div class='liten'>start 10 000 kr</div></div><div class='kort'><div class='etikett'>Spel</div><div class='tal'>0</div><div class='liten'>0 öppna · 0 avgjorda · 0 ogiltiga</div></div><div class='kort'><div class='etikett'>Träffprocent</div><div class='tal'>–</div><div class='liten'>0 vunna</div></div><div class='kort'><div class='etikett'>Resultat</div><div class='tal'>+0 kr</div><div class='liten'>ROI +0.0%</div></div></div><div class='grid2'><div class='panel diagram'><div class='dtitel'>Kassa över tid</div><div class='dunder'>Hypotetiska kronor efter varje avgjort spel</div><div class='tomt'>Kurvan visas när minst två spel är avgjorda.</div></div><div class='panel diagram'><div class='dtitel'>Resultat per dag</div><div class='dunder'>Blått = plus, rött = minus</div><div class='tomt'>Inga avgjorda dagar än.</div></div></div></section>
+<section id='matning' class='sektion'><div class='sekhuvud'><h2>Mätning: slår vi marknaden?</h2></div></section>
+<section id='data' class='sektion'><div class='sekhuvud'><h2>Datakontroll</h2><p class='sub'>Är dagens underlag färskt och komplett?</p></div><div class='panel'><table><tr><th>Underlag</th><th>Status</th><th>Detaljer</th></tr><tr><td>NHL-resultat</td><td><span class='status'><span class='prick' style='background:var(--good)'></span>OK</span></td><td>senaste färdigspelade match 2026-11-25 (nhl_games_20262027.json); uppdateras av scripts/dagens.py</td></tr><tr><td>Målvaktsstarter (NHL)</td><td><span class='status'><span class='prick' style='background:var(--good)'></span>OK</span></td><td>nhl_goalie_starts_20262027.json, hämtad 2026-11-27 20:34</td></tr><tr><td>MoneyPuck (spelare, xG)</td><td><span class='status'><span class='prick' style='background:var(--good)'></span>OK</span></td><td>hämtad 2026-11-27 20:20; uppdatera med python3 scripts/hamta_nhl.py --forny</td></tr><tr><td>Odds (Pinnacle, Unibet, ATG)</td><td><span class='status'><span class='prick' style='background:var(--critical)'></span>Saknas</span></td><td>kör python3 scripts/dagens.py (kräver ODDS_API_KEY)</td></tr></table></div></section>
+<section id='modell' class='sektion'><div class='sekhuvud'><h2>Modellen</h2><p class='sub'>Hur bra vår egen sannolikhetsmodell är, mätt på matcher den inte sett.</p></div><div class='rad'><div class='kort'><div class='etikett'>Modell (log loss)</div><div class='tal'>0.6830</div><div class='liten'>lägre är bättre; 1 711 osedda matcher</div></div><div class='kort'><div class='etikett'>Elo ensam</div><div class='tal'>0.6849</div><div class='liten'>skillnad -0.0020, KI [-0.0061; +0.0020]</div></div><div class='kort'><div class='etikett'>Alltid hemmaseger</div><div class='tal'>0.6924</div><div class='liten'>enkel basnivå</div></div><div class='kort'><div class='etikett'>Provade varianter</div><div class='tal'>18</div><div class='liten'>räknas för multipla tester</div></div></div><div class='grid2'><div class='panel diagram'><div class='dtitel'>Kalibrering (backtest, osedda matcher)</div><div class='dunder'>Prickarna ska ligga nära diagonalen; staplar = 95 % intervall</div><svg viewBox='0 0 408 380' role='img' style='max-width:440px;margin:0 auto'><line x1='56' x2='388' y1='346.0' y2='346.0' stroke='var(--grid)'/><text x='48' y='350.0' text-anchor='end' class='ax'>20%</text><text x='56.0' y='362.0' text-anchor='middle' class='ax'>20%</text><line x1='56' x2='388' y1='290.7' y2='290.7' stroke='var(--grid)'/><text x='48' y='294.7' text-anchor='end' class='ax'>30%</text><text x='111.3' y='362.0' text-anchor='middle' class='ax'>30%</text><line x1='56' x2='388' y1='235.3' y2='235.3' stroke='var(--grid)'/><text x='48' y='239.3' text-anchor='end' class='ax'>40%</text><text x='166.7' y='362.0' text-anchor='middle' class='ax'>40%</text><line x1='56' x2='388' y1='180.0' y2='180.0' stroke='var(--grid)'/><text x='48' y='184.0' text-anchor='end' class='ax'>50%</text><text x='222.0' y='362.0' text-anchor='middle' class='ax'>50%</text><line x1='56' x2='388' y1='124.7' y2='124.7' stroke='var(--grid)'/><text x='48' y='128.7' text-anchor='end' class='ax'>60%</text><text x='277.3' y='362.0' text-anchor='middle' class='ax'>60%</text><line x1='56' x2='388' y1='69.3' y2='69.3' stroke='var(--grid)'/><text x='48' y='73.3' text-anchor='end' class='ax'>70%</text><text x='332.7' y='362.0' text-anchor='middle' class='ax'>70%</text><line x1='56' x2='388' y1='14.0' y2='14.0' stroke='var(--grid)'/><text x='48' y='18.0' text-anchor='end' class='ax'>80%</text><text x='388.0' y='362.0' text-anchor='middle' class='ax'>80%</text><line x1='56.0' y1='346.0' x2='388.0' y2='14.0' stroke='var(--axis)' stroke-dasharray='4 3'/><text x='384.0' y='28.0' text-anchor='end' class='ax'>perfekt kalibrering</text><text x='222.0' y='376' text-anchor='middle' class='ax'>Modellens sannolikhet</text><line x1='105.5' x2='105.5' y1='14.0' y2='290.7' stroke='var(--series-1)' stroke-width='2' opacity='.45'/><circle cx='105.5' cy='87.8' r='4.0' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' class='mark' data-tip='66.7% faktiskt|modellen 28.9%, 6 matcher'/><line x1='143.0' x2='143.0' y1='190.7' y2='323.9' stroke='var(--series-1)' stroke-width='2' opacity='.45'/><circle cx='143.0' cy='262.5' r='4.5' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' class='mark' data-tip='35.1% faktiskt|modellen 35.7%, 57 matcher'/><line x1='202.0' x2='202.0' y1='173.7' y2='230.3' stroke='var(--series-1)' stroke-width='2' opacity='.45'/><circle cx='202.0' cy='202.2' r='7.0' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' class='mark' data-tip='46.0% faktiskt|modellen 46.4%, 361 matcher'/><line x1='241.5' x2='241.5' y1='152.9' y2='187.7' stroke='var(--series-1)' stroke-width='2' opacity='.45'/><circle cx='241.5' cy='170.2' r='9.0' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' class='mark' data-tip='51.8% faktiskt|modellen 53.5%, 964 matcher'/><line x1='297.1' x2='297.1' y1='81.8' y2='144.1' stroke='var(--series-1)' stroke-width='2' opacity='.45'/><circle cx='297.1' cy='112.1' r='6.3' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' class='mark' data-tip='62.3% faktiskt|modellen 63.6%, 281 matcher'/><line x1='347.9' x2='347.9' y1='14.0' y2='168.8' stroke='var(--series-1)' stroke-width='2' opacity='.45'/><circle cx='347.9' cy='77.2' r='4.3' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' class='mark' data-tip='68.6% faktiskt|modellen 72.8%, 35 matcher'/></svg><details class='tabellvy'><summary>Visa som tabell</summary><table><tr><th>Fack</th><th>Matcher</th><th>Modell</th><th>Faktiskt</th><th>95 % KI</th></tr><tr><td>0.2–0.3</td><td>6</td><td>28.9%</td><td>66.7%</td><td>30.0%–90.3%</td></tr><tr><td>0.3–0.4</td><td>57</td><td>35.7%</td><td>35.1%</td><td>24.0%–48.1%</td></tr><tr><td>0.4–0.5</td><td>361</td><td>46.4%</td><td>46.0%</td><td>40.9%–51.1%</td></tr><tr><td>0.5–0.6</td><td>964</td><td>53.5%</td><td>51.8%</td><td>48.6%–54.9%</td></tr><tr><td>0.6–0.7</td><td>281</td><td>63.6%</td><td>62.3%</td><td>56.5%–67.7%</td></tr><tr><td>0.7–0.8</td><td>35</td><td>72.8%</td><td>68.6%</td><td>52.0%–81.4%</td></tr><tr><td>0.8–0.9</td><td>3</td><td>81.7%</td><td>66.7%</td><td>20.8%–93.9%</td></tr><tr><td>0.9–1.0</td><td>4</td><td>98.4%</td><td>100.0%</td><td>51.0%–100.0%</td></tr></table></details></div><div class='panel'><table><tr><th>Del</th><th>Läge</th></tr><tr><td>Matchmarknader som får flaggas</td><td>oavgjort ingen insats, vinnare inkl. förlängning, 1X2 ordinarie tid</td></tr><tr><td>Spelarlinjer som får flaggas</td><td>minst 1 assist, minst 2 assist, minst 1 mål, minst 1 poäng, minst 2 poäng, minst 3 poäng, skott över 1,5, skott över 2,5, skott över 3,5 (mot enkel basnivå, inte mot spelbolaget)</td></tr><tr><td>Faktorer (ablation)</td><td>10 prövade; nya som klarade kriteriet: inga</td></tr><tr><td>Spelarmodellens konstanter</td><td>kalibrerad på träningsdata</td></tr><tr><td>Ej validerat</td><td>Totalmål (egen modell), puck line, perioder och lagmål.</td></tr></table></div></div><h3>Matchdag med Kambi-filer</h3><div class='rad'><div class='kort'><div class='etikett'>Flaggor med stängningsodds (matchdag)</div><div class='tal'>0</div><div class='liten'></div></div></div></section>
+<section id='metod' class='sektion'><div class='sekhuvud'><h2>Hur vi räknar</h2></div><div class='panel' style='font-size:14px;line-height:1.6'>
+<p><b>1. Lagens styrka.</b> En målmodell (Poisson med Dixon–Coles-korrektion) skattar varje lags anfalls- och
+försvarsstyrka och hemmafördelen ur alla tidigare matcher. Nyare matcher väger mer (halveringstid 120 dagar).
+Resultatet är väntade mål i ordinarie tid för båda lagen.</p>
+<p><b>2. Sannolikheter.</b> Ur de väntade målen räknas sannolikheten för varje slutresultat, och därmed för 1X2,
+vinnare inklusive förlängning och totalmål. En Elo-rating vägs in, och summan kalibreras mot hur träffsäkra
+prognoserna varit tidigare (walk-forward, utan att se framtiden).</p>
+<p><b>3. Matchdagens information.</b> Bekräftade startmålvakter (DailyFaceoff) justerar de väntade målen utifrån
+målvaktens räddningsprocent jämfört med lagets. Justeringen är inte testad bakåt och märks därför.</p>
+<p><b>4. Marknadens pris.</b> Pinnacles odds med marginalen borttagen (Shin-metoden) används som marknadens rättvisa
+sannolikhet p. Det är bolaget vars priser i praktiken ligger närmast verkligheten.</p>
+<p><b>5. Väntevärde.</b> EV = odds × p − 1. Exempel: odds 2,30 och p = 46 % ger 2,30 × 0,46 − 1 = +5,8 %.</p>
+<p><b>6. Krav för ett godkänt ben.</b> EV minst +3 % hos Unibet eller ATG; att det inte bara kan vara slump bland alla
+utfall vi jämför den dagen (Benjamini–Hochberg, FDR 20 %, med 1,5 procentenheters osäkerhet i p); och att vår egen
+modell inte säger emot (för vinnare och 1X2).</p>
+<p><b>7. Dagens spel.</b> Högst 3: singel eller dubbel med odds 2,25–3,00 och högst ett volatilt spel 5–6, aldrig två ben
+från samma match. Rangordnas efter väntevärdets nedre gräns. 0 spel är ett giltigt svar.</p>
+<p><b>8. Uppföljning.</b> Spelen avgörs automatiskt mot NHL:s resultat. Vinst och förlust i papperskassan svänger mycket
+av slump; CLV mot Pinnacles stängning visar om metoden har en verklig fördel. Kriterium: positiv CLV med 95 %
+konfidensintervall över noll på minst 300 ben.</p></div></section>
+<footer>Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com, The Odds API, DailyFaceoff (sidor du sparat). Privat analys, ingen spelrådgivning. 18+ · Spelpaus.se · Stödlinjen 020-81 91 00</footer>
+</main></div><div id='tt' class='tip'></div><script>(function(){
+const tt=document.getElementById('tt');
+function show(ev,a,b){tt.replaceChildren();const s=document.createElement('strong');s.textContent=a;tt.append(s);
+ if(b){const t=document.createElement('span');t.textContent=b;tt.append(t);}tt.style.display='block';
+ const x=Math.min(ev.clientX+14,window.innerWidth-tt.offsetWidth-8),y=Math.max(ev.clientY-tt.offsetHeight-12,8);
+ tt.style.left=x+'px';tt.style.top=y+'px';}
+function hide(){tt.style.display='none';}
+document.querySelectorAll('[data-tip]').forEach(el=>{const [a,b]=el.getAttribute('data-tip').split('|');
+ el.addEventListener('pointermove',ev=>show(ev,a,b));el.addEventListener('pointerleave',hide);});
+document.querySelectorAll('svg.lc').forEach(svg=>{const hit=svg.querySelector('.hit'),hk=svg.querySelector('.hk'),
+ hp=svg.querySelector('.hp'),P=JSON.parse(hit.getAttribute('data-pts'));
+ hit.addEventListener('pointermove',ev=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,
+  sx=(ev.clientX-r.left)*vb.width/r.width;let k=0;P.forEach((p,i)=>{if(Math.abs(p[0]-sx)<Math.abs(P[k][0]-sx))k=i;});
+  const p=P[k];hk.setAttribute('x1',p[0]);hk.setAttribute('x2',p[0]);hk.setAttribute('visibility','visible');
+  hp.setAttribute('cx',p[0]);hp.setAttribute('cy',p[1]);hp.setAttribute('visibility','visible');show(ev,p[3],p[2]);});
+ hit.addEventListener('pointerleave',()=>{hk.setAttribute('visibility','hidden');hp.setAttribute('visibility','hidden');hide();});});
+})();</script></body></html>

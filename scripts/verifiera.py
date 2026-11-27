@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from backtest_nhl import load_games  # noqa: E402
 from felodds import evaluate as E  # noqa: E402
 from felodds.ensemble import run_ensemble  # noqa: E402
+from felodds.moneypuck import attach  # noqa: E402
 
 KW = dict(goal_kw=dict(half_life_days=120, ridge=4.0), groups=["vila", "resor", "form_mal"],
           components=("p_goal", "p_elo", "p_ml"), step_days=7, min_train=600, min_history=400)
@@ -43,6 +44,28 @@ def main():
     same = np.allclose(a.loc[before, "p_cal"], b.loc[before, "p_cal"]) and np.allclose(a.loc[before, "p_goal"], b.loc[before, "p_goal"])
     print(f"1. Läckagetest: {len(before)} prognoser före brytpunkten oförändrade = {same}")
     ok &= same
+
+    # 1b. läckage med alla MoneyPuck-faktorer (xG, skott, PP/BP, målvakt, frånvaro, xG i målmodellen)
+    mp_dir = ROOT / "data" / "raw" / "moneypuck"
+    if mp_dir.exists():
+        gm = attach(g, ROOT / "data" / "raw")
+        kw_all = dict(KW, groups=["vila", "resor", "form_mal", "form_xg", "skott", "pp_bp", "malvakt", "skador"],
+                      goal_kw=dict(half_life_days=120, ridge=4.0, xg_weight=0.5))
+        a2 = run_ensemble(gm, start, **kw_all)
+        t2 = gm.copy()
+        m2 = pd.to_datetime(t2["date"]) >= cut
+        t2.loc[m2, ["hg_reg", "ag_reg"]] = t2.loc[m2, ["ag_reg", "hg_reg"]].to_numpy() + 3
+        t2.loc[m2, "home_win"] = ~t2.loc[m2, "home_win"]
+        for c in ("hxg", "axg", "hsog", "asog", "hpp_opp", "hpp_g", "app_opp", "app_g", "home_goalie_gsax",
+                  "away_goalie_gsax", "home_goalie_rel", "away_goalie_rel", "home_missing", "away_missing"):
+            t2.loc[m2, c] = t2.loc[m2, c] * 3 + 1
+        b2 = run_ensemble(t2, start, **kw_all)
+        before2 = a2[a2["date"] < cut].index
+        same2 = np.allclose(a2.loc[before2, "p_cal"], b2.loc[before2, "p_cal"])
+        print(f"1b. Läckagetest med alla faktorer: {len(before2)} prognoser före brytpunkten oförändrade = {same2}")
+        ok &= same2
+    else:
+        print("1b. Läckagetest med alla faktorer: hoppas över (kör scripts/hamta_nhl.py först)")
 
     # 2. kalibrering per säsong (osedd data)
     pr = pd.read_csv(ROOT / "data" / "backtest_prognoser.csv", parse_dates=["date"])

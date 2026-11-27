@@ -83,6 +83,40 @@ def paired_diff_ci(loss_a, loss_b, **kw) -> tuple[float, float, float]:
     return bootstrap_ci(np.asarray(loss_a) - np.asarray(loss_b), **kw)
 
 
+def paired_diff_test(loss_a, loss_b, n_boot: int = 2000, alpha: float = 0.05, seed: int = 0) -> dict:
+    """Som paired_diff_ci, plus ett ensidigt bootstrap-p-värde för H1: medel(a - b) > 0.
+
+    Samma omsampling som bootstrap_ci (samma frö), så KI och p-värde hänger ihop.
+    """
+    v = np.asarray(loss_a, float) - np.asarray(loss_b, float)
+    rng = np.random.default_rng(seed)
+    boots = np.array([v[rng.integers(0, len(v), len(v))].mean() for _ in range(n_boot)])
+    p = (np.sum(boots <= 0) + 1) / (n_boot + 1)
+    return dict(diff=float(v.mean()), ki_lag=float(np.quantile(boots, alpha / 2)),
+                ki_hog=float(np.quantile(boots, 1 - alpha / 2)), p=float(p), antal=len(v))
+
+
+def paired_diff_test_cluster(loss_a, loss_b, clusters, n_boot: int = 2000, alpha: float = 0.05, seed: int = 0) -> dict:
+    """Som paired_diff_test men drar hela kluster (t.ex. matcher) vid omsampling.
+
+    Spelare i samma match beror av varandra; att dra enskilda rader ger då för smala intervall.
+    Ensidigt p-värde för H1: medel(a - b) > 0.
+    """
+    v = np.asarray(loss_a, float) - np.asarray(loss_b, float)
+    codes, inv = np.unique(np.asarray(clusters), return_inverse=True)
+    sums = np.bincount(inv, weights=v)
+    cnts = np.bincount(inv).astype(float)
+    rng = np.random.default_rng(seed)
+    k = len(codes)
+    boots = np.empty(n_boot)
+    for i in range(n_boot):
+        idx = rng.integers(0, k, k)
+        boots[i] = sums[idx].sum() / cnts[idx].sum()
+    p = (np.sum(boots <= 0) + 1) / (n_boot + 1)
+    return dict(diff=float(v.mean()), ki_lag=float(np.quantile(boots, alpha / 2)),
+                ki_hog=float(np.quantile(boots, 1 - alpha / 2)), p=float(p), antal=len(v), kluster=int(k))
+
+
 # ------------------------------------------------------------ spel, ROI, CLV
 def bet_returns(odds, won, stake: float = 1.0) -> np.ndarray:
     o, w = np.asarray(odds, float), np.asarray(won, bool)
@@ -102,17 +136,22 @@ def clv_summary(taken_odds, closing_fair_prob, **kw) -> dict:
 
 
 # ---------------------------------------------------------- multipla tester
-def benjamini_hochberg(pvals, q: float = 0.1) -> np.ndarray:
-    """Returnerar en boolesk vektor: vilka hypoteser som förkastas med FDR q."""
+def benjamini_hochberg(pvals, q: float = 0.1, m: int | None = None) -> np.ndarray:
+    """Returnerar en boolesk vektor: vilka hypoteser som förkastas med FDR q.
+
+    m = antal prövade hypoteser, om fler än de p-värden som skickas in (de övriga räknas som p = 1,
+    vilket gör korrigeringen försiktigare än full BH).
+    """
     p = np.asarray(pvals, float)
-    m = len(p)
-    if m == 0:
+    n = len(p)
+    if n == 0:
         return np.zeros(0, bool)
+    m = n if m is None else max(int(m), n)
     order = np.argsort(p)
-    thresh = q * (np.arange(1, m + 1) / m)
+    thresh = q * (np.arange(1, n + 1) / m)
     passed = p[order] <= thresh
     k = np.max(np.nonzero(passed)[0]) + 1 if passed.any() else 0
-    out = np.zeros(m, bool)
+    out = np.zeros(n, bool)
     out[order[:k]] = True
     return out
 
@@ -153,9 +192,13 @@ class VariantLog:
     path: Path
 
     def add(self, name: str, params: dict, metrics: dict):
+        """Lägger till en variant. En omkörning av exakt samma variant (namn och parametrar) ersätter
+        den gamla raden i stället för att räknas två gånger."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         rows = self.load()
-        rows.append(dict(namn=name, parametrar=params, matt=metrics))
+        norm = json.loads(json.dumps(params, default=float))
+        rows = [r for r in rows if not (r["namn"] == name and r["parametrar"] == norm)]
+        rows.append(dict(namn=name, parametrar=norm, matt=metrics))
         self.path.write_text(json.dumps(rows, ensure_ascii=False, indent=1, default=float))
 
     def load(self) -> list:

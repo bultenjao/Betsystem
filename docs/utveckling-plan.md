@@ -20,7 +20,7 @@ Verktyget är privat. Det lägger aldrig spel, har ingen koppling till spelkonto
 **Förregistrerade nivåer för flaggning**
 - **Felodds (singel):** väntevärde minst +5 % och nedre gräns i 80 %-osäkerhetsintervallet över 0, efter korrigering för antalet marknader som granskats den dagen.
 - **Bevakning (singel):** väntevärde minst +3 %, visas men flaggas inte.
-- **Kombo:** 2–3 singlar där varje ben minst klarar Bevakning, kombinerad sannolikhet räknas med korrelation (samma match/kedja), och kombinerat väntevärde minst +10 % med nedre gräns över 0. Kombos från samma match flaggas bara om korrelationen kan skattas.
+- **Kombo:** 2–3 singlar där varje ben minst klarar Bevakning, kombinerad sannolikhet räknas med korrelation (samma match/kedja), och kombinerat väntevärde minst +10 % med nedre gräns över 0. Kombos från samma match flaggas bara om korrelationen kan skattas. **Tillägg 2026-11-27 (användarens beslut):** kombos ska också klara Benjamini–Hochberg (FDR 0,20) över alla kombinationer som regeln kan bilda den dagen: 2–3 ben från olika matcher bland validerade marknader, räknat kombinatoriskt. Kombinationer som inte beräknas räknas som p = 1.
 - Alla flaggor märks "obevisad" så länge systemets edge inte är bekräftad enligt avsnitt 8.
 
 ---
@@ -106,6 +106,8 @@ Utgångshypotesen är att **det inte finns någon edge**. NHL:s matchmarknader (
 | MoneyPuck | xG, lag/spelare/målvakter per match sedan 2008, skottdata | Fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras, skrapning utöver nedladdningsfilerna är inte tillåten | 0 kr |
 | The Odds API | Aktuella odds för NHL och SHL från flera bolag (bl.a. Unibet och Pinnacle i EU-regionen); historik från mitten av 2020 | Gratisnivå 500 krediter/mån utan historik; historik från 30 USD/mån (20 000 krediter) | 0 kr eller ca 300–350 kr i en månad |
 | Princeton DSS Historical Sports Odds | NHL 2008–2023, öppnings- och stängningsodds | Troligen begränsad till universitetets användare; åtkomst måste verifieras | Okänt |
+| DailyFaceoff | Startmålvakter (status), kedjor, PP-enheter, skadelista | Användarvillkoren har inte gått att hitta (2026-11-27); robots.txt stänger bara /api/. Läses därför bara från sidor användaren sparat i webbläsaren, aldrig automatiskt | 0 kr |
+| Flashscore | Resultat och statistik | Villkoren förbjuder skrapning och utdrag ur databasen utan tillstånd. Används inte; NHL.com och MoneyPuck täcker NHL. Prövas igen för SHL | 0 kr |
 | Manuellt nedladdade oddsfiler (t.ex. Kambi-JSON) | Ögonblicksbilder av ett bolags odds | Du laddar ner själv; verktyget automatiserar aldrig något mot spelbolagens sidor | 0 kr |
 | SHL | Resultat och grundstatistik | Öppna källor och villkor måste inventeras; ingen känd öppen xG-källa | Okänt |
 
@@ -150,3 +152,70 @@ Uteslutet: skrapning av spelbolag eller oddsaggregatorer, inloggning hos spelbol
 4. **Steg 4:** ärlig rapport med backtestresultat, begränsningar och nästa steg.
 
 Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
+
+---
+
+## 10. Förregistrering steg 3: spelarmarknader (2026-11-27, skrivet innan testresultaten setts)
+
+**Mål:** spelarmarknader får flaggas bara om modellen är kalibrerad mot riktiga matchloggar och slår en enkel basnivå på osedda matcher.
+
+**Data:** MoneyPucks matchfiler för utespelare 2024–2026 (skott på mål, poäng, assist och mål per match, inklusive förlängning). Motståndarens tillåtna skott och mål kommer från MoneyPucks lagfil.
+
+**Indata:** spelarens indata byggs på samma sätt i backtestet och på matchdagen (`felodds/spelarlogg.py`). Bara matcher före matchdagen används: säsongen hittills, de 10 senaste matcherna och väntad istid från de senaste matcherna. Den faktiska istiden i matchen används aldrig.
+
+**Kalibrering (bara på träningsdata, matcher före 2025-10-01):**
+- Ligasnitt per 60 minuter per position och statistik.
+- Priorns styrka skattas med empirisk Bayes (spridningen mellan spelare utöver Poisson).
+- Överspridningen mellan matcher skattas per statistik ur modellens prognoser på träningssäsongen.
+- Motståndarfaktorn hålls som i v1.
+
+**Testperiod:** 2025-10-01 till 2026-11-25. Population: alla utespelarmatcher där spelaren har minst 10 tidigare matcher i datan.
+
+**Marknader och linjer (9 st):** skott över 1,5, 2,5 och 3,5; minst 1, 2 och 3 poäng; minst 1 och 2 assist; minst 1 mål.
+
+**Basnivå:** spelarens träffandel i de 20 senaste matcherna, krympt mot positionens andel på träningsdatan med 5 låtsasmatcher.
+
+**Kriterium per marknad och linje** (alla fyra måste klaras):
+1. Den kalibrerade modellens log loss är lägre än basnivåns. Övre gränsen i 95 % KI för skillnaden är < 0. KI tas fram med bootstrap där hela matcher dras, eftersom spelare i samma match beror av varandra.
+2. Klarar Benjamini–Hochberg med FDR 0,20 över de 9 linjerna (ensidiga p-värden från samma bootstrap).
+3. Snittprognosen avviker högst 1,0 procentenhet från den faktiska andelen.
+4. ECE (10 fack) ≤ 0,02.
+
+**Följd:** endast de linjer som klarar kriteriet får flaggas (`VALIDATED_PLAYER` i `felodds/flagging.py`). Spelarflaggor märks fortsatt "obevisad". Att slå en enkel basnivå är inte detsamma som att slå spelbolaget: marginalen på spelarmarknader är ofta 8–15 %.
+
+---
+
+## 11. Förregistrering: Dagens spel med oddsjämförelse (2026-11-27, innan något körts)
+
+**Användarens beslut:** varje dag analyseras dagens matcher. Högst 3 spel per dag; 0 är ett giltigt svar. Spelen läggs med 100 kr i papperspengar i övningsspelboken och följs över tid. Odds hämtas från The Odds API (gratisnivå, 500 anrop per månad, nyckeln i `.env` på användarens dator).
+
+**Odds:** Pinnacle (referens), Unibet SE och ATG SE (de bolag där spel kan läggas), samt Betsson och andra svenska bolag som visas men inte används. Marknader: vinnare inklusive förlängning (`h2h`), 1X2 i ordinarie tid (`h2h_3_way`) och totalmål (`totals`). Två hämtningar per dag: en för analysen och en nära första nedsläpp (stängningsodds för CLV). Kostnad 3 anrop per hämtning.
+
+**Rättvis sannolikhet:** Pinnacles odds med marginalen borttagen (Shin). Pinnacle används för att deras priser i praktiken är marknadens bästa skattning; det är en etablerad metod, men den är inte prövad i det här projektet. Osäkerheten i den rättvisa sannolikheten sätts till 1,5 procentenheter.
+
+**Ett ben godkänns om alla gäller:**
+1. Bästa odds hos Unibet SE eller ATG SE ger väntevärde minst +3 % mot Pinnacles rättvisa sannolikhet.
+2. Klarar Benjamini–Hochberg (FDR 0,20) över dagens alla jämförda utfall (ensidigt p-värde med osäkerheten ovan).
+3. För vinnare och 1X2: vår egen modell säger inte emot (modellens sannolikhet är högst 3 procentenheter lägre än Pinnacles). För totalmål görs ingen modellkontroll, eftersom vår totalmålsmodell saknar träffsäkerhet.
+4. Pinnacles och bolagets odds kommer från samma hämtning.
+
+**Dagens spel bildas av godkända ben (aldrig samma ben två gånger, aldrig två ben från samma match):**
+- singel eller dubbel med totalodds 2,25–3,00
+- högst ett "volatilt" spel (dubbel eller trippel) med totalodds 5–6
+- rangordnas efter väntevärdets nedre gräns (80 %); högst 3 spel totalt
+
+**Uppföljning:** varje ben jämförs med Pinnacles rättvisa stängningsodds (CLV). Resultat och CLV redovisas med konfidensintervall. Kriteriet för att kalla metoden lönsam är detsamma som i avsnitt 8: positiv CLV med 95 % KI över noll på minst 300 ben.
+
+**Ärlig förväntan:** med de här kraven blir det troligen få spel, många dagar inga alls. Det är avsiktligt.
+
+---
+
+## 12. Tillägg till avsnitt 11 (2026-11-28, innan någon skarp körning gjorts)
+
+**Inga resultat har setts:** Dagens spel har ännu inte körts mot riktiga odds. Tillägget räknas som en del av samma variant.
+
+**Färskhetskrav:** ett utfall jämförs bara om Pinnacles pris för marknaden uppdaterats högst 60 minuter före hämtningen och det spelbara bolagets pris högst 120 minuter före. Ett gammalt referenspris kan annars se ut som value när marknaden redan har rört sig.
+
+**Marknadens marginal visas:** för varje marknad och bolag visas bolagets marginal (summan av 1/odds − 1). Det är information och ingen regel.
+
+**Användarens egna val:** systemet föreslår högst 3 spel per dag. Användaren väljer själv vilka och med vilken insats i papperskassan på sidan (sparas i webbläsaren). Systemets egen mätning (alla spel à 100 kr och CLV) påverkas inte av användarens val och är fortsatt det som avgör om metoden fungerar.

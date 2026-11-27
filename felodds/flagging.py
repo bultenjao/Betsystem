@@ -3,8 +3,10 @@
 - Felodds (singel): EV >= +5 %, nedre gräns i 80 %-intervallet > 0, och klarar
   Benjamini–Hochberg (FDR 20 %) över dagens alla granskade marknader.
 - Bevakning (singel): EV >= +3 %. Visas, flaggas inte.
-- Kombo: 2–3 ben från OLIKA matcher, varje ben minst Bevakning, kombinerat EV >= +10 %
-  och nedre gräns > 0. Kombos inom samma match flaggas inte (korrelationen är oskattad).
+- Kombo: 2–3 ben från OLIKA matcher, varje ben minst Bevakning, kombinerat EV >= +10 %,
+  nedre gräns > 0 och Benjamini–Hochberg (FDR 20 %) över ALLA kombinationer som regeln kan bilda
+  den dagen (2–3 ben från olika matcher bland validerade marknader). Kombos inom samma match
+  flaggas inte (korrelationen är oskattad).
 Alla flaggor märks "obevisad" tills systemets edge är bekräftad (avsnitt 8).
 """
 from __future__ import annotations
@@ -24,6 +26,19 @@ FDR_Q = 0.20
 # Marknadsgrind: bara marknadstyper som slagit en enkel basnivå i walk-forward-backtestet får flaggas.
 # Backtest v1: moneyline och 1X2 ordinarie tid klarade det; totals gjorde det inte (sämre än basnivå).
 VALIDATED = {"ml", "reg_1x2", "dnb_reg"}
+# Spelarmarknader per linje som klarat valideringen mot matchloggar (steg 3, docs/backtest-resultat.md,
+# förregistrerat i docs/utveckling-plan.md avsnitt 10). Måste stämma med data/spelarkalibrering.json.
+VALIDATED_PLAYER = {("player_shots", 1.5), ("player_shots", 2.5), ("player_shots", 3.5),
+                    ("player_points", 1.0), ("player_points", 2.0), ("player_points", 3.0),
+                    ("player_assists", 1.0), ("player_assists", 2.0), ("player_goal", 1.0)}
+
+
+def is_validated(meta: dict) -> bool:
+    fam = meta.get("familj")
+    if fam in VALIDATED:
+        return True
+    line = meta.get("marknadslinje")
+    return line is not None and (fam, float(line)) in VALIDATED_PLAYER
 
 
 @dataclass
@@ -58,7 +73,7 @@ def classify(bets: list[Bet]) -> dict:
     passed_bh = benjamini_hochberg([b.p_value for b in bets], q=FDR_Q)
     fel, bev = [], []
     for b, ok in zip(bets, passed_bh):
-        validerad = b.meta.get("familj") in VALIDATED
+        validerad = is_validated(b.meta)
         if b.ev >= FELODDS_EV and b.ev_lag > 0 and ok and validerad:
             fel.append(b)
         elif b.ev >= BEVAKNING_EV:
@@ -96,11 +111,36 @@ class Combo:
     def ev_lag(self) -> float:
         return max(0.0, self.p - Z80 * self.se) * self.odds - 1
 
+    @property
+    def p_value(self) -> float:
+        return p_value_positive_ev(self.p, self.se, self.odds)
+
+
+def combo_family_size(bets: list[Bet], max_legs: int = 3) -> int:
+    """Antal kombinationer med 2..max_legs ben från olika matcher bland validerade marknader.
+
+    Räknas kombinatoriskt ur antalet validerade marknader per match (elementära symmetriska summor),
+    utan att kombinationerna byggs. Det är familjen som BH-korrigeringen för kombos görs över.
+    """
+    counts = {}
+    for b in bets:
+        if is_validated(b.meta):
+            counts[b.match] = counts.get(b.match, 0) + 1
+    e = [1] + [0] * max_legs                 # e[k] = summan av produkter av k olika matchers antal
+    for n in counts.values():
+        for k in range(max_legs, 0, -1):
+            e[k] += e[k - 1] * n
+    return int(sum(e[2:max_legs + 1]))
+
 
 def find_combos(candidates: list[Bet], max_legs: int = 3, min_odds: float = 1.0, max_odds: float = 1e9,
-                top: int = 10) -> list[Combo]:
-    """Kombos av ben från olika matcher som klarar kombonivån. Sorteras efter nedre gräns för EV."""
-    legs = [b for b in candidates if b.ev >= BEVAKNING_EV and b.meta.get("familj") in VALIDATED]
+                top: int = 10, q: float = FDR_Q, stats: dict | None = None) -> list[Combo]:
+    """Kombos av ben från olika matcher som klarar kombonivån, inklusive BH-korrigering.
+
+    candidates ska vara ALLA dagens granskade marknader (familjens storlek räknas ur dem).
+    stats (valfri) fylls med antal möjliga kombinationer, antal som klarat EV-kraven och antal efter BH.
+    """
+    legs = [b for b in candidates if b.ev >= BEVAKNING_EV and is_validated(b.meta)]
     out = []
     for k in range(2, max_legs + 1):
         for combo in itertools.combinations(legs, k):
@@ -111,4 +151,9 @@ def find_combos(candidates: list[Bet], max_legs: int = 3, min_odds: float = 1.0,
                 continue
             if c.ev >= KOMBO_EV and c.ev_lag > 0:
                 out.append(c)
-    return sorted(out, key=lambda c: -c.ev_lag)[:top]
+    m = combo_family_size(candidates, max_legs)
+    ok = benjamini_hochberg([c.p_value for c in out], q=q, m=m) if out else np.zeros(0, bool)
+    passed = [c for c, k in zip(out, ok) if k]
+    if stats is not None:
+        stats.update(antal_mojliga=m, antal_klarade_ev=len(out), antal_klarade_bh=len(passed), fdr=q)
+    return sorted(passed, key=lambda c: -c.ev_lag)[:top]

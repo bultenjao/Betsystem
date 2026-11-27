@@ -1,0 +1,204 @@
+import io
+import json
+import sys
+import urllib.error
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from felodds import dagens as D
+from felodds import oddsapi
+from felodds.avgorande import settle, settle_combo
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _event(eid, home, away, start, books):
+    return dict(id=eid, sport_key="icehockey_nhl", commence_time=start, home_team=home, away_team=away,
+                bookmakers=[dict(key=k, title=k, last_update=start, markets=[
+                    dict(key=mk, outcomes=[dict(name=n, price=pr, **({"point": pt} if pt is not None else {}))
+                                           for n, pr, pt in outs]) for mk, outs in markets.items()])
+                            for k, markets in books.items()])
+
+
+def _payload(start):
+    col, vgk = "Colorado Avalanche", "Vegas Golden Knights"
+    bos, tor = "Boston Bruins", "Toronto Maple Leafs"
+    return [
+        # VGK: Pinnacle rättvist ~46 %, Unibet ger 2,60 -> tydligt värde
+        _event("e1", col, vgk, start, {
+            "pinnacle": {"h2h": [(col, 1.80, None), (vgk, 2.10, None)],
+                         "totals": [("Over", 1.95, 6.5), ("Under", 1.90, 6.5)]},
+            "unibet_se": {"h2h": [(col, 1.75, None), (vgk, 2.60, None)],
+                          "totals": [("Over", 1.90, 6.5), ("Under", 1.85, 6.5)]},
+            "atg_se": {"h2h": [(col, 1.78, None), (vgk, 2.05, None)]}}),
+        # BOS-TOR: Över 6,5 hos ATG 2,30 mot rättvist ~1,93 -> värde utan modellkontroll (totalmål)
+        _event("e2", bos, tor, start, {
+            "pinnacle": {"h2h": [(bos, 2.00, None), (tor, 1.88, None)],
+                         "totals": [("Over", 1.95, 6.5), ("Under", 1.92, 6.5)]},
+            "atg_se": {"h2h": [(bos, 1.95, None), (tor, 1.85, None)],
+                       "totals": [("Over", 2.30, 6.5), ("Under", 1.60, 6.5)]},
+            "betsson": {"h2h": [(bos, 2.40, None), (tor, 1.70, None)]}}),   # Betsson visas men är inte spelbart
+    ]
+
+
+def _rows(start="2026-11-28T00:00:00Z"):
+    return oddsapi.to_rows(_payload(start), "2026-11-27T18:00:00+00:00")
+
+
+def test_to_rows_och_rattvist():
+    r = _rows()
+    assert set(r["bookmaker"]) == {"pinnacle", "unibet_se", "atg_se", "betsson"}
+    f = D.fair_probs(r)
+    g = f[(f.event_id == "e1") & (f.market == "h2h")]
+    assert g["p_fair"].sum() == pytest.approx(1.0) and len(g) == 2
+
+
+def test_compare_regler():
+    model = {"e1": {"ml": {"Colorado Avalanche": 0.55, "Vegas Golden Knights": 0.45}},
+             "e2": {"ml": {"Boston Bruins": 0.40, "Toronto Maple Leafs": 0.60}}}
+    c = D.compare(_rows(), model)
+    vgk = c[(c.event_id == "e1") & (c.outcome == "Vegas Golden Knights")].iloc[0]
+    assert vgk.bookmaker == "unibet_se" and vgk.price == 2.60 and vgk.godkand
+    over = c[(c.event_id == "e2") & (c.outcome == "Over")].iloc[0]
+    assert over.bookmaker == "atg_se" and over.godkand and over.modell_ok      # ingen modellkontroll för totalmål
+    assert "betsson" not in set(c.bookmaker)                                   # bara spelbara bolag
+    # modellen säger emot (VGK 0,40 < rättvist ~0,46 - 0,03) -> inte godkänt
+    c2 = D.compare(_rows(), {"e1": {"ml": {"Vegas Golden Knights": 0.40}}})
+    assert not c2[(c2.event_id == "e1") & (c2.outcome == "Vegas Golden Knights")].iloc[0].godkand
+    # utan modell kan vinnarmarknaden inte kontrolleras -> inte godkänt
+    c3 = D.compare(_rows(), None)
+    assert not c3[(c3.market == "h2h")]["godkand"].any()
+
+
+def test_pick_regler():
+    model = {"e1": {"ml": {"Vegas Golden Knights": 0.46}}}
+    spel = D.pick(D.compare(_rows(), model))
+    assert 1 <= len(spel) <= 3
+    used = [(b["event_id"], b["market"], b["outcome"]) for s in spel for b in s["ben"]]
+    assert len(used) == len(set(used))                                          # inget ben två gånger
+    for s in spel:
+        assert len({b["event_id"] for b in s["ben"]}) == len(s["ben"])         # aldrig samma match
+        if s["typ"] == "volatil":
+            assert 5 <= s["odds"] <= 6
+        else:
+            assert 2.25 <= s["odds"] <= 3.0
+    assert sum(s["typ"] == "volatil" for s in spel) <= 1
+    assert D.pick(pd.DataFrame()) == []
+
+
+def test_nyckeln_syns_aldrig(monkeypatch, tmp_path):
+    hemlig = "HEMLIGNYCKEL1234567890"
+    (tmp_path / ".env").write_text(f"ANNAT=1\nODDS_API_KEY={hemlig}\n")
+    monkeypatch.delenv("ODDS_API_KEY", raising=False)
+    assert oddsapi.load_key(tmp_path) == hemlig
+
+    def boom(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b""))
+    monkeypatch.setattr(oddsapi.urllib.request, "urlopen", boom)
+    with pytest.raises(oddsapi.OddsApiFel) as e:
+        oddsapi.fetch(hemlig)
+    assert hemlig not in str(e.value) and e.value.__cause__ is None and "401" in str(e.value)
+    p = oddsapi.save_raw([], {"kvar": 400}, tmp_path / "ut", "test")
+    assert hemlig not in p.read_text()
+    with pytest.raises(oddsapi.OddsApiFel):
+        oddsapi.fetch(hemlig, bookmakers=tuple(f"b{i}" for i in range(11)))
+
+
+RESULTS = pd.DataFrame([dict(game_id=1, date=pd.Timestamp("2026-11-27"), home="COL", away="VGK", hg=4, ag=3, hg_reg=3,
+                             ag_reg=3, outcome="OT", home_win=True),
+                        dict(game_id=2, date=pd.Timestamp("2026-11-27"), home="BOS", away="TOR", hg=3, ag=4, hg_reg=3,
+                             ag_reg=4, outcome="REG", home_win=False)])
+BAS = dict(start="2026-11-28T00:00:00Z")
+
+
+def test_avgor_totalmal_och_kombo():
+    col = dict(BAS, home="Colorado Avalanche", away="Vegas Golden Knights")
+    bos = dict(BAS, home="Boston Bruins", away="Toronto Maple Leafs")
+    assert settle(dict(col, familj="total_ot", utfallstyp="OT_OVER", linje=6.5), RESULTS)[0] == "vann"   # 7 mål
+    assert settle(dict(col, familj="total_ot", utfallstyp="OT_UNDER", linje=7.0), RESULTS)[0] == "ogiltigt"
+    ben = [dict(col, familj="reg_1x2", utfallstyp="OT_CROSS", odds=4.2, val="X"),
+           dict(bos, familj="total_ot", utfallstyp="OT_OVER", linje=6.5, odds=1.9, val="Över")]
+    st, odds, _ = settle_combo(dict(ben=ben), RESULTS)
+    assert st == "vann" and odds == pytest.approx(4.2 * 1.9)
+    ben[1]["linje"] = 7.0                                                       # push -> benet stryks
+    st, odds, _ = settle_combo(dict(ben=ben), RESULTS)
+    assert st == "vann" and odds == pytest.approx(4.2)
+    ben[0]["utfallstyp"] = "OT_ONE"                                              # ett förlorat ben avgör
+    assert settle_combo(dict(ben=ben), RESULTS)[0] == "forlorade"
+
+
+def test_dagens_hela_flodet_fran_fil(tmp_path):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens
+    hamtad = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (hamtad + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    fil = tmp_path / "hamtning.json"
+    fil.write_text(json.dumps(dict(hamtad=hamtad.isoformat(), syfte="analys", kvot={"kvar": 480, "anvant": 20,
+                                                                                    "kostnad": 3},
+                                   data=_payload(start))))
+    ut = tmp_path / "ut"
+    assert dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)]) == 0
+    from felodds import databas as DB
+    con = DB.connect(ut / "data" / "felodds.db")
+    spel = DB.alla_spel(con)
+    assert len(spel) <= 3
+    sb = json.loads((ut / "data" / "spelbok.json").read_text())["spel"]
+    assert len(sb) == len(spel) and all(x["insats"] == 100 and x["kalla"] == "dagens-spel" for x in sb)
+    html = (ut / "rapporter" / "dashboard.html").read_text()
+    assert "Dagens spel" in html and "Anrop kvar denna månad: 480" in html and "Körlogg" in html
+    # en andra körning samma dag lägger inte till dubbletter
+    assert dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)]) == 0
+    assert len(DB.alla_spel(con)) == len(spel)
+    # stängning: Pinnacle-odds från en senare (här samma) hämtning ger CLV per ben
+    assert dagens.main(["--stangning", "--fran-fil", str(fil), "--utdata", str(ut)]) == 0
+    assert len(DB.alla_clv(con)) == sum(len(s["ben"]) for s in spel)
+
+
+def test_om_ersatter_dagens_spel(tmp_path):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens
+    from felodds import databas as DB
+    hamtad = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (hamtad + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    fil = tmp_path / "h.json"
+    fil.write_text(json.dumps(dict(hamtad=hamtad.isoformat(), syfte="analys", kvot={}, data=_payload(start))))
+    ut = tmp_path / "ut"
+    dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)])
+    n = len(DB.alla_spel(DB.connect(ut / "data" / "felodds.db")))
+    dagens.main(["--fran-fil", str(fil), "--utdata", str(ut), "--om"])
+    assert len(DB.alla_spel(DB.connect(ut / "data" / "felodds.db"))) == n
+    sb = json.loads((ut / "data" / "spelbok.json").read_text())["spel"]
+    assert len(sb) == n
+
+
+def test_inaktuellt_pinnacle_pris_jamfors_inte():
+    r = _rows()
+    r.loc[(r.bookmaker == "pinnacle") & (r.event_id == "e1"), "last_update"] = "2026-11-27T15:00:00Z"  # 3 h gammalt
+    c = D.compare(r, {"e1": {"ml": {"Vegas Golden Knights": 0.46}}})
+    assert "e1" not in set(c["event_id"])                         # matchen hoppas över helt
+    assert "e2" in set(c["event_id"])
+
+
+def test_dashboard_flikar_och_spelkort(tmp_path):
+    import re as _re
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens
+    hamtad = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (hamtad + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    fil = tmp_path / "h.json"
+    fil.write_text(json.dumps(dict(hamtad=hamtad.isoformat(), syfte="analys", kvot={}, data=_payload(start))))
+    ut = tmp_path / "ut"
+    dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)])
+    html = (ut / "rapporter" / "dashboard.html").read_text()
+    for flik in ("idag", "kassa", "matcher", "system"):
+        assert f"class='flik' id='{flik}'" in html
+    data = json.loads(_re.search(r"<script type='application/json' id='fdata'>(.*?)</script>", html, _re.S).group(1))
+    from felodds import databas as DB
+    spel = DB.alla_spel(DB.connect(ut / "data" / "felodds.db"))
+    assert len(data["picks"]) == len(spel)
+    assert html.count("<article class='pick'") == len(spel)
+    if spel:
+        assert data["picks"][0]["ben"][0]["bolag"] in ("Unibet", "ATG")

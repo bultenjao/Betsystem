@@ -10,6 +10,9 @@ from sklearn.linear_model import LogisticRegression
 from .evaluate import log_loss, wilson
 
 EPS = 1e-6
+# Kalibrerade sannolikheter kapas här. Isotonisk regression ger annars 0 eller 1 i ändarna, där
+# få observationer finns (en sådan match gav log loss 12,6 i backtestet). Ingen NHL-match ligger nära.
+P_MIN, P_MAX = 0.02, 0.98
 
 
 def _logit(p):
@@ -38,24 +41,26 @@ class Calibrator:
             pl = LogisticRegression(C=1e3).fit(_logit(p[:cut]).reshape(-1, 1), y[:cut])
             cands["platt"] = log_loss(pl.predict_proba(_logit(p[cut:]).reshape(-1, 1))[:, 1], y[cut:])
         if self.method in ("auto", "isotonisk"):
-            iso = IsotonicRegression(out_of_bounds="clip", y_min=EPS, y_max=1 - EPS).fit(p[:cut], y[:cut])
+            iso = IsotonicRegression(out_of_bounds="clip", y_min=P_MIN, y_max=P_MAX).fit(p[:cut], y[:cut])
             cands["isotonisk"] = log_loss(iso.predict(p[cut:]), y[cut:])
         cands["ingen"] = log_loss(p[cut:], y[cut:])
         self.chosen = min(cands, key=cands.get)
         if self.chosen == "platt":
             self._platt = LogisticRegression(C=1e3).fit(_logit(p).reshape(-1, 1), y)
         elif self.chosen == "isotonisk":
-            self._iso = IsotonicRegression(out_of_bounds="clip", y_min=EPS, y_max=1 - EPS).fit(p, y)
+            self._iso = IsotonicRegression(out_of_bounds="clip", y_min=P_MIN, y_max=P_MAX).fit(p, y)
         self._fit_bins(self.transform(p), y)
         return self
 
     def transform(self, p) -> np.ndarray:
         p = np.asarray(p, float)
         if self.chosen == "platt":
-            return self._platt.predict_proba(_logit(p).reshape(-1, 1))[:, 1]
-        if self.chosen == "isotonisk":
-            return self._iso.predict(p)
-        return p
+            out = self._platt.predict_proba(_logit(p).reshape(-1, 1))[:, 1]
+        elif self.chosen == "isotonisk":
+            out = self._iso.predict(p)
+        else:
+            out = p
+        return np.clip(out, P_MIN, P_MAX)
 
     def _fit_bins(self, p, y, bins: int = 10):
         edges = np.linspace(0, 1, bins + 1)

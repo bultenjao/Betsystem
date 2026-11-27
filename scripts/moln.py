@@ -1,0 +1,84 @@
+"""Hela dagliga flödet i molnet (GitHub Actions), utan att din dator behöver vara igång.
+
+    python3 scripts/moln.py analys       # morgon: hämta data, avgör nattens spel, analysera, dagens spel
+    python3 scripts/moln.py uppdatering  # kväll: ny analys med färska odds; ersätter dagens spel
+    python3 scripts/moln.py stangning    # före nedsläpp: stängningsodds för CLV
+
+1. Återställer läget (databas, spelbok, sparade hämtningar) från grenen `data`.
+2. Analys: hämtar NHL-data och MoneyPucks filer för pågående säsong och kör scripts/dagens.py.
+   Stängning: kör scripts/dagens.py --stangning.
+3. Lägger dashboarden på grenen `dashboard` (index.html, som Render visar) och läget på grenen `data`.
+
+Nyckeln läses från miljövariabeln ODDS_API_KEY (en krypterad hemlighet i GitHub) och skrivs aldrig ut.
+"""
+from __future__ import annotations
+
+import io
+import os
+import subprocess
+import sys
+import tarfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from felodds.publicera import commit_dashboard, commit_katalog, push  # noqa: E402
+
+LAGE = ROOT / "moln"
+
+
+def aterstall(lage: Path, gren: str = "data", root: Path = ROOT) -> bool:
+    """Packar upp grenens innehåll i lage/. False om grenen inte finns än (första körningen)."""
+    lage.mkdir(parents=True, exist_ok=True)
+    ref = f"refs/remotes/origin/{gren}"
+    if subprocess.run(["git", "rev-parse", "-q", "--verify", ref], cwd=root, capture_output=True).returncode != 0:
+        return False
+    tar = subprocess.run(["git", "archive", "--format=tar", ref], cwd=root, capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(tar)) as t:
+        t.extractall(lage, filter="data")
+    return True
+
+
+def sasong(now: datetime) -> tuple[str, str]:
+    """(NHL-säsong, MoneyPuck-år) för pågående säsong: säsongen börjar i september/oktober."""
+    y = now.year if now.month >= 9 else now.year - 1
+    return f"{y}{y + 1}", str(y)
+
+
+def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
+    argv = argv if argv is not None else sys.argv[1:]
+    lage_namn = argv[0] if argv else "analys"
+    if lage_namn not in ("analys", "uppdatering", "stangning"):
+        print("Ange analys, uppdatering eller stangning.")
+        return 2
+    if not os.environ.get("ODDS_API_KEY"):
+        print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
+        return 1
+    print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
+    import dagens
+    if lage_namn in ("analys", "uppdatering"):
+        import hamta_nhl
+        s, y = sasong(datetime.now(timezone.utc))
+        a0 = int(s[:4])
+        tidigare = [f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}"]   # modellen tränas på tre säsonger
+        hamta_nhl.main(tidigare + [s, "--moneypuck-ar", y, "--forny"])
+        kod = dagens.main(["--utdata", str(lage), "--utan-resultat"] + (["--om"] if lage_namn == "uppdatering" else []))
+    else:
+        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--stangning"])
+    html = lage / "rapporter" / "dashboard.html"
+    if html.exists():
+        c = commit_dashboard(root, html)
+        if c:
+            push(root, "dashboard")
+            print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}); Render publicerar den.")
+    if commit_katalog(root, lage, "data"):
+        push(root, "data")
+        print("Läget sparat på grenen data.")
+    return kod
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,177 @@
+"""Lokal databas (SQLite, data/felodds.db): hämtningar, odds och dagens spel.
+
+Filen ligger bara på din dator och versionshanteras inte.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS hamtningar (
+    id INTEGER PRIMARY KEY, hamtad TEXT NOT NULL, syfte TEXT, kvar INTEGER, anvant INTEGER, kostnad INTEGER, fil TEXT);
+CREATE TABLE IF NOT EXISTS odds (
+    hamtning_id INTEGER REFERENCES hamtningar(id), event_id TEXT, start TEXT, home TEXT, away TEXT, bookmaker TEXT,
+    market TEXT, outcome TEXT, point REAL, price REAL, last_update TEXT);
+CREATE INDEX IF NOT EXISTS odds_event ON odds(event_id, market, outcome, point);
+CREATE TABLE IF NOT EXISTS dagens_spel (
+    id INTEGER PRIMARY KEY, datum TEXT NOT NULL, nr INTEGER, typ TEXT, odds REAL, p REAL, ev REAL, ev_lag REAL,
+    insats REAL, ben TEXT, spelbok_index INTEGER, skapad TEXT);
+CREATE TABLE IF NOT EXISTS ben_clv (
+    spel_id INTEGER REFERENCES dagens_spel(id), ben_nr INTEGER, p_stangning REAL, clv REAL, hamtning_id INTEGER,
+    PRIMARY KEY (spel_id, ben_nr));
+CREATE TABLE IF NOT EXISTS dagens_analys (
+    datum TEXT PRIMARY KEY, hamtning_id INTEGER, jamforda INTEGER, godkanda_ben INTEGER, spel INTEGER, notering TEXT);
+"""
+
+
+def connect(path: str | Path) -> sqlite3.Connection:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path)
+    con.executescript(SCHEMA)
+    return con
+
+
+def save_fetch(con, hamtad: str, syfte: str, kvot: dict, fil: str, rows: pd.DataFrame) -> int:
+    cur = con.execute("INSERT INTO hamtningar (hamtad, syfte, kvar, anvant, kostnad, fil) VALUES (?,?,?,?,?,?)",
+                      (hamtad, syfte, kvot.get("kvar"), kvot.get("anvant"), kvot.get("kostnad"), fil))
+    hid = cur.lastrowid
+    if not rows.empty:
+        r = rows.drop(columns=["hamtad"], errors="ignore").assign(hamtning_id=hid)
+        r = r[["hamtning_id", "event_id", "start", "home", "away", "bookmaker", "market", "outcome", "point", "price",
+               "last_update"]]
+        con.executemany("INSERT INTO odds VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                        [tuple(None if pd.isna(v) else v for v in t) for t in r.itertuples(index=False)])
+    con.commit()
+    return hid
+
+
+def odds_for_fetch(con, hamtning_id: int) -> pd.DataFrame:
+    return pd.read_sql_query("SELECT * FROM odds WHERE hamtning_id = ?", con, params=(hamtning_id,))
+
+
+def senaste_kvot(con) -> int | None:
+    r = con.execute("SELECT kvar FROM hamtningar WHERE kvar IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    return None if r is None else r[0]
+
+
+def spel_for_datum(con, datum: str) -> list[dict]:
+    cur = con.execute("SELECT id, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index FROM dagens_spel "
+                      "WHERE datum = ? ORDER BY nr", (datum,))
+    return [dict(id=r[0], nr=r[1], typ=r[2], odds=r[3], p=r[4], ev=r[5], ev_lag=r[6], insats=r[7],
+                 ben=json.loads(r[8]), spelbok_index=r[9]) for r in cur.fetchall()]
+
+
+def alla_spel(con) -> list[dict]:
+    cur = con.execute("SELECT id, datum, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index FROM dagens_spel "
+                      "ORDER BY datum, nr")
+    return [dict(id=r[0], datum=r[1], nr=r[2], typ=r[3], odds=r[4], p=r[5], ev=r[6], ev_lag=r[7], insats=r[8],
+                 ben=json.loads(r[9]), spelbok_index=r[10]) for r in cur.fetchall()]
+
+
+def spara_spel(con, datum: str, spel: list[dict], skapad: str) -> list[int]:
+    ids = []
+    for i, s in enumerate(spel, 1):
+        cur = con.execute("INSERT INTO dagens_spel (datum, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index, "
+                          "skapad) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                          (datum, i, s["typ"], s["odds"], s["p"], s["ev"], s["ev_lag"], s.get("insats"),
+                           json.dumps(s["ben"], ensure_ascii=False, default=float), s.get("spelbok_index"), skapad))
+        ids.append(cur.lastrowid)
+    con.commit()
+    return ids
+
+
+def spara_analys(con, datum: str, hamtning_id: int, jamforda: int, godkanda: int, spel: int, notering: str = ""):
+    con.execute("INSERT OR REPLACE INTO dagens_analys VALUES (?,?,?,?,?,?)",
+                (datum, hamtning_id, jamforda, godkanda, spel, notering))
+    con.commit()
+
+
+def spara_clv(con, spel_id: int, ben_nr: int, p_stangning: float, clv: float, hamtning_id: int):
+    con.execute("INSERT OR REPLACE INTO ben_clv VALUES (?,?,?,?,?)", (spel_id, ben_nr, p_stangning, clv, hamtning_id))
+    con.commit()
+
+
+def alla_clv(con) -> pd.DataFrame:
+    return pd.read_sql_query("SELECT * FROM ben_clv", con)
+
+
+# ------------------------------------------------------------------ analysens detaljer (för dashboarden)
+SCHEMA_DETALJER = """
+CREATE TABLE IF NOT EXISTS match_analys (
+    datum TEXT, event_id TEXT, home TEXT, away TEXT, start TEXT, detaljer TEXT, PRIMARY KEY (datum, event_id));
+CREATE TABLE IF NOT EXISTS jamforelser (
+    datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, val TEXT, bolag TEXT, odds REAL, p_fair REAL,
+    pinnacle_odds REAL, ev REAL, p_varde REAL, bh_ok INTEGER, p_modell REAL, godkand INTEGER, skal TEXT,
+    alla_bolag TEXT, start TEXT, match TEXT);
+CREATE TABLE IF NOT EXISTS ben_clv_alla (
+    datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, odds REAL, p_stangning REAL, clv REAL,
+    PRIMARY KEY (datum, event_id, market, outcome, point));
+"""
+
+
+def _detaljer(con):
+    con.executescript(SCHEMA_DETALJER)
+
+
+def spara_match_analys(con, datum: str, matcher: list[dict]):
+    _detaljer(con)
+    con.execute("DELETE FROM match_analys WHERE datum = ?", (datum,))
+    con.executemany("INSERT INTO match_analys VALUES (?,?,?,?,?,?)",
+                    [(datum, m["event_id"], m["home"], m["away"], m["start"],
+                      json.dumps(m, ensure_ascii=False, default=float)) for m in matcher])
+    con.commit()
+
+
+def spara_jamforelser(con, datum: str, comp: pd.DataFrame, alla_bolag: dict):
+    _detaljer(con)
+    con.execute("DELETE FROM jamforelser WHERE datum = ?", (datum,))
+    rows = []
+    for r in comp.itertuples():
+        pt = None if pd.isna(r.point) else float(r.point)
+        rows.append((datum, r.event_id, r.market, r.outcome, pt, r.val, r.bookmaker, float(r.price), float(r.p_fair),
+                     float(r.pinnacle_odds), float(r.ev), float(r.p_varde), int(bool(r.bh_ok)),
+                     None if pd.isna(r.p_modell) else float(r.p_modell), int(bool(r.godkand)), r.skal,
+                     json.dumps(alla_bolag.get((r.event_id, r.market, r.outcome, pt), {})), r.start, r.match))
+    con.executemany("INSERT INTO jamforelser VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+
+
+def match_analys_for(con, datum: str) -> list[dict]:
+    _detaljer(con)
+    return [json.loads(r[0]) for r in con.execute("SELECT detaljer FROM match_analys WHERE datum = ? ORDER BY start",
+                                                  (datum,))]
+
+
+def jamforelser_for(con, datum: str) -> pd.DataFrame:
+    _detaljer(con)
+    return pd.read_sql_query("SELECT * FROM jamforelser WHERE datum = ?", con, params=(datum,))
+
+
+def godkanda_ben(con, fran_datum: str) -> pd.DataFrame:
+    _detaljer(con)
+    return pd.read_sql_query("SELECT * FROM jamforelser WHERE godkand = 1 AND datum >= ?", con, params=(fran_datum,))
+
+
+def spara_clv_alla(con, datum, event_id, market, outcome, point, odds, p, clv):
+    _detaljer(con)
+    con.execute("INSERT OR REPLACE INTO ben_clv_alla VALUES (?,?,?,?,?,?,?,?)",
+                (datum, event_id, market, outcome, point, odds, p, clv))
+    con.commit()
+
+
+def alla_clv_alla(con) -> pd.DataFrame:
+    _detaljer(con)
+    return pd.read_sql_query("SELECT * FROM ben_clv_alla", con)
+
+
+def ta_bort_spel(con, datum: str) -> list[dict]:
+    """Tar bort dagens spel (vid ny analys med --om) och returnerar de borttagna."""
+    gamla = spel_for_datum(con, datum)
+    con.execute("DELETE FROM ben_clv WHERE spel_id IN (SELECT id FROM dagens_spel WHERE datum = ?)", (datum,))
+    con.execute("DELETE FROM dagens_spel WHERE datum = ?", (datum,))
+    con.commit()
+    return gamla

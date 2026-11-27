@@ -1,0 +1,50 @@
+# Dagens spel i molnet (svensk vintertid; GitHub räknar i UTC):
+#   07:30 analys (avgör nattens spel, läser in kvällens matcher)
+#   18:00 uppdatering (ny analys när startmålvakter/uppställningar släppts; ersätter dagens spel)
+#   00:30 stängningsodds (CLV)
+# Kräver hemligheten ODDS_API_KEY (Settings → Secrets and variables → Actions). Lägger aldrig några spel.
+name: Dagens spel
+
+on:
+  schedule:
+    - cron: "30 6 * * *"     # analys
+    - cron: "0 17 * * *"     # uppdatering
+    - cron: "30 23 * * *"    # stängningsodds (CLV)
+  workflow_dispatch:
+    inputs:
+      lage:
+        description: "analys, uppdatering eller stangning"
+        required: true
+        default: "analys"
+        type: choice
+        options: [analys, uppdatering, stangning]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: felodds
+  cancel-in-progress: false
+
+jobs:
+  kor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Kör
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          GIT_AUTHOR_NAME: felodds-bot
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: felodds-bot
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          LAGE: ${{ github.event.schedule == '30 23 * * *' && 'stangning' || github.event.schedule == '0 17 * * *' && 'uppdatering' || inputs.lage || 'analys' }}
+        run: python3 scripts/moln.py "$LAGE"

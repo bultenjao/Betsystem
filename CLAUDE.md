@@ -9,14 +9,25 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 
 ## Läge (2026-11-27)
 - Backtest på 1 711 NHL-matcher utanför träningsdata: den kalibrerade ensemblen slår en konstant basnivå (log loss 0,6830 mot 0,6924) men inte Elo signifikant. Någon kant mot marknaden är inte visad. Det kräver historiska odds eller CLV framåt.
-- Bara marknaderna `ml`, `reg_1x2` och `dnb_reg` får flaggas (`VALIDATED` i `felodds/flagging.py`). Modellen för totalmål saknar träffsäkerhet och ligger för lågt (54,4 % mot 57,9 % över 5,5).
+- Marknaderna `ml`, `reg_1x2` och `dnb_reg` (`VALIDATED`) och nio spelarlinjer (`VALIDATED_PLAYER`: skott 1,5/2,5/3,5, poäng 1+/2+/3+, assist 1+/2+, mål 1+) får flaggas, allt i `felodds/flagging.py`. Spelarlinjerna är validerade mot en enkel basnivå, inte mot spelbolaget. Modellen för totalmål saknar träffsäkerhet och ligger för lågt (54,4 % mot 57,9 % över 5,5).
 - Kvällens körning gav 0 felodds av 747 marknader. "Inget hittat idag" är ett giltigt svar.
+- Steg 1 och 2 klara. Data hämtas med `python3 scripts/hamta_nhl.py` (NHL, målvaktsstarter, MoneyPuck) till `data/raw/`. Ablation av alla faktorer (`scripts/ablation_nhl.py`, se `docs/backtest-resultat.md`, version 3): **ingen ny faktor klarade kriteriet** och PP/BP gjorde modellen sämre. Modellen är oförändrad v2.
+- Steg 3 klart: spelarmodellen är kalibrerad mot MoneyPucks matchloggar (`scripts/spelare_nhl.py`, version 4 i `docs/backtest-resultat.md`) och inkopplad i `scripts/matchdag.py`. Torrkörning på kvällens oddsfil: 0 felodds. Antal provade varianter: 18.
+- Användaren har beslutat att behålla v2:s egna faktorer (vila, resor, målform), trots att de inte klarade ablationen en och en.
+- Kombos kräver nu Benjamini–Hochberg (FDR 0,20) över alla kombinationer regeln kan bilda (användarens beslut). Kvällens oddsfil: 759 miljoner möjliga, 256 klarade EV-kraven, 0 efter BH.
+- Steg 4 klart: övningsspelbok (`scripts/spelbok.py`) med automatiskt avgörande, förlustgräns räknad på värsta utfallet, ROI och CLV; dashboard (`rapporter/dashboard.html`) med framåttest, senaste matchdag, resultatkurva och modellstatus. `matchdag.py --ovningsinsats X` lägger dagens felodds i spelboken.
+- Källor (användarens önskemål 2026-11-27): odds från Unibet och ATG, bara manuellt nedladdade filer (ATG-formatet är inte kontrollerat än). DailyFaceoff läses från sidor användaren sparat (`--dailyfaceoff`, `felodds/dailyfaceoff.py`), aldrig automatiskt, eftersom villkoren inte gått att hitta. Flashscore används inte: villkoren förbjuder skrapning. NHL.com via det öppna API:et.
+- Dagens spel (`scripts/dagens.py`, `felodds/dagens.py`, förregistrerat i avsnitt 11): odds från The Odds API (nyckel i användarens `.env`, aldrig i chatten), Pinnacle utan marginal som rättvist pris, ben kräver +3 % hos Unibet SE/ATG SE, BH och att vår modell inte säger emot. Högst 3 spel per dag (0 är giltigt), 100 kr papperspengar, CLV mot Pinnacles stängning (`--stangning`). Data i SQLite `data/felodds.db` (gitignorerad).
+- Dashboard-länk (privat artefakt, slug 9cc1a4b5-57ac-465b-b0b5-66995fec080f, https://claude.ai/artifact/LMhnRCwao5pTi7GPGeJUkn). Användarens dator laddar upp med `--publicera` till grenen `dashboard` (`felodds/publicera.py`). "Uppdatera dashboard-länken" = `git fetch origin dashboard`, skriv `git show FETCH_HEAD:dashboard.html` till fil, lägg `<meta name="felodds-commit" content="SHA">` efter `<!DOCTYPE html>` och publicera med publish_files till sluggen (label = kort SHA). Ingen schemalagd uppgift finns: skapandet nekades av behörighetskontrollen. Användaren kan skapa den i claude.ai.
+- Molnkörning: `.github/workflows/dagens.yml` kör `scripts/moln.py analys|uppdatering|stangning` (07:30, 18:00 och 00:30 svensk vintertid; uppdatering ersätter dagens spel) (kräver hemligheten ODDS_API_KEY och att koden finns på `main`). Läget sparas på grenen `data`, dashboarden (index.html) på grenen `dashboard`, som Render visar som statisk sajt.
+- Matchrapport (`felodds/matchrapport.py`, `felodds/dashboard_matcher.py`): lagstatistik säsong/senaste 10 (NHL:s lagrapporter per match), form, vila, målvakter och byten, spelare, skador/kedjor (DailyFaceoff). Bara information; påverkar inte sannolikheterna.
+- Att bevaka: spelarmodellen överskattar systematiskt med upp till 0,9 pe. Osäkerheten per spelarspel (`se` i live.py) är en tumregel.
 
 ## Nästa steg (beslutade av användaren)
-1. Hämta data direkt: kör `python scripts/hamta_nhl.py`. Ladda ner MoneyPucks filer, som är fria för icke-kommersiellt bruk med källangivelse: all_teams.csv samt filerna för målvakter och utespelare 2024–2026. Lägg dem i `data/raw/`.
-2. Lägg in alla faktorer: skott och PP/BP per match, xG, målvakter samt skador viktade efter spelarvärde. Varje faktor behålls bara om ablation ger en nedre CI-gräns > 0 (`felodds/backtest.py::ablation`). Logga varje variant i `data/varianter.json`.
-3. Kalibrera spelarmarknaderna (skott, poäng) mot riktiga matchloggar innan de får flaggas.
-4. Bygg ut dashboarden och spelboken (övningsläge).
+1. (Klart) Hämta data direkt: kör `python scripts/hamta_nhl.py`. Ladda ner MoneyPucks filer, som är fria för icke-kommersiellt bruk med källangivelse: all_teams.csv samt filerna för målvakter och utespelare 2024–2026. Lägg dem i `data/raw/`.
+2. (Klart, inga nya faktorer klarade ablationen) Lägg in alla faktorer: skott och PP/BP per match, xG, målvakter samt skador viktade efter spelarvärde. Varje faktor behålls bara om ablation ger en nedre CI-gräns > 0 (`felodds/backtest.py::ablation`). Logga varje variant i `data/varianter.json`.
+3. (Klart, alla 9 linjer godkända mot basnivån) Kalibrera spelarmarknaderna (skott, poäng) mot riktiga matchloggar innan de får flaggas.
+4. (Klart) Bygg ut dashboarden och spelboken (övningsläge).
 5. Oddsen kommer som Kambi-JSON som användaren laddar ner manuellt. Kör `python scripts/matchdag.py <filer> --malvakter m.json`. Varje fil sparas som snapshot för CLV.
 6. Senare: rätta totalmålsmodellen och lägg till SHL.
 
