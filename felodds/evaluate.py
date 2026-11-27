@@ -83,6 +83,19 @@ def paired_diff_ci(loss_a, loss_b, **kw) -> tuple[float, float, float]:
     return bootstrap_ci(np.asarray(loss_a) - np.asarray(loss_b), **kw)
 
 
+def paired_diff_test(loss_a, loss_b, n_boot: int = 2000, alpha: float = 0.05, seed: int = 0) -> dict:
+    """Som paired_diff_ci, plus ett ensidigt bootstrap-p-värde för H1: medel(a - b) > 0.
+
+    Samma omsampling som bootstrap_ci (samma frö), så KI och p-värde hänger ihop.
+    """
+    v = np.asarray(loss_a, float) - np.asarray(loss_b, float)
+    rng = np.random.default_rng(seed)
+    boots = np.array([v[rng.integers(0, len(v), len(v))].mean() for _ in range(n_boot)])
+    p = (np.sum(boots <= 0) + 1) / (n_boot + 1)
+    return dict(diff=float(v.mean()), ki_lag=float(np.quantile(boots, alpha / 2)),
+                ki_hog=float(np.quantile(boots, 1 - alpha / 2)), p=float(p), antal=len(v))
+
+
 # ------------------------------------------------------------ spel, ROI, CLV
 def bet_returns(odds, won, stake: float = 1.0) -> np.ndarray:
     o, w = np.asarray(odds, float), np.asarray(won, bool)

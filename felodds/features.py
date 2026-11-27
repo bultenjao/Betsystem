@@ -6,6 +6,7 @@ Valfria kolumner som används om de finns:
   hsog, asog                    skott på mål
   hpp_opp, hpp_g, app_opp, app_g  power play-tillfällen och -mål
   home_goalie_gsax, away_goalie_gsax  startmålvaktens målvaktsvärde (GSAx/60 dragen mot snitt) före matchen
+  home_goalie_rel, away_goalie_rel    starterns värde minus lagets vanliga målvakts värde före matchen
   home_missing, away_missing    summerat spelarvärde för frånvarande spelare (från skadeinmatning)
 """
 from __future__ import annotations
@@ -26,6 +27,10 @@ ARENA = {
     "STL": (38.63, -90.20), "TBL": (27.94, -82.45), "TOR": (43.64, -79.38), "UTA": (40.77, -111.90),
     "VAN": (49.28, -123.11), "VGK": (36.10, -115.18), "WPG": (49.89, -97.14), "WSH": (38.90, -77.02),
 }
+
+
+PREGAME_FEATURES = ("goalie_gsax", "goalie_rel", "missing")
+PREGAME_COLS = tuple(f"{s}_{f}" for f in PREGAME_FEATURES for s in ("home", "away"))
 
 
 def haversine_km(a, b) -> float:
@@ -87,7 +92,7 @@ def build_features(games: pd.DataFrame, half_life_games: float = 10.0) -> pd.Dat
     home = tl[tl["is_home"]].set_index("game")[feats].add_prefix("h_")
     away = tl[~tl["is_home"]].set_index("game")[feats].add_prefix("a_")
     F = home.join(away).reindex(games.index)
-    for c in ("home_goalie_gsax", "away_goalie_gsax", "home_missing", "away_missing"):
+    for c in PREGAME_COLS:
         F[c] = games[c] if c in games.columns else np.nan
     return F
 
@@ -100,7 +105,7 @@ FEATURE_GROUPS = {
     "form_xg": ["f_xgf", "f_xga"],
     "skott": ["f_sf", "f_sa"],
     "pp_bp": ["f_pp", "f_pk", "f_ppo"],
-    "malvakt": ["goalie_gsax"],
+    "malvakt": ["goalie_gsax", "goalie_rel"],
     "skador": ["missing"],
 }
 
@@ -109,7 +114,7 @@ def design_matrix(F: pd.DataFrame, groups: list[str]) -> pd.DataFrame:
     cols = {}
     for gname in groups:
         for f in FEATURE_GROUPS[gname]:
-            if f in ("goalie_gsax", "missing"):
+            if f in PREGAME_FEATURES:
                 h, a = F.get(f"home_{f}"), F.get(f"away_{f}")
             else:
                 h, a = F.get(f"h_{f}"), F.get(f"a_{f}")
