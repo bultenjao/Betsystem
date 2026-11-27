@@ -139,16 +139,16 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
                   f"-> EV {r.ev:+.1%}  {'GODKÄNT' if r.godkand else '(' + r.skal + ')'}")
     for s in spel:
         s["insats"] = a.insats
+    ids = DB.spara_spel(con, today, spel, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    for s, sid in zip(spel, ids):   # systemets egen mätning: alla spel à insats i övningsboken
         if a.torr:
             continue
         try:
             start = min(b["start"] for b in s["ben"])
             sb.lagg_till(D.beskrivning(s), s["odds"], a.insats, s["p"], ben=s["ben"], kalla="dagens-spel",
-                         start=start, ev=s["ev"])
-            s["spelbok_index"] = len(sb.spel) - 1
+                         start=start, ev=s["ev"], dagens_spel_id=sid)
         except ValueError as e:
             print(f"  Lades inte i övningsboken: {e}")
-    DB.spara_spel(con, today, spel, datetime.now(timezone.utc).isoformat(timespec="seconds"))
     DB.spara_analys(con, today, hid, len(comp), godkanda, len(spel))
     for i, s in enumerate(spel, 1):
         print(f"\nSpel {i} ({s['typ']}): odds {s['odds']:.2f}, EV {s['ev']:+.1%} (nedre {s['ev_lag']:+.1%}), "
