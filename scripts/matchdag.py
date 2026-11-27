@@ -88,8 +88,9 @@ def main(argv=None):
         meta[f"{home} - {away}"] = (offers, m)
 
     cl = classify(all_bets)
-    combos = find_combos(all_bets)
-    out = report.write(ROOT / "rapporter" / f"{today}.html", report.render(cl, combos, today))
+    combo_stats = {}
+    combos = find_combos(all_bets, stats=combo_stats)
+    out = report.write(ROOT / "rapporter" / f"{today}.html", report.render(cl, combos, today, combo_stats=combo_stats))
     if not a.ingen_registrering and cl["felodds"]:
         register_flags(ROOT / "data" / "flaggor.csv", [dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds,
                                                             p=b.p, se=b.se, ev=b.ev, niva="felodds", **b.meta)

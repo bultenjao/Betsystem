@@ -136,17 +136,22 @@ def clv_summary(taken_odds, closing_fair_prob, **kw) -> dict:
 
 
 # ---------------------------------------------------------- multipla tester
-def benjamini_hochberg(pvals, q: float = 0.1) -> np.ndarray:
-    """Returnerar en boolesk vektor: vilka hypoteser som förkastas med FDR q."""
+def benjamini_hochberg(pvals, q: float = 0.1, m: int | None = None) -> np.ndarray:
+    """Returnerar en boolesk vektor: vilka hypoteser som förkastas med FDR q.
+
+    m = antal prövade hypoteser, om fler än de p-värden som skickas in (de övriga räknas som p = 1,
+    vilket gör korrigeringen försiktigare än full BH).
+    """
     p = np.asarray(pvals, float)
-    m = len(p)
-    if m == 0:
+    n = len(p)
+    if n == 0:
         return np.zeros(0, bool)
+    m = n if m is None else max(int(m), n)
     order = np.argsort(p)
-    thresh = q * (np.arange(1, m + 1) / m)
+    thresh = q * (np.arange(1, n + 1) / m)
     passed = p[order] <= thresh
     k = np.max(np.nonzero(passed)[0]) + 1 if passed.any() else 0
-    out = np.zeros(m, bool)
+    out = np.zeros(n, bool)
     out[order[:k]] = True
     return out
 

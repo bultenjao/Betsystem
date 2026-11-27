@@ -20,7 +20,7 @@ Verktyget är privat. Det lägger aldrig spel, har ingen koppling till spelkonto
 **Förregistrerade nivåer för flaggning**
 - **Felodds (singel):** väntevärde minst +5 % och nedre gräns i 80 %-osäkerhetsintervallet över 0, efter korrigering för antalet marknader som granskats den dagen.
 - **Bevakning (singel):** väntevärde minst +3 %, visas men flaggas inte.
-- **Kombo:** 2–3 singlar där varje ben minst klarar Bevakning, kombinerad sannolikhet räknas med korrelation (samma match/kedja), och kombinerat väntevärde minst +10 % med nedre gräns över 0. Kombos från samma match flaggas bara om korrelationen kan skattas.
+- **Kombo:** 2–3 singlar där varje ben minst klarar Bevakning, kombinerad sannolikhet räknas med korrelation (samma match/kedja), och kombinerat väntevärde minst +10 % med nedre gräns över 0. Kombos från samma match flaggas bara om korrelationen kan skattas. **Tillägg 2026-11-27 (användarens beslut):** kombos ska också klara Benjamini–Hochberg (FDR 0,20) över alla kombinationer som regeln kan bilda den dagen: 2–3 ben från olika matcher bland validerade marknader, räknat kombinatoriskt. Kombinationer som inte beräknas räknas som p = 1.
 - Alla flaggor märks "obevisad" så länge systemets edge inte är bekräftad enligt avsnitt 8.
 
 ---
