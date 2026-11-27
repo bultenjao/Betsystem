@@ -172,3 +172,33 @@ def test_om_ersatter_dagens_spel(tmp_path):
     assert len(DB.alla_spel(DB.connect(ut / "data" / "felodds.db"))) == n
     sb = json.loads((ut / "data" / "spelbok.json").read_text())["spel"]
     assert len(sb) == n
+
+
+def test_inaktuellt_pinnacle_pris_jamfors_inte():
+    r = _rows()
+    r.loc[(r.bookmaker == "pinnacle") & (r.event_id == "e1"), "last_update"] = "2026-11-27T15:00:00Z"  # 3 h gammalt
+    c = D.compare(r, {"e1": {"ml": {"Vegas Golden Knights": 0.46}}})
+    assert "e1" not in set(c["event_id"])                         # matchen hoppas över helt
+    assert "e2" in set(c["event_id"])
+
+
+def test_dashboard_flikar_och_spelkort(tmp_path):
+    import re as _re
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens
+    hamtad = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (hamtad + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    fil = tmp_path / "h.json"
+    fil.write_text(json.dumps(dict(hamtad=hamtad.isoformat(), syfte="analys", kvot={}, data=_payload(start))))
+    ut = tmp_path / "ut"
+    dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)])
+    html = (ut / "rapporter" / "dashboard.html").read_text()
+    for flik in ("idag", "kassa", "matcher", "system"):
+        assert f"class='flik' id='{flik}'" in html
+    data = json.loads(_re.search(r"<script type='application/json' id='fdata'>(.*?)</script>", html, _re.S).group(1))
+    from felodds import databas as DB
+    spel = DB.alla_spel(DB.connect(ut / "data" / "felodds.db"))
+    assert len(data["picks"]) == len(spel)
+    assert html.count("<article class='pick'") == len(spel)
+    if spel:
+        assert data["picks"][0]["ben"][0]["bolag"] in ("Unibet", "ATG")

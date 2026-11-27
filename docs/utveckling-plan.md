@@ -207,3 +207,15 @@ Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
 **Uppföljning:** varje ben jämförs med Pinnacles rättvisa stängningsodds (CLV). Resultat och CLV redovisas med konfidensintervall. Kriteriet för att kalla metoden lönsam är detsamma som i avsnitt 8: positiv CLV med 95 % KI över noll på minst 300 ben.
 
 **Ärlig förväntan:** med de här kraven blir det troligen få spel, många dagar inga alls. Det är avsiktligt.
+
+---
+
+## 12. Tillägg till avsnitt 11 (2026-11-28, innan någon skarp körning gjorts)
+
+**Inga resultat har setts:** Dagens spel har ännu inte körts mot riktiga odds. Tillägget räknas som en del av samma variant.
+
+**Färskhetskrav:** ett utfall jämförs bara om Pinnacles pris för marknaden uppdaterats högst 60 minuter före hämtningen och det spelbara bolagets pris högst 120 minuter före. Ett gammalt referenspris kan annars se ut som value när marknaden redan har rört sig.
+
+**Marknadens marginal visas:** för varje marknad och bolag visas bolagets marginal (summan av 1/odds − 1). Det är information och ingen regel.
+
+**Användarens egna val:** systemet föreslår högst 3 spel per dag. Användaren väljer själv vilka och med vilken insats i papperskassan på sidan (sparas i webbläsaren). Systemets egen mätning (alla spel à 100 kr och CLV) påverkas inte av användarens val och är fortsatt det som avgör om metoden fungerar.

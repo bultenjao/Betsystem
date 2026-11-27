@@ -22,6 +22,8 @@ MODELL_TOL = 0.03       # modellen får vara högst så mycket lägre än Pinnac
 INTERVALL = (2.25, 3.00)
 VOLATIL = (5.0, 6.0)
 MAX_SPEL = 3
+MAX_ALDER_REF = 60      # minuter: Pinnacles pris får vara högst så gammalt vid hämtningen (avsnitt 12)
+MAX_ALDER_BOLAG = 120   # minuter: det spelbara bolagets pris
 FAMILJ = {"h2h": "ml", "h2h_3_way": "reg_1x2", "totals": "total_ot"}
 
 
@@ -66,12 +68,24 @@ def _utfallstyp(market: str, outcome: str, home: str) -> str:
     return "OT_ONE" if outcome == home else "OT_TWO"
 
 
+def _farsk(rows: pd.DataFrame, max_min: float) -> pd.Series:
+    """True om priset uppdaterats högst max_min minuter före hämtningen (saknas tid: räknas som färskt)."""
+    lu = pd.to_datetime(rows["last_update"], utc=True, errors="coerce")
+    h = pd.to_datetime(rows["hamtad"], utc=True, errors="coerce")
+    alder = (h - lu).dt.total_seconds() / 60
+    return alder.isna() | (alder <= max_min)
+
+
 def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA) -> pd.DataFrame:
     """Alla jämförda utfall: bästa odds hos spelbara bolag mot Pinnacles rättvisa sannolikhet.
 
     model: {event_id: {"ml": {lag: p}, "reg_1x2": {lag/Draw: p}}} från vår egen modell.
     Kolumnen godkand följer reglerna i avsnitt 11.
     """
+    if "hamtad" in rows.columns and "last_update" in rows.columns:   # färskhetskrav (avsnitt 12)
+        ref = rows["bookmaker"] == REFERENS
+        ok = (ref & _farsk(rows, MAX_ALDER_REF)) | (~ref & _farsk(rows, MAX_ALDER_BOLAG))
+        rows = rows[ok]
     fair = fair_probs(rows)
     b = rows[rows["bookmaker"].isin(bettable)]
     if fair.empty or b.empty:
