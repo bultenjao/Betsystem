@@ -9,15 +9,17 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 
 ## Läge (2026-11-27)
 - Backtest på 1 711 NHL-matcher utanför träningsdata: den kalibrerade ensemblen slår en konstant basnivå (log loss 0,6830 mot 0,6924) men inte Elo signifikant. Någon kant mot marknaden är inte visad. Det kräver historiska odds eller CLV framåt.
-- Bara marknaderna `ml`, `reg_1x2` och `dnb_reg` får flaggas (`VALIDATED` i `felodds/flagging.py`). Modellen för totalmål saknar träffsäkerhet och ligger för lågt (54,4 % mot 57,9 % över 5,5).
+- Marknaderna `ml`, `reg_1x2` och `dnb_reg` (`VALIDATED`) och nio spelarlinjer (`VALIDATED_PLAYER`: skott 1,5/2,5/3,5, poäng 1+/2+/3+, assist 1+/2+, mål 1+) får flaggas, allt i `felodds/flagging.py`. Spelarlinjerna är validerade mot en enkel basnivå, inte mot spelbolaget. Modellen för totalmål saknar träffsäkerhet och ligger för lågt (54,4 % mot 57,9 % över 5,5).
 - Kvällens körning gav 0 felodds av 747 marknader. "Inget hittat idag" är ett giltigt svar.
-- Steg 1 och 2 klara. Data hämtas med `python3 scripts/hamta_nhl.py` (NHL, målvaktsstarter, MoneyPuck) till `data/raw/`. Ablation av alla faktorer (`scripts/ablation_nhl.py`, se `docs/backtest-resultat.md`, version 3): **ingen ny faktor klarade kriteriet** och PP/BP gjorde modellen sämre. Modellen är oförändrad v2. Antal provade varianter: 16.
-- Öppen fråga till användaren: v2:s egna faktorer (vila, resor, målform) klarar inte heller kriteriet, men att ta bort alla samtidigt gav sämre resultat (ej signifikant).
+- Steg 1 och 2 klara. Data hämtas med `python3 scripts/hamta_nhl.py` (NHL, målvaktsstarter, MoneyPuck) till `data/raw/`. Ablation av alla faktorer (`scripts/ablation_nhl.py`, se `docs/backtest-resultat.md`, version 3): **ingen ny faktor klarade kriteriet** och PP/BP gjorde modellen sämre. Modellen är oförändrad v2.
+- Steg 3 klart: spelarmodellen är kalibrerad mot MoneyPucks matchloggar (`scripts/spelare_nhl.py`, version 4 i `docs/backtest-resultat.md`) och inkopplad i `scripts/matchdag.py`. Torrkörning på kvällens oddsfil: 0 felodds. Antal provade varianter: 18.
+- Användaren har beslutat att behålla v2:s egna faktorer (vila, resor, målform), trots att de inte klarade ablationen en och en.
+- Att bevaka: komboregeln saknar korrigering för multipla tester. Spelarmodellen överskattar systematiskt med upp till 0,9 pe.
 
 ## Nästa steg (beslutade av användaren)
 1. (Klart) Hämta data direkt: kör `python scripts/hamta_nhl.py`. Ladda ner MoneyPucks filer, som är fria för icke-kommersiellt bruk med källangivelse: all_teams.csv samt filerna för målvakter och utespelare 2024–2026. Lägg dem i `data/raw/`.
 2. (Klart, inga nya faktorer klarade ablationen) Lägg in alla faktorer: skott och PP/BP per match, xG, målvakter samt skador viktade efter spelarvärde. Varje faktor behålls bara om ablation ger en nedre CI-gräns > 0 (`felodds/backtest.py::ablation`). Logga varje variant i `data/varianter.json`.
-3. Kalibrera spelarmarknaderna (skott, poäng) mot riktiga matchloggar innan de får flaggas.
+3. (Klart, alla 9 linjer godkända mot basnivån) Kalibrera spelarmarknaderna (skott, poäng) mot riktiga matchloggar innan de får flaggas.
 4. Bygg ut dashboarden och spelboken (övningsläge).
 5. Oddsen kommer som Kambi-JSON som användaren laddar ner manuellt. Kör `python scripts/matchdag.py <filer> --malvakter m.json`. Varje fil sparas som snapshot för CLV.
 6. Senare: rätta totalmålsmodellen och lägg till SHL.

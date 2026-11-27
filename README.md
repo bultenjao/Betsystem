@@ -18,6 +18,7 @@ Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem
 | `felodds/live.py`, `report.py` | Matchdagsanalys mot oddsfiler och HTML-rapport |
 | `felodds/spelbok.py` | Spelbok i övningsläge med frivillig budget- och förlustgräns |
 | `felodds/ingest.py` | Läser manuellt nedladdade oddsfiler (Kambi-JSON), NHL-data och MoneyPuck |
+| `felodds/spelarlogg.py` | Spelarloggar ur MoneyPuck, spelarindata före matchen (samma i backtest och matchdag), kalibrering och namnmatchning mot oddsfiler |
 | `felodds/moneypuck.py` | Faktorer ur MoneyPucks matchfiler utan läckage: xG, skott, PP/BP, startmålvaktens värde, frånvaro viktad efter spelarvärde |
 
 ## Köra
@@ -25,6 +26,7 @@ Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem
 ./run_tests.sh                      # tester (lokal CI)
 python3 scripts/hamta_nhl.py        # hämtar NHL-resultat + MoneyPuck-filer till data/raw/ (--forny för pågående säsong)
 python3 scripts/backtest_nhl.py     # walk-forward-backtest
+python3 scripts/spelare_nhl.py      # kalibrering och validering av spelarmarknader (förregistrerat)
 python3 scripts/ablation_nhl.py     # ablation av alla faktorer (BH, FDR 0,20), loggas i data/varianter.json
 python3 scripts/verifiera.py        # läckage, kalibrering, reproducerbarhet, nycklar
 ```

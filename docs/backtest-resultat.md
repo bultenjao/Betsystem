@@ -117,3 +117,57 @@ Positivt värde betyder att modellen blir sämre utan faktorn, alltså att fakto
 - Ingenting här säger något om marknaden. Det kräver fortfarande historiska odds eller CLV framåt.
 
 Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
+
+---
+
+# Version 4: spelarmarknader kalibrerade och validerade (steg 3, 2026-11-27)
+
+## Upplägg
+Upplägget förregistrerades i `docs/utveckling-plan.md`, avsnitt 10, och committades innan testresultaten sågs.
+
+- **Data:** MoneyPucks matchloggar för utespelare 2024–2026 (108 799 spelarmatcher). Spelarnas skott stämmer mot lagets skott i 99,6 % av lagmatcherna och målen i 99,9 %.
+- **Indata före matchen** (`felodds/spelarlogg.py`), byggd på samma sätt i backtestet och på matchdagen:
+  - spelarens senaste 82 matcher och de 10 senaste av dem
+  - väntad istid från de senaste matcherna
+  - motståndarens tillåtna skott respektive mål
+  
+  Den faktiska istiden i matchen används aldrig. Den vektoriserade beräkningen i backtestet ger exakt samma sannolikheter som skalärvägen i `felodds/live.py`.
+- **Kalibrering**, bara på matcher före 2025-10-01: ligasnitt per 60, priorns styrka med empirisk Bayes, och överspridning ur prognoserna på träningssäsongen. Resultatet sparas i `data/spelarkalibrering.json`.
+- **Test:** 59 617 spelarmatcher i 1 711 matcher (2025-10-01 till 2026-11-25), utespelare med minst 10 tidigare matcher.
+- **Basnivå:** spelarens träffandel i de 20 senaste matcherna, krympt mot positionens andel.
+- **Kriterium:** log loss bättre än basnivån med 95 % KI under 0 (bootstrap där hela matcher dras), Benjamini–Hochberg FDR 0,20, snittavvikelse ≤ 1,0 pe och ECE ≤ 0,02.
+- Körs med `python3 scripts/spelare_nhl.py`. Resultaten finns i `data/spelarvalidering.csv`.
+
+## Resultat: alla 9 linjer godkända
+
+| Marknad | Utfall | Modell (snitt) | Log loss modell | Log loss basnivå | Vinst mot basnivå, 95 % KI | ECE |
+|---|---|---|---|---|---|---|
+| Skott över 1,5 | 42,9 % | 43,8 % | 0,6090 | 0,6234 | 0,0144 [0,0129; 0,0160] | 0,011 |
+| Skott över 2,5 | 22,0 % | 22,4 % | 0,4568 | 0,4701 | 0,0134 [0,0118; 0,0149] | 0,005 |
+| Skott över 3,5 | 10,2 % | 10,5 % | 0,2797 | 0,2916 | 0,0119 [0,0103; 0,0134] | 0,003 |
+| Minst 1 poäng | 35,3 % | 35,9 % | 0,5963 | 0,6089 | 0,0126 [0,0111; 0,0141] | 0,014 |
+| Minst 2 poäng | 9,2 % | 9,3 % | 0,2706 | 0,2837 | 0,0131 [0,0115; 0,0147] | 0,003 |
+| Minst 3 poäng | 2,1 % | 2,1 % | 0,0856 | 0,0971 | 0,0114 [0,0098; 0,0131] | 0,000 |
+| Minst 1 assist | 24,5 % | 24,9 % | 0,5229 | 0,5356 | 0,0127 [0,0112; 0,0142] | 0,010 |
+| Minst 2 assist | 4,3 % | 4,3 % | 0,1591 | 0,1720 | 0,0130 [0,0113; 0,0147] | 0,002 |
+| Minst 1 mål | 15,4 % | 15,7 % | 0,3973 | 0,4108 | 0,0134 [0,0121; 0,0149] | 0,008 |
+
+- Linjerna ligger nu i `VALIDATED_PLAYER` i `felodds/flagging.py`. Grinden gäller per linje: till exempel är skott över 4,5 inte validerad.
+- Antal provade varianter totalt: 18. Två nya: spelarmodellen med v1-konstanter och med kalibrerade konstanter.
+
+## Ärlig tolkning
+- **Basnivån är låg.** Det som är visat är att modellen är välkalibrerad och bättre än att titta på spelarens senaste 20 matcher. Det är **inte** visat att modellen slår spelbolagets pris. Marginalen på spelarmarknader är stor: på kvällens oddsfil var väntevärdet i snitt −7 till −22 % per marknad.
+- **Kalibreringen ändrade nästan ingenting.** v1:s ungefärliga konstanter var redan nära (skillnad i log loss cirka 0,0004). Det viktiga steget var att mäta.
+- **Modellen överskattar systematiskt lite**, med 0,0–0,9 procentenheter på alla linjer, mest för skott över 1,5 (0,85 pe, nära gränsen 1,0). Det gynnar överspel något. Den bör följas framåt.
+- Osäkerheten per spelarspel (`se` i `felodds/live.py`) är fortfarande en tumregel och inte kalibrerad. Den är ganska bred (cirka 0,10 vid p = 0,77), vilket gör det svårare att klara felodds-tröskeln.
+
+## Inkopplat på matchdagen
+- `scripts/matchdag.py` bygger nu spelarindata ur MoneyPuck-loggarna och använder de kalibrerade konstanterna. Tidigare skickades inga spelare med, så spelarmarknaderna granskades aldrig.
+- **Fel som rättades:** samma spelarindata användes tidigare för alla statistiktyper. Nu finns en indata per statistik.
+- **Namnmatchning:** MoneyPuck tar bort tecken utanför ASCII ("Lafrenire"), medan oddsfilen behåller dem. Matchningen sker därför i tre steg: först normaliserat namn, sedan samma efternamn med samma förnamnsinitial, och tvetydiga namn hoppas över. På kvällens oddsfil matchades 315 av 321 spelare. De 6 som saknas har färre än 10 matcher eller är tvetydiga, som de två Elias Pettersson i Vancouver.
+- **Torrkörning på kvällens oddsfil:** 2 560 granskade marknader, varav 1 813 spelarmarknader. Resultatet blev **0 felodds**, 318 bevakning och 10 kombos.
+
+## Att uppmärksamma: kombos
+Komboregeln (förregistrerad: varje ben minst +3 %, kombinerat minst +10 % och nedre gräns > 0) har **ingen korrigering för multipla tester**. Med 227 möjliga ben blir det miljontals kombinationer. Redan innan steg 3 gav regeln 10 kombos, byggda av oavgjort-ben. Nu ingår spelarben i 7 av de 10. Kombos bör läsas med stor försiktighet tills regeln har prövats.
+
+Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
