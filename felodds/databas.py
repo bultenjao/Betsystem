@@ -97,3 +97,72 @@ def spara_clv(con, spel_id: int, ben_nr: int, p_stangning: float, clv: float, ha
 
 def alla_clv(con) -> pd.DataFrame:
     return pd.read_sql_query("SELECT * FROM ben_clv", con)
+
+
+# ------------------------------------------------------------------ analysens detaljer (för dashboarden)
+SCHEMA_DETALJER = """
+CREATE TABLE IF NOT EXISTS match_analys (
+    datum TEXT, event_id TEXT, home TEXT, away TEXT, start TEXT, detaljer TEXT, PRIMARY KEY (datum, event_id));
+CREATE TABLE IF NOT EXISTS jamforelser (
+    datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, val TEXT, bolag TEXT, odds REAL, p_fair REAL,
+    pinnacle_odds REAL, ev REAL, p_varde REAL, bh_ok INTEGER, p_modell REAL, godkand INTEGER, skal TEXT,
+    alla_bolag TEXT, start TEXT, match TEXT);
+CREATE TABLE IF NOT EXISTS ben_clv_alla (
+    datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, odds REAL, p_stangning REAL, clv REAL,
+    PRIMARY KEY (datum, event_id, market, outcome, point));
+"""
+
+
+def _detaljer(con):
+    con.executescript(SCHEMA_DETALJER)
+
+
+def spara_match_analys(con, datum: str, matcher: list[dict]):
+    _detaljer(con)
+    con.execute("DELETE FROM match_analys WHERE datum = ?", (datum,))
+    con.executemany("INSERT INTO match_analys VALUES (?,?,?,?,?,?)",
+                    [(datum, m["event_id"], m["home"], m["away"], m["start"],
+                      json.dumps(m, ensure_ascii=False, default=float)) for m in matcher])
+    con.commit()
+
+
+def spara_jamforelser(con, datum: str, comp: pd.DataFrame, alla_bolag: dict):
+    _detaljer(con)
+    con.execute("DELETE FROM jamforelser WHERE datum = ?", (datum,))
+    rows = []
+    for r in comp.itertuples():
+        pt = None if pd.isna(r.point) else float(r.point)
+        rows.append((datum, r.event_id, r.market, r.outcome, pt, r.val, r.bookmaker, float(r.price), float(r.p_fair),
+                     float(r.pinnacle_odds), float(r.ev), float(r.p_varde), int(bool(r.bh_ok)),
+                     None if pd.isna(r.p_modell) else float(r.p_modell), int(bool(r.godkand)), r.skal,
+                     json.dumps(alla_bolag.get((r.event_id, r.market, r.outcome, pt), {})), r.start, r.match))
+    con.executemany("INSERT INTO jamforelser VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+
+
+def match_analys_for(con, datum: str) -> list[dict]:
+    _detaljer(con)
+    return [json.loads(r[0]) for r in con.execute("SELECT detaljer FROM match_analys WHERE datum = ? ORDER BY start",
+                                                  (datum,))]
+
+
+def jamforelser_for(con, datum: str) -> pd.DataFrame:
+    _detaljer(con)
+    return pd.read_sql_query("SELECT * FROM jamforelser WHERE datum = ?", con, params=(datum,))
+
+
+def godkanda_ben(con, fran_datum: str) -> pd.DataFrame:
+    _detaljer(con)
+    return pd.read_sql_query("SELECT * FROM jamforelser WHERE godkand = 1 AND datum >= ?", con, params=(fran_datum,))
+
+
+def spara_clv_alla(con, datum, event_id, market, outcome, point, odds, p, clv):
+    _detaljer(con)
+    con.execute("INSERT OR REPLACE INTO ben_clv_alla VALUES (?,?,?,?,?,?,?,?)",
+                (datum, event_id, market, outcome, point, odds, p, clv))
+    con.commit()
+
+
+def alla_clv_alla(con) -> pd.DataFrame:
+    _detaljer(con)
+    return pd.read_sql_query("SELECT * FROM ben_clv_alla", con)

@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from felodds import dagens as D  # noqa: E402
 from felodds import dashboard  # noqa: E402
+from felodds.dashboard import _bolag  # noqa: E402
 from felodds import databas as DB  # noqa: E402
 from felodds import oddsapi  # noqa: E402
 from felodds.goals import MatchProbs  # noqa: E402
@@ -59,22 +60,23 @@ def dagens_rader(rows: pd.DataFrame, now: datetime) -> pd.DataFrame:
     return rows[(start > now) & (start <= now + timedelta(hours=HORISONT_TIMMAR))]
 
 
-def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> dict:
-    """Vår egen modells sannolikheter per match (för kontrollen i regel 3)."""
+def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, dict]:
+    """Vår egen modells sannolikheter per match (för kontrollen i regel 3) och detaljerna bakom dem."""
     from matchdag import load_current_games, load_goalie_rows
     games = load_current_games()
     bp_path = ROOT / "data" / "backtest_prognoser.csv"
     lm = LiveModel.train(games, today, pd.read_csv(bp_path) if bp_path.exists() else None)
-    goalies = {}
+    goalies, starters = {}, {}
     if dfo_files:
         from felodds.dailyfaceoff import malvakts_indata, read_files
         u, grows = read_files(dfo_files), load_goalie_rows()
         for ab, st in u.malvakter.items():
+            starters[ab] = st
             if st["status"] in ("Confirmed", "Likely"):
                 ind = malvakts_indata(grows, ab, st["namn"])
                 if ind:
                     goalies[ab] = ind
-    out = {}
+    out, detaljer = {}, {}
     for ev in rows.drop_duplicates("event_id").itertuples():
         h, a = FULLNAME_TO_ABBR.get(ev.home), FULLNAME_TO_ABBR.get(ev.away)
         if not h or not a:
@@ -84,10 +86,22 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> dict:
             m = lm.match(ev.home, ev.away, gh[0], gh[1], ga[0], ga[1], 1.0, 1.0, gh[2], ga[2])
         except KeyError:
             continue
-        r = MatchProbs(m["lh"], m["la"], m["rho"], tie_boost=m["tie_boost"]).reg_1x2()
+        mp = MatchProbs(m["lh"], m["la"], m["rho"], tie_boost=m["tie_boost"])
+        r = mp.reg_1x2()
         out[ev.event_id] = {"ml": {ev.home: m["p_cal"], ev.away: 1 - m["p_cal"]},
                             "reg_1x2": {ev.home: r["1"], "Draw": r["X"], ev.away: r["2"]}}
-    return out
+        mv = {}
+        for ab in (h, a):
+            st = starters.get(ab)
+            ind = goalies.get(ab)
+            mv[ab] = None if not st else dict(namn=st["namn"], status=st["status"],
+                                             raddning=None if not ind else ind[0], matcher=None if not ind else ind[1],
+                                             lagets=None if not ind else ind[2])
+        detaljer[ev.event_id] = dict(
+            event_id=ev.event_id, home=ev.home, away=ev.away, start=ev.start, lh=m["lh"], la=m["la"],
+            p_goal=m["p_goal"], p_elo=m["p_elo"], p_cal=m["p_cal"], reg_1x2=r, oavgjort_faktor=m["tie_boost"],
+            over_55=mp.total_incl_ot(5.5)["over"], over_65=mp.total_incl_ot(6.5)["over"], malvakter=mv)
+    return out, detaljer
 
 
 def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
@@ -97,15 +111,23 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         return
     hid, rows, hamtad = hamta(con, udata, "analys", a.fran_fil)
     idag = dagens_rader(rows, pd.Timestamp(hamtad).to_pydatetime())   # matcher inom 24 h från hämtningen
-    comp = D.compare(idag, modell(idag, today, a.dailyfaceoff))
+    probs, detaljer = modell(idag, today, a.dailyfaceoff)
+    comp = D.compare(idag, probs)
     spel = D.pick(comp)
+    DB.spara_match_analys(con, today, list(detaljer.values()))
+    if not comp.empty:
+        alla = {}
+        for r in idag.itertuples():
+            pt = None if pd.isna(r.point) else float(r.point)
+            alla.setdefault((r.event_id, r.market, r.outcome, pt), {})[r.bookmaker] = float(r.price)
+        DB.spara_jamforelser(con, today, comp, alla)
     godkanda = int(comp["godkand"].sum()) if not comp.empty else 0
     print(f"Jämförde {len(comp)} utfall i {idag['event_id'].nunique()} matcher mot Pinnacle. "
           f"Godkända ben: {godkanda}. Dagens spel: {len(spel)} (högst {D.MAX_SPEL}).")
     if not comp.empty:
         top = comp.head(5)
         for r in top.itertuples():
-            print(f"  {r.match}: {r.val} {r.price:.2f} ({r.bookmaker}) mot Pinnacle rättvist {1 / r.p_fair:.2f} "
+            print(f"  {r.match}: {r.val} {r.price:.2f} ({_bolag(r.bookmaker)}) mot Pinnacle rättvist {1 / r.p_fair:.2f} "
                   f"-> EV {r.ev:+.1%}  {'GODKÄNT' if r.godkand else '(' + r.skal + ')'}")
     for s in spel:
         s["insats"] = a.insats
@@ -124,16 +146,19 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         print(f"\nSpel {i} ({s['typ']}): odds {s['odds']:.2f}, EV {s['ev']:+.1%} (nedre {s['ev_lag']:+.1%}), "
               f"{a.insats:g} kr i papperspengar")
         for b in s["ben"]:
-            print(f"   {b['match']}: {b['val']} – {b['odds']:.2f} hos {b['bolag']} (Pinnacle rättvist {1 / b['p_fair']:.2f})")
+            print(f"   {b['match']}: {b['val']} – {b['odds']:.2f} hos {_bolag(b['bolag'])} (Pinnacle rättvist {1 / b['p_fair']:.2f})")
     if not spel:
         print("Inget spel klarar kraven idag. Det är ett giltigt svar.")
 
 
 def stangning(a, con, udata: Path, today: str, now: datetime):
-    spel = [s for s in DB.alla_spel(con) if s["datum"] >= (now - timedelta(days=2)).strftime("%Y-%m-%d")]
+    fran = (now - timedelta(days=2)).strftime("%Y-%m-%d")
+    spel = [s for s in DB.alla_spel(con) if s["datum"] >= fran]
     oppna_ben = [(s, i, b) for s in spel for i, b in enumerate(s["ben"])
                  if pd.Timestamp(b["start"]) > pd.Timestamp(now)]
-    if not oppna_ben:
+    godk = DB.godkanda_ben(con, fran)
+    godk = godk[pd.to_datetime(godk["start"], utc=True) > pd.Timestamp(now)] if not godk.empty else godk
+    if not oppna_ben and godk.empty:
         print("Inga ben kvar före nedsläpp; ingen hämtning (sparar anrop).")
         return
     hid, rows, _ = hamta(con, udata, "stangning", a.fran_fil)
@@ -148,7 +173,21 @@ def stangning(a, con, udata: Path, today: str, now: datetime):
         p = float(f["p_fair"].iloc[0])
         DB.spara_clv(con, s["id"], i, p, b["odds"] * p - 1, hid)
         n += 1
-    print(f"Stängningsodds sparade för {n} av {len(oppna_ben)} ben.")
+    print(f"Stängningsodds sparade för {n} av {len(oppna_ben)} ben i dagens spel.")
+    # alla godkända ben (även de som inte fick plats bland dagens högst 3 spel); redovisas separat
+    k = 0
+    for r in godk.itertuples():
+        f = fair[(fair["event_id"] == r.event_id) & (fair["market"] == r.market) & (fair["outcome"] == r.outcome)]
+        if r.point is not None and not pd.isna(r.point):
+            f = f[f["point"].astype(float) == float(r.point)]
+        if f.empty:
+            continue
+        p = float(f["p_fair"].iloc[0])
+        DB.spara_clv_alla(con, r.datum, r.event_id, r.market, r.outcome, None if pd.isna(r.point) else float(r.point),
+                          r.odds, p, r.odds * p - 1)
+        k += 1
+    if len(godk):
+        print(f"Stängningsodds sparade för {k} av {len(godk)} godkända ben totalt.")
 
 
 def main(argv=None) -> int:
@@ -162,6 +201,7 @@ def main(argv=None) -> int:
     ap.add_argument("--torr", action="store_true", help="lägg inte spelen i övningsboken")
     ap.add_argument("--utan-resultat", action="store_true", help="hämta inte nya NHL-resultat för avgörande")
     ap.add_argument("--utdata", help="mapp för data/ och rapporter/ (standard: repot)")
+    ap.add_argument("--visa", action="store_true", help="öppna dashboarden i webbläsaren efteråt")
     a = ap.parse_args(argv)
     out_root = Path(a.utdata) if a.utdata else ROOT
     udata = out_root / "data"
@@ -193,6 +233,9 @@ def main(argv=None) -> int:
         print(f"\nÖvningsspelbok: {len(done)} spel avgjorda.")
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))
     print(f"Dashboard: {dash}")
+    if a.visa:
+        import webbrowser
+        webbrowser.open(dash.resolve().as_uri())
     return 0
 
 

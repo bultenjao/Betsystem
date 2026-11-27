@@ -36,6 +36,7 @@ def main(argv=None) -> int:
     g.add_argument("--budget", type=float)
     g.add_argument("--forlustgrans", type=float)
     g.add_argument("--ta-bort", action="store_true", help="ta bort båda gränserna")
+    g.add_argument("--startkassa", type=float, help="hypotetisk startkassa för papperskassan (standard 10 000)")
     lt = sub.add_parser("lagg-till")
     lt.add_argument("beskrivning")
     lt.add_argument("odds", type=float)
@@ -65,8 +66,10 @@ def main(argv=None) -> int:
                 sb.budget = a.budget
             if a.forlustgrans is not None:
                 sb.forlustgrans = a.forlustgrans
+            if a.startkassa is not None:
+                sb.startkassa = a.startkassa
             sb.save()
-            print(f"Budget: {sb.budget}, förlustgräns: {sb.forlustgrans}")
+            print(f"Budget: {sb.budget}, förlustgräns: {sb.forlustgrans}, startkassa: {sb.startkassa:g}")
         elif a.kommando == "lagg-till":
             sb.lagg_till(a.beskrivning, a.odds, a.insats, a.p, kalla="manuell")
             print(f"Tillagt som spel {len(sb.spel) - 1} (hypotetiskt).")

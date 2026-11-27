@@ -41,6 +41,7 @@ class Spelbok:
     budget: float | None = None        # max total insats (frivillig)
     forlustgrans: float | None = None  # max förlust, räknat på värsta utfallet (frivillig)
     spel: list = field(default_factory=list)
+    startkassa: float = 10000.0        # hypotetisk startkassa för papperskassan
 
     def __post_init__(self):
         self.path = Path(self.path)
@@ -54,11 +55,13 @@ class Spelbok:
             sb.spel = d.get("spel", [])
             sb.budget = d.get("budget", sb.budget)
             sb.forlustgrans = d.get("forlustgrans", sb.forlustgrans)
+            sb.startkassa = d.get("startkassa", sb.startkassa)
         return sb
 
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"budget": self.budget, "forlustgrans": self.forlustgrans, "spel": self.spel},
+        self.path.write_text(json.dumps({"budget": self.budget, "forlustgrans": self.forlustgrans,
+                                         "startkassa": self.startkassa, "spel": self.spel},
                                         ensure_ascii=False, indent=1, default=str))
 
     # ---------------------------------------------------------------- belopp
@@ -152,6 +155,23 @@ class Spelbok:
             out.append(((s.get("avgjord") or s["tid"])[:10], round(tot, 2)))
         return out
 
+    def per_dag(self) -> list[dict]:
+        """Resultat per avgörandedag med ackumulerad kassa."""
+        avg = [s for s in self.spel if s.get("utfall") is not None]
+        dagar = {}
+        for s in avg:
+            d = (s.get("avgjord") or s["tid"])[:10]
+            x = dagar.setdefault(d, dict(datum=d, spel=0, vunna=0, insats=0.0, resultat=0.0))
+            x["spel"] += 1
+            x["vunna"] += s.get("status") == "vann"
+            x["insats"] += s["insats"] if s.get("status") != "ogiltigt" else 0.0
+            x["resultat"] += s["utfall"]
+        kassa, out = self.startkassa, []
+        for d in sorted(dagar):
+            kassa += dagar[d]["resultat"]
+            out.append({**dagar[d], "kassa": kassa})
+        return out
+
     def sammanfattning(self, closing: pd.DataFrame | None = None) -> dict:
         avg = [s for s in self.spel if s.get("utfall") is not None and s.get("status") != "ogiltigt"]
         ins = sum(s["insats"] for s in avg)
@@ -160,7 +180,8 @@ class Spelbok:
                    vunna=len([s for s in avg if s.get("status") == "vann" or s["utfall"] > 0]),
                    resultat=self.resultat(), insats_avgjorda=ins, roi=(self.resultat() / ins) if ins else 0.0,
                    budget=self.budget, forlustgrans=self.forlustgrans, total_insats=self.total_insats(),
-                   varsta_forlust=max(0.0, self.varsta_forlust()), varning=VARNING)
+                   varsta_forlust=max(0.0, self.varsta_forlust()), startkassa=self.startkassa,
+                   kassa=self.startkassa + self.resultat(), varning=VARNING)
         if len(avg) >= MIN_FOR_KI:
             r = np.array([s["utfall"] / s["insats"] for s in avg])
             out["roi_ki"] = bootstrap_ci(r)[1:]
