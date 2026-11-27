@@ -10,3 +10,5 @@ data/*.csv
 # personliga filer från matchdag och övningsspelbok
 data/spelbok.json
 data/senaste_matchdag.json
+data/felodds.db
+data/odds_api/
