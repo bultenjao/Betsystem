@@ -24,6 +24,19 @@ FDR_Q = 0.20
 # Marknadsgrind: bara marknadstyper som slagit en enkel basnivå i walk-forward-backtestet får flaggas.
 # Backtest v1: moneyline och 1X2 ordinarie tid klarade det; totals gjorde det inte (sämre än basnivå).
 VALIDATED = {"ml", "reg_1x2", "dnb_reg"}
+# Spelarmarknader per linje som klarat valideringen mot matchloggar (steg 3, docs/backtest-resultat.md,
+# förregistrerat i docs/utveckling-plan.md avsnitt 10). Måste stämma med data/spelarkalibrering.json.
+VALIDATED_PLAYER = {("player_shots", 1.5), ("player_shots", 2.5), ("player_shots", 3.5),
+                    ("player_points", 1.0), ("player_points", 2.0), ("player_points", 3.0),
+                    ("player_assists", 1.0), ("player_assists", 2.0), ("player_goal", 1.0)}
+
+
+def is_validated(meta: dict) -> bool:
+    fam = meta.get("familj")
+    if fam in VALIDATED:
+        return True
+    line = meta.get("marknadslinje")
+    return line is not None and (fam, float(line)) in VALIDATED_PLAYER
 
 
 @dataclass
@@ -58,7 +71,7 @@ def classify(bets: list[Bet]) -> dict:
     passed_bh = benjamini_hochberg([b.p_value for b in bets], q=FDR_Q)
     fel, bev = [], []
     for b, ok in zip(bets, passed_bh):
-        validerad = b.meta.get("familj") in VALIDATED
+        validerad = is_validated(b.meta)
         if b.ev >= FELODDS_EV and b.ev_lag > 0 and ok and validerad:
             fel.append(b)
         elif b.ev >= BEVAKNING_EV:
@@ -100,7 +113,7 @@ class Combo:
 def find_combos(candidates: list[Bet], max_legs: int = 3, min_odds: float = 1.0, max_odds: float = 1e9,
                 top: int = 10) -> list[Combo]:
     """Kombos av ben från olika matcher som klarar kombonivån. Sorteras efter nedre gräns för EV."""
-    legs = [b for b in candidates if b.ev >= BEVAKNING_EV and b.meta.get("familj") in VALIDATED]
+    legs = [b for b in candidates if b.ev >= BEVAKNING_EV and is_validated(b.meta)]
     out = []
     for k in range(2, max_legs + 1):
         for combo in itertools.combinations(legs, k):

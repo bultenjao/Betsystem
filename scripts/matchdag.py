@@ -25,8 +25,23 @@ from felodds.clv import closing_fair_probs, ledger_clv, register_flags, summariz
 from felodds.flagging import classify, find_combos  # noqa: E402
 from felodds.ingest import read_kambi, save_snapshot  # noqa: E402
 from felodds.live import GameInput, evaluate_game  # noqa: E402
-from felodds.livemodel import LiveModel  # noqa: E402
+from felodds.livemodel import FULLNAME_TO_ABBR, LiveModel  # noqa: E402
+from felodds.players import load_params  # noqa: E402
+from felodds.spelarlogg import latest_opp_factors, match_names, matchday_players, skater_logs  # noqa: E402
 from felodds.spelbok import Spelbok  # noqa: E402
+from spelare_nhl import SK_COLS, TM_COLS  # noqa: E402
+
+
+def load_player_logs(today: str):
+    """Spelarloggar och motståndarfaktorer ur MoneyPuck (data/raw/moneypuck). Saknas filerna: (None, {})."""
+    mp = ROOT / "data" / "raw" / "moneypuck"
+    files = sorted(mp.glob("skaters_*.zip"))
+    if not files or not (mp / "all_teams.csv").exists():
+        print("Inga MoneyPuck-filer: spelarmarknader granskas inte (kör scripts/hamta_nhl.py).")
+        return None, {}
+    sk = pd.concat([pd.read_csv(f, usecols=SK_COLS) for f in files])
+    tm = pd.read_csv(mp / "all_teams.csv", usecols=TM_COLS)
+    return skater_logs(sk), latest_opp_factors(tm[tm["gameId"] >= 2024_000_000], today)
 
 
 def main(argv=None):
@@ -44,6 +59,8 @@ def main(argv=None):
     bp_path = ROOT / "data" / "backtest_prognoser.csv"
     bp = pd.read_csv(bp_path) if bp_path.exists() else None
     model = LiveModel.train(games, today, bp)
+    logs, opp_latest = load_player_logs(today)
+    player_params = load_params(ROOT / "data" / "spelarkalibrering.json")
 
     all_bets, meta = [], {}
     for f in a.oddsfiler:
@@ -55,7 +72,15 @@ def main(argv=None):
         gh, ga = goalies.get(home, [None, 0, None]), goalies.get(away, [None, 0, None])
         gh, ga = (list(gh) + [None])[:3], (list(ga) + [None])[:3]
         m = model.match(home, away, gh[0], gh[1], ga[0], ga[1], inj.get(home, 1.0), inj.get(away, 1.0), gh[2], ga[2])
-        g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False)
+        players = {}
+        if logs is not None:
+            h_ab, a_ab = FULLNAME_TO_ABBR.get(home, home), FULLNAME_TO_ABBR.get(away, away)
+            mp_players = {**matchday_players(logs, h_ab, a_ab, today, opp_latest),
+                          **matchday_players(logs, a_ab, h_ab, today, opp_latest)}
+            odds_names = offers["deltagare"].dropna().unique()
+            players = {o: mp_players[m] for o, m in match_names(odds_names, mp_players).items()}
+        g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False,
+                      players=players, player_params=player_params)
         bets = evaluate_game(g, offers)
         for b in bets:
             b.skal.append(f"Elo {m['p_elo']:.1%}, målmodell {m['p_goal']:.1%}, kalibrerad {m['p_cal']:.1%}")
