@@ -1,0 +1,100 @@
+"""Odds från The Odds API (licensierad oddstjänst; gratisnivå 500 anrop per månad).
+
+Nyckeln läses från miljövariabeln ODDS_API_KEY eller från filen .env i repots rot. Den skrivs aldrig
+ut, loggas aldrig och sparas aldrig i hämtade filer. Verktyget loggar aldrig in hos något spelbolag.
+
+Kostnad per anrop = antal marknader x antal "regioner"; upp till 10 namngivna bolag räknas som en
+region. Standard: 3 marknader och högst 10 bolag = 3 anrop per hämtning.
+"""
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+URL = "https://api.the-odds-api.com/v4/sports/icehockey_nhl/odds/"
+REFERENS = "pinnacle"
+SPELBARA = ("unibet_se", "atg_se")
+VISAS = ("betsson", "nordicbet", "betmgm_se", "expekt_se")
+MARKNADER = ("h2h", "h2h_3_way", "totals")
+MIN_KVAR = 10          # hämta inte om färre anrop än så återstår denna månad
+UA = {"User-Agent": "felodds-privat-analys/0.1"}
+
+
+class OddsApiFel(RuntimeError):
+    pass
+
+
+def load_key(root: str | Path) -> str:
+    key = os.environ.get("ODDS_API_KEY", "").strip()
+    env = Path(root) / ".env"
+    if not key and env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == "ODDS_API_KEY":
+                key = v.strip().strip('"').strip("'")
+    if not key:
+        raise OddsApiFel("Ingen nyckel: lägg ODDS_API_KEY=... i filen .env i repots rot (filen är gitignorerad).")
+    return key
+
+
+def fetch(key: str, bookmakers=(REFERENS,) + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30) -> tuple[list, dict]:
+    """Hämtar dagens NHL-odds. Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
+    if len(bookmakers) > 10:
+        raise OddsApiFel("Högst 10 bolag per hämtning (fler kostar en extra region).")
+    q = urllib.parse.urlencode({"apiKey": key, "bookmakers": ",".join(bookmakers), "markets": ",".join(markets),
+                                "oddsFormat": "decimal", "dateFormat": "iso"})
+    req = urllib.request.Request(URL + "?" + q, headers=UA)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read())
+            h = r.headers
+    except urllib.error.HTTPError as e:   # meddelandet byggs själv så att nyckeln (i URL:en) aldrig visas
+        orsak = {401: "nyckeln avvisades", 422: "felaktig fråga", 429: "för många anrop eller slut på kvoten"}
+        raise OddsApiFel(f"The Odds API svarade {e.code}: {orsak.get(e.code, 'okänt fel')}.") from None
+    except urllib.error.URLError as e:
+        raise OddsApiFel(f"Kunde inte nå The Odds API ({e.reason}).") from None
+    kvot = dict(kvar=_int(h.get("x-requests-remaining")), anvant=_int(h.get("x-requests-used")),
+                kostnad=_int(h.get("x-requests-last")))
+    return data, kvot
+
+
+def _int(x):
+    try:
+        return int(float(x))
+    except (TypeError, ValueError):
+        return None
+
+
+def save_raw(data: list, kvot: dict, directory: str | Path, syfte: str) -> Path:
+    """Sparar svaret (utan nyckel) som tidsstämplad fil, så att varje hämtning kan analyseras om."""
+    d = Path(directory)
+    d.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc)
+    p = d / f"{now.strftime('%Y-%m-%dT%H%M%SZ')}_{syfte}.json"
+    p.write_text(json.dumps(dict(hamtad=now.isoformat(timespec="seconds"), syfte=syfte, kvot=kvot, data=data),
+                            ensure_ascii=False), encoding="utf-8")
+    return p
+
+
+def to_rows(data: list, hamtad: str) -> pd.DataFrame:
+    """En rad per bolag, marknad och utfall."""
+    rows = []
+    for ev in data:
+        for bk in ev.get("bookmakers", []):
+            for mk in bk.get("markets", []):
+                for o in mk.get("outcomes", []):
+                    if not o.get("price"):
+                        continue
+                    rows.append(dict(event_id=ev["id"], start=ev.get("commence_time"), home=ev.get("home_team"),
+                                     away=ev.get("away_team"), bookmaker=bk["key"], market=mk["key"],
+                                     outcome=o.get("name"), point=o.get("point"), price=float(o["price"]),
+                                     last_update=mk.get("last_update") or bk.get("last_update"), hamtad=hamtad))
+    return pd.DataFrame(rows, columns=["event_id", "start", "home", "away", "bookmaker", "market", "outcome", "point",
+                                       "price", "last_update", "hamtad"])
