@@ -115,3 +115,13 @@ def test_ablation_runs_behaller_bara_faktorer_som_hjalper():
     assert bool(t.loc["bra", "behall"]) and t.loc["bra", "ki_lag"] > 0
     assert not bool(t.loc["brus", "behall"])
     assert set(preds) == {None, "bra", "brus"}
+
+
+def test_variantlogg_raknar_omkorning_en_gang(tmp_path):
+    from felodds.evaluate import VariantLog
+    log = VariantLog(tmp_path / "v.json")
+    log.add("a", {"x": 1, "g": ["vila"]}, {"ll": 0.69})
+    log.add("a", {"x": 1, "g": ["vila"]}, {"ll": 0.69})   # samma variant körd igen
+    log.add("a", {"x": 2, "g": ["vila"]}, {"ll": 0.68})   # annan parameter = ny variant
+    log.add("b", {"x": 1, "g": ["vila"]}, {"ll": 0.70})
+    assert log.count() == 3

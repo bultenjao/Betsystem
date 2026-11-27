@@ -166,9 +166,13 @@ class VariantLog:
     path: Path
 
     def add(self, name: str, params: dict, metrics: dict):
+        """Lägger till en variant. En omkörning av exakt samma variant (namn och parametrar) ersätter
+        den gamla raden i stället för att räknas två gånger."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         rows = self.load()
-        rows.append(dict(namn=name, parametrar=params, matt=metrics))
+        norm = json.loads(json.dumps(params, default=float))
+        rows = [r for r in rows if not (r["namn"] == name and r["parametrar"] == norm)]
+        rows.append(dict(namn=name, parametrar=norm, matt=metrics))
         self.path.write_text(json.dumps(rows, ensure_ascii=False, indent=1, default=float))
 
     def load(self) -> list:
