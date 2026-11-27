@@ -64,6 +64,9 @@ def test_namnmatchning():
     assert m["Shea Théodore"] == "Shea Theodore"
     assert "Elias Pettersson (2004)" not in m            # två med samma namn: matchas aldrig
     assert "Okänd Spelare" not in m
+    # matchdag.py skickar en dict {namn: indata}; den ska räknas på nycklarna
+    d = {"Shea Theodore": ("indata", "roll"), "J.T. Compher": ("indata", "roll")}
+    assert match_names(["Shea Théodore", "JT Compher"], d) == {"Shea Théodore": "Shea Theodore", "JT Compher": "J.T. Compher"}
 
 
 def test_matchday_players_bara_tidigare_matcher_och_tvetydiga_bort():

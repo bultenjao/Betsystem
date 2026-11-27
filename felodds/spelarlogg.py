@@ -283,7 +283,7 @@ def match_names(odds_names, mp_names) -> dict:
     """
     from difflib import SequenceMatcher
     from collections import Counter
-    counts = Counter(mp_names)
+    counts = Counter(list(mp_names))   # list(): en dict ska räknas på nycklarna, inte värdena
     mp_names = [n for n, c in counts.items() if c == 1]   # samma namn två gånger = tvetydigt
     ambiguous = {k for n, c in counts.items() if c > 1 for k in _name_keys(n)}
     by_key = {}
