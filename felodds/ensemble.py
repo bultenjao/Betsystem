@@ -128,7 +128,7 @@ def run_ensemble(games: pd.DataFrame, start, step_days: int = 7, groups: list[st
     return pd.concat(rows) if rows else pd.DataFrame()
 
 
-def scale_lambdas_to_ml(lh: float, la: float, p_target: float, rho: float = 0.0) -> tuple[float, float]:
+def scale_lambdas_to_ml(lh: float, la: float, p_target: float, rho: float = 0.0, tie_boost: float = 1.35) -> tuple[float, float]:
     """Justerar förhållandet mellan väntade mål (totalen behålls) så att moneyline matchar ensemblen.
 
     Så blir alla marknader (1X2, totals, puck line) konsistenta med den kalibrerade sannolikheten.
@@ -136,7 +136,7 @@ def scale_lambdas_to_ml(lh: float, la: float, p_target: float, rho: float = 0.0)
     from scipy.optimize import brentq
 
     def f(s):
-        return MatchProbs(lh * s, la / s, rho).moneyline()["1"] - p_target
+        return MatchProbs(lh * s, la / s, rho, tie_boost=tie_boost).moneyline()["1"] - p_target
 
     try:
         s = brentq(f, 0.3, 3.0)

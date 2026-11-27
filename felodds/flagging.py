@@ -21,6 +21,9 @@ FELODDS_EV = 0.05
 BEVAKNING_EV = 0.03
 KOMBO_EV = 0.10
 FDR_Q = 0.20
+# Marknadsgrind: bara marknadstyper som slagit en enkel basnivå i walk-forward-backtestet får flaggas.
+# Backtest v1: moneyline och 1X2 ordinarie tid klarade det; totals gjorde det inte (sämre än basnivå).
+VALIDATED = {"ml", "reg_1x2", "dnb_reg"}
 
 
 @dataclass
@@ -33,6 +36,7 @@ class Bet:
     se: float
     skal: list = field(default_factory=list)
     bevisad: bool = False
+    meta: dict = field(default_factory=dict)  # offer_id, utfallstyp, deltagare, linje, event_id, start (för CLV)
 
     @property
     def ev(self) -> float:
@@ -54,9 +58,12 @@ def classify(bets: list[Bet]) -> dict:
     passed_bh = benjamini_hochberg([b.p_value for b in bets], q=FDR_Q)
     fel, bev = [], []
     for b, ok in zip(bets, passed_bh):
-        if b.ev >= FELODDS_EV and b.ev_lag > 0 and ok:
+        validerad = b.meta.get("familj") in VALIDATED
+        if b.ev >= FELODDS_EV and b.ev_lag > 0 and ok and validerad:
             fel.append(b)
         elif b.ev >= BEVAKNING_EV:
+            if not validerad and "ej validerad marknadstyp" not in b.skal:
+                b.skal.append("ej validerad marknadstyp: flaggas inte")
             bev.append(b)
     key = lambda b: -b.ev
     return {"felodds": sorted(fel, key=key), "bevakning": sorted(bev, key=key), "antal_granskade": len(bets)}
@@ -93,7 +100,7 @@ class Combo:
 def find_combos(candidates: list[Bet], max_legs: int = 3, min_odds: float = 1.0, max_odds: float = 1e9,
                 top: int = 10) -> list[Combo]:
     """Kombos av ben från olika matcher som klarar kombonivån. Sorteras efter nedre gräns för EV."""
-    legs = [b for b in candidates if b.ev >= BEVAKNING_EV]
+    legs = [b for b in candidates if b.ev >= BEVAKNING_EV and b.meta.get("familj") in VALIDATED]
     out = []
     for k in range(2, max_legs + 1):
         for combo in itertools.combinations(legs, k):

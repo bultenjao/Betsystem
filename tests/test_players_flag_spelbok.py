@@ -44,20 +44,22 @@ def test_hit_rate():
 
 
 def test_classify_thresholds_and_bh():
-    strong = Bet("A-B", "skott", "över", 2.2, 0.62, 0.03)
+    strong = Bet("A-B", "ml", "1", 2.2, 0.62, 0.03, meta={"familj": "ml"})
     weak = Bet("C-D", "mål", "över", 1.9, 0.545, 0.05)
+    unvalidated = Bet("E-F", "totals", "under", 2.2, 0.62, 0.03, meta={"familj": "total_reg"})
     noise = [Bet(f"M{i}", "x", "y", 2.0, 0.5, 0.05) for i in range(50)]
-    out = classify([strong, weak] + noise)
+    out = classify([strong, weak, unvalidated] + noise)
     assert strong in out["felodds"]
+    assert unvalidated not in out["felodds"] and unvalidated in out["bevakning"]
     assert weak in out["bevakning"]
-    assert out["antal_granskade"] == 52
+    assert out["antal_granskade"] == 53
     assert classify([])["felodds"] == []
 
 
 def test_combos_only_cross_match():
-    a = Bet("A-B", "x", "1", 2.0, 0.56, 0.02)
-    b = Bet("A-B", "y", "1", 2.0, 0.56, 0.02)
-    c = Bet("C-D", "z", "1", 2.0, 0.56, 0.02)
+    a = Bet("A-B", "x", "1", 2.0, 0.56, 0.02, meta={"familj": "ml"})
+    b = Bet("A-B", "y", "1", 2.0, 0.56, 0.02, meta={"familj": "ml"})
+    c = Bet("C-D", "z", "1", 2.0, 0.56, 0.02, meta={"familj": "ml"})
     combos = find_combos([a, b, c], max_legs=2)
     assert all(len({l.match for l in co.ben}) == len(co.ben) for co in combos)
     co = Combo((a, c))

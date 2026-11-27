@@ -15,6 +15,8 @@ Verktyget är privat. Det lägger aldrig spel, har ingen koppling till spelkonto
 | Funktioner | Mitt val | (a) Kombinationsanalys av 2–3 singlar med korrelation, eftersom du uttryckligen vill ha bra kombos. (b) Spelbok i övningsläge med frivillig budget- och förlustgräns. (c) En enkel rapport per matchdag (HTML) med flaggor, skäl och osäkerhet. SHL inventeras efter NHL. Live/inplay byggs inte nu: störst insats, minst bevisbar nytta. |
 | Tröskel | Flagga felodds och väldigt bra kombos | Tre nivåer, förregistrerade nedan. |
 
+**Beslut fas 2 (efter backtest v1):** odds kommer som manuellt nedladdade JSON-filer per matchdag och sparas som tidsstämplade ögonblicksbilder (CLV mäts framåt; senaste filen före nedsläpp räknas som stängningsodds). Alla faktorer ska in (skott, PP/BP, xG, målvakter, skador viktade efter spelarvärde), var och en prövad med ablation. Därefter kalibrering av spelarmarknader mot matchloggar samt dashboard och spelbok i övningsläge.
+
 **Förregistrerade nivåer för flaggning**
 - **Felodds (singel):** väntevärde minst +5 % och nedre gräns i 80 %-osäkerhetsintervallet över 0, efter korrigering för antalet marknader som granskats den dagen.
 - **Bevakning (singel):** väntevärde minst +3 %, visas men flaggas inte.

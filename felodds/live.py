@@ -83,9 +83,12 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
     status = "provisorisk modell" if g.provisorisk else "tränad modell"
     match = f"{g.home} - {g.away}"
     for r in offers.itertuples():
+        meta = dict(offer_id=r.offer_id, utfallstyp=r.utfallstyp, deltagare=r.deltagare, linje=r.linje,
+                    event_id=r.event_id, start=r.start)
         key, who = classify_market(r.kriterium_en)
         if key is None:
             continue
+        meta["familj"] = key
         side_home = r.utfallstyp in ("OT_ONE",) or r.deltagare == g.home
         f = None
         skal = [f"väntade mål {g.lh:.2f}–{g.la:.2f} ({status})"]
@@ -124,7 +127,7 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
                 sd = 7.5 if key == "shots_total" else 5.3
                 po = 1 - norm.cdf(line, mu, sd)
                 p = po if r.utfallstyp == "OT_OVER" else 1 - po
-                bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, 0.06, skal + [f"väntade skott {mu:.1f}"]))
+                bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, 0.06, skal + [f"väntade skott {mu:.1f}"], meta=meta))
             continue
         elif key in ("player_shots", "player_points", "player_assists", "player_goal"):
             pl = g.players.get(r.deltagare)
@@ -148,7 +151,7 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             _, mean = count_distribution(pin, stat)
             se = float(np.clip(0.25 * np.sqrt(p * (1 - p)), 0.02, 0.12))
             sk = [f"väntat {mean:.2f} ({stat})", f"roll: {roll}"] + ([f"träff senaste {n}: {hits}/{n}"] if n else [])
-            bets.append(Bet(match, r.kriterium, txt, r.odds, p, se, sk + ["spelarmarknad: obevisad"]))
+            bets.append(Bet(match, r.kriterium, txt, r.odds, p, se, sk + ["spelarmarknad: obevisad"], meta=meta))
             continue
         if f is None:
             continue
@@ -157,4 +160,5 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             continue
         se = max(_se_by_perturb(f, g.lh, g.la, g.lam_rel_se, g.tie_boost), 0.015)
         bets.append(Bet(match, r.kriterium, f"{r.val_sv} {'' if np.isnan(line) else line}".strip(), r.odds, p, se, skal))
+        bets[-1].meta = meta
     return bets

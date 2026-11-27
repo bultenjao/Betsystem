@@ -44,3 +44,12 @@
 3. Kalibrera spelarmodellerna mot riktiga matchloggar.
 
 Data: NHL.com.
+
+## Tillägg: totalmål och marknadsgrind (samma kväll)
+En kontrollkörning på kvällens oddsfiler flaggade 32 "felodds", nästan alla under-spel på totalmål. Kontroll mot backtestet visade att **totalmålsmodellen saknar träffsäkerhet**: på osedd data är den sämre än en konstant basnivå (över 5,5 mål: log loss 0,6856 mot 0,6807) och ligger för lågt (54,4 % över 5,5 mot faktiska 57,9 %). Flaggorna var alltså ett modellfel, inte felodds.
+
+Åtgärder:
+- **Marknadsgrind:** bara marknadstyper som slår en enkel basnivå i walk-forward får flaggas. Godkända idag: moneyline (0,6830 mot 0,6921) och 1X2 i ordinarie tid (1,0628 mot 1,0771). Totals, lagmål, puck line, perioder och spelarmarknader visas bara som bevakning med märkningen "ej validerad".
+- **Målvaktsjusteringen** räknade den ordinarie målvakten dubbelt (den ingår redan i lagets försvarsvärde). Nu justeras bara relativt lagets egen räddningsprocent, och utan den görs ingen justering.
+
+Efter åtgärderna: 747 granskade marknader, **0 felodds**, 130 bevakning.
