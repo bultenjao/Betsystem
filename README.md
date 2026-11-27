@@ -22,7 +22,7 @@ Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem
 ## Köra
 ```bash
 ./run_tests.sh                      # tester (lokal CI)
-python3 scripts/hamta_nhl.py        # hämtar NHL-resultat (på din dator; arbetsytan i chatten blockerar API:et)
+python3 scripts/hamta_nhl.py        # hämtar NHL-resultat + MoneyPuck-filer till data/raw/ (--forny för pågående säsong)
 python3 scripts/backtest_nhl.py     # walk-forward-backtest
 python3 scripts/verifiera.py        # läckage, kalibrering, reproducerbarhet, nycklar
 ```
@@ -30,6 +30,6 @@ Resultat: `docs/backtest-resultat.md`. Plan och förregistrerade kriterier: `doc
 
 ## Data och villkor
 - NHL:s öppna API: används med låg frekvens för privat bruk.
-- MoneyPuck.com: fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras.
+- MoneyPuck.com: fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras. Bara filerna på moneypuck.com/data.htm hämtas (all_teams.csv samt målvakter/utespelare per match 2024–2026).
 - Odds: bara filer du själv laddat ner. Verktyget skrapar aldrig spelbolagens sidor, loggar aldrig in och automatiserar inget mot spelkonton.
 - API-nycklar läses från miljövariabler och skrivs aldrig i kod, loggar eller dokument. Inga affiliatelänkar.
