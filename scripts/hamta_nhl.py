@@ -7,6 +7,7 @@
 
 Sparar i data/raw/ (gitignorerad):
 - nhl_games_<säsong>.json, nhl_teams.json            (NHL:s öppna statistik-API)
+- nhl_goalie_starts_<säsong>.json                     (målvakt per match, vem som startade)
 - moneypuck/all_teams.csv                             (lag per match, alla säsonger)
 - moneypuck/goalies_<år>.zip, moneypuck/skaters_<år>.zip   (målvakter/utespelare per match;
   år = säsongens startår, 2026 = 2026/27). pandas läser zip-filerna direkt med pd.read_csv.
@@ -27,6 +28,9 @@ from pathlib import Path
 
 BASE = "https://api.nhle.com/stats/rest/en/game"
 TEAMS_URL = "https://api.nhle.com/stats/rest/en/team"
+GOALIE_URL = "https://api.nhle.com/stats/rest/en/goalie/summary"
+GOALIE_KEYS = ("gameId", "gameDate", "playerId", "goalieFullName", "teamAbbrev", "opponentTeamAbbrev", "homeRoad",
+               "gamesStarted", "timeOnIce", "shotsAgainst", "goalsAgainst")
 OUT = Path(__file__).resolve().parents[1] / "data" / "raw"
 UA = {"User-Agent": "felodds-privat-analys/0.1"}
 
@@ -80,6 +84,33 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
     if not teams.exists():
         download(TEAMS_URL, teams, timeout=30)
         time.sleep(1.0)
+    for s in seasons:
+        target = OUT / f"nhl_goalie_starts_{s}.json"
+        if target.exists() and not (forny and s == current):
+            print(f"NHL målvakter {s}: finns redan i cache")
+            continue
+        rows = fetch_goalie_games(s)
+        target.write_text(json.dumps(rows))
+        print(f"NHL målvakter {s}: {len(rows)} målvaktsmatcher ({sum(r['gamesStarted'] for r in rows)} starter)")
+
+
+def fetch_goalie_games(season: str, page: int = 100) -> list:
+    """Målvakt per match med gamesStarted (vem som faktiskt startade). Sidvis, max en förfrågan per sekund."""
+    sort = json.dumps([{"property": "gameId", "direction": "ASC"}, {"property": "playerId", "direction": "ASC"}])
+    out, start, total = [], 0, None
+    while total is None or start < total:
+        q = urllib.parse.urlencode({"isAggregate": "false", "isGame": "true", "start": start, "limit": page,
+                                    "sort": sort, "cayenneExp": f"seasonId={season} and gameTypeId=2"})
+        req = urllib.request.Request(GOALIE_URL + "?" + q, headers=UA)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.loads(r.read())
+        total = d["total"]
+        if not d["data"]:
+            break
+        out += [{k: x.get(k) for k in GOALIE_KEYS} for x in d["data"]]
+        start += len(d["data"])
+        time.sleep(1.0)
+    return out
 
 
 def hamta_moneypuck(years: list[str], forny: bool) -> None:
