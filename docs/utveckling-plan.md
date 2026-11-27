@@ -182,3 +182,28 @@ Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
 4. ECE (10 fack) ≤ 0,02.
 
 **Följd:** endast de linjer som klarar kriteriet får flaggas (`VALIDATED_PLAYER` i `felodds/flagging.py`). Spelarflaggor märks fortsatt "obevisad". Att slå en enkel basnivå är inte detsamma som att slå spelbolaget: marginalen på spelarmarknader är ofta 8–15 %.
+
+---
+
+## 11. Förregistrering: Dagens spel med oddsjämförelse (2026-11-27, innan något körts)
+
+**Användarens beslut:** varje dag analyseras dagens matcher. Högst 3 spel per dag; 0 är ett giltigt svar. Spelen läggs med 100 kr i papperspengar i övningsspelboken och följs över tid. Odds hämtas från The Odds API (gratisnivå, 500 anrop per månad, nyckeln i `.env` på användarens dator).
+
+**Odds:** Pinnacle (referens), Unibet SE och ATG SE (de bolag där spel kan läggas), samt Betsson och andra svenska bolag som visas men inte används. Marknader: vinnare inklusive förlängning (`h2h`), 1X2 i ordinarie tid (`h2h_3_way`) och totalmål (`totals`). Två hämtningar per dag: en för analysen och en nära första nedsläpp (stängningsodds för CLV). Kostnad 3 anrop per hämtning.
+
+**Rättvis sannolikhet:** Pinnacles odds med marginalen borttagen (Shin). Pinnacle används för att deras priser i praktiken är marknadens bästa skattning; det är en etablerad metod, men den är inte prövad i det här projektet. Osäkerheten i den rättvisa sannolikheten sätts till 1,5 procentenheter.
+
+**Ett ben godkänns om alla gäller:**
+1. Bästa odds hos Unibet SE eller ATG SE ger väntevärde minst +3 % mot Pinnacles rättvisa sannolikhet.
+2. Klarar Benjamini–Hochberg (FDR 0,20) över dagens alla jämförda utfall (ensidigt p-värde med osäkerheten ovan).
+3. För vinnare och 1X2: vår egen modell säger inte emot (modellens sannolikhet är högst 3 procentenheter lägre än Pinnacles). För totalmål görs ingen modellkontroll, eftersom vår totalmålsmodell saknar träffsäkerhet.
+4. Pinnacles och bolagets odds kommer från samma hämtning.
+
+**Dagens spel bildas av godkända ben (aldrig samma ben två gånger, aldrig två ben från samma match):**
+- singel eller dubbel med totalodds 2,25–3,00
+- högst ett "volatilt" spel (dubbel eller trippel) med totalodds 5–6
+- rangordnas efter väntevärdets nedre gräns (80 %); högst 3 spel totalt
+
+**Uppföljning:** varje ben jämförs med Pinnacles rättvisa stängningsodds (CLV). Resultat och CLV redovisas med konfidensintervall. Kriteriet för att kalla metoden lönsam är detsamma som i avsnitt 8: positiv CLV med 95 % KI över noll på minst 300 ben.
+
+**Ärlig förväntan:** med de här kraven blir det troligen få spel, många dagar inga alls. Det är avsiktligt.
