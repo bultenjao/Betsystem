@@ -16,7 +16,8 @@ Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem
 | `felodds/players.py` | Spelarmodeller (skott, poäng, assist, mål) med istid och krympning mot positionssnitt |
 | `felodds/flagging.py` | Förregistrerade nivåer: felodds, bevakning, kombos |
 | `felodds/live.py`, `report.py` | Matchdagsanalys mot oddsfiler och HTML-rapport |
-| `felodds/spelbok.py` | Spelbok i övningsläge med frivillig budget- och förlustgräns |
+| `felodds/spelbok.py`, `felodds/avgorande.py` | Spelbok i övningsläge: budget och förlustgräns (räknad på värsta utfallet), import från flaggregistret, automatiskt avgörande mot NHL:s resultat och MoneyPucks spelarloggar, ROI, CLV, Kelly endast som simulering |
+| `felodds/dashboard.py` | Statisk dashboard: framåttest (CLV mot förregistrerat kriterium), senaste matchdag, spelbok med resultatkurva, modellens status |
 | `felodds/ingest.py` | Läser manuellt nedladdade oddsfiler (Kambi-JSON), NHL-data och MoneyPuck |
 | `felodds/spelarlogg.py` | Spelarloggar ur MoneyPuck, spelarindata före matchen (samma i backtest och matchdag), kalibrering och namnmatchning mot oddsfiler |
 | `felodds/moneypuck.py` | Faktorer ur MoneyPucks matchfiler utan läckage: xG, skott, PP/BP, startmålvaktens värde, frånvaro viktad efter spelarvärde |
@@ -27,6 +28,9 @@ Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem
 python3 scripts/hamta_nhl.py        # hämtar NHL-resultat + MoneyPuck-filer till data/raw/ (--forny för pågående säsong)
 python3 scripts/backtest_nhl.py     # walk-forward-backtest
 python3 scripts/spelare_nhl.py      # kalibrering och validering av spelarmarknader (förregistrerat)
+python3 scripts/matchdag.py data/odds/2026-11-28/*.json [--ovningsinsats 50]   # analys, flaggor, rapport, dashboard
+python3 scripts/spelbok.py visa     # övningsspelbok: visa | granser | lagg-till | fran-flaggor | avgor | avgor-manuellt | kelly
+python3 scripts/dashboard.py        # bygg om rapporter/dashboard.html
 python3 scripts/ablation_nhl.py     # ablation av alla faktorer (BH, FDR 0,20), loggas i data/varianter.json
 python3 scripts/verifiera.py        # läckage, kalibrering, reproducerbarhet, nycklar
 ```

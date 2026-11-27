@@ -14,13 +14,15 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 - Steg 1 och 2 klara. Data hämtas med `python3 scripts/hamta_nhl.py` (NHL, målvaktsstarter, MoneyPuck) till `data/raw/`. Ablation av alla faktorer (`scripts/ablation_nhl.py`, se `docs/backtest-resultat.md`, version 3): **ingen ny faktor klarade kriteriet** och PP/BP gjorde modellen sämre. Modellen är oförändrad v2.
 - Steg 3 klart: spelarmodellen är kalibrerad mot MoneyPucks matchloggar (`scripts/spelare_nhl.py`, version 4 i `docs/backtest-resultat.md`) och inkopplad i `scripts/matchdag.py`. Torrkörning på kvällens oddsfil: 0 felodds. Antal provade varianter: 18.
 - Användaren har beslutat att behålla v2:s egna faktorer (vila, resor, målform), trots att de inte klarade ablationen en och en.
-- Att bevaka: komboregeln saknar korrigering för multipla tester. Spelarmodellen överskattar systematiskt med upp till 0,9 pe.
+- Kombos kräver nu Benjamini–Hochberg (FDR 0,20) över alla kombinationer regeln kan bilda (användarens beslut). Kvällens oddsfil: 759 miljoner möjliga, 256 klarade EV-kraven, 0 efter BH.
+- Steg 4 klart: övningsspelbok (`scripts/spelbok.py`) med automatiskt avgörande, förlustgräns räknad på värsta utfallet, ROI och CLV; dashboard (`rapporter/dashboard.html`) med framåttest, senaste matchdag, resultatkurva och modellstatus. `matchdag.py --ovningsinsats X` lägger dagens felodds i spelboken.
+- Att bevaka: spelarmodellen överskattar systematiskt med upp till 0,9 pe. Osäkerheten per spelarspel (`se` i live.py) är en tumregel.
 
 ## Nästa steg (beslutade av användaren)
 1. (Klart) Hämta data direkt: kör `python scripts/hamta_nhl.py`. Ladda ner MoneyPucks filer, som är fria för icke-kommersiellt bruk med källangivelse: all_teams.csv samt filerna för målvakter och utespelare 2024–2026. Lägg dem i `data/raw/`.
 2. (Klart, inga nya faktorer klarade ablationen) Lägg in alla faktorer: skott och PP/BP per match, xG, målvakter samt skador viktade efter spelarvärde. Varje faktor behålls bara om ablation ger en nedre CI-gräns > 0 (`felodds/backtest.py::ablation`). Logga varje variant i `data/varianter.json`.
 3. (Klart, alla 9 linjer godkända mot basnivån) Kalibrera spelarmarknaderna (skott, poäng) mot riktiga matchloggar innan de får flaggas.
-4. Bygg ut dashboarden och spelboken (övningsläge).
+4. (Klart) Bygg ut dashboarden och spelboken (övningsläge).
 5. Oddsen kommer som Kambi-JSON som användaren laddar ner manuellt. Kör `python scripts/matchdag.py <filer> --malvakter m.json`. Varje fil sparas som snapshot för CLV.
 6. Senare: rätta totalmålsmodellen och lägg till SHL.
 

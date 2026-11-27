@@ -1,19 +1,64 @@
-<html><head><meta charset='utf-8'><title>felodds dashboard</title><style>
-body{font-family:system-ui;margin:2rem;max-width:1100px;color:#222}h2{margin-top:2rem}
-.kort{display:inline-block;border:1px solid #ddd;border-radius:8px;padding:12px 16px;margin:4px;min-width:150px}
-.tal{font-size:1.6rem;font-weight:600}table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #eee;padding:4px 6px;font-size:13px;text-align:left}
-.varning{background:#f6f6f6;padding:10px;border-left:4px solid #999;margin:1rem 0}</style></head><body>
-<h1>felodds</h1><p>Uppdaterad 2026-11-27 20:59. Privat verktyg, lägger aldrig spel.</p>
-<p class='varning'>Övningsläge: inga riktiga pengar. Spelbolagen tar en marginal på varje odds och de flesta spelstrategier förlorar över tid. 18+. Stäng av dig från allt licensierat spel via Spelpaus.se. Stöd för spelare och anhöriga: Stödlinjen 020-81 91 00, stodlinjen.se. Ingen edge är bevisad: alla flaggor är obevisade tills framåttestet visar positiv CLV med konfidensintervall över noll (minst 300 spel).</p>
-<h2>Framåttest (förregistrerade flaggor)</h2>
-<div class='kort'><div>Flaggor med stängningsodds</div><div class='tal'>0</div></div>
-<div class='kort'><div>Genomsnittlig CLV</div><div class='tal'>–</div><div></div></div>
-<div class='kort'><div>Status</div><div class='tal' style='font-size:1.1rem'>för få spel</div></div>
-<h2>Dagens flaggor</h2>
-<p>Inget hittat idag.</p>
-<h2>Spelbok (övningsläge)</h2>
-<div class='kort'><div>Hypotetiska spel</div><div class='tal'>0</div></div>
-<div class='kort'><div>Resultat</div><div class='tal'>+0</div></div>
-<div class='kort'><div>ROI</div><div class='tal'>+0.0%</div></div>
-<p><small>Data: MoneyPuck.com, NHL.com. Odds från filer du själv laddat ner.</small></p></body></html>
+<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>felodds – dashboard</title><style>
+.viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666666;
+ --grid:#e7e7e7;--axis:#c2c2c2;--series-1:#257de0;--border:rgba(11,11,11,.10);--good:#0aac23;--warning:#fbb315;
+ --critical:#dc3c3d;--good-text:#006c10;--neutral:#9c9c9c}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+ --surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
+ --series-1:#338ced;--border:rgba(255,255,255,.10);--good-text:#53c556;--neutral:#666666}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;
+ --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--border:rgba(255,255,255,.10);
+ --good-text:#53c556;--neutral:#666666}
+body{margin:0}
+.viz-root{background:var(--page);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ min-height:100vh;padding:2rem;box-sizing:border-box}
+.wrap{max-width:1120px;margin:0 auto}
+h1{margin:0 0 .25rem;font-size:1.6rem}h2{font-size:1.1rem;margin:2rem 0 .75rem}
+.sub{color:var(--text-secondary);margin:0 0 1rem;font-size:.9rem}
+.varning{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--neutral);
+ padding:10px 14px;border-radius:6px;font-size:.9rem;line-height:1.45}
+.rad{display:flex;flex-wrap:wrap;gap:10px}
+.kort{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 16px;min-width:170px;flex:1}
+.kort .etikett{color:var(--text-secondary);font-size:.8rem}
+.kort .tal{font-size:1.55rem;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0}
+.kort .liten{color:var(--text-secondary);font-size:.78rem}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.prick{width:10px;height:10px;border-radius:50%;display:inline-block}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--grid);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--text-secondary);font-weight:500}
+.mater{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:6px}
+.mater > div{height:100%;background:var(--text-secondary);border-radius:4px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;
+ padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.tip strong{font-size:14px;display:block}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--text-secondary)}
+small{color:var(--text-secondary)}
+</style></head><body><div class='viz-root'><div class='wrap'>
+<h1>felodds</h1><p class='sub'>Uppdaterad 2026-11-27 21:24. Privat analysverktyg för NHL. Lägger aldrig spel.</p>
+<p class='varning'>Övningsläge: inga riktiga pengar. Spelbolagen tar en marginal på varje odds och de flesta spelstrategier förlorar över tid. 18+. Stäng av dig från allt licensierat spel via Spelpaus.se. Stöd för spelare och anhöriga: Stödlinjen 020-81 91 00, stodlinjen.se. <b>Ingen edge är bevisad.</b> Alla flaggor är obevisade tills framåttestet visar positiv CLV med konfidensintervall över noll på minst 300 flaggor (förregistrerat, docs/utveckling-plan.md avsnitt 8).</p>
+<h2>Läget i korthet</h2><div class='rad'>
+<div class='kort'><div class='etikett'>Framåttest (CLV)</div><div class='tal'><span class='status'><span class='prick' style='background:var(--neutral)'></span>Pågår</span></div><div class='liten'>0 av minst 300 flaggor med stängningsodds</div><div class='mater'><div style='width:0%'></div></div></div>
+<div class='kort'><div class='etikett'>Genomsnittlig CLV</div><div class='tal'>–</div><div class='liten'></div></div>
+<div class='kort'><div class='etikett'>Modell mot Elo (log loss)</div><div class='tal'>0.6830</div><div class='liten'>Elo 0.6849; skillnad -0.0020, KI [-0.0061; +0.0020] – inte signifikant</div></div>
+<div class='kort'><div class='etikett'>Provade varianter</div><div class='tal'>18</div><div class='liten'>räknas för korrigering av multipla tester</div></div>
+</div>
+<h2>Senaste matchdag</h2>
+<p class='sub'>Ingen matchdag körd än (scripts/matchdag.py).</p>
+<h2>Framåttest per marknad</h2>
+<p class='sub'>Inga flaggor med stängningsodds än. CLV mäts mot sista ögonblicksbilden före nedsläpp, så spara en oddsfil nära matchstart.</p>
+<h2>Spelbok (övningsläge)</h2><div class='rad'>
+<div class='kort'><div class='etikett'>Hypotetiska spel</div><div class='tal'>0</div><div class='liten'>0 öppna, 0 avgjorda, 0 ogiltiga</div></div>
+<div class='kort'><div class='etikett'>Resultat</div><div class='tal'>+0</div><div class='liten'>ROI +0.0%</div></div>
+</div>
+<div class='panel' style='margin-top:10px'><div class='etikett' style='color:var(--text-secondary);font-size:.85rem;margin-bottom:4px'>Kumulativt resultat, hypotetiska kronor</div><p class='sub'>Resultatkurvan visas när minst två övningsspel är avgjorda.</p></div>
+<h2>Modellens status</h2><div class='panel'><table><tr><th>Del</th><th>Läge</th></tr>
+<tr><td>Matchmarknader som får flaggas</td><td>oavgjort ingen insats (ordinarie tid), vinnare inkl. förlängning, 1X2 ordinarie tid (slår basnivå i walk-forward)</td></tr>
+<tr><td>Spelarlinjer som får flaggas</td><td>minst 1 assist, minst 2 assist, minst 1 mål, minst 1 poäng, minst 2 poäng, minst 3 poäng, skott över 1,5, skott över 2,5, skott över 3,5 (validerade mot enkel basnivå, inte mot spelbolaget)</td></tr>
+<tr><td>Faktorer (ablation)</td><td>10 prövade, nya som klarade kriteriet: inga</td></tr>
+<tr><td>Spelarmodellens konstanter</td><td>kalibrerad på träningsdata, test 2025-10-01 till 2026-11-25</td></tr>
+<tr><td>Ej validerat</td><td>Totalmål, puck line, perioder och lagmål visas bara som bevakning.</td></tr>
+</table></div>
+<p><small>Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com. Odds från filer du själv laddat ner. 18+. Spelpaus.se. Stödlinjen 020-81 91 00.</small></p></div></div></body></html>
