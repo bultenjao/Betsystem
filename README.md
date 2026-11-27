@@ -28,7 +28,7 @@ Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem
 python3 scripts/hamta_nhl.py        # hämtar NHL-resultat + MoneyPuck-filer till data/raw/ (--forny för pågående säsong)
 python3 scripts/backtest_nhl.py     # walk-forward-backtest
 python3 scripts/spelare_nhl.py      # kalibrering och validering av spelarmarknader (förregistrerat)
-python3 scripts/matchdag.py data/odds/2026-11-28/*.json [--ovningsinsats 50]   # analys, flaggor, rapport, dashboard
+python3 scripts/matchdag.py data/odds/2026-11-28/*.json --dailyfaceoff data/dfo/2026-11-28/*.html [--ovningsinsats 50]
 python3 scripts/spelbok.py visa     # övningsspelbok: visa | granser | lagg-till | fran-flaggor | avgor | avgor-manuellt | kelly
 python3 scripts/dashboard.py        # bygg om rapporter/dashboard.html
 python3 scripts/ablation_nhl.py     # ablation av alla faktorer (BH, FDR 0,20), loggas i data/varianter.json
@@ -36,8 +36,18 @@ python3 scripts/verifiera.py        # läckage, kalibrering, reproducerbarhet, n
 ```
 Resultat: `docs/backtest-resultat.md`. Plan och förregistrerade kriterier: `docs/utveckling-plan.md`.
 
+## Uppställningar från DailyFaceoff (sparade sidor)
+Verktyget hämtar inget från DailyFaceoff självt. Gör så här på matchdagen, nära nedsläpp:
+1. Öppna dailyfaceoff.com/starting-goalies och spara sidan (Ctrl+S eller Cmd+S, "Webbsida, endast HTML").
+2. För lag vars spelarmarknader du vill granska: öppna lagets "Line Combinations" och spara på samma sätt.
+3. Lägg filerna i en mapp och kör matchdagen med `--dailyfaceoff mappen/*.html`.
+
+Startmålvakter med status Confirmed eller Likely används, och deras räddningsprocent räknas ur NHL:s målvaktsdata (`--malvakter` behövs inte, men överstyr om den anges). Spelare som är skadade eller saknas i uppställningen granskas inte, och kedja och PP-enhet visas som skäl. Målvaktsjusteringen och rollerna är inte testade bakåt och påverkar inte väntad istid.
+
 ## Data och villkor
 - NHL:s öppna API: används med låg frekvens för privat bruk.
+- DailyFaceoff.com: läses bara från sidor du själv sparat (användarvillkoren har inte gått att hitta).
+- Flashscore: används inte som datakälla; villkoren förbjuder skrapning och utdrag ur deras databas.
 - MoneyPuck.com: fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras. Bara filerna på moneypuck.com/data.htm hämtas (all_teams.csv samt målvakter/utespelare per match 2024–2026).
 - Odds: bara filer du själv laddat ner. Verktyget skrapar aldrig spelbolagens sidor, loggar aldrig in och automatiserar inget mot spelkonton.
 - API-nycklar läses från miljövariabler och skrivs aldrig i kod, loggar eller dokument. Inga affiliatelänkar.

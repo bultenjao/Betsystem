@@ -106,6 +106,8 @@ Utgångshypotesen är att **det inte finns någon edge**. NHL:s matchmarknader (
 | MoneyPuck | xG, lag/spelare/målvakter per match sedan 2008, skottdata | Fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras, skrapning utöver nedladdningsfilerna är inte tillåten | 0 kr |
 | The Odds API | Aktuella odds för NHL och SHL från flera bolag (bl.a. Unibet och Pinnacle i EU-regionen); historik från mitten av 2020 | Gratisnivå 500 krediter/mån utan historik; historik från 30 USD/mån (20 000 krediter) | 0 kr eller ca 300–350 kr i en månad |
 | Princeton DSS Historical Sports Odds | NHL 2008–2023, öppnings- och stängningsodds | Troligen begränsad till universitetets användare; åtkomst måste verifieras | Okänt |
+| DailyFaceoff | Startmålvakter (status), kedjor, PP-enheter, skadelista | Användarvillkoren har inte gått att hitta (2026-11-27); robots.txt stänger bara /api/. Läses därför bara från sidor användaren sparat i webbläsaren, aldrig automatiskt | 0 kr |
+| Flashscore | Resultat och statistik | Villkoren förbjuder skrapning och utdrag ur databasen utan tillstånd. Används inte; NHL.com och MoneyPuck täcker NHL. Prövas igen för SHL | 0 kr |
 | Manuellt nedladdade oddsfiler (t.ex. Kambi-JSON) | Ögonblicksbilder av ett bolags odds | Du laddar ner själv; verktyget automatiserar aldrig något mot spelbolagens sidor | 0 kr |
 | SHL | Resultat och grundstatistik | Öppna källor och villkor måste inventeras; ingen känd öppen xG-källa | Okänt |
 

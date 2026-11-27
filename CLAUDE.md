@@ -16,6 +16,7 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 - Användaren har beslutat att behålla v2:s egna faktorer (vila, resor, målform), trots att de inte klarade ablationen en och en.
 - Kombos kräver nu Benjamini–Hochberg (FDR 0,20) över alla kombinationer regeln kan bilda (användarens beslut). Kvällens oddsfil: 759 miljoner möjliga, 256 klarade EV-kraven, 0 efter BH.
 - Steg 4 klart: övningsspelbok (`scripts/spelbok.py`) med automatiskt avgörande, förlustgräns räknad på värsta utfallet, ROI och CLV; dashboard (`rapporter/dashboard.html`) med framåttest, senaste matchdag, resultatkurva och modellstatus. `matchdag.py --ovningsinsats X` lägger dagens felodds i spelboken.
+- Källor (användarens önskemål 2026-11-27): odds från Unibet och ATG, bara manuellt nedladdade filer (ATG-formatet är inte kontrollerat än). DailyFaceoff läses från sidor användaren sparat (`--dailyfaceoff`, `felodds/dailyfaceoff.py`), aldrig automatiskt, eftersom villkoren inte gått att hitta. Flashscore används inte: villkoren förbjuder skrapning. NHL.com via det öppna API:et.
 - Att bevaka: spelarmodellen överskattar systematiskt med upp till 0,9 pe. Osäkerheten per spelarspel (`se` i live.py) är en tumregel.
 
 ## Nästa steg (beslutade av användaren)
