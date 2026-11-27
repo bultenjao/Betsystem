@@ -1,0 +1,140 @@
+{
+ "faktorer_provade": [
+  "vila",
+  "resor",
+  "form_mal",
+  "form_xg",
+  "skott",
+  "pp_bp",
+  "malvakt",
+  "skador",
+  "xg_malmodell",
+  "kalibrering"
+ ],
+ "fdr": 0.2,
+ "klarade_kriteriet": [],
+ "nya_faktorer_som_laggs_till": [],
+ "slutmodell_faktorer": [
+  "vila",
+  "resor",
+  "form_mal",
+  "kalibrering"
+ ],
+ "antal_varianter_totalt": 16,
+ "slutmodell": {
+  "p_goal": {
+   "log_loss": 0.6854809551244501,
+   "brier": 0.24616446888387047
+  },
+  "p_elo": {
+   "log_loss": 0.6849352742090148,
+   "brier": 0.24594030896330396
+  },
+  "p_ml": {
+   "log_loss": 0.6851309652164164,
+   "brier": 0.2460381306738665
+  },
+  "p_ens": {
+   "log_loss": 0.6839022000389465,
+   "brier": 0.2454505111456308
+  },
+  "p_cal": {
+   "log_loss": 0.6830100033711864,
+   "brier": 0.24511753302939235
+  },
+  "reg_1x2": {
+   "log_loss": 1.062795637293923,
+   "brier": 0.6417397019889607
+  },
+  "antal": {
+   "matcher": 1711
+  }
+ },
+ "hela_modellen": {
+  "p_goal": {
+   "log_loss": 0.6808022279484522,
+   "brier": 0.2439452761604186
+  },
+  "p_elo": {
+   "log_loss": 0.6849352742090148,
+   "brier": 0.24594030896330396
+  },
+  "p_ml": {
+   "log_loss": 0.6827448474237942,
+   "brier": 0.24491547929492413
+  },
+  "p_ens": {
+   "log_loss": 0.6801164481113637,
+   "brier": 0.24364907302652783
+  },
+  "p_cal": {
+   "log_loss": 0.6826164355610156,
+   "brier": 0.2442998121458999
+  },
+  "reg_1x2": {
+   "log_loss": 1.058996290603886,
+   "brier": 0.6391602671911432
+  },
+  "antal": {
+   "matcher": 1711
+  }
+ },
+ "strikt_modell": {
+  "p_goal": {
+   "log_loss": 0.6854809551244501,
+   "brier": 0.24616446888387047
+  },
+  "p_elo": {
+   "log_loss": 0.6849352742090148,
+   "brier": 0.24594030896330396
+  },
+  "p_ml": {
+   "log_loss": 0.6859090264133118,
+   "brier": 0.24640514410143066
+  },
+  "p_ens": {
+   "log_loss": 0.6846858188563066,
+   "brier": 0.24582350801014372
+  },
+  "p_cal": {
+   "log_loss": 0.6846858188563066,
+   "brier": 0.24582350801014372
+  },
+  "reg_1x2": {
+   "log_loss": 1.062795637293923,
+   "brier": 0.6417397019889607
+  },
+  "antal": {
+   "matcher": 1711
+  }
+ },
+ "slutmodell_mot_elo": {
+  "diff": 0.0019252708378283338,
+  "ki_lag": -0.002024740434617172,
+  "ki_hog": 0.006061695949569508,
+  "p": 0.16141929035482258,
+  "antal": 1711
+ },
+ "slutmodell_mot_konstant": {
+  "diff": 0.009437834295988549,
+  "ki_lag": 0.0021116840826711494,
+  "ki_hog": 0.01647941479160024,
+  "p": 0.009495252373813094,
+  "antal": 1711
+ },
+ "hela_modellen_mot_v2": {
+  "diff": 0.00039356781017105236,
+  "ki_lag": -0.004845027549189531,
+  "ki_hog": 0.00506978300282869,
+  "p": 0.4107946026986507,
+  "antal": 1711
+ },
+ "strikt_mot_v2": {
+  "diff": -0.0016758154851201558,
+  "ki_lag": -0.005436875626224478,
+  "ki_hog": 0.0018971509838199897,
+  "p": 0.8200899550224887,
+  "antal": 1711
+ },
+ "not_om_jamforelser": "diff > 0 betyder att den andra modellen (efter 'mot') \u00e4r s\u00e4mre. J\u00e4mf\u00f6relser mot modeller valda p\u00e5 samma testperiod \u00e4r optimistiska."
+}
