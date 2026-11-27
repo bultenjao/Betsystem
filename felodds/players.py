@@ -7,7 +7,7 @@ binomial, där överspridningen kommer både från osäkerheten i takten och fr�
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from scipy.stats import nbinom, poisson
@@ -21,6 +21,33 @@ GAME_OVERDISPERSION = 0.12  # extra variation mellan matcher utöver Poisson (sk
 
 
 @dataclass
+class PlayerParams:
+    """Modellens konstanter. Standard = v1 (ungefärliga värden). Kalibrerade värden läses med load_params."""
+    prior_rate60: dict = field(default_factory=lambda: {k: dict(v) for k, v in PRIOR_RATE60.items()})
+    prior_minutes: dict = field(default_factory=lambda: dict(PRIOR_MINUTES))
+    overdispersion: dict = field(default_factory=lambda: {"skott": GAME_OVERDISPERSION, "poang": 0.0, "assist": 0.0, "mal": 0.0})
+    kalla: str = "v1 (okalibrerade standardvärden)"
+
+    def to_dict(self) -> dict:
+        return dict(prior_rate60=self.prior_rate60, prior_minutes=self.prior_minutes,
+                    overdispersion=self.overdispersion, kalla=self.kalla)
+
+
+V1_PARAMS = PlayerParams()
+
+
+def load_params(path) -> PlayerParams:
+    """Läser kalibrerade konstanter (data/spelarkalibrering.json). Saknas filen används v1."""
+    import json
+    from pathlib import Path
+    p = Path(path)
+    if not p.exists():
+        return PlayerParams()
+    d = json.loads(p.read_text())["parametrar"]
+    return PlayerParams(d["prior_rate60"], d["prior_minutes"], d["overdispersion"], d.get("kalla", str(p)))
+
+
+@dataclass
 class PlayerInput:
     namn: str
     position: str            # "F" eller "D"
@@ -31,10 +58,12 @@ class PlayerInput:
     opp_factor: float = 1.0  # motståndarens tillåtna (skott eller mål) / ligasnitt
 
 
-def rate_posterior(p: PlayerInput, stat: str = "skott", recent_weight_half_life: float = 6.0) -> tuple[float, float]:
+def rate_posterior(p: PlayerInput, stat: str = "skott", recent_weight_half_life: float = 6.0,
+                   params: PlayerParams | None = None) -> tuple[float, float]:
     """Returnerar (form, skala) för gammafördelningen av takten per minut."""
-    prior = PRIOR_RATE60[stat][p.position] / 60.0
-    m0 = PRIOR_MINUTES[stat]
+    params = params or V1_PARAMS
+    prior = params.prior_rate60[stat][p.position] / 60.0
+    m0 = params.prior_minutes[stat]
     a = prior * m0
     b = m0
     # säsongen (exklusive de senaste matcherna för att inte dubbelräkna)
@@ -59,13 +88,27 @@ def expected_toi(p: PlayerInput, n: int = 5) -> float:
     return float((w * t).sum() / w.sum())
 
 
-def count_distribution(p: PlayerInput, stat: str = "skott", toi: float | None = None):
+def nb_sf(mean, shape, od, k_minus_1):
+    """P(X > k_minus_1) för negativ binomial med takt-osäkerhet (shape) och matchöverspridning (od).
+
+    Vektoriserad: alla argument kan vara arrayer. Faller tillbaka på Poisson när variansen ~ medel.
+    """
+    mean = np.asarray(mean, float)
+    var = mean + mean ** 2 / np.asarray(shape, float) + od * mean ** 2
+    pois = var <= mean * 1.0001
+    r = np.where(pois, 1.0, mean ** 2 / np.where(pois, 1.0, var - mean))
+    out = nbinom.sf(k_minus_1, r, r / (r + mean))
+    return np.where(pois, poisson.sf(k_minus_1, mean), out)
+
+
+def count_distribution(p: PlayerInput, stat: str = "skott", toi: float | None = None, params: PlayerParams | None = None):
     """Returnerar en scipy-fördelning för antalet (skott/poäng/...) i nästa match."""
-    shape, scale = rate_posterior(p, stat)
+    params = params or V1_PARAMS
+    shape, scale = rate_posterior(p, stat, params=params)
     toi = expected_toi(p) if toi is None else toi
     mean = shape * scale * toi * p.opp_factor
     # takt-osäkerhet: gammafördelning -> negativ binomial med r = shape (+ matchöverspridning)
-    od = GAME_OVERDISPERSION if stat == "skott" else 0.0
+    od = params.overdispersion.get(stat, 0.0)
     var = mean + mean ** 2 / shape + od * mean ** 2
     if var <= mean * 1.0001:
         return poisson(mean), mean
@@ -73,13 +116,15 @@ def count_distribution(p: PlayerInput, stat: str = "skott", toi: float | None = 
     return nbinom(r, r / (r + mean)), mean
 
 
-def p_over(p: PlayerInput, line: float, stat: str = "skott", toi: float | None = None) -> float:
-    dist, _ = count_distribution(p, stat, toi)
+def p_over(p: PlayerInput, line: float, stat: str = "skott", toi: float | None = None,
+           params: PlayerParams | None = None) -> float:
+    dist, _ = count_distribution(p, stat, toi, params)
     return float(dist.sf(np.floor(line)))  # P(X > line) för halvlinjer
 
 
-def p_at_least(p: PlayerInput, k: int, stat: str = "poang", toi: float | None = None) -> float:
-    dist, _ = count_distribution(p, stat, toi)
+def p_at_least(p: PlayerInput, k: int, stat: str = "poang", toi: float | None = None,
+               params: PlayerParams | None = None) -> float:
+    dist, _ = count_distribution(p, stat, toi, params)
     return float(dist.sf(k - 1))
 
 

@@ -1,0 +1,80 @@
+{
+ "parametrar": {
+  "prior_rate60": {
+   "skott": {
+    "F": 6.74763469366877,
+    "D": 4.091479070097794
+   },
+   "poang": {
+    "F": 2.015408944953379,
+    "D": 1.0308111507478246
+   },
+   "assist": {
+    "F": 1.160156938180947,
+    "D": 0.8076680863477819
+   },
+   "mal": {
+    "F": 0.8552520067724318,
+    "D": 0.22314306440004267
+   }
+  },
+  "prior_minutes": {
+   "skott": 138.38789740081077,
+   "poang": 291.94982487652163,
+   "assist": 381.40079442605355,
+   "mal": 869.009379954056
+  },
+  "overdispersion": {
+   "skott": 0.04566259645505446,
+   "poang": 0.0,
+   "assist": 0.0,
+   "mal": 0.0
+  },
+  "kalla": "kalibrerad på träningsdata"
+ },
+ "godkanda_linjer": [
+  [
+   "player_shots",
+   1.5
+  ],
+  [
+   "player_shots",
+   2.5
+  ],
+  [
+   "player_shots",
+   3.5
+  ],
+  [
+   "player_points",
+   1.0
+  ],
+  [
+   "player_points",
+   2.0
+  ],
+  [
+   "player_points",
+   3.0
+  ],
+  [
+   "player_assists",
+   1.0
+  ],
+  [
+   "player_assists",
+   2.0
+  ],
+  [
+   "player_goal",
+   1.0
+  ]
+ ],
+ "testperiod": [
+  "2025-10-01",
+  "2026-11-25"
+ ],
+ "antal_spelarmatcher": 59617,
+ "antal_varianter_totalt": 18,
+ "kriterium": "KI(log loss mot basnivå) > 0, BH FDR 0,20, |bias| <= 1,0 pe, ECE <= 0,02"
+}

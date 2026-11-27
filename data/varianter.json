@@ -921,5 +921,97 @@
     "matcher": 1711
    }
   }
+ },
+ {
+  "namn": "spelare_v1",
+  "parametrar": {
+   "konstanter": "v1",
+   "test_start": "2025-10-01",
+   "min_prior": 10
+  },
+  "matt": {
+   "player_shots_1.5": {
+    "log_loss": 0.6093933129307212,
+    "ece": 0.01527137094496647
+   },
+   "player_shots_2.5": {
+    "log_loss": 0.45723031070165643,
+    "ece": 0.012433568260917122
+   },
+   "player_shots_3.5": {
+    "log_loss": 0.28012528904361295,
+    "ece": 0.00785892566828673
+   },
+   "player_points_1": {
+    "log_loss": 0.5970744646336574,
+    "ece": 0.024403861384101846
+   },
+   "player_points_2": {
+    "log_loss": 0.2710525786403539,
+    "ece": 0.009085154547698166
+   },
+   "player_points_3": {
+    "log_loss": 0.0857925843084947,
+    "ece": 0.001473096991566417
+   },
+   "player_assists_1": {
+    "log_loss": 0.5234862248746748,
+    "ece": 0.018071581516761952
+   },
+   "player_assists_2": {
+    "log_loss": 0.15925378628545298,
+    "ece": 0.003946627395790883
+   },
+   "player_goal_1": {
+    "log_loss": 0.39714436653436447,
+    "ece": 0.006530761662475847
+   }
+  }
+ },
+ {
+  "namn": "spelare_kalibrerad",
+  "parametrar": {
+   "konstanter": "kalibrerade på matcher före test",
+   "test_start": "2025-10-01",
+   "min_prior": 10
+  },
+  "matt": {
+   "player_shots_1.5": {
+    "log_loss": 0.6089597788275598,
+    "ece": 0.01067744680599652
+   },
+   "player_shots_2.5": {
+    "log_loss": 0.456763256930595,
+    "ece": 0.004985006014359843
+   },
+   "player_shots_3.5": {
+    "log_loss": 0.27970220466639467,
+    "ece": 0.0031468412692137807
+   },
+   "player_points_1": {
+    "log_loss": 0.5962727608163296,
+    "ece": 0.01382628972415368
+   },
+   "player_points_2": {
+    "log_loss": 0.27062157270213877,
+    "ece": 0.003409085858165144
+   },
+   "player_points_3": {
+    "log_loss": 0.08564386134286997,
+    "ece": 0.00012756705280739152
+   },
+   "player_assists_1": {
+    "log_loss": 0.5229428875021362,
+    "ece": 0.009609871956023917
+   },
+   "player_assists_2": {
+    "log_loss": 0.15905258275777498,
+    "ece": 0.002363556566971815
+   },
+   "player_goal_1": {
+    "log_loss": 0.39733744551111766,
+    "ece": 0.008066565857476053
+   }
+  }
  }
 ]
