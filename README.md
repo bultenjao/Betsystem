@@ -50,7 +50,7 @@ Så går det till: Pinnacles odds utan marginal används som marknadens rättvis
 Kostnad: 3 anrop per hämtning av gratisnivåns 500 per månad (cirka 180 i månaden med två hämtningar per dag). Hämtningen stoppas om färre än 10 anrop återstår. Bet365 och spelarmarknader från Unibet och ATG finns inte i tjänsten.
 
 ## Dashboarden
-Öppna `rapporter/dashboard.html` i webbläsaren (dubbelklicka på filen), eller kör `python3 scripts/dagens.py --visa` så öppnas den efter analysen. Den fungerar utan nät och följer datorns ljusa eller mörka läge. Innehåll:
+Starta den som en webbsida med `python3 scripts/webb.py` och gå till **http://localhost:8765** (bokmärk adressen). Sidan byggs om från dina data varje gång du laddar den. Med `--lan` når du den från mobilen på samma wifi. Du kan också dubbelklicka på `rapporter/dashboard.html`, eller köra `python3 scripts/dagens.py --visa`. Den fungerar utan nät och följer datorns ljusa eller mörka läge. Innehåll:
 - **Dagens spel:** högst 3 spel med varje ben, bolag, odds, Pinnacles rättvisa pris och väntevärde.
 - **Dagens matcher:** diagram över vår modell mot marknaden och dagens högsta väntevärden. Klicka på en match för hela uträkningen: väntade mål, sannolikheter, målvakter, alla bolags odds och varför varje utfall godkändes eller stoppades.
 - **Papperskassa:** kassa över tid, resultat per dag, träffprocent, förlustgräns och de senaste spelen.
