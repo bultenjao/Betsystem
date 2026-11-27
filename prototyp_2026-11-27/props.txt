@@ -1,0 +1,405 @@
+# data/wsh_fla.json
+Målskytt|Aaron Ekblad|Ja|1.0|9.0
+Målskytt|Aleksander Barkov|Ja|1.0|3.25
+Målskytt|Alex Ovechkin|Ja|1.0|4.4
+Målskytt|Alex Tuch|Ja|1.0|2.65
+Målskytt|Alexei Protas|Ja|1.0|5.2
+Målskytt|Anthony Beauvillier|Ja|1.0|5.75
+Målskytt|Anton Lundell|Ja|1.0|4.6
+Målskytt|Boone Jenner|Ja|1.0|5.0
+Målskytt|Brad Marchand|Ja|1.0|4.1
+Målskytt|Brady Tkachuk|Ja|1.0|2.88
+Målskytt|Carter Verhaeghe|Ja|1.0|3.25
+Målskytt|Cole Hutson|Ja|1.0|6.0
+Målskytt|Dmitri Kulikov|Ja|1.0|10.0
+Målskytt|Dylan Strome|Ja|1.0|4.3
+Målskytt|Eetu Luostarinen|Ja|1.0|6.25
+Målskytt|Garnet Hathaway|Ja|1.0|8.5
+Målskytt|Gustav Forsling|Ja|1.0|8.5
+Målskytt|Ilya Protas|Ja|1.0|4.35
+Målskytt|Ivan Miroshnichenko|Ja|1.0|6.0
+Målskytt|Jack St. Ivany|Ja|1.0|9.0
+Målskytt|Jakob Chychrun|Ja|1.0|4.9
+Målskytt|Justin Sourdif|Ja|1.0|5.6
+Målskytt|Lars Eller|Ja|1.0|9.5
+Målskytt|Martin Fehervary|Ja|1.0|9.5
+Målskytt|Matt Roy|Ja|1.0|8.5
+Målskytt|Matthew Tkachuk|Ja|1.0|3.2
+Målskytt|Niko Mikkola|Ja|1.0|9.5
+Målskytt|Pierre-Luc Dubois|Ja|1.0|4.1
+Målskytt|Radko Gudas|Ja|1.0|10.5
+Målskytt|Ryan Leonard|Ja|1.0|3.35
+Målskytt|Sam Bennett|Ja|1.0|3.8
+Målskytt|Sam Reinhart|Ja|1.0|2.65
+Målskytt|Sandis Vilmanis|Ja|1.0|8.0
+Målskytt|Seth Jones|Ja|1.0|6.25
+Målskytt|Timothy Liljegren|Ja|1.0|8.5
+Målskytt|Tom Wilson|Ja|1.0|4.4
+Spelares skott|Aleksander Barkov|Under|1.5|2.1
+Spelares skott|Aleksander Barkov|Över|1.5|1.65
+Spelares skott|Alex Ovechkin|Under|2.5|1.48
+Spelares skott|Alex Ovechkin|Över|2.5|2.45
+Spelares skott|Alex Tuch|Under|2.5|1.55
+Spelares skott|Alex Tuch|Över|2.5|2.28
+Spelares skott|Alexei Protas|Under|1.5|1.77
+Spelares skott|Alexei Protas|Över|1.5|1.92
+Spelares skott|Anton Lundell|Under|1.5|1.97
+Spelares skott|Anton Lundell|Över|1.5|1.74
+Spelares skott|Boone Jenner|Under|1.5|1.72
+Spelares skott|Boone Jenner|Över|1.5|1.98
+Spelares skott|Brad Marchand|Under|1.5|1.96
+Spelares skott|Brad Marchand|Över|1.5|1.75
+Spelares skott|Brady Tkachuk|Under|2.5|2.12
+Spelares skott|Brady Tkachuk|Över|2.5|1.63
+Spelares skott|Carter Verhaeghe|Under|2.5|1.5
+Spelares skott|Carter Verhaeghe|Över|2.5|2.4
+Spelares skott|Cole Hutson|Under|1.5|2.04
+Spelares skott|Cole Hutson|Över|1.5|1.68
+Spelares skott|Dylan Strome|Under|1.5|1.79
+Spelares skott|Dylan Strome|Över|1.5|1.91
+Spelares skott|Jakob Chychrun|Under|2.5|1.66
+Spelares skott|Jakob Chychrun|Över|2.5|2.07
+Spelares skott|Justin Sourdif|Under|1.5|1.65
+Spelares skott|Justin Sourdif|Över|1.5|2.1
+Spelares skott|Matthew Tkachuk|Under|2.5|1.58
+Spelares skott|Matthew Tkachuk|Över|2.5|2.2
+Spelares skott|Pierre-Luc Dubois|Under|1.5|1.72
+Spelares skott|Pierre-Luc Dubois|Över|1.5|2.0
+Spelares skott|Ryan Leonard|Under|2.5|1.68
+Spelares skott|Ryan Leonard|Över|2.5|2.05
+Spelares skott|Sam Bennett|Under|1.5|2.25
+Spelares skott|Sam Bennett|Över|1.5|1.57
+Spelares skott|Sam Reinhart|Under|2.5|1.65
+Spelares skott|Sam Reinhart|Över|2.5|2.1
+Spelares skott|Seth Jones|Under|1.5|1.91
+Spelares skott|Seth Jones|Över|1.5|1.78
+Spelares skott|Tom Wilson|Under|1.5|1.88
+Spelares skott|Tom Wilson|Över|1.5|1.81
+minst 1 assist|Aleksander Barkov|Ja|1.0|2.1
+minst 1 assist|Aleksander Barkov|Nej|1.0|1.62
+minst 1 assist|Alex Ovechkin|Ja|1.0|3.5
+minst 1 assist|Alex Ovechkin|Nej|1.0|1.24
+minst 1 assist|Alex Tuch|Ja|1.0|2.65
+minst 1 assist|Alex Tuch|Nej|1.0|1.4
+minst 1 assist|Alexei Protas|Ja|1.0|3.3
+minst 1 assist|Alexei Protas|Nej|1.0|1.27
+minst 1 assist|Anton Lundell|Ja|1.0|2.7
+minst 1 assist|Anton Lundell|Nej|1.0|1.38
+minst 1 assist|Brad Marchand|Ja|1.0|2.75
+minst 1 assist|Brad Marchand|Nej|1.0|1.37
+minst 1 assist|Brady Tkachuk|Ja|1.0|2.55
+minst 1 assist|Brady Tkachuk|Nej|1.0|1.43
+minst 1 assist|Carter Verhaeghe|Ja|1.0|2.55
+minst 1 assist|Carter Verhaeghe|Nej|1.0|1.43
+minst 1 assist|Cole Hutson|Ja|1.0|2.35
+minst 1 assist|Cole Hutson|Nej|1.0|1.5
+minst 1 assist|Dylan Strome|Ja|1.0|2.2
+minst 1 assist|Dylan Strome|Nej|1.0|1.58
+minst 1 assist|Ilya Protas|Ja|1.0|3.05
+minst 1 assist|Ilya Protas|Nej|1.0|1.3
+minst 1 assist|Jakob Chychrun|Ja|1.0|2.18
+minst 1 assist|Jakob Chychrun|Nej|1.0|1.58
+minst 1 assist|Matthew Tkachuk|Ja|1.0|1.88
+minst 1 assist|Matthew Tkachuk|Nej|1.0|1.79
+minst 1 assist|Pierre-Luc Dubois|Ja|1.0|2.85
+minst 1 assist|Pierre-Luc Dubois|Nej|1.0|1.35
+minst 1 assist|Ryan Leonard|Ja|1.0|2.8
+minst 1 assist|Ryan Leonard|Nej|1.0|1.36
+minst 1 assist|Sam Bennett|Ja|1.0|3.25
+minst 1 assist|Sam Bennett|Nej|1.0|1.28
+minst 1 assist|Sam Reinhart|Ja|1.0|2.43
+minst 1 assist|Sam Reinhart|Nej|1.0|1.47
+minst 1 assist|Seth Jones|Ja|1.0|2.0
+minst 1 assist|Seth Jones|Nej|1.0|1.7
+minst 1 assist|Tom Wilson|Ja|1.0|2.8
+minst 1 assist|Tom Wilson|Nej|1.0|1.36
+minst 1 poäng|Aaron Ekblad|Ja|1.0|3.4
+minst 1 poäng|Aaron Ekblad|Nej|1.0|1.27
+minst 1 poäng|Aleksander Barkov|Ja|1.0|1.61
+minst 1 poäng|Aleksander Barkov|Nej|1.0|2.18
+minst 1 poäng|Alex Ovechkin|Ja|1.0|2.38
+minst 1 poäng|Alex Ovechkin|Nej|1.0|1.52
+minst 1 poäng|Alex Tuch|Ja|1.0|1.68
+minst 1 poäng|Alex Tuch|Nej|1.0|2.07
+minst 1 poäng|Alexei Protas|Ja|1.0|2.48
+minst 1 poäng|Alexei Protas|Nej|1.0|1.48
+minst 1 poäng|Anthony Beauvillier|Ja|1.0|3.1
+minst 1 poäng|Anthony Beauvillier|Nej|1.0|1.33
+minst 1 poäng|Anton Lundell|Ja|1.0|2.06
+minst 1 poäng|Anton Lundell|Nej|1.0|1.68
+minst 1 poäng|Boone Jenner|Ja|1.0|2.88
+minst 1 poäng|Boone Jenner|Nej|1.0|1.37
+minst 1 poäng|Brad Marchand|Ja|1.0|2.02
+minst 1 poäng|Brad Marchand|Nej|1.0|1.71
+minst 1 poäng|Brady Tkachuk|Ja|1.0|1.71
+minst 1 poäng|Brady Tkachuk|Nej|1.0|2.02
+minst 1 poäng|Carter Verhaeghe|Ja|1.0|1.78
+minst 1 poäng|Carter Verhaeghe|Nej|1.0|1.93
+minst 1 poäng|Cole Hutson|Ja|1.0|2.02
+minst 1 poäng|Cole Hutson|Nej|1.0|1.71
+minst 1 poäng|Dylan Strome|Ja|1.0|1.78
+minst 1 poäng|Dylan Strome|Nej|1.0|1.93
+minst 1 poäng|Eetu Luostarinen|Ja|1.0|2.8
+minst 1 poäng|Eetu Luostarinen|Nej|1.0|1.38
+minst 1 poäng|Gustav Forsling|Ja|1.0|3.55
+minst 1 poäng|Gustav Forsling|Nej|1.0|1.26
+minst 1 poäng|Ilya Protas|Ja|1.0|2.2
+minst 1 poäng|Ilya Protas|Nej|1.0|1.6
+minst 1 poäng|Ivan Miroshnichenko|Ja|1.0|3.5
+minst 1 poäng|Ivan Miroshnichenko|Nej|1.0|1.26
+minst 1 poäng|Jakob Chychrun|Ja|1.0|1.83
+minst 1 poäng|Jakob Chychrun|Nej|1.0|1.88
+minst 1 poäng|Justin Sourdif|Ja|1.0|2.7
+minst 1 poäng|Justin Sourdif|Nej|1.0|1.41
+minst 1 poäng|Matthew Tkachuk|Ja|1.0|1.5
+minst 1 poäng|Matthew Tkachuk|Nej|1.0|2.43
+minst 1 poäng|Pierre-Luc Dubois|Ja|1.0|2.07
+minst 1 poäng|Pierre-Luc Dubois|Nej|1.0|1.68
+minst 1 poäng|Ryan Leonard|Ja|1.0|1.91
+minst 1 poäng|Ryan Leonard|Nej|1.0|1.81
+minst 1 poäng|Sam Bennett|Ja|1.0|2.14
+minst 1 poäng|Sam Bennett|Nej|1.0|1.63
+minst 1 poäng|Sam Reinhart|Ja|1.0|1.61
+minst 1 poäng|Sam Reinhart|Nej|1.0|2.18
+minst 1 poäng|Seth Jones|Ja|1.0|1.79
+minst 1 poäng|Seth Jones|Nej|1.0|1.92
+minst 1 poäng|Tom Wilson|Ja|1.0|2.08
+minst 1 poäng|Tom Wilson|Nej|1.0|1.67
+minst 2 poäng|Aleksander Barkov|Ja|2.0|3.85
+minst 2 poäng|Aleksander Barkov|Nej|2.0|1.22
+minst 2 poäng|Alex Ovechkin|Ja|2.0|7.5
+minst 2 poäng|Alex Ovechkin|Nej|2.0|1.06
+minst 2 poäng|Alex Tuch|Ja|2.0|4.1
+minst 2 poäng|Alex Tuch|Nej|2.0|1.2
+minst 2 poäng|Alexei Protas|Ja|2.0|7.5
+minst 2 poäng|Alexei Protas|Nej|2.0|1.06
+minst 2 poäng|Anton Lundell|Ja|2.0|6.0
+minst 2 poäng|Anton Lundell|Nej|2.0|1.1
+minst 2 poäng|Brad Marchand|Ja|2.0|5.8
+minst 2 poäng|Brad Marchand|Nej|2.0|1.1
+minst 2 poäng|Brady Tkachuk|Ja|2.0|4.3
+minst 2 poäng|Brady Tkachuk|Nej|2.0|1.18
+minst 2 poäng|Carter Verhaeghe|Ja|2.0|4.7
+minst 2 poäng|Carter Verhaeghe|Nej|2.0|1.15
+minst 2 poäng|Cole Hutson|Ja|2.0|5.8
+minst 2 poäng|Cole Hutson|Nej|2.0|1.1
+minst 2 poäng|Dylan Strome|Ja|2.0|4.7
+minst 2 poäng|Dylan Strome|Nej|2.0|1.16
+minst 2 poäng|Ilya Protas|Ja|2.0|6.75
+minst 2 poäng|Ilya Protas|Nej|2.0|1.08
+minst 2 poäng|Jakob Chychrun|Ja|2.0|4.8
+minst 2 poäng|Jakob Chychrun|Nej|2.0|1.15
+minst 2 poäng|Justin Sourdif|Ja|2.0|10.0
+minst 2 poäng|Justin Sourdif|Nej|2.0|1.01
+minst 2 poäng|Matthew Tkachuk|Ja|2.0|3.35
+minst 2 poäng|Matthew Tkachuk|Nej|2.0|1.28
+minst 2 poäng|Pierre-Luc Dubois|Ja|2.0|6.0
+minst 2 poäng|Pierre-Luc Dubois|Nej|2.0|1.1
+minst 2 poäng|Ryan Leonard|Ja|2.0|5.2
+minst 2 poäng|Ryan Leonard|Nej|2.0|1.13
+minst 2 poäng|Sam Bennett|Ja|2.0|6.4
+minst 2 poäng|Sam Bennett|Nej|2.0|1.09
+minst 2 poäng|Sam Reinhart|Ja|2.0|3.85
+minst 2 poäng|Sam Reinhart|Nej|2.0|1.22
+minst 2 poäng|Seth Jones|Ja|2.0|4.75
+minst 2 poäng|Seth Jones|Nej|2.0|1.15
+minst 2 poäng|Tom Wilson|Ja|2.0|6.1
+minst 2 poäng|Tom Wilson|Nej|2.0|1.09
+# data/min_col.json
+Målskytt|Adam Beckman|Ja|1.0|7.5
+Målskytt|Artturi Lehkonen|Ja|1.0|2.9
+Målskytt|Blake Coleman|Ja|1.0|4.6
+Målskytt|Bobby Brink|Ja|1.0|6.0
+Målskytt|Brett Kulak|Ja|1.0|10.0
+Målskytt|Brock Faber|Ja|1.0|5.75
+Målskytt|Brock Nelson|Ja|1.0|3.65
+Målskytt|Cale Makar|Ja|1.0|5.1
+Målskytt|Danila Yurov|Ja|1.0|4.8
+Målskytt|David Spacek|Ja|1.0|11.0
+Målskytt|Devon Toews|Ja|1.0|7.5
+Målskytt|Fedor Svechkov|Ja|1.0|6.75
+Målskytt|Gabriel Landeskog|Ja|1.0|4.1
+Målskytt|Jaden Schwartz|Ja|1.0|4.7
+Målskytt|Jared Spurgeon|Ja|1.0|7.0
+Målskytt|Joel Eriksson Ek|Ja|1.0|3.25
+Målskytt|Jonas Brodin|Ja|1.0|8.0
+Målskytt|Kirill Kaprizov|Ja|1.0|2.12
+Målskytt|Logan O'Connor|Ja|1.0|7.0
+Målskytt|Marcus Foligno|Ja|1.0|7.5
+Målskytt|Martin Necas|Ja|1.0|2.85
+Målskytt|Matt Boldy|Ja|1.0|2.48
+Målskytt|Matt Kiersted|Ja|1.0|11.0
+Målskytt|Maxim Shabanov|Ja|1.0|4.35
+Målskytt|Michael McCarron|Ja|1.0|5.8
+Målskytt|Mike Reilly|Ja|1.0|10.0
+Målskytt|Nazem Kadri|Ja|1.0|3.5
+Målskytt|Nick Foligno|Ja|1.0|7.0
+Målskytt|Nicolas Roy|Ja|1.0|5.2
+Målskytt|Parker Kelly|Ja|1.0|6.75
+Målskytt|Ryan Hartman|Ja|1.0|5.8
+Målskytt|Sam Malinski|Ja|1.0|10.5
+Målskytt|T.J Hughes|Ja|1.0|5.1
+Målskytt|Yakov Trenin|Ja|1.0|7.5
+Målskytt|Zach Bogosian|Ja|1.0|10.0
+Spelares skott|Artturi Lehkonen|Under|1.5|2.2
+Spelares skott|Artturi Lehkonen|Över|1.5|1.58
+Spelares skott|Blake Coleman|Under|2.5|1.48
+Spelares skott|Blake Coleman|Över|2.5|2.45
+Spelares skott|Bobby Brink|Under|1.5|1.73
+Spelares skott|Bobby Brink|Över|1.5|1.98
+Spelares skott|Brock Faber|Under|1.5|2.17
+Spelares skott|Brock Faber|Över|1.5|1.61
+Spelares skott|Brock Nelson|Under|1.5|2.05
+Spelares skott|Brock Nelson|Över|1.5|1.68
+Spelares skott|Cale Makar|Under|2.5|1.72
+Spelares skott|Cale Makar|Över|2.5|2.0
+Spelares skott|Danila Yurov|Under|1.5|1.75
+Spelares skott|Danila Yurov|Över|1.5|1.95
+Spelares skott|Devon Toews|Under|1.5|1.82
+Spelares skott|Devon Toews|Över|1.5|1.88
+Spelares skott|Gabriel Landeskog|Under|1.5|2.0
+Spelares skott|Gabriel Landeskog|Över|1.5|1.71
+Spelares skott|Jaden Schwartz|Under|1.5|1.62
+Spelares skott|Jaden Schwartz|Över|1.5|2.14
+Spelares skott|Joel Eriksson Ek|Under|2.5|2.12
+Spelares skott|Joel Eriksson Ek|Över|2.5|1.63
+Spelares skott|Jonas Brodin|Under|1.5|1.5
+Spelares skott|Jonas Brodin|Över|1.5|2.4
+Spelares skott|Kirill Kaprizov|Under|3.5|1.63
+Spelares skott|Kirill Kaprizov|Över|3.5|2.12
+Spelares skott|Martin Necas|Under|2.5|1.53
+Spelares skott|Martin Necas|Över|2.5|2.33
+Spelares skott|Matt Boldy|Under|3.5|1.84
+Spelares skott|Matt Boldy|Över|3.5|1.85
+Spelares skott|Maxim Shabanov|Under|1.5|1.79
+Spelares skott|Maxim Shabanov|Över|1.5|1.9
+Spelares skott|Nazem Kadri|Under|2.5|1.64
+Spelares skott|Nazem Kadri|Över|2.5|2.12
+Spelares skott|Nicolas Roy|Under|1.5|1.79
+Spelares skott|Nicolas Roy|Över|1.5|1.9
+Spelares skott|Ryan Hartman|Under|1.5|1.74
+Spelares skott|Ryan Hartman|Över|1.5|1.97
+Spelares skott|Sam Malinski|Under|1.5|1.95
+Spelares skott|Sam Malinski|Över|1.5|1.75
+Spelares skott|T.J Hughes|Under|1.5|1.9
+Spelares skott|T.J Hughes|Över|1.5|1.79
+minst 1 assist|Artturi Lehkonen|Ja|1.0|2.7
+minst 1 assist|Artturi Lehkonen|Nej|1.0|1.38
+minst 1 assist|Blake Coleman|Ja|1.0|3.6
+minst 1 assist|Blake Coleman|Nej|1.0|1.23
+minst 1 assist|Bobby Brink|Ja|1.0|3.35
+minst 1 assist|Bobby Brink|Nej|1.0|1.26
+minst 1 assist|Brock Faber|Ja|1.0|2.1
+minst 1 assist|Brock Faber|Nej|1.0|1.63
+minst 1 assist|Brock Nelson|Ja|1.0|2.65
+minst 1 assist|Brock Nelson|Nej|1.0|1.4
+minst 1 assist|Cale Makar|Ja|1.0|1.78
+minst 1 assist|Cale Makar|Nej|1.0|1.89
+minst 1 assist|Devon Toews|Ja|1.0|2.35
+minst 1 assist|Devon Toews|Nej|1.0|1.5
+minst 1 assist|Gabriel Landeskog|Ja|1.0|3.1
+minst 1 assist|Gabriel Landeskog|Nej|1.0|1.3
+minst 1 assist|Jaden Schwartz|Ja|1.0|3.6
+minst 1 assist|Jaden Schwartz|Nej|1.0|1.23
+minst 1 assist|Jared Spurgeon|Ja|1.0|3.5
+minst 1 assist|Jared Spurgeon|Nej|1.0|1.24
+minst 1 assist|Joel Eriksson Ek|Ja|1.0|2.0
+minst 1 assist|Joel Eriksson Ek|Nej|1.0|1.68
+minst 1 assist|Jonas Brodin|Ja|1.0|3.3
+minst 1 assist|Jonas Brodin|Nej|1.0|1.27
+minst 1 assist|Kirill Kaprizov|Ja|1.0|1.75
+minst 1 assist|Kirill Kaprizov|Nej|1.0|1.93
+minst 1 assist|Martin Necas|Ja|1.0|1.9
+minst 1 assist|Martin Necas|Nej|1.0|1.77
+minst 1 assist|Matt Boldy|Ja|1.0|1.8
+minst 1 assist|Matt Boldy|Nej|1.0|1.87
+minst 1 assist|Maxim Shabanov|Ja|1.0|3.25
+minst 1 assist|Maxim Shabanov|Nej|1.0|1.27
+minst 1 assist|Nazem Kadri|Ja|1.0|2.88
+minst 1 assist|Nazem Kadri|Nej|1.0|1.35
+minst 1 assist|Nicolas Roy|Ja|1.0|3.0
+minst 1 assist|Nicolas Roy|Nej|1.0|1.32
+minst 1 assist|Sam Malinski|Ja|1.0|3.7
+minst 1 assist|Sam Malinski|Nej|1.0|1.22
+minst 1 assist|T.J Hughes|Ja|1.0|3.45
+minst 1 assist|T.J Hughes|Nej|1.0|1.25
+minst 1 poäng|Artturi Lehkonen|Ja|1.0|1.76
+minst 1 poäng|Artturi Lehkonen|Nej|1.0|1.96
+minst 1 poäng|Blake Coleman|Ja|1.0|2.48
+minst 1 poäng|Blake Coleman|Nej|1.0|1.49
+minst 1 poäng|Bobby Brink|Ja|1.0|2.6
+minst 1 poäng|Bobby Brink|Nej|1.0|1.44
+minst 1 poäng|Brock Faber|Ja|1.0|1.82
+minst 1 poäng|Brock Faber|Nej|1.0|1.89
+minst 1 poäng|Brock Nelson|Ja|1.0|1.92
+minst 1 poäng|Brock Nelson|Nej|1.0|1.79
+minst 1 poäng|Cale Makar|Ja|1.0|1.58
+minst 1 poäng|Cale Makar|Nej|1.0|2.23
+minst 1 poäng|Danila Yurov|Ja|1.0|2.55
+minst 1 poäng|Danila Yurov|Nej|1.0|1.45
+minst 1 poäng|Devon Toews|Ja|1.0|2.1
+minst 1 poäng|Devon Toews|Nej|1.0|1.66
+minst 1 poäng|Gabriel Landeskog|Ja|1.0|2.16
+minst 1 poäng|Gabriel Landeskog|Nej|1.0|1.62
+minst 1 poäng|Jaden Schwartz|Ja|1.0|2.48
+minst 1 poäng|Jaden Schwartz|Nej|1.0|1.48
+minst 1 poäng|Jared Spurgeon|Ja|1.0|2.85
+minst 1 poäng|Jared Spurgeon|Nej|1.0|1.38
+minst 1 poäng|Joel Eriksson Ek|Ja|1.0|1.57
+minst 1 poäng|Joel Eriksson Ek|Nej|1.0|2.28
+minst 1 poäng|Jonas Brodin|Ja|1.0|2.8
+minst 1 poäng|Jonas Brodin|Nej|1.0|1.38
+minst 1 poäng|Kirill Kaprizov|Ja|1.0|1.29
+minst 1 poäng|Kirill Kaprizov|Nej|1.0|3.25
+minst 1 poäng|Martin Necas|Ja|1.0|1.47
+minst 1 poäng|Martin Necas|Nej|1.0|2.5
+minst 1 poäng|Matt Boldy|Ja|1.0|1.37
+minst 1 poäng|Matt Boldy|Nej|1.0|2.85
+minst 1 poäng|Maxim Shabanov|Ja|1.0|2.28
+minst 1 poäng|Maxim Shabanov|Nej|1.0|1.56
+minst 1 poäng|Nazem Kadri|Ja|1.0|1.94
+minst 1 poäng|Nazem Kadri|Nej|1.0|1.77
+minst 1 poäng|Nicolas Roy|Ja|1.0|2.3
+minst 1 poäng|Nicolas Roy|Nej|1.0|1.55
+minst 1 poäng|Ryan Hartman|Ja|1.0|3.05
+minst 1 poäng|Ryan Hartman|Nej|1.0|1.33
+minst 1 poäng|Sam Malinski|Ja|1.0|3.25
+minst 1 poäng|Sam Malinski|Nej|1.0|1.3
+minst 1 poäng|T.J Hughes|Ja|1.0|2.5
+minst 1 poäng|T.J Hughes|Nej|1.0|1.47
+minst 2 poäng|Artturi Lehkonen|Ja|2.0|4.5
+minst 2 poäng|Artturi Lehkonen|Nej|2.0|1.17
+minst 2 poäng|Blake Coleman|Ja|2.0|8.0
+minst 2 poäng|Blake Coleman|Nej|2.0|1.05
+minst 2 poäng|Bobby Brink|Ja|2.0|9.0
+minst 2 poäng|Bobby Brink|Nej|2.0|1.04
+minst 2 poäng|Brock Faber|Ja|2.0|4.8
+minst 2 poäng|Brock Faber|Nej|2.0|1.15
+minst 2 poäng|Brock Nelson|Ja|2.0|5.2
+minst 2 poäng|Brock Nelson|Nej|2.0|1.13
+minst 2 poäng|Cale Makar|Ja|2.0|3.65
+minst 2 poäng|Cale Makar|Nej|2.0|1.24
+minst 2 poäng|Danila Yurov|Ja|2.0|8.5
+minst 2 poäng|Danila Yurov|Nej|2.0|1.03
+minst 2 poäng|Devon Toews|Ja|2.0|6.25
+minst 2 poäng|Devon Toews|Nej|2.0|1.09
+minst 2 poäng|Gabriel Landeskog|Ja|2.0|6.5
+minst 2 poäng|Gabriel Landeskog|Nej|2.0|1.08
+minst 2 poäng|Jaden Schwartz|Ja|2.0|8.0
+minst 2 poäng|Jaden Schwartz|Nej|2.0|1.05
+minst 2 poäng|Joel Eriksson Ek|Ja|2.0|3.6
+minst 2 poäng|Joel Eriksson Ek|Nej|2.0|1.25
+minst 2 poäng|Kirill Kaprizov|Ja|2.0|2.35
+minst 2 poäng|Kirill Kaprizov|Nej|2.0|1.53
+minst 2 poäng|Martin Necas|Ja|2.0|3.15
+minst 2 poäng|Martin Necas|Nej|2.0|1.32
+minst 2 poäng|Matt Boldy|Ja|2.0|2.7
+minst 2 poäng|Matt Boldy|Nej|2.0|1.42
+minst 2 poäng|Maxim Shabanov|Ja|2.0|7.0
+minst 2 poäng|Maxim Shabanov|Nej|2.0|1.07
+minst 2 poäng|Nazem Kadri|Ja|2.0|5.6
+minst 2 poäng|Nazem Kadri|Nej|2.0|1.11
+minst 2 poäng|Nicolas Roy|Ja|2.0|7.0
+minst 2 poäng|Nicolas Roy|Nej|2.0|1.06
+minst 2 poäng|T.J Hughes|Ja|2.0|8.5
+minst 2 poäng|T.J Hughes|Nej|2.0|1.03

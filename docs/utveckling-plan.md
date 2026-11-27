@@ -1,0 +1,133 @@
+# Utvecklingsplan: felodds-verktyg för ishockey (NHL först, SHL sedan)
+
+Version 1, 2026-11-27. Status: **väntar på godkännande**. Inget i steg 2 byggs innan planen är godkänd. Tröskeln för flaggade spel och kriteriet för "edge" (avsnitt 8) skrivs in här i förväg och ändras inte efter att testdata har öppnats.
+
+Verktyget är privat. Det lägger aldrig spel, har ingen koppling till spelkonton och lovar inga vinster. De flesta spelstrategier förlorar pengar över tid, eftersom spelbolagen tar en marginal på varje odds.
+
+---
+
+## 1. Nuläge (granskning)
+
+### 1.1 Repot från tidigare
+Det tidigare repot finns inte i den här arbetsytan. Det skapades i en annan chatts arbetsyta och har aldrig legat på GitHub. Enligt den chatten bestod det av en plan för fas 1 (fotboll, `docs/plan.md`). **Ingen kod kördes och inget backtest genomfördes**, eftersom arbetsytan blockerade datakällorna. Slutsatsen är enkel: systemet har aldrig visat en edge efter marginal, för det har aldrig testats.
+
+### 1.2 Det som byggdes ikväll (arkiverat i `prototyp_2026-11-27/`)
+Under kvällen byggdes ad hoc-skript för NHL-matcherna 2026-11-27:
+
+| Del | Vad den gör | Bedömning |
+|---|---|---|
+| Målmodell (`evalall.py`, `v2/model_v2.py`) | Poisson med anfall/försvar mot ligasnitt, 50 % dragning mot snittet, hemmafördel, uppräkning av oavgjort, i v2 även målvakt och skador | Rimlig struktur, men alla konstanter är handsatta och aldrig testade mot utfall |
+| Skottmodell (lag) | Normalfördelning kring SF×SA/ligasnitt | Spridningen (±5,3) är gissad |
+| PP-modell | PP-tillfällen × PP % × motståndarens BP | v1 hade ett fel som rättades; ingen validering |
+| Spelarskott (`props_all.py`, `form.py`, v2) | Negativ binomial, säsong 60 % / senaste 10 40 %, i v2 skott per 60 × istid | Förnuftigt, men ingen kalibrering |
+| Filter | Kedja/PP-regel, träffprocent senaste 10/5 | Oprövat; träffprocent på 5–10 matcher är mycket brusig |
+
+**Ärlig bedömning av kvällens resultat:** De kanter som rapporterades (15–46 %) är med stor sannolikhet kraftigt överskattade. Skälen: konstanterna är inte kalibrerade, modellen gynnar systematiskt underdogs (följd av dragningen mot snittet), ingen jämförelse mot stängningsodds gjordes, inget backtest finns, och många varianter provades under kvällen utan korrigering för multipla tester. Ett par formuleringar ikväll ("säkrast", "säkraste kupongen") bryter mot projektets skyddsräcken och används inte framöver.
+
+**Vad som håller och tas vidare:** inläsning av manuellt nedladdade oddsfiler (Kambi-JSON), uppdelningen per marknadstyp, idén att väga in istid och målvakt, och arbetsflödet "statistik → sannolikhet → jämförelse mot avmarginaliserat odds".
+
+---
+
+## 2. Ärlig förväntan
+
+Utgångshypotesen är att **det inte finns någon edge**. NHL:s matchmarknader (moneyline, över/under) hos skarpa bolag är välprissatta, och publik statistik som xG finns redan i marknaden. Där en edge realistiskt kan finnas:
+- **Mjuka bolag mot skarp konsensus**: ett bolag som ligger efter de skarpaste priserna.
+- **Spelarmarknader** (skott, poäng): högre marginal men också sämre prissättning hos vissa bolag.
+- **Sena nyheter**: målvaktsbyten och kedjor som inte hunnit in i oddset.
+- **SHL**: mindre likviditet och sämre prissättning, men också mycket sämre data.
+
+Även om en edge hittas begränsar spelbolag ofta konton som vinner, så nyttan blir i bästa fall kortvarig och med små belopp.
+
+---
+
+## 3. Modell och sannolikhetsvärdering
+
+1. **Basmodell (förklarbar):**
+   - Elo med marginal och hemmafördel, regression mot medel mellan säsonger.
+   - Målmodell för ordinarie tid: tidsviktad Poisson med Dixon-Coles-korrektion för låga resultat, anfall/försvar justerade för motstånd. Förlängning (3 mot 3) och straffar modelleras separat, så att både "1X2 ordinarie tid" och "vinnare inkl. förlängning" blir korrekta.
+2. **ML-lager:** regulariserad logistisk regression (förklarbar) och gradientboostade träd på faktorerna i avsnitt 4.
+3. **Ensemble** viktad efter walk-forward log loss.
+4. **Kalibrering:** isotonisk och Platt, där bäst på osedd data väljs. Osäkerhetsintervall via bootstrap av modellen.
+5. **Marknaden:** avmarginaliserad sannolikhet med proportionell metod, power-metod och Shin; jämförelse av vilken som kalibrerar bäst mot utfall.
+6. **Utvärdering:** walk-forward utan läckage, Brier, log loss, kalibreringskurvor, CLV mot stängningsodds och ROI efter marginal med bootstrap-konfidensintervall.
+7. **Multipla tester:** varje provad variant loggas och räknas. Resultaten korrigeras (Benjamini–Hochberg för faktorval, och en bootstrap-baserad "reality check" för strategier), så att den bästa av många varianter inte ser bättre ut än den är.
+8. **Ablation:** varje faktor behålls bara om den förbättrar log loss på osedd data.
+
+---
+
+## 4. Faktorer, prioriterade
+
+| Prio | Faktor | Data | Kommentar |
+|---|---|---|---|
+| P1 | xG, skott, skottkvalitet, motståndsjustering | MoneyPuck (lag per match) | Grunden i modellen |
+| P1 | Målvakt (GSAx, räddnings-% dragen mot snitt) | MoneyPuck (målvakter per match) + bekräftad starter | Störst enskild nyhetseffekt |
+| P1 | Power play och boxplay (tillfällen, %), tempo | NHL API, MoneyPuck | Vikt mot motståndarens disciplin |
+| P1 | Hemma/borta, vila, back-to-back, resor, matchtäthet | Spelschema + arenornas koordinater | Billigt och ofta mätbart |
+| P1 | Tidsviktad form | Härleds ur matchdata | Exponentiell viktning, halveringstid testas |
+| P2 | Skador och lineups viktade efter spelarvärde | Spelarstatistik (on-ice xG, istid) + manuell inmatning av frånvaro | Automatisk inhämtning bara från källor vars villkor tillåter |
+| P3 | Oddsrörelser, konsensus, skarpa vs mjuka bolag | The Odds API (betald historik) eller egna tidsstämplade ögonblicksbilder framåt | Kräver data från flera bolag över tid |
+| P4 | Inbördes möten, motivation, derby | Härleds | Låg vikt, bara om ablation visar nytta |
+
+---
+
+## 5. Funktioner (beslut behövs, se frågorna)
+- Marknader: 1X2 ordinarie tid och vinnare inkl. förlängning (bas), över/under, puck line, spelarmarknader.
+- Kombinationsanalys av 2–3 singlar med korrelation (t.ex. samma match eller samma kedja).
+- Live/inplay-analys.
+- Dashboard och spelbok i övningsläge (hypotetiska insatser, fraktionell Kelly endast i simulering, med varning).
+- SHL efter NHL.
+
+---
+
+## 6. Datakällor, villkor och kostnad
+
+| Källa | Innehåll | Villkor | Kostnad |
+|---|---|---|---|
+| NHL:s öppna API (api-web.nhle.com, api.nhle.com/stats) | Schema, resultat, lag- och spelarstatistik, matchloggar | Inofficiellt och odokumenterat; används med låg frekvens för privat bruk. Kan ändras utan förvarning. | 0 kr |
+| MoneyPuck | xG, lag/spelare/målvakter per match sedan 2008, skottdata | Fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras, skrapning utöver nedladdningsfilerna är inte tillåten | 0 kr |
+| The Odds API | Aktuella odds för NHL och SHL från flera bolag (bl.a. Unibet och Pinnacle i EU-regionen); historik från mitten av 2020 | Gratisnivå 500 krediter/mån utan historik; historik från 30 USD/mån (20 000 krediter) | 0 kr eller ca 300–350 kr i en månad |
+| Princeton DSS Historical Sports Odds | NHL 2008–2023, öppnings- och stängningsodds | Troligen begränsad till universitetets användare; åtkomst måste verifieras | Okänt |
+| Manuellt nedladdade oddsfiler (t.ex. Kambi-JSON) | Ögonblicksbilder av ett bolags odds | Du laddar ner själv; verktyget automatiserar aldrig något mot spelbolagens sidor | 0 kr |
+| SHL | Resultat och grundstatistik | Öppna källor och villkor måste inventeras; ingen känd öppen xG-källa | Okänt |
+
+Uteslutet: skrapning av spelbolag eller oddsaggregatorer, inloggning hos spelbolag, all automatisering mot spelkonton.
+
+**Praktiskt hinder:** arbetsytan här blockerar NHL:s API, MoneyPuck och The Odds API. Antingen körs koden på din dator via Claude-appen (där nätet inte är spärrat) eller så laddar du upp filer. Historiska stängningsodds är den svåraste delen: utan dem går det inte att mäta CLV eller ROI efter marginal, bara modellens kalibrering mot utfall.
+
+---
+
+## 7. Risker
+- Marginalen (3–8 % i matchmarknader, ofta mer i spelarmarknader) äter upp de flesta skattade edges.
+- Kontobegränsning hos bolag som förlorar mot dig.
+- Överanpassning: många faktorer och få säsonger ger lätt falska fynd. Motmedel: walk-forward, ablation, multipeltest-korrigering, förregistrerad tröskel.
+- Datagap: historiska odds för spelarmarknader och SHL finns knappt gratis.
+- NHL:s API kan ändras; MoneyPuck kan ändra villkor.
+- Juridik/skatt: verktyget är ingen spelverksamhet; spel bör bara ske hos bolag med svensk licens.
+
+---
+
+## 8. Förregistrerade kriterier
+
+**Edge för systemet som helhet** (krävs innan några flaggor tas på allvar): på minst 300 osedda spel i walk-forward ska genomsnittlig CLV mot stängningsodds vara positiv med 95 % konfidensintervall över noll, efter korrigering för antalet provade strategier. ROI efter marginal redovisas med konfidensintervall men används inte ensam som bevis.
+
+**Flaggning av enskilda spel** (nivå väljs i frågorna): modellens väntevärde måste klara tröskeln även i den nedre delen av osäkerhetsintervallet, och skälen visas alltid. "Inget hittat idag" är ett giltigt svar.
+
+---
+
+## 9. Skyddsräcken
+- 18+. Inga garantier, inget "säkra spel"-språk. Marginal och osäkerhet visas alltid.
+- Spelpaus.se (Spelinspektionen): självavstängning från allt licensierat spel i Sverige, 10 dagar, 1, 3, 6 månader eller tills vidare.
+- Stödlinjen för spelare och anhöriga: 020-81 91 00, stodlinjen.se, kostnadsfritt och anonymt.
+- Frivillig budget- och förlustgräns i spelboken.
+- Inga affiliatelänkar. API-nycklar i miljövariabler, aldrig i kod, loggar eller dokument.
+- Allt på svenska, privat bruk, ingen delning.
+
+---
+
+## 10. Steg framåt
+1. **Steg 1 (nu):** denna plan och frågor. Väntar på godkännande.
+2. **Steg 2:** bygg i små commits med tester (marginalborttagning, sannolikheter, CLV, kombinationsodds), testsviten som CI.
+3. **Steg 3:** verifiera att läckage saknas, att kalibreringen håller på osedd data, att siffrorna går att återskapa och att inga nycklar läckt.
+4. **Steg 4:** ärlig rapport med backtestresultat, begränsningar och nästa steg.
+
+Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
