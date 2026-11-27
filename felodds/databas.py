@@ -166,3 +166,12 @@ def spara_clv_alla(con, datum, event_id, market, outcome, point, odds, p, clv):
 def alla_clv_alla(con) -> pd.DataFrame:
     _detaljer(con)
     return pd.read_sql_query("SELECT * FROM ben_clv_alla", con)
+
+
+def ta_bort_spel(con, datum: str) -> list[dict]:
+    """Tar bort dagens spel (vid ny analys med --om) och returnerar de borttagna."""
+    gamla = spel_for_datum(con, datum)
+    con.execute("DELETE FROM ben_clv WHERE spel_id IN (SELECT id FROM dagens_spel WHERE datum = ?)", (datum,))
+    con.execute("DELETE FROM dagens_spel WHERE datum = ?", (datum,))
+    con.commit()
+    return gamla

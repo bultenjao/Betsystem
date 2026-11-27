@@ -67,6 +67,7 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, 
     bp_path = ROOT / "data" / "backtest_prognoser.csv"
     lm = LiveModel.train(games, today, pd.read_csv(bp_path) if bp_path.exists() else None)
     goalies, starters = {}, {}
+    u = None
     if dfo_files:
         from felodds.dailyfaceoff import malvakts_indata, read_files
         u, grows = read_files(dfo_files), load_goalie_rows()
@@ -76,6 +77,8 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, 
                 ind = malvakts_indata(grows, ab, st["namn"])
                 if ind:
                     goalies[ab] = ind
+    from felodds.matchrapport import _clean, las_underlag, matchrapport
+    underlag = las_underlag(ROOT / "data" / "raw", dfo=u)
     out, detaljer = {}, {}
     for ev in rows.drop_duplicates("event_id").itertuples():
         h, a = FULLNAME_TO_ABBR.get(ev.home), FULLNAME_TO_ABBR.get(ev.away)
@@ -100,7 +103,8 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, 
         detaljer[ev.event_id] = dict(
             event_id=ev.event_id, home=ev.home, away=ev.away, start=ev.start, lh=m["lh"], la=m["la"],
             p_goal=m["p_goal"], p_elo=m["p_elo"], p_cal=m["p_cal"], reg_1x2=r, oavgjort_faktor=m["tie_boost"],
-            over_55=mp.total_incl_ot(5.5)["over"], over_65=mp.total_incl_ot(6.5)["over"], malvakter=mv)
+            over_55=mp.total_incl_ot(5.5)["over"], over_65=mp.total_incl_ot(6.5)["over"], malvakter=mv,
+            rapport=_clean(matchrapport(underlag, ev.home, ev.away, ev.start)) if underlag is not None else None)
     return out, detaljer
 
 
@@ -109,6 +113,10 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
     if befintliga and not a.om:
         print(f"Dagens spel finns redan ({len(befintliga)} st). Använd --om för att analysera igen.")
         return
+    if befintliga and a.om:   # ny analys samma dag ersätter dagens spel (och öppna övningsspel från dem)
+        DB.ta_bort_spel(con, today)
+        n = sb.ta_bort_oppna("dagens-spel", today)
+        print(f"Ny analys: {len(befintliga)} tidigare spel idag ersätts ({n} öppna övningsspel borttagna).")
     hid, rows, hamtad = hamta(con, udata, "analys", a.fran_fil)
     idag = dagens_rader(rows, pd.Timestamp(hamtad).to_pydatetime())   # matcher inom 24 h från hämtningen
     probs, detaljer = modell(idag, today, a.dailyfaceoff)

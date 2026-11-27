@@ -123,6 +123,15 @@ class Spelbok:
                 done.append((i, status, why))
         return done
 
+    def ta_bort_oppna(self, kalla: str, datum: str) -> int:
+        """Tar bort ännu inte avgjorda spel från en källa som lades till ett visst datum (vid ny analys)."""
+        fore = len(self.spel)
+        self.spel = [x for x in self.spel if not (x.get("kalla") == kalla and x.get("utfall") is None
+                                                   and str(x.get("tid", ""))[:10] == datum)]
+        if len(self.spel) != fore:
+            self.save()
+        return fore - len(self.spel)
+
     def lagg_till_fran_flaggor(self, ledger: pd.DataFrame, insats: float, datum: str | None = None) -> list[dict]:
         """Lägger till registrerade flaggor (felodds) som övningsspel med fast insats. Dubbletter hoppas över."""
         if ledger is None or ledger.empty:

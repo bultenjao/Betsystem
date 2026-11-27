@@ -93,6 +93,61 @@ details.panel > summary{color:var(--text-primary);list-style-position:outside;ma
 .bricka.vann::before{background:var(--good)}.bricka.förlorade::before{background:var(--critical)}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.8rem}
 small{color:var(--text-secondary)}
+.viz-root{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.kort .tal,.hero h1,.tavla .abbr,.tavla .tid,.jv{font-family:"Inter Tight","Inter",system-ui,sans-serif}
+.hero{margin:22px 0 4px}.hero h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0;letter-spacing:-.02em;
+ text-wrap:balance}
+.match{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:12px 0;
+ box-shadow:var(--shadow)}
+.tavla{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.tavla .lag{display:flex;align-items:center;gap:12px;min-width:0}.tavla .lag.b{justify-content:flex-end;text-align:right}
+.tavla .abbr{font-weight:800;font-size:1.35rem;letter-spacing:.02em;padding:6px 10px;border-radius:10px;color:#fff}
+.abbr.h{background:var(--series-1)}.abbr.a{background:var(--series-2)}
+.lagnamn{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rekord{color:var(--text-secondary);font-size:.8rem}
+.mitt{text-align:center}.mitt .tid{font-weight:700;font-size:1.3rem}.mitt .datum{color:var(--text-secondary);font-size:.78rem}
+.mrad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:14px}
+.sannrad{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:5px}
+.sannrad .mid{color:var(--text-secondary);font-size:.78rem}
+.sannbar{position:relative;display:flex;height:12px;border-radius:6px;overflow:visible;gap:2px}
+.sannbar .h{background:var(--series-1);border-radius:6px 0 0 6px}.sannbar .a{background:var(--series-2);border-radius:0 6px 6px 0}
+.sannbar .marknad{position:absolute;top:-5px;width:3px;height:22px;margin-left:-1.5px;background:var(--text-primary);
+ border-radius:2px;box-shadow:0 0 0 2px var(--surface-1)}
+.sannunder{color:var(--text-secondary);font-size:.76rem;margin-top:6px}
+.bricka.ok{border-color:var(--good)}.bricka.ok::before{content:"";display:inline-block;width:7px;height:7px;
+ border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--good)}
+.formrad{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.formrad .hoger{text-align:right}
+.formrad .etikett{color:var(--text-secondary);font-size:.74rem;margin-bottom:4px}
+.fr{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 4px;margin:0 2px 2px 0;
+ border-radius:6px;font-size:11px;font-weight:700;border:1px solid var(--border)}
+.fr.fv{background:color-mix(in srgb,var(--good) 18%,transparent);border-color:var(--good)}
+.fr.ff{background:color-mix(in srgb,var(--critical) 14%,transparent);border-color:var(--critical)}
+.fr.ffo{background:color-mix(in srgb,var(--warning) 18%,transparent);border-color:var(--warning)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:.78rem;padding:3px 10px;border-radius:999px;border:1px solid var(--warning);
+ background:color-mix(in srgb,var(--warning) 12%,transparent)}
+details.rapport{margin-top:12px;border-top:1px solid var(--grid);padding-top:6px}
+details.rapport > summary{font-weight:600;color:var(--series-1)}
+details.rapport h4{margin:16px 0 8px;font-size:.9rem}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.jamfor .jhuvud{display:grid;grid-template-columns:1fr 2fr 1fr;color:var(--text-secondary);font-size:.72rem}
+.jamfor .jhuvud span:last-child{text-align:right}
+.jr{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--grid)}
+.jv{font-weight:600;font-size:.92rem}.jv small{display:block;font-weight:400;color:var(--text-secondary);font-size:.72rem}
+.jv.a{text-align:right}.jv.b::before{content:"● ";font-size:.6rem;vertical-align:2px}
+.jv.h.b::before{color:var(--series-1)}.jv.a.b::before{color:var(--series-2)}
+.jm .jl{text-align:center;font-size:.76rem;color:var(--text-secondary)}
+.jbar{display:flex;height:6px;gap:2px;margin-top:3px}.jbar .h{background:var(--series-1);border-radius:3px 0 0 3px}
+.jbar .a{background:var(--series-2);border-radius:0 3px 3px 0}
+table.spelare td,table.spelare th,table.odds td,table.odds th{padding:5px 6px}
+td.num,th.num{text-align:right;white-space:nowrap}.roll{color:var(--text-secondary);font-size:.74rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.h{background:var(--series-1)}.dot.a{background:var(--series-2)}
+table.odds tr.godk td{background:color-mix(in srgb,var(--good) 10%,transparent)}td.liten{font-size:.74rem;color:var(--text-secondary)}
+.scroll{overflow-x:auto}.mvstart{margin:4px 0 6px}ol.steg{font-size:.85rem;line-height:1.6;padding-left:20px}
+@media (max-width:640px){.tavla{grid-template-columns:1fr auto 1fr;gap:6px}.lagnamn{display:none}.rekord{font-size:.7rem}
+ .mrad{grid-template-columns:1fr}.formrad{grid-template-columns:1fr}.formrad .hoger{text-align:left}}
 .spelkort{margin-bottom:10px;border-left:4px solid var(--series-1)}
 .spelhuvud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:6px}
 .spelnr{font-weight:700;font-size:1.05rem}.speltal{color:var(--text-secondary);font-size:.88rem}
@@ -482,7 +537,10 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         ("dagens", "Dagens spel"), ("matcher", "Matcher"), ("kassa", "Papperskassa"), ("matning", "Mätning"),
         ("data", "Datakontroll"), ("modell", "Modellen"), ("metod", "Hur vi räknar")))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
-         f"content='width=device-width,initial-scale=1'><title>felodds – dashboard</title><style>{CSS}</style></head>"
+         f"content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'>"
+         f"<title>felodds – dashboard</title><link rel='preconnect' href='https://fonts.googleapis.com'>"
+         f"<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&"
+         f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}</style></head>"
          f"<body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>felodds"
          f"<span>NHL · övningsläge · uppdaterad {now}</span></div><nav>{nav}</nav></div></header><main class='wrap'>",
          f"<p class='varning'>{E(VARNING)} <b>Ingen edge är bevisad.</b> Allt här är papperspengar tills mätningen "
@@ -496,6 +554,18 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         m, lo, hi = bootstrap_ci(alla_clv["clv"].to_numpy())
         clv_txt, clv_sub = f"{m:+.1%}", f"{len(alla_clv)} ben, KI {lo:+.1%} till {hi:+.1%}"
     an = db["analys"]
+    if an and an[3]:
+        rubrik = f"{an[3]} spel klarar kraven idag"
+    elif an:
+        rubrik = "Inget spel klarar kraven idag – och det är ett giltigt svar"
+    else:
+        rubrik = "Ingen analys körd än"
+    dagar = sb.per_dag()
+    igar = f" · senaste dagen {_fmt_kr(dagar[-1]['resultat'])} kr" if dagar else ""
+    p.append(f"<div class='hero'><h1>{E(rubrik)}</h1><p class='sub'>"
+             + (f"{an[1]} utfall i dagens matcher jämförda mot marknadens rättvisa pris (Pinnacle). "
+                f"{an[2]} godkända ben." if an else "Kör python3 scripts/dagens.py för dagens analys.")
+             + f"{E(igar)}</p></div>")
     p.append("<div class='kpi'>"
              + _kort("Papperskassa", f"{s['kassa']:,.0f} kr".replace(",", " "),
                      f"{_fmt_kr(s['resultat'])} kr sedan start ({s['roi']:+.1%} ROI)")
@@ -529,10 +599,11 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                        G.hantel(hrad))
             + _diagram("Dagens högsta väntevärden", "Bästa odds hos Unibet/ATG mot Pinnacles rättvisa pris",
                        G.ev_staplar(evr)) + "</div>")
-    matcher_html = _dagens_matcher(udata)
-    p.append(matcher_html.replace("<h2 id='matcher'>Dagens matcher</h2>",
-                                  "<section id='matcher' class='sektion'><div class='sekhuvud'><h2>Dagens matcher</h2>"
-                                  "</div>" + grid, 1) + "</section>")
+    from .dashboard_matcher import matchkort
+    kort_html = "".join(matchkort(m, jf) for m in ma) if ma else \
+        "<p class='sub'>Visas efter första körningen av scripts/dagens.py.</p>"
+    p.append(_sektion("matcher", "Dagens matcher", "Klicka på Matchrapport för lagjämförelse, spelare, målvakter, "
+                      "odds och hela uträkningen. Blått = hemmalaget, orange = bortalaget.", grid + kort_html))
 
     # ---- papperskassa
     kurva = [(d, sb.startkassa + v) for d, v in sb.kurva()]

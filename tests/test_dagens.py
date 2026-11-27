@@ -155,3 +155,20 @@ def test_dagens_hela_flodet_fran_fil(tmp_path):
     # stängning: Pinnacle-odds från en senare (här samma) hämtning ger CLV per ben
     assert dagens.main(["--stangning", "--fran-fil", str(fil), "--utdata", str(ut)]) == 0
     assert len(DB.alla_clv(con)) == sum(len(s["ben"]) for s in spel)
+
+
+def test_om_ersatter_dagens_spel(tmp_path):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens
+    from felodds import databas as DB
+    hamtad = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (hamtad + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    fil = tmp_path / "h.json"
+    fil.write_text(json.dumps(dict(hamtad=hamtad.isoformat(), syfte="analys", kvot={}, data=_payload(start))))
+    ut = tmp_path / "ut"
+    dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)])
+    n = len(DB.alla_spel(DB.connect(ut / "data" / "felodds.db")))
+    dagens.main(["--fran-fil", str(fil), "--utdata", str(ut), "--om"])
+    assert len(DB.alla_spel(DB.connect(ut / "data" / "felodds.db"))) == n
+    sb = json.loads((ut / "data" / "spelbok.json").read_text())["spel"]
+    assert len(sb) == n
