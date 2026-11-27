@@ -1,0 +1,30 @@
+# felodds – instruktioner för Claude Code
+
+Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, främst NHL, senare SHL. Ägare: Theodore. Allt skrivs på svenska.
+
+## Läs först
+- `docs/utveckling-plan.md` – plan, beslut och i förväg skrivna flaggningsnivåer.
+- `docs/backtest-resultat.md` – backtest och verifiering, inklusive tillägget om totalmål och marknadsgrinden.
+- `README.md` – körning och skyddsräcken.
+
+## Läge (2026-11-27)
+- Backtest på 1 711 NHL-matcher utanför träningsdata: den kalibrerade ensemblen slår en konstant basnivå (log loss 0,6830 mot 0,6924) men inte Elo signifikant. Någon kant mot marknaden är inte visad. Det kräver historiska odds eller CLV framåt.
+- Bara marknaderna `ml`, `reg_1x2` och `dnb_reg` får flaggas (`VALIDATED` i `felodds/flagging.py`). Modellen för totalmål saknar träffsäkerhet och ligger för lågt (54,4 % mot 57,9 % över 5,5).
+- Kvällens körning gav 0 felodds av 747 marknader. "Inget hittat idag" är ett giltigt svar.
+
+## Nästa steg (beslutade av användaren)
+1. Hämta data direkt: kör `python scripts/hamta_nhl.py`. Ladda ner MoneyPucks filer, som är fria för icke-kommersiellt bruk med källangivelse: all_teams.csv samt filerna för målvakter och utespelare 2024–2026. Lägg dem i `data/raw/`.
+2. Lägg in alla faktorer: skott och PP/BP per match, xG, målvakter samt skador viktade efter spelarvärde. Varje faktor behålls bara om ablation ger en nedre CI-gräns > 0 (`felodds/backtest.py::ablation`). Logga varje variant i `data/varianter.json`.
+3. Kalibrera spelarmarknaderna (skott, poäng) mot riktiga matchloggar innan de får flaggas.
+4. Bygg ut dashboarden och spelboken (övningsläge).
+5. Oddsen kommer som Kambi-JSON som användaren laddar ner manuellt. Kör `python scripts/matchdag.py <filer> --malvakter m.json`. Varje fil sparas som snapshot för CLV.
+6. Senare: rätta totalmålsmodellen och lägg till SHL.
+
+## Regler som inte får brytas
+- Korrekthet och ärlighet går före lovande siffror. Inga garantier och inget språk om "säkra spel" eller "säkrast".
+- Skrapa aldrig spelbolagens sidor, logga aldrig in och automatisera aldrig något mot spelkonton. Verktyget lägger aldrig spel.
+- Hypotetiska insatser bara i spelboken. Fraktionell Kelly endast i simulering och med varning. 18+, Spelpaus.se och Stödlinjen 020-81 91 00.
+- API-nycklar i miljövariabler (`.env`, gitignorerad), aldrig i kod, loggar eller dokument.
+- Ingen läckage: features beräknas bara från tidigare matcher, och walk-forward-testet tar bort utfallskolumner.
+- Små commits. Kör `./run_tests.sh` (pytest plus nyckelskanning) innan varje commit. CI ska vara grönt.
+- Räkna testade varianter och korrigera för multipla tester (Benjamini–Hochberg, FDR 0,20).
