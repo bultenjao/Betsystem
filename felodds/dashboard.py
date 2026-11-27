@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import html
 import json
-import math
 from datetime import datetime
 from pathlib import Path
 
@@ -17,45 +16,89 @@ import pandas as pd
 from .spelbok import VARNING, Spelbok
 
 E = html.escape
+BOLAG = {"unibet_se": "Unibet", "atg_se": "ATG", "pinnacle": "Pinnacle", "betsson": "Betsson",
+         "nordicbet": "NordicBet", "betmgm_se": "BetMGM", "expekt_se": "Nya Expekt"}
+
+
+def _bolag(k: str) -> str:
+    return BOLAG.get(k, k)
 
 CSS = """
-.viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666666;
- --grid:#e7e7e7;--axis:#c2c2c2;--series-1:#257de0;--border:rgba(11,11,11,.10);--good:#0aac23;--warning:#fbb315;
- --critical:#dc3c3d;--good-text:#006c10;--neutral:#9c9c9c}
+.viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f4f5f7;--text-primary:#191919;--text-secondary:#666666;
+ --grid:#e7e7e7;--axis:#c2c2c2;--series-1:#257de0;--series-2:#f47230;--neg:#ec4647;--border:rgba(11,11,11,.10);
+ --good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--neutral:#9c9c9c;--shadow:0 1px 2px rgba(0,0,0,.05),
+ 0 4px 14px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
  --surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
- --series-1:#338ced;--border:rgba(255,255,255,.10);--good-text:#53c556;--neutral:#666666}}
+ --series-1:#338ced;--series-2:#e76624;--neg:#eb6263;--border:rgba(255,255,255,.10);--neutral:#666666;
+ --shadow:none}}
 :root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;
- --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--border:rgba(255,255,255,.10);
- --good-text:#53c556;--neutral:#666666}
-body{margin:0}
-.viz-root{background:var(--page);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
- min-height:100vh;padding:2rem;box-sizing:border-box}
-.wrap{max-width:1120px;margin:0 auto}
-h1{margin:0 0 .25rem;font-size:1.6rem}h2{font-size:1.1rem;margin:2rem 0 .75rem}
-.sub{color:var(--text-secondary);margin:0 0 1rem;font-size:.9rem}
+ --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--series-2:#e76624;--neg:#eb6263;
+ --border:rgba(255,255,255,.10);--neutral:#666666;--shadow:none}
+*{box-sizing:border-box}body{margin:0}
+.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh;
+ font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--series-1);text-decoration:none}a:hover{text-decoration:underline}
+.topp{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--page) 88%,transparent);
+ backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.toppin{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.marke{font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+.marke span{font-weight:400;color:var(--text-secondary);font-size:.8rem;margin-left:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--text-secondary);padding:5px 10px;border-radius:999px;font-size:.85rem}
+nav a:hover{background:var(--surface-1);color:var(--text-primary);text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
+.sektion{margin-top:34px;scroll-margin-top:70px}
+.sekhuvud{margin-bottom:12px}.sekhuvud h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+h2{font-size:1.25rem;margin:34px 0 10px;scroll-margin-top:70px}h3{font-size:1rem;margin:22px 0 8px}
+.sub{color:var(--text-secondary);margin:4px 0 10px;font-size:.88rem}
 .varning{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--neutral);
- padding:10px 14px;border-radius:6px;font-size:.9rem;line-height:1.45}
-.rad{display:flex;flex-wrap:wrap;gap:10px}
-.kort{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:12px 16px;min-width:170px;flex:1}
-.kort .etikett{color:var(--text-secondary);font-size:.8rem}
-.kort .tal{font-size:1.55rem;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0}
-.kort .liten{color:var(--text-secondary);font-size:.78rem}
+ padding:10px 14px;border-radius:8px;font-size:.85rem;line-height:1.5;margin:6px 0 0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}
+.kpi .kort .tal{font-size:1.9rem}
+.rad{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.kort{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:170px;
+ flex:1;box-shadow:var(--shadow)}
+.kort .etikett{color:var(--text-secondary);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.kort .tal{font-size:1.5rem;font-weight:650;margin:4px 0 2px;letter-spacing:-.01em}
+.kort .liten{color:var(--text-secondary);font-size:.8rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin:12px 0}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
+ box-shadow:var(--shadow);overflow-x:auto}
+.diagram .dtitel{font-weight:600;font-size:.95rem}.diagram .dunder{color:var(--text-secondary);font-size:.8rem;
+ margin-bottom:8px}
+.diagram svg{display:block;width:100%;height:auto;overflow:visible}
+svg .ax{font-size:11px;fill:var(--text-secondary)}svg .lbl{font-size:12px;fill:var(--text-primary)}
+svg .mark{cursor:default}svg .mark:hover{opacity:.8}
+.tomt{color:var(--text-secondary);font-size:.85rem;padding:36px 0;text-align:center}
 .status{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .prick{width:10px;height:10px;border-radius:50%;display:inline-block}
-.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-td,th{border-bottom:1px solid var(--grid);padding:5px 6px;text-align:left;vertical-align:top}
-th{color:var(--text-secondary);font-weight:500}
-.mater{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:6px}
-.mater > div{height:100%;background:var(--text-secondary);border-radius:4px}
-.chart{position:relative}
-.chart svg{display:block;width:100%;height:auto}
-.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;
- padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap}
-.tip strong{font-size:14px;display:block}
-details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--text-secondary)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--grid);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--text-secondary);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:none}
+.mater{height:6px;background:var(--grid);border-radius:3px;overflow:hidden;margin-top:8px}
+.mater > div{height:100%;background:var(--series-1);border-radius:3px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;
+ padding:7px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.16);display:none;z-index:20;
+ color:var(--text-secondary)}
+.tip strong{font-size:14px;display:block;color:var(--text-primary)}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--text-secondary);padding:4px 0}
+details.tabellvy{margin-top:4px}details.tabellvy table{margin-top:6px}
+details.panel > summary{color:var(--text-primary);list-style-position:outside;margin-left:14px}
+.bricka{white-space:nowrap;display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border)}
+.bricka.vann{border-color:var(--good)}.bricka.förlorade{border-color:var(--critical)}
+.bricka.vann::before,.bricka.förlorade::before,.bricka.öppet::before,.bricka.ogiltigt::before{content:"";
+ display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--neutral)}
+.bricka.vann::before{background:var(--good)}.bricka.förlorade::before{background:var(--critical)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.8rem}
 small{color:var(--text-secondary)}
+.spelkort{margin-bottom:10px;border-left:4px solid var(--series-1)}
+.spelhuvud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:6px}
+.spelnr{font-weight:700;font-size:1.05rem}.speltal{color:var(--text-secondary);font-size:.88rem}
+.speltal b{color:var(--text-primary);font-size:1.05rem}
+@media (max-width:640px){.topp{position:static}.wrap{padding:14px 14px 40px}.kpi{grid-template-columns:1fr 1fr}
+ .kpi .kort .tal{font-size:1.4rem}.kort{min-width:140px;padding:12px}}
 """
 
 
@@ -88,75 +131,12 @@ def _fmt_kr(x: float) -> str:
     return f"{x:+,.0f}".replace(",", " ")
 
 
-# ------------------------------------------------------------------ resultatkurva
-def _nice_step(raw: float) -> float:
-    """Jämnt skalsteg (1, 2, 2,5 eller 5 gånger en tiopotens) för y-axeln."""
-    k = 10 ** math.floor(math.log10(raw))
-    return next(m * k for m in (1, 2, 2.5, 5, 10) if m * k >= raw)
-
-
-def chart_svg(kurva: list[tuple[str, float]]) -> str:
-    """Kumulativt resultat (en serie) med nollinje, hårkors och tooltip, samt tabellvy."""
-    if len(kurva) < 2:
-        return "<p class='sub'>Resultatkurvan visas när minst två övningsspel är avgjorda.</p>"
-    W, H, L, R, T, B = 760, 240, 56, 64, 14, 30
-    ys = [v for _, v in kurva] + [0.0]
-    step = _nice_step((max(ys) - min(ys)) / 4 or 1.0)
-    lo, hi = math.floor(min(ys) / step) * step, math.ceil(max(ys) / step) * step
-    if hi == lo:
-        hi = lo + step
-    n = len(kurva)
-    x = lambda i: L + (W - L - R) * i / (n - 1)
-    y = lambda v: T + (H - T - B) * (hi - v) / (hi - lo)
-    ticks = [lo + step * k for k in range(int(round((hi - lo) / step)) + 1)]
-    g = [f"<line x1='{L}' x2='{W - R}' y1='{y(t):.1f}' y2='{y(t):.1f}' stroke='var(--grid)' stroke-width='1'/>"
-         f"<text x='{L - 8}' y='{y(t) + 4:.1f}' text-anchor='end' font-size='11' fill='var(--text-secondary)'>"
-         f"{t:,.0f}</text>".replace(",", " ") for t in ticks]
-    zero = (f"<line x1='{L}' x2='{W - R}' y1='{y(0):.1f}' y2='{y(0):.1f}' stroke='var(--axis)' stroke-width='1.5'/>")
-    pts = " ".join(f"{x(i):.1f},{y(v):.1f}" for i, (_, v) in enumerate(kurva))
-    first, last = kurva[0][0], kurva[-1][0]
-    xl = (f"<text x='{L}' y='{H - 8}' font-size='11' fill='var(--text-secondary)'>{E(first)}</text>"
-          f"<text x='{W - R}' y='{H - 8}' text-anchor='end' font-size='11' fill='var(--text-secondary)'>{E(last)}</text>")
-    end = (f"<circle cx='{x(n - 1):.1f}' cy='{y(kurva[-1][1]):.1f}' r='4' fill='var(--series-1)' "
-           f"stroke='var(--surface-1)' stroke-width='2'/>"
-           f"<text x='{x(n - 1) + 9:.1f}' y='{y(kurva[-1][1]) + 4:.1f}' text-anchor='start' font-size='12' "
-           f"fill='var(--text-primary)'>{_fmt_kr(kurva[-1][1])}</text>")
-    data = json.dumps([{"d": d, "v": v} for d, v in kurva]).replace("</", "<\\/")
-    svg = (f"<svg viewBox='0 0 {W} {H}' role='img' aria-label='Kumulativt resultat i övningsspelboken'>"
-           + "".join(g) + zero + xl +
-           f"<polyline points='{pts}' fill='none' stroke='var(--series-1)' stroke-width='2' stroke-linejoin='round' "
-           f"stroke-linecap='round'/>" + end +
-           f"<line id='hk' y1='{T}' y2='{H - B}' stroke='var(--axis)' stroke-width='1' visibility='hidden'/>"
-           f"<circle id='hp' r='5' fill='var(--series-1)' stroke='var(--surface-1)' stroke-width='2' visibility='hidden'/>"
-           f"<rect id='hit' x='{L}' y='{T}' width='{W - L - R}' height='{H - T - B}' fill='transparent'/></svg>")
-    rows = "".join(f"<tr><td>{i + 1}</td><td>{E(d)}</td><td>{_fmt_kr(v)}</td></tr>" for i, (d, v) in enumerate(kurva))
-    js = f"""<script>(function(){{
-const D={data},W={W},L={L},R={R},T={T},B={B},H={H},lo={lo},hi={hi},n=D.length;
-const box=document.getElementById('kurva'),svg=box.querySelector('svg'),tip=box.querySelector('.tip');
-const hk=svg.querySelector('#hk'),hp=svg.querySelector('#hp'),hit=svg.querySelector('#hit');
-const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
-function show(ev){{const r=svg.getBoundingClientRect(),sx=(ev.clientX-r.left)*W/r.width;
- const i=Math.max(0,Math.min(n-1,Math.round((sx-L)/(W-L-R)*(n-1)))),p=D[i];
- hk.setAttribute('x1',X(i));hk.setAttribute('x2',X(i));hk.setAttribute('visibility','visible');
- hp.setAttribute('cx',X(i));hp.setAttribute('cy',Y(p.v));hp.setAttribute('visibility','visible');
- tip.replaceChildren();const s=document.createElement('strong');
- s.textContent=(p.v>=0?'+':'')+Math.round(p.v).toLocaleString('sv-SE')+' (hypotetiskt)';
- const t=document.createElement('span');t.textContent='Spel '+(i+1)+' · '+p.d;tip.append(s,t);
- tip.style.display='block';const px=X(i)*r.width/W,py=Y(p.v)*r.height/H;
- tip.style.left=Math.min(px+12,r.width-tip.offsetWidth-4)+'px';tip.style.top=Math.max(py-48,0)+'px';}}
-function hide(){{hk.setAttribute('visibility','hidden');hp.setAttribute('visibility','hidden');tip.style.display='none';}}
-hit.addEventListener('pointermove',show);hit.addEventListener('pointerleave',hide);}})();</script>"""
-    return (f"<div class='chart' id='kurva'>{svg}<div class='tip'></div></div>"
-            f"<details><summary>Visa som tabell</summary><table><tr><th>Spel</th><th>Avgjort</th>"
-            f"<th>Kumulativt resultat</th></tr>{rows}</table></details>{js}")
-
-
 # ------------------------------------------------------------------ dagens spel
 def _dagens_spel(udata: Path, sb: Spelbok) -> str:
     """Sektion för Dagens spel (oddsjämförelse mot Pinnacle) ur data/felodds.db."""
     dbp = udata / "felodds.db"
     if not dbp.exists():
-        return ("<h2>Dagens spel</h2><p class='sub'>Ingen analys körd än: python3 scripts/dagens.py "
+        return ("<h2 id='dagens'>Dagens spel</h2><p class='sub'>Ingen analys körd än: python3 scripts/dagens.py "
                 "(kräver ODDS_API_KEY i .env).</p>")
     from . import databas as DB
     from .evaluate import bootstrap_ci
@@ -169,7 +149,7 @@ def _dagens_spel(udata: Path, sb: Spelbok) -> str:
         clv = DB.alla_clv(con)
     finally:
         con.close()
-    p = ["<h2>Dagens spel</h2>"]
+    p = ["<h2 id='dagens'>Dagens spel</h2>"]
     if not last:
         p.append("<p class='sub'>Ingen analys körd än.</p>")
         return "".join(p)
@@ -181,13 +161,15 @@ def _dagens_spel(udata: Path, sb: Spelbok) -> str:
     if not idag:
         p.append("<p>Inget spel klarar kraven idag. Det är ett giltigt svar.</p>")
     for x in idag:
-        rows = "".join(f"<tr><td>{E(b['match'])}</td><td>{E(b['val'])}</td><td>{E(b['bolag'])}</td>"
+        rows = "".join(f"<tr><td>{E(b['match'])}</td><td>{E(b['val'])}</td><td>{E(_bolag(b['bolag']))}</td>"
                        f"<td>{b['odds']:.2f}</td><td>{1 / b['p_fair']:.2f}</td><td>{b['ev']:+.1%}</td>"
                        f"<td>{'–' if b.get('p_modell') is None else format(b['p_modell'], '.1%')}</td></tr>"
                        for b in x["ben"])
-        p.append(f"<div class='panel' style='margin-bottom:8px'><b>Spel {x['nr']} ({E(x['typ'])})</b>: odds "
-                 f"{x['odds']:.2f}, väntevärde {x['ev']:+.1%} (nedre {x['ev_lag']:+.1%}), "
-                 f"{(x['insats'] or 0):.0f} kr papperspengar<table><tr><th>Match</th><th>Spel</th><th>Bolag</th>"
+        p.append(f"<div class='panel spelkort'><div class='spelhuvud'><span class='spelnr'>Spel {x['nr']}</span>"
+                 f"<span class='bricka'>{E(x['typ'])}</span><span class='speltal'><b>{x['odds']:.2f}</b> odds</span>"
+                 f"<span class='speltal'><b>{x['ev']:+.1%}</b> väntevärde (nedre {x['ev_lag']:+.1%})</span>"
+                 f"<span class='speltal'><b>{(x['insats'] or 0):.0f} kr</b> papperspengar</span></div>"
+                 f"<table><tr><th>Match</th><th>Spel</th><th>Bolag</th>"
                  f"<th>Odds</th><th>Pinnacle rättvist</th><th>EV</th><th>Vår modell</th></tr>{rows}</table></div>")
     # över tid
     ds = [x for x in sb.spel if x.get("kalla") == "dagens-spel"]
@@ -208,12 +190,268 @@ def _dagens_spel(udata: Path, sb: Spelbok) -> str:
     return "".join(p)
 
 
+# ------------------------------------------------------------------ datakontroll
+def _ikon(niva: str) -> str:
+    farg, text = {"ok": ("--good", "OK"), "varning": ("--warning", "Varning"),
+                  "saknas": ("--critical", "Saknas")}[niva]
+    return f"<span class='status'><span class='prick' style='background:var({farg})'></span>{text}</span>"
+
+
+def datakontroll(root: Path, udata: Path, idag: datetime | None = None) -> list[tuple[str, str, str]]:
+    """[(del, nivå, förklaring)] – är dagens underlag färskt och komplett?"""
+    idag = idag or datetime.now()
+    raw = root / "data" / "raw"
+    out = []
+    files = sorted(raw.glob("nhl_games_2*.json"))
+    if files:
+        games = json.loads(files[-1].read_text())
+        klara = [g["gameDate"] for g in games if g.get("gameStateId") in (6, 7)]
+        senast = max(klara) if klara else None
+        alder = (idag.date() - datetime.strptime(senast, "%Y-%m-%d").date()).days if senast else None
+        niva = "ok" if alder is not None and alder <= 2 else "varning"
+        out.append(("NHL-resultat", niva, f"senaste färdigspelade match {senast or '–'} ({files[-1].name}); "
+                                          "uppdateras av scripts/dagens.py"))
+    else:
+        out.append(("NHL-resultat", "saknas", "kör python3 scripts/hamta_nhl.py"))
+    gs = sorted(raw.glob("nhl_goalie_starts_*.json"))
+    out.append(("Målvaktsstarter (NHL)", "ok" if gs else "saknas",
+                f"{gs[-1].name}, hämtad {datetime.fromtimestamp(gs[-1].stat().st_mtime):%Y-%m-%d %H:%M}" if gs
+                else "kör python3 scripts/hamta_nhl.py"))
+    mp = raw / "moneypuck" / "all_teams.csv"
+    if mp.exists():
+        t = datetime.fromtimestamp(mp.stat().st_mtime)
+        out.append(("MoneyPuck (spelare, xG)", "ok" if (idag - t).days <= 3 else "varning",
+                    f"hämtad {t:%Y-%m-%d %H:%M}; uppdatera med python3 scripts/hamta_nhl.py --forny"))
+    else:
+        out.append(("MoneyPuck (spelare, xG)", "saknas", "behövs för spelarmarknader: python3 scripts/hamta_nhl.py"))
+    dbp = udata / "felodds.db"
+    if dbp.exists():
+        from . import databas as DB
+        con = DB.connect(dbp)
+        try:
+            h = con.execute("SELECT id, hamtad, syfte, kvar FROM hamtningar WHERE syfte LIKE 'analys%' "
+                            "ORDER BY id DESC LIMIT 1").fetchone()
+            st = con.execute("SELECT hamtad FROM hamtningar WHERE syfte LIKE 'stangning%' ORDER BY id DESC "
+                             "LIMIT 1").fetchone()
+            if h:
+                o = DB.odds_for_fetch(con, h[0])
+                saknas = []
+                for (eid, hm, aw), g in o.groupby(["event_id", "home", "away"]):
+                    miss = [b for b in ("pinnacle", "unibet_se", "atg_se") if b not in set(g["bookmaker"])]
+                    if miss:
+                        saknas.append(f"{hm}–{aw}: saknar {', '.join(miss)}")
+                when = pd.Timestamp(h[1]).tz_convert(None) if pd.Timestamp(h[1]).tzinfo else pd.Timestamp(h[1])
+                niva = "ok" if (pd.Timestamp(idag) - when).days < 1 and not saknas else "varning"
+                txt = (f"senaste analys {h[1][:16].replace('T', ' ')} UTC, {o['event_id'].nunique()} matcher, "
+                       f"anrop kvar {h[3] if h[3] is not None else '–'}")
+                if saknas:
+                    txt += ". " + "; ".join(saknas[:6]) + (" …" if len(saknas) > 6 else "")
+                out.append(("Odds (Pinnacle, Unibet, ATG)", niva, txt))
+            else:
+                out.append(("Odds (Pinnacle, Unibet, ATG)", "saknas", "kör python3 scripts/dagens.py"))
+            out.append(("Stängningsodds (CLV)", "ok" if st and st[0][:10] == idag.strftime("%Y-%m-%d") else "varning",
+                        f"senast {st[0][:16].replace('T', ' ')} UTC" if st else
+                        "aldrig hämtade: kör python3 scripts/dagens.py --stangning nära första nedsläpp"))
+            senaste = con.execute("SELECT MAX(datum) FROM dagens_analys").fetchone()[0]
+            ma = DB.match_analys_for(con, senaste) if senaste else []
+            lag = [v for m in ma for v in (m.get("malvakter") or {}).values()]
+            bekr = sum(1 for v in lag if v and v.get("status") in ("Confirmed", "Likely"))
+            out.append(("Startmålvakter (DailyFaceoff)", "ok" if ma and bekr == 2 * len(ma) else "varning",
+                        f"bekräftade/troliga för {bekr} av {2 * len(ma)} lag" if ma else "ingen analys än")
+                       if ma else ("Startmålvakter (DailyFaceoff)", "varning", "ingen analys än"))
+        finally:
+            con.close()
+    else:
+        out.append(("Odds (Pinnacle, Unibet, ATG)", "saknas", "kör python3 scripts/dagens.py (kräver ODDS_API_KEY)"))
+    return out
+
+
+def _datakontroll_html(root: Path, udata: Path) -> str:
+    rows = "".join(f"<tr><td>{E(d)}</td><td>{_ikon(n)}</td><td>{E(t)}</td></tr>" for d, n, t in datakontroll(root, udata))
+    return ("<h2 id='data'>Datakontroll</h2><div class='panel'><table><tr><th>Underlag</th><th>Status</th>"
+            f"<th>Detaljer</th></tr>{rows}</table></div>")
+
+
+# ------------------------------------------------------------------ dagens matcher (utfällbar uträkning)
+_MARKNAD = {"h2h": "Vinnare inkl. förl.", "h2h_3_way": "1X2 ordinarie tid", "totals": "Totalmål inkl. förl."}
+
+
+def _dagens_matcher(udata: Path) -> str:
+    dbp = udata / "felodds.db"
+    head = "<h2 id='matcher'>Dagens matcher</h2>"
+    if not dbp.exists():
+        return head + "<p class='sub'>Visas efter första körningen av scripts/dagens.py.</p>"
+    from . import databas as DB
+    con = DB.connect(dbp)
+    try:
+        datum = con.execute("SELECT MAX(datum) FROM dagens_analys").fetchone()[0]
+        ma = DB.match_analys_for(con, datum) if datum else []
+        jf = DB.jamforelser_for(con, datum) if datum else pd.DataFrame()
+    finally:
+        con.close()
+    if not ma:
+        return head + "<p class='sub'>Inga matcher i senaste analysen.</p>"
+    p = [head, f"<p class='sub'>Analys {E(datum)}. Klicka på en match för hela uträkningen.</p>"]
+    for m in ma:
+        j = jf[jf["event_id"] == m["event_id"]] if not jf.empty else jf
+        best = j["ev"].max() if not j.empty else None
+        godk = int(j["godkand"].sum()) if not j.empty else 0
+        start = str(m.get("start", ""))[:16].replace("T", " ")
+        summ = (f"<b>{E(m['home'])} – {E(m['away'])}</b> <span class='sub'>{E(start)} UTC · vår modell hemmaseger "
+                f"{m['p_cal']:.1%} · bästa EV {'–' if best is None else f'{best:+.1%}'}"
+                f"{' · ' + str(godk) + ' godkända ben' if godk else ''}</span>")
+        mv = m.get("malvakter") or {}
+        mv_txt = "; ".join(f"{ab}: {v['namn']} ({v['status']}"
+                           + (f", räddning {v['raddning']:.3f} på {v['matcher']} matcher mot lagets {v['lagets']:.3f}"
+                              if v.get("raddning") else "") + ")" for ab, v in mv.items() if v) or \
+            "inga startmålvakter inlästa (ingen målvaktsjustering)"
+        r = m["reg_1x2"]
+        steg = (f"<ol style='font-size:13px;line-height:1.6'>"
+                f"<li>Målmodellen (lagens anfalls- och försvarsstyrka ur alla tidigare matcher, nya väger tyngst) "
+                f"ger väntade mål i ordinarie tid: <b>{m['lh']:.2f}</b> – <b>{m['la']:.2f}</b>.</li>"
+                f"<li>Ur dem räknas sannolikheten för varje slutresultat (Dixon–Coles; oavgjort-faktor "
+                f"{m['oavgjort_faktor']:.2f}): 1X2 i ordinarie tid {r['1']:.1%} / {r['X']:.1%} / {r['2']:.1%}; "
+                f"över 5,5 mål {m['over_55']:.1%}, över 6,5 mål {m['over_65']:.1%}.</li>"
+                f"<li>Hemmaseger inkl. förlängning: målmodellen {m['p_goal']:.1%}, Elo {m['p_elo']:.1%}, "
+                f"sammanvägt och kalibrerat <b>{m['p_cal']:.1%}</b>.</li>"
+                f"<li>Målvakter: {E(mv_txt)}.</li>"
+                f"<li>Varje utfall jämförs nedan med Pinnacles pris utan marginal (marknadens rättvisa sannolikhet) "
+                f"och bästa odds hos Unibet eller ATG. EV = odds × rättvis sannolikhet − 1.</li></ol>")
+        rows = []
+        for x in j.sort_values(["market", "outcome"]).itertuples() if not j.empty else []:
+            bk = json.loads(x.alla_bolag or "{}")
+            bolag = ", ".join(f"{_bolag(k)} {v:.2f}" for k, v in sorted(bk.items(), key=lambda t: _bolag(t[0])))
+            status = "<b>godkänt</b>" if x.godkand else E(x.skal or "")
+            rows.append(f"<tr><td>{E(_MARKNAD.get(x.market, x.market))}</td><td>{E(x.val)}</td><td>{E(bolag)}</td>"
+                        f"<td>{x.odds:.2f} ({E(_bolag(x.bolag))})</td><td>{1 / x.p_fair:.2f} "
+                        f"({x.p_fair:.1%})</td><td>{'–' if x.p_modell is None or pd.isna(x.p_modell) else f'{x.p_modell:.1%}'}"
+                        f"</td><td>{x.ev:+.1%}</td><td>{status}</td></tr>")
+        tab = ("<table><tr><th>Marknad</th><th>Utfall</th><th>Alla bolag</th><th>Bästa spelbara</th>"
+               "<th>Pinnacle rättvist</th><th>Vår modell</th><th>EV</th><th>Bedömning</th></tr>" + "".join(rows)
+               + "</table>") if rows else "<p class='sub'>Inga jämförbara odds för matchen.</p>"
+        p.append(f"<details class='panel' style='margin-bottom:6px'><summary style='color:var(--text-primary)'>{summ}"
+                 f"</summary>{steg}{tab}</details>")
+    return "".join(p)
+
+
+# ------------------------------------------------------------------ papperskassa per dag och mätning
+def _per_dag_html(sb: Spelbok) -> str:
+    dagar = sb.per_dag()
+    if not dagar:
+        return ""
+    rows = "".join(f"<tr><td>{E(d['datum'])}</td><td>{d['spel']}</td><td>{d['vunna']}</td><td>{d['insats']:.0f}</td>"
+                   f"<td>{_fmt_kr(d['resultat'])}</td><td>{d['kassa']:,.0f}</td></tr>".replace(",", " ")
+                   for d in reversed(dagar[-30:]))
+    return ("<details><summary>Resultat per dag (senaste 30)</summary><div class='panel'><table><tr><th>Dag</th>"
+            "<th>Avgjorda spel</th><th>Vunna</th><th>Insats</th><th>Resultat</th><th>Kassa</th></tr>" + rows +
+            "</table></div></details>")
+
+
+def _matning(udata: Path) -> str:
+    dbp = udata / "felodds.db"
+    if not dbp.exists():
+        return ""
+    from . import databas as DB
+    from .evaluate import bootstrap_ci
+    con = DB.connect(dbp)
+    try:
+        a, b = DB.alla_clv(con), DB.alla_clv_alla(con)
+    finally:
+        con.close()
+    def kort(namn, d, forkl):
+        if d.empty:
+            return _kort(namn, "–", forkl)
+        m, lo, hi = bootstrap_ci(d["clv"].to_numpy())
+        st = _status(len(d), (lo, hi))
+        return _kort(namn, f"{m:+.1%}", f"{len(d)} ben, 95 % KI {lo:+.1%} till {hi:+.1%}. {st[0]}: {st[2]}. {forkl}",
+                     _mater(len(d) / 300))
+    return ("<h2 id='matning'>Mätning: slår vi marknaden?</h2><p class='sub'>CLV = vårt odds × Pinnacles rättvisa "
+            "sannolikhet vid stängning − 1. Positivt betyder att vi fick bättre pris än marknadens slutbud, oavsett "
+            "hur matchen gick. Det är det säkraste tecknet på en verklig fördel och syns mycket snabbare än "
+            "vinst och förlust.</p><div class='rad'>" +
+            kort("CLV, benen i dagens spel", a, "Det förregistrerade kriteriet (avsnitt 11).") +
+            kort("CLV, alla godkända ben", b, "Fler mätpunkter med samma regler; redovisas separat.") + "</div>")
+
+
+# ------------------------------------------------------------------ hur vi räknar
+HUR_VI_RAKNAR = """<h2 id='metod'>Hur vi räknar</h2><div class='panel' style='font-size:14px;line-height:1.6'>
+<p><b>1. Lagens styrka.</b> En målmodell (Poisson med Dixon–Coles-korrektion) skattar varje lags anfalls- och
+försvarsstyrka och hemmafördelen ur alla tidigare matcher. Nyare matcher väger mer (halveringstid 120 dagar).
+Resultatet är väntade mål i ordinarie tid för båda lagen.</p>
+<p><b>2. Sannolikheter.</b> Ur de väntade målen räknas sannolikheten för varje slutresultat, och därmed för 1X2,
+vinnare inklusive förlängning och totalmål. En Elo-rating vägs in, och summan kalibreras mot hur träffsäkra
+prognoserna varit tidigare (walk-forward, utan att se framtiden).</p>
+<p><b>3. Matchdagens information.</b> Bekräftade startmålvakter (DailyFaceoff) justerar de väntade målen utifrån
+målvaktens räddningsprocent jämfört med lagets. Justeringen är inte testad bakåt och märks därför.</p>
+<p><b>4. Marknadens pris.</b> Pinnacles odds med marginalen borttagen (Shin-metoden) används som marknadens rättvisa
+sannolikhet p. Det är bolaget vars priser i praktiken ligger närmast verkligheten.</p>
+<p><b>5. Väntevärde.</b> EV = odds × p − 1. Exempel: odds 2,30 och p = 46 % ger 2,30 × 0,46 − 1 = +5,8 %.</p>
+<p><b>6. Krav för ett godkänt ben.</b> EV minst +3 % hos Unibet eller ATG; att det inte bara kan vara slump bland alla
+utfall vi jämför den dagen (Benjamini–Hochberg, FDR 20 %, med 1,5 procentenheters osäkerhet i p); och att vår egen
+modell inte säger emot (för vinnare och 1X2).</p>
+<p><b>7. Dagens spel.</b> Högst 3: singel eller dubbel med odds 2,25–3,00 och högst ett volatilt spel 5–6, aldrig två ben
+från samma match. Rangordnas efter väntevärdets nedre gräns. 0 spel är ett giltigt svar.</p>
+<p><b>8. Uppföljning.</b> Spelen avgörs automatiskt mot NHL:s resultat. Vinst och förlust i papperskassan svänger mycket
+av slump; CLV mot Pinnacles stängning visar om metoden har en verklig fördel. Kriterium: positiv CLV med 95 %
+konfidensintervall över noll på minst 300 ben.</p></div>"""
+
+
 # ------------------------------------------------------------------ sidan
+def _sektion(id_: str, titel: str, under: str, innehall: str) -> str:
+    return (f"<section id='{id_}' class='sektion'><div class='sekhuvud'><h2>{E(titel)}</h2>"
+            + (f"<p class='sub'>{under}</p>" if under else "") + f"</div>{innehall}</section>")
+
+
+def _diagram(titel: str, under: str, svg: str) -> str:
+    return (f"<div class='panel diagram'><div class='dtitel'>{E(titel)}</div>"
+            + (f"<div class='dunder'>{E(under)}</div>" if under else "") + f"{svg}</div>")
+
+
+def _abbr_match(home: str, away: str) -> str:
+    from .livemodel import FULLNAME_TO_ABBR
+    return f"{FULLNAME_TO_ABBR.get(home, home)}–{FULLNAME_TO_ABBR.get(away, away)}"
+
+
+def _db_data(udata: Path) -> dict:
+    dbp = udata / "felodds.db"
+    out = dict(kvar=None, analys=None, spel=[], clv=pd.DataFrame(), clv_alla=pd.DataFrame(), matcher=[],
+               jamf=pd.DataFrame())
+    if not dbp.exists():
+        return out
+    from . import databas as DB
+    con = DB.connect(dbp)
+    try:
+        out["kvar"] = DB.senaste_kvot(con)
+        out["analys"] = con.execute("SELECT datum, jamforda, godkanda_ben, spel FROM dagens_analys ORDER BY datum DESC "
+                                    "LIMIT 1").fetchone()
+        out["spel"] = DB.alla_spel(con)
+        out["clv"], out["clv_alla"] = DB.alla_clv(con), DB.alla_clv_alla(con)
+        if out["analys"]:
+            out["matcher"] = DB.match_analys_for(con, out["analys"][0])
+            out["jamf"] = DB.jamforelser_for(con, out["analys"][0])
+    finally:
+        con.close()
+    return out
+
+
+def _lopande_clv(d: pd.DataFrame) -> tuple[list, list]:
+    import numpy as np
+    v = d["clv"].to_numpy(float)
+    pts, band = [], []
+    for k in range(1, len(v) + 1):
+        m = float(v[:k].mean())
+        se = float(v[:k].std(ddof=1) / np.sqrt(k)) if k > 1 else 0.0
+        pts.append((f"ben {k}", m))
+        band.append((m - 1.96 * se, m + 1.96 * se))
+    return pts, band
+
+
 def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats: dict | None = None,
           antal_granskade: int | None = None, antal_bevakning: int | None = None,
           user_dir: str | Path | None = None) -> str:
-    """root: repot (modellens sammanfattningar i root/data). user_dir: där oddsbilder, flaggregister och
-    spelbok ligger (user_dir/data); standard = root."""
+    """root: repot (modellens sammanfattningar i root/data). user_dir: där oddsbilder, flaggregister,
+    spelbok och databas ligger (user_dir/data); standard = root."""
+    from . import grafer as G
     from .clv import closing_fair_probs, ledger_clv, summarize
     from .flagging import VALIDATED, VALIDATED_PLAYER
     root = Path(root)
@@ -232,6 +470,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     ab = _read_json(data / "ablation_sammanfattning.json") or {}
     sp = _read_json(data / "spelarkalibrering.json") or {}
     variants = _read_json(data / "varianter.json") or []
+    db = _db_data(udata)
     if antal_granskade is None:   # fristående körning: visa senaste matchdagen från fil
         last = _read_json(udata / "senaste_matchdag.json") or {}
         if last:
@@ -239,124 +478,169 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
             combo_stats = last.get("combo_stats")
             flags_today = pd.DataFrame(last.get("felodds", []))
 
+    nav = "".join(f"<a href='#{a}'>{t}</a>" for a, t in (
+        ("dagens", "Dagens spel"), ("matcher", "Matcher"), ("kassa", "Papperskassa"), ("matning", "Mätning"),
+        ("data", "Datakontroll"), ("modell", "Modellen"), ("metod", "Hur vi räknar")))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1'><title>felodds – dashboard</title><style>{CSS}</style></head>"
-         f"<body><div class='viz-root'><div class='wrap'>",
-         f"<h1>felodds</h1><p class='sub'>Uppdaterad {now}. Privat analysverktyg för NHL. Lägger aldrig spel.</p>",
-         f"<p class='varning'>{E(VARNING)} <b>Ingen edge är bevisad.</b> Alla flaggor är obevisade tills framåttestet "
-         "visar positiv CLV med konfidensintervall över noll på minst 300 flaggor (förregistrerat, "
-         "docs/utveckling-plan.md avsnitt 8).</p>"]
+         f"<body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>felodds"
+         f"<span>NHL · övningsläge</span></div><nav>{nav}</nav></div></header><main class='wrap'>",
+         f"<p class='varning'>{E(VARNING)} <b>Ingen edge är bevisad.</b> Allt här är papperspengar tills mätningen "
+         "visar positiv CLV med konfidensintervall över noll på minst 300 ben (förregistrerat).</p>"]
 
-    p.append(_dagens_spel(udata, sb))
+    # ---- nyckeltal
+    alla_clv = db["clv_alla"] if not db["clv_alla"].empty else db["clv"]
+    clv_txt, clv_sub = "–", "mäts när stängningsodds hämtats"
+    if not alla_clv.empty:
+        from .evaluate import bootstrap_ci
+        m, lo, hi = bootstrap_ci(alla_clv["clv"].to_numpy())
+        clv_txt, clv_sub = f"{m:+.1%}", f"{len(alla_clv)} ben, KI {lo:+.1%} till {hi:+.1%}"
+    an = db["analys"]
+    p.append("<div class='kpi'>"
+             + _kort("Papperskassa", f"{s['kassa']:,.0f} kr".replace(",", " "),
+                     f"{_fmt_kr(s['resultat'])} kr sedan start ({s['roi']:+.1%} ROI)")
+             + _kort("Dagens spel", "–" if not an else f"{an[3]} av 3",
+                     "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
+             + _kort("CLV mot marknaden", clv_txt, clv_sub)
+             + _kort("Anrop kvar (Odds API)", "–" if db["kvar"] is None else str(db["kvar"]), "av 500 per månad")
+             + "</div>")
 
-    # läget i korthet
-    n, clv, ki = fw.get("antal_flaggor", 0), fw.get("clv"), fw.get("clv_ki")
-    st_text, st_var, st_why = _status(n, ki)
-    status_html = (f"<span class='status'><span class='prick' style='background:var({st_var})'></span>"
-                   f"{E(st_text)}</span>")
-    p.append("<h2>Läget i korthet</h2><div class='rad'>")
-    p.append(_kort("Framåttest (CLV)", status_html, st_why, _mater(n / 300)))
-    p.append(_kort("Genomsnittlig CLV", "–" if clv is None else f"{clv:+.1%}",
-                   "" if ki is None else f"95 % KI {ki[0]:+.1%} till {ki[1]:+.1%}"))
-    res = bt.get("resultat", {}).get(bt.get("basta_variant", ""), {})
-    if res:
-        el = bt.get("jamforelse_mot_elo", [None, None, None])
-        p.append(_kort("Modell mot Elo (log loss)", f"{res['p_cal']['log_loss']:.4f}",
-                       f"Elo {res['p_elo']['log_loss']:.4f}; skillnad {el[0]:+.4f}, KI [{el[1]:+.4f}; {el[2]:+.4f}] "
-                       "– inte signifikant" if el[2] is not None and el[2] > 0 else ""))
-    p.append(_kort("Provade varianter", f"{len(variants)}", "räknas för korrigering av multipla tester"))
-    p.append("</div>")
+    # ---- dagens spel
+    ds = _dagens_spel(udata, sb)
+    ds = ds.replace("<h2 id='dagens'>Dagens spel</h2>", "<div class='sekhuvud'><h2>Dagens spel</h2></div>", 1)
+    p.append(f"<section id='dagens' class='sektion'>{ds}</section>")
 
-    # idag
-    p.append("<h2>Senaste matchdag</h2>")
-    if antal_granskade is None:
-        p.append("<p class='sub'>Ingen matchdag körd än (scripts/matchdag.py).</p>")
-    if antal_granskade is not None:
-        cs = combo_stats or {}
-        p.append("<div class='rad'>" + _kort("Granskade marknader", f"{antal_granskade}") +
-                 _kort("Felodds", f"{0 if flags_today is None else len(flags_today)}") +
-                 _kort("Bevakning", f"{antal_bevakning or 0}", "visas, flaggas inte") +
-                 _kort("Kombos efter BH", f"{cs.get('antal_klarade_bh', 0)}",
-                       f"{cs.get('antal_klarade_ev', 0)} klarade EV-kraven av "
-                       f"{cs.get('antal_mojliga', 0):,} möjliga".replace(",", " ")) + "</div>")
-    if antal_granskade is None:
-        pass
-    elif flags_today is None or flags_today.empty:
-        p.append("<p>Inget hittat. Det är ett giltigt svar.</p>")
-    else:
-        p.append("<div class='panel'>" + flags_today.to_html(index=False, float_format=lambda v: f"{v:.3f}", border=0,
-                                                            escape=True) + "</div>")
+    # ---- matcher: diagram + utfällbara uträkningar
+    jf, ma = db["jamf"], db["matcher"]
+    hrad = []
+    for m in ma:
+        pin = None
+        if not jf.empty:
+            r = jf[(jf["event_id"] == m["event_id"]) & (jf["market"] == "h2h") & (jf["outcome"] == m["home"])]
+            pin = None if r.empty else float(r["p_fair"].iloc[0])
+        hrad.append((_abbr_match(m["home"], m["away"]), m["p_cal"], pin))
+    evr = []
+    if not jf.empty:
+        for r in jf.sort_values("ev", ascending=False).head(10).itertuples():
+            kort_val = r.val.replace(" (inkl. förlängning)", "").replace(" i ordinarie tid", " (ord.)")
+            evr.append((f"{_abbr_match(*r.match.split(' - ', 1))}: {kort_val}"[:40], float(r.ev), bool(r.godkand)))
+    grid = ("<div class='grid2'>"
+            + _diagram("Hemmaseger: vår modell mot marknaden", "Stor skillnad = antingen felodds eller modellfel",
+                       G.hantel(hrad))
+            + _diagram("Dagens högsta väntevärden", "Bästa odds hos Unibet/ATG mot Pinnacles rättvisa pris",
+                       G.ev_staplar(evr)) + "</div>")
+    matcher_html = _dagens_matcher(udata)
+    p.append(matcher_html.replace("<h2 id='matcher'>Dagens matcher</h2>",
+                                  "<section id='matcher' class='sektion'><div class='sekhuvud'><h2>Dagens matcher</h2>"
+                                  "</div>" + grid, 1) + "</section>")
 
-    # framåttest per marknad
-    p.append("<h2>Framåttest per marknad</h2>")
-    if lc.empty:
-        p.append("<p class='sub'>Inga flaggor med stängningsodds än. CLV mäts mot sista ögonblicksbilden före "
-                 "nedsläpp, så spara en oddsfil nära matchstart.</p>")
-    else:
-        fam = lc.assign(familj=lc.get("familj", pd.Series("okänd", index=lc.index)).fillna("okänd"))
-        t = fam.groupby("familj")["clv"].agg(["size", "mean"]).reset_index()
-        p.append("<div class='panel'><table><tr><th>Marknad</th><th>Flaggor</th><th>Genomsnittlig CLV</th></tr>" +
-                 "".join(f"<tr><td>{E(str(r.familj))}</td><td>{r.size}</td><td>{r.mean:+.1%}</td></tr>"
-                         for r in t.itertuples()) + "</table></div>")
-
-    # spelbok
-    p.append("<h2>Spelbok (övningsläge)</h2><div class='rad'>")
-    p.append(_kort("Hypotetiska spel", f"{s['antal']}", f"{s['oppna']} öppna, {s['avgjorda']} avgjorda, "
-                                                         f"{s['ogiltiga']} ogiltiga"))
-    roi_ki = s.get("roi_ki")
-    p.append(_kort("Resultat", _fmt_kr(s["resultat"]),
-                   f"ROI {s['roi']:+.1%}" + ("" if not roi_ki else f", 95 % KI {roi_ki[0]:+.0%} till {roi_ki[1]:+.0%}")))
-    if s.get("clv_antal"):
-        p.append(_kort("CLV för spelbokens spel", f"{s['clv']:+.1%}",
-                       f"{s['clv_antal']} spel, 95 % KI {s['clv_ki'][0]:+.1%} till {s['clv_ki'][1]:+.1%}"))
+    # ---- papperskassa
+    kurva = [(d, sb.startkassa + v) for d, v in sb.kurva()]
+    kort = (_kort("Kassa", f"{s['kassa']:,.0f} kr".replace(",", " "), f"start {s['startkassa']:,.0f} kr".replace(",", " "))
+            + _kort("Spel", f"{s['antal']}", f"{s['oppna']} öppna · {s['avgjorda']} avgjorda · {s['ogiltiga']} ogiltiga")
+            + _kort("Träffprocent", f"{s['vunna'] / max(1, s['avgjorda'] - s['ogiltiga']):.0%}" if s["avgjorda"] else "–",
+                    f"{s['vunna']} vunna")
+            + _kort("Resultat", f"{_fmt_kr(s['resultat'])} kr", f"ROI {s['roi']:+.1%}" + (
+                "" if not s.get("roi_ki") else f", KI {s['roi_ki'][0]:+.0%} till {s['roi_ki'][1]:+.0%}")))
     if s.get("forlustgrans"):
-        p.append(_kort("Förlustgräns", f"{s['varsta_forlust']:,.0f} / {s['forlustgrans']:,.0f}".replace(",", " "),
-                       "förlorat + öppna insatser (värsta utfall)", _mater(s["varsta_forlust"] / s["forlustgrans"])))
-    if s.get("budget"):
-        p.append(_kort("Budget (total insats)", f"{s['total_insats']:,.0f} / {s['budget']:,.0f}".replace(",", " "), "",
-                       _mater(s["total_insats"] / s["budget"])))
-    p.append("</div>")
-    p.append("<div class='panel' style='margin-top:10px'><div class='etikett' style='color:var(--text-secondary);"
-             "font-size:.85rem;margin-bottom:4px'>Kumulativt resultat, hypotetiska kronor</div>" + chart_svg(sb.kurva()) +
-             "</div>")
+        kort += _kort("Förlustgräns", f"{s['varsta_forlust']:,.0f} / {s['forlustgrans']:,.0f}".replace(",", " "),
+                      "värsta möjliga förlust just nu", _mater(s["varsta_forlust"] / s["forlustgrans"]))
+    kassa_grid = ("<div class='grid2'>"
+                  + _diagram("Kassa över tid", "Hypotetiska kronor efter varje avgjort spel",
+                             G.linje(kurva, ref=sb.startkassa, ref_text="start", fmt="kr", enhet=" kr",
+                                     tom="Kurvan visas när minst två spel är avgjorda."))
+                  + _diagram("Resultat per dag", "Blått = plus, rött = minus",
+                             G.staplar([(d["datum"], d["resultat"]) for d in sb.per_dag()][-30:])) + "</div>")
+    senaste = ""
     if sb.spel:
         rows = []
         for i, x in list(enumerate(sb.spel))[-20:][::-1]:
             stt = {"vann": "vann", "forlorade": "förlorade", "ogiltigt": "ogiltigt"}.get(x.get("status") or "", "öppet")
-            pm = "" if x.get("p_modell") is None else f"{x['p_modell']:.1%}"
             ut = "" if x.get("utfall") is None else _fmt_kr(x["utfall"])
-            rows.append(f"<tr><td>{i}</td><td>{E(str(x.get('tid', ''))[:10])}</td><td>{E(str(x.get('beskrivning', '')))}</td>"
-                        f"<td>{x['odds']:.2f}</td><td>{x['insats']:.0f}</td>"
-                        f"<td>{pm}</td><td>{E(stt)}</td><td>{ut}</td></tr>")
-        p.append("<details open><summary>Senaste 20 spelen</summary><div class='panel'><table><tr><th>#</th><th>Tillagt"
-                 "</th><th>Spel</th><th>Odds</th><th>Insats</th><th>Modell</th><th>Status</th><th>Utfall</th></tr>" +
-                 "".join(rows) + "</table></div></details>")
+            rows.append(f"<tr><td>{E(str(x.get('tid', ''))[:10])}</td><td>{E(str(x.get('beskrivning', '')))}</td>"
+                        f"<td>{x['odds']:.2f}</td><td>{x['insats']:.0f}</td><td><span class='bricka {E(stt)}'>{E(stt)}"
+                        f"</span></td><td>{ut}</td></tr>")
+        senaste = ("<details open><summary>Senaste 20 spelen</summary><div class='panel'><table><tr><th>Tillagt</th>"
+                   "<th>Spel</th><th>Odds</th><th>Insats</th><th>Status</th><th>Utfall</th></tr>" + "".join(rows)
+                   + "</table></div></details>")
     k = s["kelly"]
-    if k["antal"]:
-        p.append(f"<p class='varning'><b>Simulering, kvarts-Kelly:</b> en bank på {k['startbank']:.0f} hade blivit "
-                 f"{k['slutbank']:.0f} efter {k['antal']} avgjorda spel. {E(k['varning'])}</p>")
+    kelly = (f"<p class='varning'><b>Simulering, kvarts-Kelly:</b> en bank på {k['startbank']:.0f} hade blivit "
+             f"{k['slutbank']:.0f} efter {k['antal']} avgjorda spel. {E(k['varning'])}</p>") if k["antal"] else ""
+    p.append(_sektion("kassa", "Papperskassa", "Övningsläge med låtsaspengar. Inga riktiga spel läggs.",
+                      f"<div class='rad'>{kort}</div>{kassa_grid}{_per_dag_html(sb)}{senaste}{kelly}"))
 
-    # modellens status
-    p.append("<h2>Modellens status</h2><div class='panel'><table><tr><th>Del</th><th>Läge</th></tr>")
-    mn = {"ml": "vinnare inkl. förlängning", "reg_1x2": "1X2 ordinarie tid",
-          "dnb_reg": "oavgjort ingen insats (ordinarie tid)"}
-    p.append(f"<tr><td>Matchmarknader som får flaggas</td><td>{E(', '.join(mn.get(f, f) for f in sorted(VALIDATED)))} "
-             "(slår basnivå i walk-forward)</td></tr>")
+    # ---- mätning
+    mat = _matning(udata).replace("<h2 id='matning'>Mätning: slår vi marknaden?</h2>", "", 1)
+    if not alla_clv.empty:
+        pts, band = _lopande_clv(alla_clv)
+        mat += ("<div class='grid2'>"
+                + _diagram("Löpande CLV med 95 % intervall", "Kriteriet uppfyllt när hela bandet ligger över noll "
+                           "på minst 300 ben", G.linje(pts, ref=0.0, ref_text="0", fmt="pct+", band=band))
+                + _diagram("Fördelning av CLV per ben", "", G.histogram(list(alla_clv["clv"]))) + "</div>")
+    p.append(_sektion("matning", "Mätning: slår vi marknaden?", "", mat))
+
+    # ---- datakontroll
+    p.append(_datakontroll_html(root, udata).replace("<h2 id='data'>Datakontroll</h2>",
+                                                     "<section id='data' class='sektion'><div class='sekhuvud'>"
+                                                     "<h2>Datakontroll</h2><p class='sub'>Är dagens underlag färskt och "
+                                                     "komplett?</p></div>", 1) + "</section>")
+
+    # ---- modellen
+    mod = []
+    res = bt.get("resultat", {}).get(bt.get("basta_variant", ""), {})
+    if res:
+        el = bt.get("jamforelse_mot_elo", [None, None, None])
+        mod.append("<div class='rad'>" + _kort("Modell (log loss)", f"{res['p_cal']['log_loss']:.4f}",
+                                               "lägre är bättre; 1 711 osedda matcher")
+                   + _kort("Elo ensam", f"{res['p_elo']['log_loss']:.4f}",
+                           f"skillnad {el[0]:+.4f}, KI [{el[1]:+.4f}; {el[2]:+.4f}]" if el[0] is not None else "")
+                   + _kort("Alltid hemmaseger", f"{res.get('konstant_hemmaandel', {}).get('log_loss', float('nan')):.4f}",
+                           "enkel basnivå")
+                   + _kort("Provade varianter", f"{len(variants)}", "räknas för multipla tester") + "</div>")
+    kal = data / "kalibrering.csv"
+    kal_rows = pd.read_csv(kal).to_dict("records") if kal.exists() else []
+    mn = {"ml": "vinnare inkl. förlängning", "reg_1x2": "1X2 ordinarie tid", "dnb_reg": "oavgjort ingen insats"}
     namn = {"player_shots": "skott över {:g}", "player_points": "minst {:g} poäng",
             "player_assists": "minst {:g} assist", "player_goal": "minst {:g} mål"}
     pl = ", ".join(namn[f].format(l).replace(".", ",") for f, l in sorted(VALIDATED_PLAYER))
-    p.append(f"<tr><td>Spelarlinjer som får flaggas</td><td>{E(pl)} (validerade mot enkel basnivå, inte mot "
-             "spelbolaget)</td></tr>")
-    if ab:
-        p.append(f"<tr><td>Faktorer (ablation)</td><td>{len(ab.get('faktorer_provade', []))} prövade, nya som klarade "
-                 f"kriteriet: {E(', '.join(ab.get('nya_faktorer_som_laggs_till', [])) or 'inga')}</td></tr>")
-    if sp:
-        p.append(f"<tr><td>Spelarmodellens konstanter</td><td>{E(sp.get('parametrar', {}).get('kalla', ''))}, "
-                 f"test {E(' till '.join(sp.get('testperiod', [])))}</td></tr>")
-    p.append("<tr><td>Ej validerat</td><td>Totalmål, puck line, perioder och lagmål visas bara som bevakning.</td></tr>")
-    p.append("</table></div>")
-    p.append("<p><small>Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com. Odds från filer du själv laddat ner. "
-             "18+. Spelpaus.se. Stödlinjen 020-81 91 00.</small></p></div></div></body></html>")
+    status = ("<div class='panel'><table><tr><th>Del</th><th>Läge</th></tr>"
+              f"<tr><td>Matchmarknader som får flaggas</td><td>{E(', '.join(mn.get(f, f) for f in sorted(VALIDATED)))}"
+              "</td></tr>"
+              f"<tr><td>Spelarlinjer som får flaggas</td><td>{E(pl)} (mot enkel basnivå, inte mot spelbolaget)</td></tr>"
+              + (f"<tr><td>Faktorer (ablation)</td><td>{len(ab.get('faktorer_provade', []))} prövade; nya som klarade "
+                 f"kriteriet: {E(', '.join(ab.get('nya_faktorer_som_laggs_till', [])) or 'inga')}</td></tr>" if ab else "")
+              + (f"<tr><td>Spelarmodellens konstanter</td><td>{E(sp.get('parametrar', {}).get('kalla', ''))}</td></tr>"
+                 if sp else "")
+              + "<tr><td>Ej validerat</td><td>Totalmål (egen modell), puck line, perioder och lagmål.</td></tr>"
+              "</table></div>")
+    mod.append("<div class='grid2'>" + _diagram("Kalibrering (backtest, osedda matcher)",
+                                                "Prickarna ska ligga nära diagonalen; staplar = 95 % intervall",
+                                                G.kalibrering(kal_rows)) + status + "</div>")
+    # matchdag med Kambi-filer och flaggregistret
+    md = []
+    if antal_granskade is not None:
+        cs = combo_stats or {}
+        md.append("<div class='rad'>" + _kort("Granskade marknader (Kambi-fil)", f"{antal_granskade}")
+                  + _kort("Felodds", f"{0 if flags_today is None else len(flags_today)}")
+                  + _kort("Bevakning", f"{antal_bevakning or 0}", "visas, flaggas inte")
+                  + _kort("Kombos efter BH", f"{cs.get('antal_klarade_bh', 0)}",
+                          f"av {cs.get('antal_mojliga', 0):,} möjliga".replace(",", " ")) + "</div>")
+        if flags_today is not None and not flags_today.empty:
+            md.append("<div class='panel'>" + flags_today.to_html(index=False, float_format=lambda v: f"{v:.3f}",
+                                                                  border=0, escape=True) + "</div>")
+    n_fl, clv_fl, ki_fl = fw.get("antal_flaggor", 0), fw.get("clv"), fw.get("clv_ki")
+    md.append("<div class='rad'>" + _kort("Flaggor med stängningsodds (matchdag)", f"{n_fl}",
+                                          "" if clv_fl is None else f"CLV {clv_fl:+.1%}, KI {ki_fl[0]:+.1%} till "
+                                          f"{ki_fl[1]:+.1%}") + "</div>")
+    p.append(_sektion("modell", "Modellen", "Hur bra vår egen sannolikhetsmodell är, mätt på matcher den inte sett.",
+                      "".join(mod) + "<h3>Matchdag med Kambi-filer</h3>" + "".join(md)))
+
+    p.append(HUR_VI_RAKNAR.replace("<h2 id='metod'>Hur vi räknar</h2>",
+                                   "<section id='metod' class='sektion'><div class='sekhuvud'><h2>Hur vi räknar</h2>"
+                                   "</div>", 1) + "</section>")
+    p.append("<footer>Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com, The Odds API, DailyFaceoff (sidor du "
+             "sparat). Privat analys, ingen spelrådgivning. 18+ · Spelpaus.se · Stödlinjen 020-81 91 00</footer>")
+    p.append(f"</main></div>{G.JS}</body></html>")
     return "\n".join(p)
 
 
