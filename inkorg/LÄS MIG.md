@@ -2,7 +2,9 @@
 
 Ladda upp Unibet-filer här (Add file → Upload files). Analysen startar av sig själv och filerna tas bort när de är lästa.
 
-1. Öppna översiktslänken på dashboarden, spara filen och ladda upp den här. Då visar dashboarden en länk per match.
-2. Öppna en matchlänk, spara filen och ladda upp den här. Hela marknaden för matchen analyseras.
+1. Öppna en matchlänk hos Unibet (eller från dashboarden), spara filen och ladda upp den här.
+2. Ladda upp alla kvällens filer på en gång. Varje uppladdning startar en körning på ett par minuter.
+3. Ladda gärna upp samma matcher igen efter 18:00 och strax före matchstart, så används färska odds och kedjor.
 
+Filer för matcher som redan har startat, andra ligor eller trasiga filer läses inte.
 Verktyget hämtar aldrig något från Unibet. Det läser bara filer du själv har sparat.
