@@ -3,6 +3,7 @@
     python3 scripts/moln.py analys       # morgon: hämta data, analysera (ersätter tidigare spel samma dag), avgör
     python3 scripts/moln.py uppdatering  # kväll: ny analys med färska odds; ersätter dagens spel
     python3 scripts/moln.py skanning     # under dygnet: logga jämförelser och uppdatera CLV (inga nya spel)
+    python3 scripts/moln.py eftersyn     # reserv: kör analysen/uppdateringen om GitHub hoppat över den (annars inget)
 
 1. Återställer läget (databas, spelbok, sparade hämtningar) från grenen `data`.
 2. Analys: hämtar NHL-data och MoneyPucks filer för pågående säsong och kör scripts/dagens.py.
@@ -129,8 +130,8 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     lage_namn = argv[0] if argv else "analys"
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
-    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg"):
-        print("Ange analys, uppdatering, skanning, inkorg eller spelartest.")
+    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn"):
+        print("Ange analys, uppdatering, skanning, inkorg, eftersyn eller spelartest.")
         return 2
     har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
     if lage_namn != "inkorg" and not har_nyckel:
@@ -151,11 +152,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
               f"{len(res['avvisade'])} avvisade.")
     try:
         eff = lage_namn
-        if lage_namn in ("skanning", "inkorg") and har_nyckel:
+        if lage_namn in ("skanning", "inkorg", "eftersyn") and har_nyckel:
             f = forfallet_lage(lage, datetime.now(timezone.utc))
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
+        if eff == "eftersyn" and not res["behandlade"]:
+            print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
+            return 0
         if eff in ("analys", "uppdatering") or res["matchfiler"]:
             hamta_nhl_data()
         if res["matchfiler"]:

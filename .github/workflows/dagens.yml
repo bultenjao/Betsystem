@@ -11,17 +11,20 @@ on:
     - cron: "0 16,18,21,22,23 * * *"   # skanning
     - cron: "30 19 * * *"    # skanning
     - cron: "45 23,0,1 * * *"   # skanning nära nedsläpp
+    # Reserv: GitHub hoppar ibland över schemalagda körningar. Eftersynen kostar inga anrop om allt redan är gjort.
+    - cron: "10 7,8,9 * * *"    # eftersyn efter analysen
+    - cron: "40 17,18 * * *"    # eftersyn efter uppdateringen
   push:
     branches: [main]
     paths: ["inkorg/**"]     # Unibet-filer du laddat upp: analyseras direkt (inga anrop)
   workflow_dispatch:
     inputs:
       lage:
-        description: "analys, uppdatering, skanning, inkorg eller spelartest"
+        description: "analys, uppdatering, skanning, inkorg, eftersyn eller spelartest"
         required: true
         default: "analys"
         type: choice
-        options: [analys, uppdatering, skanning, inkorg, spelartest]
+        options: [analys, uppdatering, skanning, inkorg, eftersyn, spelartest]
 
 permissions:
   contents: write
@@ -50,5 +53,5 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: felodds-bot
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          LAGE: ${{ github.event_name == 'push' && 'inkorg' || github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || 'skanning' }}
+          LAGE: ${{ github.event_name == 'push' && 'inkorg' || github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || (github.event.schedule == '10 7,8,9 * * *' || github.event.schedule == '40 17,18 * * *') && 'eftersyn' || 'skanning' }}
         run: python3 scripts/moln.py "$LAGE"

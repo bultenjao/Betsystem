@@ -202,3 +202,35 @@ def test_flaggor_registreras_en_gang_och_nej_ar_under(tmp_path):
     register_flags(f, [rad, {**rad, "offer_id": 78}])
     assert len(pd.read_csv(f)) == 2
     assert rollregel("player_goal", "OT_NO", True) and rollregel("player_goal", "OT_NO", False) is None
+
+
+def test_eftersyn_gor_inget_om_allt_ar_gjort_men_tar_ifatt_en_missad_analys(tmp_path, monkeypatch):
+    import dagens
+    import hamta_nhl
+    import moln
+    remote = tmp_path / "remote.git"
+    _git(tmp_path, "init", "-q", "--bare", "-b", "main", str(remote))
+    repo = tmp_path / "repo"
+    _git(tmp_path, "clone", "-q", str(remote), str(repo))
+    (repo / "kod.py").write_text("x = 1\n")
+    _git(repo, "add", "kod.py")
+    _git(repo, "-c", "user.email=t@e", "-c", "user.name=T", "commit", "-q", "-m", "kod")
+    _git(repo, "push", "-q", "origin", "HEAD:main")
+    monkeypatch.setenv("ODDS_API_KEY", "test")
+    monkeypatch.setattr(hamta_nhl, "main", lambda argv=None: None)
+    korningar = []
+
+    def fake_dagens(argv):
+        ut = Path(argv[argv.index("--utdata") + 1])
+        (ut / "rapporter").mkdir(parents=True, exist_ok=True)
+        (ut / "rapporter" / "dashboard.html").write_text("<!DOCTYPE html>x")
+        korningar.append(argv)
+        return 0
+    monkeypatch.setattr(dagens, "main", fake_dagens)
+    monkeypatch.setattr(moln, "forfallet_lage", lambda lage, now: None)
+    assert moln.main(["eftersyn"], root=repo, lage=tmp_path / "l1") == 0
+    assert korningar == [] and "dashboard" not in _git(remote, "branch", "--list")      # inget hämtat, inget publicerat
+    monkeypatch.setattr(moln, "forfallet_lage", lambda lage, now: "analys")
+    assert moln.main(["eftersyn"], root=repo, lage=tmp_path / "l2") == 0
+    assert len(korningar) == 1 and "--om" in korningar[0] and "--skanning" not in korningar[0]
+    assert _git(remote, "show", "dashboard:index.html").startswith("<!DOCTYPE html>")
