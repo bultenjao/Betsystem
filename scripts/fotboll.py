@@ -174,8 +174,34 @@ def bevakning(con, udata: Path, today: str, now: datetime, ligor: dict, namn: st
     t0 = pd.Timestamp(hamtad)
     start = pd.to_datetime(rows["start"], utc=True)
     idag = rows[(start > t0) & (start <= t0 + pd.Timedelta(hours=F.HORISONT_SPEL_H))]
-    comp = D.compare(idag, None, modellkontroll=False)   # utan modell går bara direkta jämförelser (ingen härledning)
+    # Pinnacle ger bara vinnarmarknaden här: kandidater tas fram med härledning och en antagen andel oavgjorda,
+    # och kontrolleras sedan mot Pinnacles direkta 1X2 (plan avsnitt 23, tillägget)
+    antagen = {e: {"reg_1x2": {"Draw": F.OAVGJORT_ANTAGEN}} for e in idag["event_id"].unique()}
+    comp = D.compare(idag, antagen, modellkontroll=False)
     if not comp.empty:
+        kand = comp[comp["harledd"] & (comp["ev"] >= F.KANDIDAT_EV)].sort_values("ev", ascending=False)
+        sport_for = {e: ligor[l][0] for e, l in con.execute("SELECT event_id, liga FROM matcher").fetchall() if l in ligor}
+        key = oddsapi.load_key(ROOT)
+        for eid in list(kand["event_id"].drop_duplicates())[:F.MAX_DIREKT]:
+            ok, _ = F.far_hamta(F.senaste_kvot(udata), now)
+            if not ok or eid not in sport_for:
+                break
+            try:
+                data, kvot = oddsapi.fetch_event(key, eid, ["h2h_3_way"], sport=sport_for[eid])
+            except oddsapi.OddsApiFel as e:
+                print(f"Direkt 1X2 kunde inte hämtas ({e}).")
+                break
+            f = oddsapi.save_raw([data], kvot, udata / "odds_api", "bevakning-1x2")
+            h2 = json.loads(f.read_text(encoding="utf-8"))["hamtad"]
+            extra = oddsapi.to_rows([data], h2)
+            DB.save_fetch(con, h2, "bevakning 1x2", kvot, str(f), extra)
+            if ((extra["bookmaker"] == oddsapi.REFERENS) & (extra["market"] == "h2h_3_way")).any():
+                idag = pd.concat([idag[idag["event_id"] != eid], extra], ignore_index=True)   # samma hämtning för matchen
+        comp = D.compare(idag, antagen, modellkontroll=False)
+    if not comp.empty:
+        harledd = comp["harledd"].astype(bool)
+        comp.loc[harledd & comp["godkand"], "skal"] = "kräver Pinnacles direkta pris"
+        comp.loc[harledd, "godkand"] = False          # härledda priser godkänns aldrig i ligor utan egen modell
         comp["val"] = [F.val_text(o) + (" (ord. tid)" if m == "h2h_3_way" else "") for o, m in zip(comp["outcome"], comp["market"])]
         alla = {}
         for r in D.klassa_marknader(idag).itertuples():

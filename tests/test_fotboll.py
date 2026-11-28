@@ -269,3 +269,35 @@ def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "<h2>SHL</h2>" in html and "bevakning, inga spel skapas" in html and "Just nu" in html
     assert "data-grupp='hockey'" in html and "Höll fynden?" in html
+
+
+def test_shl_kandidat_kontrolleras_mot_pinnacles_direkta_pris(tmp_path, monkeypatch):
+    import fotboll as skript
+    nu = datetime.now(timezone.utc)
+    snart = (nu + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    def match(pin_marknad):
+        ev = _ev("h1", "Frölunda HC", "Luleå HF", snart, {"unibet_se": (2.75, 2.90, 4.00), "atg_se": (2.15, 2.95, 4.00)})
+        ev["bookmakers"].append(dict(key="pinnacle", title="p", last_update=snart, markets=[pin_marknad]))
+        return ev
+    tvavag = dict(key="h2h", outcomes=[dict(name="Frölunda HC", price=1.75), dict(name="Luleå HF", price=2.15)])
+    trevag = dict(key="h2h_3_way", outcomes=[dict(name="Frölunda HC", price=2.25), dict(name="Luleå HF", price=2.95),
+                                             dict(name="Draw", price=4.05)])
+    direkt = []
+    monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
+    monkeypatch.setattr(oddsapi, "events", lambda key, sport=None: [match(tvavag)] if "sweden" in sport else [])
+    monkeypatch.setattr(oddsapi, "fetch", lambda key, markets=None, sport=None, **kw: ([match(tvavag)], {"kvar": 400, "kostnad": 1}))
+    def fetch_event(key, eid, markets, sport=None, **kw):
+        direkt.append((eid, sport, tuple(markets)))
+        return match(trevag), {"kvar": 399, "kostnad": 1}
+    monkeypatch.setattr(oddsapi, "fetch_event", fetch_event)
+    assert skript.main(["--utdata", str(tmp_path / "a"), "--hockeyligor"]) == 0
+    assert direkt == [("h1", "icehockey_sweden_hockey_league", ("h2h_3_way",))]          # kandidaten kontrollerades
+    con = DB.connect(tmp_path / "a" / "data" / F.HOCKEY_DB)
+    sk = DB.skanningar(con)
+    fynd_ = sk[sk.godkand == 1]
+    assert len(fynd_) == 1 and fynd_["outcome"].iloc[0] == "Frölunda HC" and fynd_["harledd"].iloc[0] == 0
+    # utan direkt pris (tjänsten svarar utan Pinnacles 1X2): härledda priser godkänns aldrig
+    monkeypatch.setattr(oddsapi, "fetch_event", lambda key, eid, markets, sport=None, **kw: (match(tvavag), {"kvar": 399, "kostnad": 1}))
+    assert skript.main(["--utdata", str(tmp_path / "b"), "--hockeyligor"]) == 0
+    sk2 = DB.skanningar(DB.connect(tmp_path / "b" / "data" / F.HOCKEY_DB))
+    assert len(sk2) >= 1 and sk2["godkand"].sum() == 0 and sk2["harledd"].all()

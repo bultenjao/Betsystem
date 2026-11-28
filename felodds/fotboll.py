@@ -22,6 +22,9 @@ HOCKEYLIGOR = {
     "liiga": ("icehockey_liiga", "Liiga"),
 }
 HOCKEY_DB = "hockeyligor.db"
+OAVGJORT_ANTAGEN = 0.24     # antagen andel oavgjorda efter 60 min i SHL/Liiga (bara för att hitta kandidater)
+KANDIDAT_EV = 0.015         # härlett värde som utlöser en kontroll mot Pinnacles direkta 1X2
+MAX_DIREKT = 2              # direkta 1X2-hämtningar per körning (1 anrop per match)
 HORISONT_SPEL_H = 24      # dagens spel: matcher som startar inom så många timmar
 HORISONT_HAMTA_H = 36     # en liga hämtas bara om den har match inom så många timmar
 ANALYS_UTC = (8, 0)

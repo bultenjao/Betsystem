@@ -96,9 +96,10 @@ def events(key: str, sport: str | None = None) -> list:
     return data
 
 
-def fetch_event(key: str, event_id: str, markets, bookmakers=SKARPA + SPELBARA + VISAS) -> tuple[dict, dict]:
+def fetch_event(key: str, event_id: str, markets, bookmakers=SKARPA + SPELBARA + VISAS,
+                sport: str | None = None) -> tuple[dict, dict]:
     """Odds för en match och valfria marknader (kostnad = antal marknader per 10 bolag)."""
-    url = URL.replace("/odds/", f"/events/{urllib.parse.quote(event_id)}/odds")
+    url = _url(sport, f"events/{urllib.parse.quote(event_id)}/odds")
     return _get(url, {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
                       "dateFormat": "iso"}, key)
 

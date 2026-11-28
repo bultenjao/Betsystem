@@ -493,3 +493,8 @@ KI tas fram med bootstrap över matchdagar. Räknas som variant 27 (plus en per 
 **Fotbollens hämtningar** minskas till två per dag (08:00 analys, 17:30 skanning) för att rymma SHL och Liiga.
 
 Räknas som variant 28.
+
+**Tillägg efter första hämtningen för SHL och Liiga (2026-11-28, inga fynd har setts):** Pinnacle ger bara vinnarmarknaden (inklusive förlängning) för SHL och Liiga i den vanliga hämtningen, medan de svenska bolagen ger 1X2. Ingenting gick därför att jämföra. Ändring:
+- Kandidater tas fram med härledningen i avsnitt 14 och en antagen andel oavgjorda på 24 % (ett antagande; vi har ingen egen data för de ligorna).
+- För högst två matcher per hämtning där ett utfall visar minst +1,5 % mot det härledda priset hämtas Pinnacles 1X2 direkt (1 anrop per match), om budgeten tillåter.
+- Ett utfall räknas som fynd bara om det klarar kraven mot Pinnacles direkta pris. Härledda priser visas men godkänns aldrig i de här ligorna.
