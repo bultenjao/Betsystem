@@ -48,14 +48,59 @@ def sasong(now: datetime) -> tuple[str, str]:
     return f"{y}{y + 1}", str(y)
 
 
+def publicera_lage(root: Path, lage: Path):
+    html = lage / "rapporter" / "dashboard.html"
+    if html.exists():   # grenarna sparas utan historik så att repot inte växer
+        server = root / "felodds" / "server.py"
+        c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
+        if c:
+            push(root, "dashboard")
+            print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}).")
+    if commit_katalog(root, lage, "data", historik=False):
+        push(root, "data")
+        print("Läget sparat på grenen data.")
+
+
+def inkorg_lage(root: Path, lage: Path) -> int:
+    """Sorterar in uppladdade Unibet-filer, analyserar matchfilerna och tömmer inkorgen på main."""
+    import inkorg
+    print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if repo:
+        (lage / "data").mkdir(parents=True, exist_ok=True)
+        (lage / "data" / "repo.txt").write_text(repo, encoding="utf-8")
+    res = inkorg.behandla(root / "inkorg", lage)
+    print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, {len(res['okanda'])} okända.")
+    if res["matchfiler"]:
+        import hamta_nhl
+        s, y = sasong(datetime.now(timezone.utc))
+        a0 = int(s[:4])
+        hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])
+        inkorg.main([str(root / "inkorg"), "--utdata", str(lage)])
+    else:
+        from felodds import dashboard
+        dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
+    publicera_lage(root, lage)
+    if res["behandlade"]:   # töm inkorgen så att samma filer inte behandlas igen
+        namn = [str(p.relative_to(root)) for p in res["behandlade"]]
+        r = subprocess.run(["git", "rm", "-q", "--"] + namn, cwd=root, capture_output=True, text=True)
+        if r.returncode == 0:
+            subprocess.run(["git", "commit", "-q", "-m", "inkorg: behandlad"], cwd=root, capture_output=True)
+            p = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=root, capture_output=True, text=True)
+            print("Inkorgen tömd." if p.returncode == 0 else "Inkorgen kunde inte tömmas (töms vid nästa körning).")
+    return 0
+
+
 def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     lage_namn = argv[0] if argv else "analys"
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
-    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest"):
-        print("Ange analys, uppdatering, skanning eller spelartest.")
+    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg"):
+        print("Ange analys, uppdatering, skanning, inkorg eller spelartest.")
         return 2
+    if lage_namn == "inkorg":   # Unibet-filer som användaren laddat upp (inga anrop, ingen nyckel behövs)
+        return inkorg_lage(root, lage)
     if not os.environ.get("ODDS_API_KEY"):
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
@@ -77,16 +122,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om", "--dfo-auto"])
     else:
         kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--skanning"])
-    html = lage / "rapporter" / "dashboard.html"
-    if html.exists():   # grenarna sparas utan historik så att repot inte växer med 14 körningar per dag
-        server = root / "felodds" / "server.py"
-        c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
-        if c:
-            push(root, "dashboard")
-            print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}); Render publicerar den.")
-    if commit_katalog(root, lage, "data", historik=False):
-        push(root, "data")
-        print("Läget sparat på grenen data.")
+    publicera_lage(root, lage)
     return kod
 
 

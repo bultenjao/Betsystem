@@ -1067,5 +1067,17 @@
   "matt": {
    "anmarkning": "inga avgjorda spel; utvärderas med CLV"
   }
+ },
+ {
+  "namn": "rollregel_spelarspel",
+  "parametrar": {
+   "avsnitt": "18 i docs/utveckling-plan.md",
+   "offensiv": "PP1/PP2, kedja 1-2, backpar 1",
+   "over_kraver_offensiv": true,
+   "under_kraver_ej_offensiv": true
+  },
+  "matt": {
+   "anmarkning": "inte testad bakåt; utvärderas framåt"
+  }
  }
 ]

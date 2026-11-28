@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import html
 import json
-from datetime import datetime
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -272,6 +273,18 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
+a.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;
+ background:var(--good);color:#04140a;font-weight:700;text-decoration:none;white-space:nowrap}
+a.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(--surface-2);color:var(--text-primary);
+ border:1px solid var(--axis)}a.knapp:hover{text-decoration:none;filter:brightness(1.1)}
+.usteg,.urad,.ufel{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
+ border-bottom:1px solid var(--grid)}
+.usteg b{width:26px;height:26px;border-radius:50%;background:var(--good);color:#04140a;display:inline-flex;align-items:center;
+ justify-content:center;font-size:.8rem}
+.urad{grid-template-columns:52px minmax(0,1fr) auto}.urad .um{font-weight:700}
+.ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
+.uodds{font-family:"Inter Tight","Inter",sans-serif;font-weight:800;font-size:1.3rem}
 nav a{display:inline-flex;align-items:center;gap:7px}
 nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 ol.steg3{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;color:var(--text-secondary);
@@ -855,6 +868,61 @@ MIN_KASSA_HTML = """<section class='sektion' id='minkassa'><div class='resultat'
 <button class='nollstall' type='button'>Nollställ</button></div></details></section>"""
 
 
+LISTLANK = "https://eu-offering-api.kambicdn.com/offering/v2018/ubse/listView/ice_hockey/nhl.json?lang=sv_SE&market=SE"
+MATCHLANK = ("https://eu-offering-api.kambicdn.com/offering/v2018/ubse/betoffer/event/{id}.json"
+             "?lang=sv_SE&market=SE&includeParticipants=false")
+
+
+def _unibet_sektion(udata: Path, idag: str) -> str:
+    """Hela marknaden från Unibet-filer som användaren själv laddar upp i inkorg/ (plan avsnitt 18)."""
+    from .dashboard_matcher import _tid
+    repo = ""
+    try:
+        repo = (udata / "repo.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+    ladda = (f"<a class='knapp' target='_blank' rel='noopener' href='https://github.com/{E(repo)}/upload/main/inkorg'>"
+             "Ladda upp</a>") if repo and re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "<span class='sub'>ladda upp i mappen inkorg</span>"
+    lista = _read_json(udata / "unibet_matcher.json") or {}
+    matcher = lista.get("matcher", []) if lista.get("datum") == idag else []
+    klara = {f.stem for f in (udata / "odds" / idag).glob("*.json")} if (udata / "odds" / idag).exists() else set()
+    rader = []
+    for m in matcher:
+        kl, _ = _tid(m.get("start", ""))
+        klar = str(m["id"]) in klara
+        lank = (f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(MATCHLANK.format(id=int(m['id'])))}'>"
+                "Öppna</a>")
+        rader.append(f"<div class='urad'><span class='kt'>{E(kl)}</span><span class='um'>"
+                     f"{E(_abbr_match(m['home'], m['away']))}</span>"
+                     + (f"<span class='bricka vann'>analyserad</span>" if klar else lank) + "</div>")
+    steg = (f"<div class='usteg'><b>1</b><span>Öppna översikten och spara filen</span>"
+            f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(LISTLANK)}'>Öppna</a></div>"
+            f"<div class='usteg'><b>2</b><span>Ladda upp filen</span>{ladda}</div>"
+            f"<div class='usteg'><b>3</b><span>Öppna en match nedan, spara och ladda upp på samma sätt</span></div>")
+    last = _read_json(udata / "senaste_matchdag.json") or {}
+    res = ""
+    if last.get("datum") == idag and last.get("antal_filer"):
+        fel = last.get("felodds") or []
+        res = (f"<div class='ures'><span class='pill gron'><i></i><b>{last.get('antal_filer')}</b> matcher lästa</span>"
+               f"<span class='pill'><i></i><b>{last.get('antal_granskade', 0)}</b> spel granskade</span>"
+               f"<span class='pill {'gron' if fel else ''}'><i></i><b>{len(fel)}</b> felodds</span></div>")
+        for x in fel[:6]:
+            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
+                    f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
+                    f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
+                    f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+        for c in (last.get("kombos") or [])[:3]:
+            ben = " + ".join(f"{E(str(b.get('val', '')))} ({float(b.get('odds', 0)):.2f})" for b in c.get("ben", []))
+            res += (f"<div class='ufel'><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
+                    f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
+                    f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
+        if not fel:
+            res += "<div class='sub' style='margin-top:8px'>Inget felodds i filerna. Det är ett giltigt svar.</div>"
+    return ("<section class='sektion' id='unibet'><div class='sekhuvud'><h2>Hela marknaden från Unibet</h2>"
+            "<p class='sub'>Spelarspel och alla andra marknader. Du sparar filerna, systemet läser dem.</p></div>"
+            f"<div class='panel'>{steg}{''.join(rader)}{res}</div></section>")
+
+
 def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
     """Hur många godkända ben skanningarna hittat per klockslag (svensk tid) de senaste dagarna."""
     dbp = udata / "felodds.db"
@@ -974,6 +1042,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     else:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     idag.append(_kompakta_matcher(db["matcher"], db["jamf"]))
+    idag.append(_unibet_sektion(udata, datetime.now(timezone.utc).strftime("%Y-%m-%d")))
     system.append(f"<div class='hero'><h1>Statistik</h1>{_korlogg(udata)}</div>")
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar

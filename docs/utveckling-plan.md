@@ -303,3 +303,21 @@ Målvaktsbesked äldre än 12 timmar används inte, eftersom sidan på morgonen 
 2. **Vid skanningarna:** för matcher där dagens spel har ett 1X2-ben och som startar inom 75 minuter hämtas 1X2 direkt (högst 4 per skanning). CLV räknas då mot Pinnacles direkta pris.
 3. **Budget:** skanningarna minskas från 12 till 9 per dag (10:00, 13:00 och 15:00 UTC utgår). Det blir 11 körningar à 1 anrop per dag (cirka 341 per månad), plus direkta 1X2-hämtningar. Direkta hämtningar görs bara om (anrop kvar − 10) räcker till minst 2 körningar per återstående dag.
 4. Allt annat i avsnitt 11–15 gäller. Räknas som variant 21.
+
+---
+
+## 18. Inkorgen för Unibet-filer och rollregeln för spelarspel (2026-11-28, innan något körts)
+
+**Flöde (användarens beslut):** användaren öppnar själv Unibets länkar, sparar filerna och laddar upp dem i mappen `inkorg/` i repot. Uppladdningen startar analysen automatiskt. Verktyget hämtar aldrig något från Unibet eller ATG.
+- En översiktsfil (alla kvällens matcher) ger match-id, så att dashboarden kan visa en länk per match.
+- En matchfil (hela marknaden för en match) analyseras med matchdagens förregistrerade regler (avsnitt 8 och 10): bara validerade marknader flaggas, med Benjamini–Hochberg över allt som granskas.
+- Felodds från filerna läggs i systemets övningsbok med 100 kr och följs som övriga spel. De redovisas skilt från Dagens spel, eftersom de bygger på vår modell mot Unibet och inte på marknad mot marknad.
+
+**Rollregel för spelarspel (användarens regel, bestämd i förväg):**
+- En spelare har offensiv roll om DailyFaceoff visar spelaren i en powerplayformation (PP1 eller PP2), i kedja 1 eller 2, eller i första backparet.
+- Över-spel och "minst"-spel (skott över, poäng, assist, mål) granskas bara för spelare med offensiv roll.
+- Under-spel granskas bara för spelare utan offensiv roll.
+- Finns inte spelaren eller laget hos DailyFaceoff granskas inget spelarspel för den spelaren ("roll okänd").
+- Regeln tillämpas innan något flaggas. Spel som faller på regeln räknas inte med i familjen för multipla tester.
+
+**Ärlig bedömning:** regeln är inte testad bakåt. Spelarmodellen är validerad mot en enkel basnivå, inte mot spelbolaget. Räknas som variant 22.

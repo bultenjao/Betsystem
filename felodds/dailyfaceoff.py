@@ -158,3 +158,45 @@ def malvakts_indata(rows: list[dict], team: str, namn: str) -> list | None:
     sa, ga = sum(r["shotsAgainst"] for r in egna), sum(r["goalsAgainst"] for r in egna)
     tsa, tga = sum(r["shotsAgainst"] for r in lag), sum(r["goalsAgainst"] for r in lag)
     return [1 - ga / sa, len(egna), 1 - tga / tsa]
+
+
+OFFENSIVA_KEDJOR = ("kedja 1", "kedja 2", "backpar 1")
+OVER_TYPER = ("OT_OVER", "OT_YES")
+
+
+def offensiv_roll(u: "Uppstallning", team: str, namn: str) -> bool | None:
+    """True om spelaren står i powerplay, kedja 1–2 eller första backparet. None om laget/spelaren saknas."""
+    if u is None or not u.har_lag(team):
+        return None
+    p = u.spelare(team).get(namn)
+    if not p:
+        return None
+    return bool(p.get("pp")) or p.get("kedja") in OFFENSIVA_KEDJOR
+
+
+def rollregel(familj: str, utfallstyp: str, offensiv: bool | None) -> str | None:
+    """Skäl till att ett spelarspel inte granskas enligt rollregeln (avsnitt 18), annars None."""
+    if not str(familj).startswith("player"):
+        return None
+    if offensiv is None:
+        return "roll okänd (saknas hos DailyFaceoff)"
+    under = utfallstyp == "OT_UNDER"
+    if under and offensiv:
+        return "under-spel på spelare med offensiv roll"
+    if not under and not offensiv:
+        return "över-spel på spelare utan offensiv roll"
+    return None
+
+
+def ar_farsk(st: dict | None, nu=None, timmar: float = 12) -> bool:
+    """False om målvaktsbeskedet gäller en match som är äldre än `timmar` (sidan kan visa gårdagens matcher)."""
+    from datetime import datetime, timedelta, timezone
+    if not st or not st.get("datum"):
+        return bool(st)
+    try:
+        d = datetime.fromisoformat(str(st["datum"]).replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d >= (nu or datetime.now(timezone.utc)) - timedelta(hours=timmar)

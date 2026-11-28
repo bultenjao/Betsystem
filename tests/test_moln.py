@@ -68,3 +68,47 @@ def test_molnflode_utan_nyckel(monkeypatch, tmp_path):
     import moln
     monkeypatch.delenv("ODDS_API_KEY", raising=False)
     assert moln.main(["analys"], root=tmp_path, lage=tmp_path / "l") == 1
+
+
+def test_inkorg_sorterar_filer_och_visar_lankar(tmp_path):
+    import json
+    from datetime import datetime, timedelta, timezone
+    import inkorg
+    from felodds import dashboard
+    ink, lage = tmp_path / "inkorg", tmp_path / "lage"
+    ink.mkdir()
+    start = (datetime.now(timezone.utc) + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    (ink / "oversikt.json").write_text(json.dumps({"events": [
+        {"event": {"id": 111, "homeName": "Boston Bruins", "awayName": "Toronto Maple Leafs", "start": start}},
+        {"event": {"id": 222, "name": "Stanley Cup 2027", "start": start}},                      # ingen match
+        {"event": {"id": 333, "homeName": "A", "awayName": "B", "start": "2020-01-01T00:00:00Z"}}]}))  # gammal
+    (ink / "match.txt").write_text(json.dumps({"betOffers": [], "events": [
+        {"id": 111, "homeName": "Boston Bruins", "awayName": "Toronto Maple Leafs", "start": start}]}))
+    (ink / "skrap.json").write_text("inte json")
+    (ink / "LÄS MIG.md").write_text("x")
+    res = inkorg.behandla(ink, lage)
+    assert res["listor"] == 1 and len(res["matchfiler"]) == 1 and res["okanda"] == ["skrap.json"]
+    assert len(res["behandlade"]) == 3                                              # LÄS MIG.md rörs inte
+    m = json.loads((lage / "data" / "unibet_matcher.json").read_text())["matcher"]
+    assert [x["id"] for x in m] == [111]
+    assert inkorg.lag_i_filer(res["matchfiler"]) == {"Boston Bruins", "Toronto Maple Leafs"}
+    (lage / "data" / "repo.txt").write_text("agare/repo")
+    html = dashboard.build(ROOT, user_dir=lage)
+    assert "Hela marknaden från Unibet" in html and "github.com/agare/repo/upload/main/inkorg" in html
+    assert "analyserad" in html and "betoffer/event/111.json" not in html           # matchen är redan uppladdad
+    (lage / "data" / "repo.txt").write_text("<script>")                             # ogiltigt namn ger ingen länk
+    assert "<script>/upload" not in dashboard.build(ROOT, user_dir=lage)
+
+
+def test_rollregeln():
+    from felodds.dailyfaceoff import Uppstallning, offensiv_roll, rollregel
+    u = Uppstallning()
+    u.lag["BOS"] = dict(spelare={"A": dict(kedja="kedja 1", pp=None), "B": dict(kedja="kedja 4", pp="pp2"),
+                                 "C": dict(kedja="kedja 3", pp=None), "D": dict(kedja="backpar 1", pp=None)})
+    assert offensiv_roll(u, "BOS", "A") and offensiv_roll(u, "BOS", "B") and offensiv_roll(u, "BOS", "D")
+    assert offensiv_roll(u, "BOS", "C") is False
+    assert offensiv_roll(u, "BOS", "X") is None and offensiv_roll(u, "TOR", "A") is None
+    assert rollregel("player_shots", "OT_UNDER", True) and rollregel("player_shots", "OT_OVER", False)
+    assert rollregel("player_shots", "OT_UNDER", False) is None and rollregel("player_points", "OT_YES", True) is None
+    assert rollregel("player_shots", "OT_OVER", None)                               # okänd roll: granskas inte
+    assert rollregel("ml", "OT_ONE", None) is None                                  # lagspel berörs inte

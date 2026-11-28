@@ -79,13 +79,10 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, 
     if dfo_files:
         from felodds.dailyfaceoff import malvakts_indata, read_files
         u, grows = read_files(dfo_files), load_goalie_rows()
-        gans = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=12)
+        from felodds.dailyfaceoff import ar_farsk
         for ab, st in u.malvakter.items():
-            try:   # sidan kan fortfarande visa gårdagens matcher: gamla besked används aldrig
-                if st.get("datum") and pd.Timestamp(st["datum"]) < gans:
-                    continue
-            except (ValueError, TypeError):
-                pass
+            if not ar_farsk(st):   # sidan kan fortfarande visa gårdagens matcher: gamla besked används aldrig
+                continue
             starters[ab] = st
             if st["status"] in ("Confirmed", "Likely"):
                 ind = malvakts_indata(grows, ab, st["namn"])
