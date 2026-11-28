@@ -117,8 +117,9 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     assert "1 fotbollsspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     assert "Ingen match inom 24 timmar" in fot                            # La Liga hade ingen match
-    kort = fot[fot.index("fpick"):fot.index("</article>")]
-    assert "pickfot" not in kort and "Leeds vinner" in kort              # inga papperspengar på fotboll än
+    kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]
+    assert "pickfot" in kort and "Leeds vinner" in kort and "data-id='f" in kort   # fotbollsspel går att lägga
+    assert '"id": "f' in html                                             # och finns i papperskassans data
 
 
 def test_principprovningen_raknar_clv_och_roi_ratt(tmp_path):
@@ -176,3 +177,30 @@ def test_lagnamn_och_liveprognos(tmp_path):
                                     dict(event_id="z", liga="championship", home="A", away="Okänd")])
     assert set(p) == {"x", "y"} and abs(sum(p["x"].values()) - 1) < 1e-9
     assert p["x"]["1"] > 0.5 > p["y"]["1"] and p["x"]["1"] > p["x"]["2"]
+
+
+def test_fotbollsspel_rattas_mot_resultaten(api, tmp_path, monkeypatch):
+    import pandas as pd
+    import fotboll as skript
+    from felodds import dashboard
+    monkeypatch.setattr(skript, "analys_saknas", lambda con, today, now: False)
+    assert skript.main(["--utdata", str(tmp_path)]) == 0
+    con = DB.connect(tmp_path / "data" / F.DB_NAMN)
+    spel = DB.alla_spel(con)
+    assert len(spel) == 1 and con.execute("SELECT COUNT(*) FROM resultat").fetchone()[0] == 0
+    start = pd.Timestamp(spel[0]["ben"][0]["start"]).tz_convert(None).normalize()
+    def historik(res, dag=start):
+        return pd.DataFrame([dict(liga="E1", sasong="2627", datum=dag, home="Leeds", away="Hull", res=res, hg=1, ag=0)])
+    assert F.matchresultat(historik("H"), "championship", "Leeds", "Hull", spel[0]["ben"][0]["start"]) == "H"
+    assert F.matchresultat(historik("H", start - pd.Timedelta(days=9)), "championship", "Leeds", "Hull",
+                           spel[0]["ben"][0]["start"]) is None                      # en äldre match mellan lagen räknas inte
+    assert F.matchresultat(historik("H"), "championship", "Okänt", "Hull", spel[0]["ben"][0]["start"]) is None
+    assert F.avgor(con, historik("A"), "2026-11-29T10:00:00+00:00") == 1          # Leeds förlorade: spelet förlorat
+    assert con.execute("SELECT status, vinst FROM resultat").fetchone() == ("forlorade", -100.0)
+    assert F.avgor(con, historik("H"), "x") == 0                                    # rättas bara en gång
+    con.execute("DELETE FROM resultat"); con.commit()
+    assert F.avgor(con, historik("H"), "x") == 1
+    status, vinst = con.execute("SELECT status, vinst FROM resultat").fetchone()
+    assert status == "vann" and abs(vinst - 100 * (spel[0]["odds"] - 1)) < 1e-9
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert "Systemets fotbollsspel" in html and '"status": "vann"' in html

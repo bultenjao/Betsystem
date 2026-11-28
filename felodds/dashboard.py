@@ -273,7 +273,7 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
-.sp-fotboll nav{visibility:hidden}
+.sp-fotboll nav a[href='#matcher'],.sp-fotboll nav a[href='#system']{display:none}
 .ligaval{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .lv{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--axis);background:var(--surface-2);
  font-weight:600;font-size:.88rem}.lv.vald{background:var(--good);color:#04140a;border-color:transparent}
@@ -298,7 +298,7 @@ footer{text-align:center}
 .fo.nara{border-color:var(--warning)}.fo.nara small{color:var(--warning)}
 .fo.bra{border-color:var(--good);background:rgba(34,197,94,.12)}.fo.bra small{color:var(--good-text);font-weight:700}
 @media (max-width:640px){.fliga .frad{grid-template-columns:1fr;gap:8px}.fodds{justify-content:space-between}
- .fo{flex:1}.sp-fotboll nav{display:none}}
+ .fo{flex:1}.sp-fotboll nav{grid-template-columns:repeat(2,1fr)}}
 .sport{position:relative;margin-left:auto}
 .sportknapp{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;
  background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
@@ -837,7 +837,7 @@ function lage(){let res=0,oppet=0,ins=0,n=0,vunna=0,forl=0;const kurva=[['start'
   res+=u;n++;if(u>0)vunna++;else if(u<0)forl++;if(p.status!=='ogiltigt')ins+=v.insats;kurva.push([p.datum||'',res]);}
  return{res,oppet,ins,n,vunna,forl,kurva,lista};}
 function startat(p){return p&&p.start&&new Date(p.start)<=new Date();}
-function ritaKort(){document.querySelectorAll('article.pick:not(.fpick)').forEach(el=>{const id=el.dataset.id,p=P0[id];
+function ritaKort(){document.querySelectorAll('article.pick').forEach(el=>{const id=el.dataset.id,p=P0[id];
  const knapp=el.querySelector('.lagg'),inp=el.querySelector('.insats'),txt=el.querySelector('.lagd');
  const v=S.val[id]&&pk(id,S.val[id])?S.val[id]:null;
  if(v){el.classList.add('vald');inp.value=v.insats;inp.disabled=true;knapp.textContent=startat(p)?'Lagt':'Ångra';
@@ -906,9 +906,10 @@ const SPORTER={hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll']};
 function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[v])return v;}catch(e){}return 'hockey';}
 function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','kassa','matcher','system'].includes(h)?h:
  (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll');
- document.querySelectorAll('.flik').forEach(x=>x.hidden=sp!=='hockey'||x.id!==f);
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('aktiv',a.getAttribute('href')==='#'+f));
- if(fot)fot.hidden=sp!=='fotboll';document.body.classList.toggle('sp-fotboll',sp==='fotboll');
+ const ff=sp==='fotboll'&&f!=='kassa'?'idag':f;   // fotbollen har bara Dagens spel och Min kassa (kassan är gemensam)
+ document.querySelectorAll('.flik').forEach(x=>x.hidden=sp==='fotboll'?!(ff==='kassa'&&x.id==='kassa'):x.id!==f);
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('aktiv',a.getAttribute('href')==='#'+ff));
+ if(fot)fot.hidden=!(sp==='fotboll'&&ff==='idag');document.body.classList.toggle('sp-fotboll',sp==='fotboll');
  const k=document.querySelector('.sportknapp');if(k){k.querySelector('.sportikon').textContent=SPORTER[sp][0];
   k.querySelector('.sportnamn').textContent=SPORTER[sp][1];}
  document.querySelectorAll('.sportmeny button').forEach(b=>b.classList.toggle('vald',b.dataset.sport===sp));}
@@ -1139,8 +1140,11 @@ FOTBOLL_TOM = ("<div class='tomt stort'><div class='tomikon'>⚽</div><b>Här ko
                "Första hämtningen görs vid nästa körning.</div>")
 
 
-def _fotboll_html(udata: Path) -> str:
-    """Fotbollssidan: dagens spel och en del per liga (plan avsnitt 20). Tom tills första hämtningen."""
+def _fotboll_html(udata: Path) -> tuple[str, list]:
+    """Fotbollssidan: dagens spel och en del per liga (plan avsnitt 20). Tom tills första hämtningen.
+
+    Returnerar (html, spel för papperskassan). Fotbollsspelens id får prefixet f så att de inte krockar med hockeyns.
+    """
     from zoneinfo import ZoneInfo
     from . import databas as DB
     from .dashboard_matcher import _tid
@@ -1150,7 +1154,7 @@ def _fotboll_html(udata: Path) -> str:
     dbp = udata / DB_NAMN
     if not dbp.exists():
         return (huvud + "<div class='hero'><h1>Fotboll</h1><div class='status-rad'><span class='pill gul'><i></i>"
-                "<b>Inte igång än</b></span></div></div>" + FOTBOLL_TOM + f"<div class='ligor'>{ligachips}</div></div>")
+                "<b>Inte igång än</b></span></div></div>" + FOTBOLL_TOM + f"<div class='ligor'>{ligachips}</div></div>"), []
     con = DB.connect(dbp)
     try:
         an = con.execute("SELECT datum, jamforda, godkanda_ben, spel FROM dagens_analys ORDER BY datum DESC LIMIT 1").fetchone()
@@ -1160,6 +1164,11 @@ def _fotboll_html(udata: Path) -> str:
             liga_for = {}
         jf = DB.jamforelser_for(con, an[0]) if an else pd.DataFrame()
         spel = DB.spel_for_datum(con, an[0]) if an else []
+        alla_spel = DB.alla_spel(con)
+        try:
+            resultat = {r[0]: (r[1], r[2]) for r in con.execute("SELECT spel_id, status, vinst FROM resultat")}
+        except Exception:
+            resultat = {}
         senast = con.execute("SELECT hamtad FROM hamtningar ORDER BY id DESC LIMIT 1").fetchone()
         clv = DB.alla_clv_alla(con)
     finally:
@@ -1178,18 +1187,20 @@ def _fotboll_html(udata: Path) -> str:
     pills.append("<span class='pill gron'><i></i>Egen modell som kontroll</span>" if har_modell else
                  "<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
     ut = [huvud, f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div></div>"]
-    # dagens spel (visas; rättning av fotbollsspel byggs i nästa steg)
+    # alla fotbollsspel till papperskassan (status sätts när matcherna finns i resultatkällan)
+    def _pk(x):
+        st = resultat.get(x["id"], (None, None))[0]
+        return dict(id=f"f{x['id']}", datum=x.get("datum") or (an[0] if an else ""), typ=x["typ"], odds=round(x["odds"], 3), p=round(x["p"], 4),
+                    ev=round(x["ev"], 4), status=st, odds_eff=round(x["odds"], 3),
+                    start=min((b.get("start") or "") for b in x["ben"]) if x["ben"] else "",
+                    ben=[dict(match=f"{b['home']}–{b['away']}", val=b["val"], bolag=_bolag(b["bolag"]), odds=b["odds"],
+                              rattvist=round(1 / b["p_fair"], 2)) for b in x["ben"]])
+    kassaspel = [_pk(x) for x in alla_spel]
     if spel:
-        kort = []
-        for i, x in enumerate(spel, 1):
-            pk = dict(id=f"f{x['id']}", typ=x["typ"], odds=x["odds"], p=x["p"], ev=x["ev"],
-                      start=min((b.get("start") or "") for b in x["ben"]) if x["ben"] else "",
-                      ben=[dict(match=f"{b['home']}–{b['away']}", val=b["val"], bolag=_bolag(b["bolag"]), odds=b["odds"],
-                                rattvist=round(1 / b["p_fair"], 2)) for b in x["ben"]])
-            html_kort = _spelkort(pk, i)
-            html_kort = html_kort.replace("<article class='pick'", "<article class='pick fpick'", 1)
-            html_kort = html_kort[:html_kort.index("<div class='pickfot'>")] + "</article>"   # inga papperspengar än
-            kort.append(html_kort)
+        kort = [_spelkort(_pk(x), i).replace("<article class='pick'", "<article class='pick fpick'", 1)
+                for i, x in enumerate(spel, 1)]
+        ut.append("<ol class='steg3'><li><b>1</b>Välj ett spel</li><li><b>2</b>Tryck <i>Lägg 100 kr</i></li>"
+                  "<li><b>3</b>Följ resultatet i <a href='#kassa'>Min kassa</a></li></ol>")
         ut.append("<div class='picks'>" + "".join(kort) + "</div>")
     elif an:
         ut.append("<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
@@ -1210,8 +1221,17 @@ def _fotboll_html(udata: Path) -> str:
                   f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
     ut.append(X12_FORKLARING)
     ut.append(_slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1))
+    if alla_spel:
+        vinst = sum(v for _, v in resultat.values())
+        vunna = sum(1 for st, _ in resultat.values() if st == "vann")
+        kl = "pos" if vinst > 0 else "neg" if vinst < 0 else ""
+        ut.append("<section class='sektion'><div class='sekhuvud'><h2>Systemets fotbollsspel</h2><p class='sub'>Alla "
+                  "föreslagna spel à 100 kr.</p></div><div class='rad'>"
+                  + _kort("Resultat", f"<span class='{kl}'>{_fmt_kr(vinst)} kr</span>", "")
+                  + _kort("Spel", str(len(alla_spel)), f"{len(alla_spel) - len(resultat)} öppna · {len(resultat)} avgjorda")
+                  + _kort("Träff", f"{vunna / len(resultat):.0%}" if resultat else "–", f"{vunna} vunna") + "</div></section>")
     ut.append("</div>")
-    return "".join(ut)
+    return "".join(ut), kassaspel
 
 
 def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats: dict | None = None,
@@ -1440,13 +1460,14 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     system_mer.append(_sektion("modell", "Modellen", "Hur bra vår egen sannolikhetsmodell är, mätt på matcher den inte sett.",
                       "".join(mod) + "<h3>Matchdag med Kambi-filer</h3>" + "".join(md)))
 
-    data_js = json.dumps({"picks": _picks_data(db, sb)}, ensure_ascii=False).replace("</", "<\\/")
+    fotboll_html, fotbollsspel = _fotboll_html(udata)
+    data_js = json.dumps({"picks": _picks_data(db, sb) + fotbollsspel}, ensure_ascii=False).replace("</", "<\\/")
     p.append(f"<div class='flik' id='idag'>{''.join(idag)}</div>")
     p.append(f"<div class='flik' id='kassa'><div class='hero'><h1>Min kassa</h1></div>{MIN_KASSA_HTML}</div>")
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
     system.append("<details class='mer'><summary>Mer detaljer</summary>" + "".join(system_mer) + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
-    p.append(_fotboll_html(udata))
+    p.append(fotboll_html)
     p.append("<footer>Papperspengar · ingen fördel mot marknaden är bevisad än · 18+ · Spelpaus.se · "
              "Stödlinjen 020-81 91 00<br><small>Data: MoneyPuck.com, NHL.com, The Odds API</small> · "
              "<a href='/logout'>Logga ut</a></footer>")

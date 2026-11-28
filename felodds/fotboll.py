@@ -24,6 +24,8 @@ DB_NAMN = "fotboll.db"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS matcher (
     event_id TEXT PRIMARY KEY, liga TEXT, home TEXT, away TEXT, start TEXT);
+CREATE TABLE IF NOT EXISTS resultat (
+    spel_id INTEGER PRIMARY KEY, status TEXT, vinst REAL, avgjord TEXT);
 """
 
 
@@ -58,3 +60,54 @@ def senaste_kvot(udata: Path) -> int | None:
 
 def val_text(outcome: str) -> str:
     return "Oavgjort" if outcome == "Draw" else f"{outcome} vinner"
+
+
+def matchresultat(historik, liga: str, home: str, away: str, start: str) -> str | None:
+    """Slutresultatet "H", "D" eller "A" ur football-datas historik, eller None om matchen inte finns där än.
+
+    historik: DataFrame från fotbollsmodell.las_historik. Lagnamnen är The Odds API:s; matchen ska ligga inom
+    två dagar från starttiden (datumen i källan saknar klockslag).
+    """
+    import pandas as pd
+    from .fotbollsmodell import LIGA_KOD, fd_namn
+    d = historik[historik["liga"] == LIGA_KOD.get(liga)]
+    if d.empty:
+        return None
+    lag = set(d["home"]) | set(d["away"])
+    h, a = fd_namn(home, lag), fd_namn(away, lag)
+    if h is None or a is None:
+        return None
+    try:
+        t = pd.Timestamp(start).tz_localize(None) if pd.Timestamp(start).tzinfo is None else pd.Timestamp(start).tz_convert(None)
+    except (ValueError, TypeError):
+        return None
+    m = d[(d["home"] == h) & (d["away"] == a) & ((d["datum"] - t.normalize()).abs() <= pd.Timedelta(days=2))]
+    return None if m.empty else str(m["res"].iloc[-1])
+
+
+def avgor(con, historik, nu: str) -> int:
+    """Rättar fotbollsspel vars alla matcher finns i historiken. Returnerar antal nyrättade spel."""
+    import json
+    klara = {r[0] for r in con.execute("SELECT spel_id FROM resultat")}
+    liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
+    n = 0
+    for sid, odds, insats, ben in con.execute("SELECT id, odds, insats, ben FROM dagens_spel").fetchall():
+        if sid in klara:
+            continue
+        utfall = []
+        for b in json.loads(ben):
+            res = matchresultat(historik, liga_for.get(b["event_id"]), b["home"], b["away"], b["start"])
+            if res is None:
+                utfall = None
+                break
+            valt = "D" if b["outcome"] == "Draw" else "H" if b["outcome"] == b["home"] else "A"
+            utfall.append(res == valt)
+        if utfall is None:
+            continue
+        vann = all(utfall)
+        ins = float(insats or 100.0)
+        con.execute("INSERT OR REPLACE INTO resultat VALUES (?,?,?,?)",
+                    (sid, "vann" if vann else "forlorade", ins * (float(odds) - 1) if vann else -ins, nu))
+        n += 1
+    con.commit()
+    return n

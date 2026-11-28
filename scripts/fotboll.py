@@ -191,6 +191,15 @@ def main(argv=None) -> int:
     except oddsapi.OddsApiFel as e:
         print(f"Avbröts: {e}")
         return 1
+    try:   # rätta spel vars matcher finns i football-datas resultat (hämtas vid analysen)
+        from felodds import fotbollsmodell as M
+        mapp = udata / "fotboll_historik"
+        if mapp.exists() and con.execute("SELECT COUNT(*) FROM dagens_spel").fetchone()[0]:
+            n = F.avgor(con, M.las_historik(mapp), now.isoformat(timespec="seconds"))
+            if n:
+                print(f"Fotboll: {n} spel rättade.")
+    except Exception as e:
+        print(f"Fotbollsspelen kunde inte rättas nu ({type(e).__name__}).")
     DB.rensa(con, (now - timedelta(days=21)).isoformat())
     return 0
 
