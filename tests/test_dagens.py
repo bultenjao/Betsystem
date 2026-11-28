@@ -450,7 +450,7 @@ def test_tva_nivaer_mojliga_fynd_och_fynd():
     assert (c["godkand"] == (c["mojlig"] & c["bh_ok"])).all()
     bara_mojlig = c.assign(godkand=False)
     assert c["mojlig"].any() and D.pick(bara_mojlig) == []                     # möjliga fynd blir aldrig systemets spel
-    assert set(oddsapi.SPELBARA) >= {"unibet_se", "atg_se", "betsson", "betmgm_se", "leovegas_se", "svenskaspel"}
+    assert set(oddsapi.SPELBARA) >= {"unibet_se", "atg_se", "betsson", "betmgm_se", "leovegas_se", "svenskaspel_se"}
     assert len(oddsapi.SKARPA + oddsapi.SPELBARA + oddsapi.VISAS) <= 10          # ett anrop per hämtning
 
 
@@ -471,4 +471,4 @@ def test_okant_bolag_ger_ny_hamtning_med_den_beprovade_listan():
     with pytest.raises(oddsapi.OddsApiFel):
         oddsapi._med_reserv(annat_fel, alla)                                      # andra fel görs inte om
     with pytest.raises(oddsapi.OddsApiFel):
-        oddsapi._med_reserv(svar, ("pinnacle", "leovegas_se", "svenskaspel")[1:])   # ingen beprövad lista kvar
+        oddsapi._med_reserv(svar, ("pinnacle", "leovegas_se", "svenskaspel_se")[1:])   # ingen beprövad lista kvar

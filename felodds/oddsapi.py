@@ -24,7 +24,7 @@ SKARPA = ("pinnacle", "betfair_ex_eu", "matchbook")   # skarpa referenser (Pinna
 BORSER = ("betfair_ex_eu", "matchbook")
 # Spelbara: de svenska bolag användaren kan spela hos (plan avsnitt 25). Tillsammans med de skarpa blir det 10 bolag,
 # vilket är högsta antalet för ett anrop.
-SPELBARA = ("unibet_se", "atg_se", "betsson", "betmgm_se", "expekt_se", "leovegas_se", "svenskaspel")
+SPELBARA = ("unibet_se", "atg_se", "betsson", "betmgm_se", "expekt_se", "leovegas_se", "svenskaspel_se")
 VISAS = ()
 RESERVLISTA = ("pinnacle", "betfair_ex_eu", "matchbook", "unibet_se", "atg_se", "betsson", "betmgm_se", "expekt_se")
 # Bara "featured markets" går att hämta för alla matcher i ett anrop. 1X2 i ordinarie tid (h2h_3_way) är en

@@ -19,7 +19,7 @@ from .spelbok import VARNING, Spelbok
 E = html.escape
 BOLAG = {"unibet_se": "Unibet", "atg_se": "ATG", "pinnacle": "Pinnacle", "betsson": "Betsson",
          "nordicbet": "NordicBet", "betmgm_se": "BetMGM", "expekt_se": "Nya Expekt", "leovegas_se": "LeoVegas",
-         "svenskaspel": "Svenska Spel", "betfair_ex_eu": "Betfair", "matchbook": "Matchbook"}
+         "svenskaspel_se": "Svenska Spel", "betfair_ex_eu": "Betfair", "matchbook": "Matchbook"}
 
 
 def _bolag(k: str) -> str:
