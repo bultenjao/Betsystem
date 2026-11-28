@@ -22,8 +22,8 @@ OT_LUTNING = 0.4        # hemmalagets chans i förlängning = 0,5 + 0,4 x (p_hem
 MIN_EV = 0.03           # minsta väntevärde mot Pinnacle
 FDR_Q = 0.20
 MODELL_TOL = 0.03       # modellen får vara högst så mycket lägre än Pinnacle
-INTERVALL_SINGEL = (1.75, 2.50)   # avsnitt 15 (användarens beslut)
-INTERVALL_DUBBEL = (2.25, 3.00)
+INTERVALL_SINGEL = (1.20, 2.00)   # avsnitt 25 (användarens beslut 2026-11-28)
+INTERVALL_DUBBEL = (2.00, 2.75)
 MAX_OVERROUND_BORS = 1.05   # en börs används bara om summan av 1/odds är högst så här (avsnitt 15)
 MAX_SPRIDNING = 0.03        # referenserna får skilja sig högst så mycket åt
 OFULLSTANDIG_SUMMA = 0.95   # h2h med summa 1/odds under detta saknar ett utfall (t.ex. oavgjort) och är ingen vinnarmarknad
@@ -209,7 +209,9 @@ def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA,
                         m["p_modell"] >= m["p_fair"] - MODELL_TOL)
     m["modell_ok"] = model_ok
     m["ref_ok"] = m["spridning"].fillna(0) <= MAX_SPRIDNING
-    m["godkand"] = (m["ev"] >= MIN_EV) & m["bh_ok"] & m["modell_ok"] & m["ref_ok"]
+    # två nivåer (avsnitt 25): möjligt fynd = alla krav utom BH; fynd (godkänt) = även BH
+    m["mojlig"] = (m["ev"] >= MIN_EV) & m["modell_ok"] & m["ref_ok"]
+    m["godkand"] = m["mojlig"] & m["bh_ok"]
     skal = []
     for r in m.itertuples():
         s_ = []
@@ -246,7 +248,7 @@ def _spel(ben: list[dict], typ: str) -> dict:
 
 
 def pick(comparisons: pd.DataFrame, max_spel: int = MAX_SPEL, upptagna=()) -> list[dict]:
-    """Högst 3 spel av godkända ben (avsnitt 15): singel 1,75–2,50 eller dubbel 2,25–3,00."""
+    """Högst 3 spel av godkända ben (avsnitt 25): singel 1,20–2,00 eller dubbel 2,00–2,75."""
     if comparisons is None or comparisons.empty:
         return []
     legs = [_ben(r) for r in comparisons[comparisons["godkand"]].itertuples()]

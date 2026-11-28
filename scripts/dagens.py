@@ -1,4 +1,4 @@
-"""Dagens spel: hämta odds, jämför Unibet/ATG mot Pinnacle, välj högst 3 spel, lägg dem med
+"""Dagens spel: hämta odds, jämför de svenska bolagen (oddsapi.SPELBARA) mot Pinnacle, välj högst 3 spel, lägg dem med
 papperspengar i övningsspelboken och uppdatera dashboarden. Inga riktiga spel läggs, aldrig.
 
     python3 scripts/dagens.py                      # analys: dagens spel (1 anrop av 500/månad)

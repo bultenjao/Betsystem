@@ -191,7 +191,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
                  f"<li>1X2 i ordinarie tid {rr['1']:.1%} / {rr['X']:.1%} / {rr['2']:.1%}; över 5,5 mål {m['over_55']:.1%}, "
                  f"över 6,5 mål {m['over_65']:.1%}.</li><li>Hemmaseger inkl. förlängning: målmodellen {m['p_goal']:.1%}, "
                  f"Elo {m['p_elo']:.1%}, sammanvägt och kalibrerat <b>{m['p_cal']:.1%}</b>.</li>"
-                 f"<li>EV = bästa odds hos Unibet/ATG × Pinnacles rättvisa sannolikhet − 1. Krav: minst +3 %, klarar "
+                 f"<li>EV = bästa odds hos de svenska bolagen × Pinnacles rättvisa sannolikhet − 1. Krav: minst +3 %, klarar "
                  f"korrigering för multipla tester och vår modell säger inte emot.</li></ol>")
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"

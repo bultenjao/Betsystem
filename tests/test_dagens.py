@@ -35,13 +35,13 @@ def _payload(start):
             "unibet_se": {"h2h": [(col, 1.75, None), (vgk, 2.60, None)],
                           "totals": [("Over", 1.90, 6.5), ("Under", 1.85, 6.5)]},
             "atg_se": {"h2h": [(col, 1.78, None), (vgk, 2.05, None)]}}),
-        # BOS-TOR: Över 6,5 hos ATG 2,30 mot rättvist ~1,93 -> värde utan modellkontroll (totalmål)
+        # BOS-TOR: Över 6,5 hos ATG 1,95 mot rättvist ~1,78 -> värde utan modellkontroll (totalmål), singel inom 1,20–2,00
         _event("e2", bos, tor, start, {
             "pinnacle": {"h2h": [(bos, 2.00, None), (tor, 1.88, None)],
-                         "totals": [("Over", 1.95, 6.5), ("Under", 1.92, 6.5)]},
+                         "totals": [("Over", 1.72, 6.5), ("Under", 2.20, 6.5)]},
             "atg_se": {"h2h": [(bos, 1.95, None), (tor, 1.85, None)],
-                       "totals": [("Over", 2.30, 6.5), ("Under", 1.60, 6.5)]},
-            "betsson": {"h2h": [(bos, 2.40, None), (tor, 1.70, None)]}}),   # Betsson visas men är inte spelbart
+                       "totals": [("Over", 1.95, 6.5), ("Under", 1.80, 6.5)]},
+            "nordicbet": {"h2h": [(bos, 2.40, None), (tor, 1.70, None)]}}),   # NordicBet är inte spelbart i systemet
     ]
 
 
@@ -51,7 +51,7 @@ def _rows(start="2026-11-28T00:00:00Z"):
 
 def test_to_rows_och_rattvist():
     r = _rows()
-    assert set(r["bookmaker"]) == {"pinnacle", "unibet_se", "atg_se", "betsson"}
+    assert set(r["bookmaker"]) == {"pinnacle", "unibet_se", "atg_se", "nordicbet"}
     f = D.fair_probs(r)
     g = f[(f.event_id == "e1") & (f.market == "h2h")]
     assert g["p_fair"].sum() == pytest.approx(1.0) and len(g) == 2
@@ -65,7 +65,7 @@ def test_compare_regler():
     assert vgk.bookmaker == "unibet_se" and vgk.price == 2.60 and vgk.godkand
     over = c[(c.event_id == "e2") & (c.outcome == "Over")].iloc[0]
     assert over.bookmaker == "atg_se" and over.godkand and over.modell_ok      # ingen modellkontroll för totalmål
-    assert "betsson" not in set(c.bookmaker)                                   # bara spelbara bolag
+    assert "nordicbet" not in set(c.bookmaker)                                 # bara spelbara bolag
     # modellen säger emot (VGK 0,40 < rättvist ~0,46 - 0,03) -> inte godkänt
     c2 = D.compare(_rows(), {"e1": {"ml": {"Vegas Golden Knights": 0.40}}})
     assert not c2[(c2.event_id == "e1") & (c2.outcome == "Vegas Golden Knights")].iloc[0].godkand
@@ -82,11 +82,9 @@ def test_pick_regler():
     assert len(used) == len(set(used))                                          # inget ben två gånger
     for s in spel:
         assert len({b["event_id"] for b in s["ben"]}) == len(s["ben"])         # aldrig samma match
-        if s["typ"] == "volatil":
-            assert 5 <= s["odds"] <= 6
-        else:
-            assert 2.25 <= s["odds"] <= 3.0
-    assert sum(s["typ"] == "volatil" for s in spel) <= 1
+        lo, hi = D.INTERVALL_SINGEL if s["typ"] == "singel" else D.INTERVALL_DUBBEL
+        assert s["typ"] in ("singel", "dubbel") and lo <= s["odds"] <= hi
+    assert D.INTERVALL_SINGEL == (1.20, 2.00) and D.INTERVALL_DUBBEL == (2.00, 2.75)   # användarens beslut, avsnitt 25
     assert D.pick(pd.DataFrame()) == []
 
 
@@ -225,14 +223,14 @@ def _natt_edm_sea():
         "pinnacle": {"h2h": [(edm, 1.48, None), (sea, 2.86, None)]},
         "unibet_se": {"h2h": [(edm, 1.80, None), (sea, 3.95, None), ("Draw", 4.6, None)]},
         "atg_se": {"h2h": [(edm, 1.82, None), (sea, 3.95, None), ("Draw", 4.6, None)]},
-        "betsson": {"h2h": [(edm, 1.47, None), (sea, 2.70, None)]}})]
+        "nordicbet": {"h2h": [(edm, 1.47, None), (sea, 2.70, None)]}})]
 
 
 def test_1x2_under_h2h_jamfors_aldrig_med_vinnarmarknaden():
     rows = oddsapi.to_rows(_natt_edm_sea(), "2026-11-28T00:11:52+00:00")
     k = D.klassa_marknader(rows)
     assert set(k[k.bookmaker.isin(["unibet_se", "atg_se"])]["market"]) == {"h2h_3_way"}
-    assert set(k[k.bookmaker.isin(["pinnacle", "betsson"])]["market"]) == {"h2h"}
+    assert set(k[k.bookmaker.isin(["pinnacle", "nordicbet"])]["market"]) == {"h2h"}
     # utan modell (ingen chans för oavgjort) finns inget att jämföra: inga falska +33 %
     assert D.compare(rows).empty
 
@@ -401,7 +399,7 @@ def test_en_match_i_hogst_ett_spel_och_ofullstandig_1x2():
         return dict(event_id=eid, match=eid, home="H" + eid, away="B" + eid, start="2026-12-01T00:00:00Z", familj="reg_1x2",
                     market="h2h_3_way", outcome=utfall, point=np.nan, val="x", bookmaker="unibet_se", price=odds,
                     p_fair=1.06 / odds, pinnacle_odds=odds, ev=0.06, harledd=False, se=0.015, p_modell=np.nan, godkand=True)
-    comp = pd.DataFrame([rad("a", "Ha", 2.0), rad("a", "Ba", 2.1), rad("b", "Hb", 2.2)])
+    comp = pd.DataFrame([rad("a", "Ha", 1.80), rad("a", "Ba", 1.90), rad("b", "Hb", 1.95)])
     spel = D.pick(comp)
     matcher = [b["event_id"] for s in spel for b in s["ben"]]
     assert len(matcher) == len(set(matcher))                                       # aldrig två spel i samma match
@@ -440,3 +438,37 @@ def test_malmarknadsmodellen_ar_konsekvent_och_inga_malmarknader_flaggas():
     res = M.las(ROOT)
     assert res is not None and res["godkanda"] == []                         # testet 2026-11-28: ingen linje godkänd
     assert not {"total_reg", "total_ot", "handicap_reg", "team_total_reg"} & set(VALIDATED)
+
+
+def test_tva_nivaer_mojliga_fynd_och_fynd():
+    """Avsnitt 25: möjligt fynd = alla krav utom BH; fynd = även BH. Spel väljs bara bland fynden."""
+    model = {"e1": {"ml": {"Colorado Avalanche": 0.55, "Vegas Golden Knights": 0.45}},
+             "e2": {"ml": {"Boston Bruins": 0.40, "Toronto Maple Leafs": 0.60}}}
+    c = D.compare(_rows(), model)
+    assert (c["godkand"] <= c["mojlig"]).all()                                  # varje fynd är också ett möjligt fynd
+    assert (c["mojlig"] == ((c["ev"] >= D.MIN_EV) & c["modell_ok"] & c["ref_ok"])).all()
+    assert (c["godkand"] == (c["mojlig"] & c["bh_ok"])).all()
+    bara_mojlig = c.assign(godkand=False)
+    assert c["mojlig"].any() and D.pick(bara_mojlig) == []                     # möjliga fynd blir aldrig systemets spel
+    assert set(oddsapi.SPELBARA) >= {"unibet_se", "atg_se", "betsson", "betmgm_se", "leovegas_se", "svenskaspel"}
+    assert len(oddsapi.SKARPA + oddsapi.SPELBARA + oddsapi.VISAS) <= 10          # ett anrop per hämtning
+
+
+def test_okant_bolag_ger_ny_hamtning_med_den_beprovade_listan():
+    anrop = []
+
+    def svar(bolag):
+        anrop.append(tuple(bolag))
+        if "leovegas_se" in bolag:
+            raise oddsapi.OddsApiFel("The Odds API svarade 422: invalid bookmaker")
+        return "data", {"kvar": 1}
+    alla = oddsapi.SKARPA + oddsapi.SPELBARA
+    assert oddsapi._med_reserv(svar, alla) == ("data", {"kvar": 1})
+    assert anrop == [alla, tuple(b for b in alla if b in oddsapi.RESERVLISTA)] and "pinnacle" in anrop[1]
+
+    def annat_fel(bolag):
+        raise oddsapi.OddsApiFel("The Odds API svarade 401")
+    with pytest.raises(oddsapi.OddsApiFel):
+        oddsapi._med_reserv(annat_fel, alla)                                      # andra fel görs inte om
+    with pytest.raises(oddsapi.OddsApiFel):
+        oddsapi._med_reserv(svar, ("pinnacle", "leovegas_se", "svenskaspel")[1:])   # ingen beprövad lista kvar

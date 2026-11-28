@@ -1,4 +1,4 @@
-"""Fotboll, första versionen (plan avsnitt 20): tre ligor, 1X2 hos Unibet/ATG mot de skarpa referenserna.
+"""Fotboll, första versionen (plan avsnitt 20): tre ligor, 1X2 hos de svenska bolagen (oddsapi.SPELBARA) mot de skarpa referenserna.
 
 Ingen egen modell än, så modellkontrollen saknas. Hockeyn går före i anropsbudgeten.
 """

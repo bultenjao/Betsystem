@@ -22,8 +22,11 @@ URL = "https://api.the-odds-api.com/v4/sports/icehockey_nhl/odds/"
 REFERENS = "pinnacle"
 SKARPA = ("pinnacle", "betfair_ex_eu", "matchbook")   # skarpa referenser (Pinnacle måste finnas med)
 BORSER = ("betfair_ex_eu", "matchbook")
-SPELBARA = ("unibet_se", "atg_se")
-VISAS = ("betsson", "betmgm_se", "expekt_se")
+# Spelbara: de svenska bolag användaren kan spela hos (plan avsnitt 25). Tillsammans med de skarpa blir det 10 bolag,
+# vilket är högsta antalet för ett anrop.
+SPELBARA = ("unibet_se", "atg_se", "betsson", "betmgm_se", "expekt_se", "leovegas_se", "svenskaspel")
+VISAS = ()
+RESERVLISTA = ("pinnacle", "betfair_ex_eu", "matchbook", "unibet_se", "atg_se", "betsson", "betmgm_se", "expekt_se")
 # Bara "featured markets" går att hämta för alla matcher i ett anrop. 1X2 i ordinarie tid (h2h_3_way) är en
 # tilläggsmarknad som bara finns per match (/events/{id}/odds) och kostar då ett anrop per match. Svenska bolag ger
 # ändå sin 1X2 under nyckeln h2h. Totalmål hämtas inte: de svenska bolagen gav inga (avsnitt 15).
@@ -86,8 +89,21 @@ def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, tim
     """Hämtar odds för en sport (standard NHL). Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
     if len(bookmakers) > 10:
         raise OddsApiFel("Högst 10 bolag per hämtning (fler kostar en extra region).")
-    return _get(_url(sport, "odds/"), {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
-                      "dateFormat": "iso"}, key, timeout)
+    return _med_reserv(lambda b: _get(_url(sport, "odds/"), {"bookmakers": ",".join(b), "markets": ",".join(markets),
+                                                             "oddsFormat": "decimal", "dateFormat": "iso"}, key, timeout),
+                       bookmakers)
+
+
+def _med_reserv(anrop, bookmakers):
+    """Kör anropet; avvisar tjänsten frågan (422, t.ex. ett okänt bolagsnamn) görs det om med den beprövade listan."""
+    try:
+        return anrop(bookmakers)
+    except OddsApiFel as e:
+        reserv = tuple(b for b in bookmakers if b in RESERVLISTA)
+        if "422" not in str(e) or not reserv or reserv == tuple(bookmakers):
+            raise
+        print(f"Tjänsten avvisade bolagslistan ({str(e)[:120]}); hämtar med den tidigare listan.")
+        return anrop(reserv)
 
 
 def events(key: str, sport: str | None = None) -> list:
@@ -100,8 +116,8 @@ def fetch_event(key: str, event_id: str, markets, bookmakers=SKARPA + SPELBARA +
                 sport: str | None = None) -> tuple[dict, dict]:
     """Odds för en match och valfria marknader (kostnad = antal marknader per 10 bolag)."""
     url = _url(sport, f"events/{urllib.parse.quote(event_id)}/odds")
-    return _get(url, {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
-                      "dateFormat": "iso"}, key)
+    return _med_reserv(lambda b: _get(url, {"bookmakers": ",".join(b), "markets": ",".join(markets), "oddsFormat": "decimal",
+                                            "dateFormat": "iso"}, key), bookmakers)
 
 
 def _int(x):

@@ -525,3 +525,24 @@ Räknas som variant 29.
 - Antalet fynd minskar över tid (266 säsongen 2021/22, 50 säsongen 2025/26).
 
 **Tolkning:** antalet bolag är den avgörande spaken. Med två bolag finns nästan inga fynd; med många bolag finns fynd som slår slutpriset. Att de också ger vinst är inte visat (för få spel), och "högsta odds" innehåller bolag som inte går att spela hos från Sverige.
+
+---
+
+## 25. Fler spelbara bolag, nya oddsintervall och två nivåer (2026-11-28, användarens beslut; inga spel har avgjorts)
+
+**Bakgrund:** tillägget till avsnitt 21 visade att antalet bolag är den avgörande spaken. Användaren kan spela hos alla svenska bolag.
+
+**1. Spelbara bolag:** Unibet, ATG, Betsson, BetMGM, Nya Expekt, LeoVegas och Svenska Spel (de svenska bolag som ryms i en hämtning tillsammans med Pinnacle, Betfair och Matchbook; högst 10 bolag kostar ett anrop). Bästa odds bland dem jämförs med det rättvisa priset. Bet365 finns inte som svenskt bolag i tjänsten. Om tjänsten avvisar ett bolagsnamn görs hämtningen om med den tidigare listan.
+
+**2. Oddsintervall för systemets spel:** singel 1,20–2,00 och dubbel (två ben från olika matcher) 2,00–2,75. Ersätter intervallen i avsnitt 15. Gäller hockey och fotboll.
+
+**3. Två nivåer:**
+- **Fynd (strikt):** som förut: minst +3 %, Benjamini–Hochberg, färska odds, referenserna överens och modellen säger inte emot. Systemets spel väljs bara bland dessa.
+- **Möjliga fynd:** samma krav utom Benjamini–Hochberg. De visas och mäts för sig (CLV från första gången utfallet klarade nivån till sista hämtningen före start) men blir inte systemets spel.
+- Efter datainsamlingen avgör mätningen om möjliga fynd håller. En ändring av vad som blir spel kräver ny förregistrering.
+
+**4. Notiser** skickas för båda nivåerna och anger vilken nivå det gäller.
+
+**Följd för mätningen:** jämförelserna före den här ändringen gjordes med två bolag. Datainsamlingen på 2–3 veckor räknas från den första hämtningen med den nya bolagslistan.
+
+Räknas som variant 31.

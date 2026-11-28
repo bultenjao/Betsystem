@@ -1602,5 +1602,35 @@
     ]
    }
   }
+ },
+ {
+  "namn": "fler_bolag_nya_intervall_tva_nivaer",
+  "parametrar": {
+   "avsnitt": "25",
+   "datum": "2026-11-28",
+   "spelbara": [
+    "unibet_se",
+    "atg_se",
+    "betsson",
+    "betmgm_se",
+    "expekt_se",
+    "leovegas_se",
+    "svenskaspel"
+   ],
+   "singel": [
+    1.2,
+    2.0
+   ],
+   "dubbel": [
+    2.0,
+    2.75
+   ],
+   "nivaer": {
+    "fynd": "EV >= 3 %, BH, färska odds, referenser överens, modellen säger inte emot",
+    "mojligt_fynd": "samma utan BH; visas och mäts, blir inte spel"
+   }
+  },
+  "matt": null,
+  "kommentar": "Förregistrerad innan något resultat setts. Mäts framåt i tabellen skanningar (kolumnerna godkand och mojlig)."
  }
 ]

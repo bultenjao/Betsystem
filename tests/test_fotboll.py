@@ -26,9 +26,9 @@ def api(monkeypatch):
     snart = (nu + timedelta(hours=6)).isoformat().replace("+00:00", "Z")
     langt = (nu + timedelta(hours=80)).isoformat().replace("+00:00", "Z")
     data = {
-        # Leeds: Pinnacle rättvist ca 45 %, Unibet ger 2,45 -> tydligt värde. Övriga nära marknaden.
+        # Leeds: Pinnacle rättvist ca 55 %, Unibet ger 2,00 -> tydligt värde inom singelintervallet. Övriga nära marknaden.
         "soccer_efl_champ": [_ev("c1", "Leeds", "Hull", snart, {
-            "pinnacle": (2.15, 3.60, 3.50), "unibet_se": (2.45, 3.40, 3.30), "atg_se": (2.10, 3.50, 3.40)})],
+            "pinnacle": (1.76, 4.60, 3.90), "unibet_se": (2.00, 4.30, 3.70), "atg_se": (1.74, 4.50, 3.80)})],
         "soccer_france_ligue_one": [_ev("l1", "Lyon", "Nice", snart, {
             "pinnacle": (1.90, 4.20, 3.70), "unibet_se": (1.88, 4.10, 3.60), "atg_se": (1.87, 4.00, 3.60)})],
         "soccer_spain_la_liga": [_ev("s1", "Getafe", "Osasuna", langt, {
@@ -49,10 +49,10 @@ def api(monkeypatch):
     def modell(con, udata, rows, now):   # modellen håller med marknaden i testerna (ingen nedladdning)
         ut = {}
         for r in rows.drop_duplicates("event_id").itertuples():
-            ut[r.event_id] = {"reg_1x2": {r.home: 0.45, "Draw": 0.27, r.away: 0.28}}
+            ut[r.event_id] = {"reg_1x2": {r.home: 0.55, "Draw": 0.25, r.away: 0.20}}
         DB_.spara_match_analys(con, now.strftime("%Y-%m-%d"), [
-            dict(event_id=r.event_id, home=r.home, away=r.away, start=r.start, reg_1x2={"1": 0.45, "X": 0.27, "2": 0.28},
-                 p_cal=0.45) for r in rows.drop_duplicates("event_id").itertuples()])
+            dict(event_id=r.event_id, home=r.home, away=r.away, start=r.start, reg_1x2={"1": 0.55, "X": 0.25, "2": 0.20},
+                 p_cal=0.55) for r in rows.drop_duplicates("event_id").itertuples()])
         return ut
     monkeypatch.setattr(skript, "modell_for", modell)
     return anrop
@@ -72,7 +72,7 @@ def test_fotboll_analys_hamtar_bara_ligor_med_match_och_jamfor_alla_tre_utfall(a
     leeds = j[j.outcome == "Leeds"].iloc[0]
     assert leeds.ev > 0.05 and leeds.godkand == 1 and leeds.val == "Leeds vinner"
     spel = DB.spel_for_datum(con, idag)
-    assert len(spel) == 1 and 1.75 <= spel[0]["odds"] <= 2.50 and spel[0]["ben"][0]["event_id"] == "c1"
+    assert len(spel) == 1 and 1.20 <= spel[0]["odds"] <= 2.00 and spel[0]["ben"][0]["event_id"] == "c1"
     assert dict(con.execute("SELECT event_id, liga FROM matcher").fetchall()) == {"c1": "championship", "l1": "ligue1"}
     # skanning: inga nya spel, men CLV för spelets ben
     assert skript.main(["--utdata", str(tmp_path), "--skanning"]) == 0
@@ -245,6 +245,34 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
         del os.environ["NTFY_TOPIC"]
     assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-123" and "A vinner 2.30" in skickat[0][1]
     assert not fynd.skicka("../x", "t", "text", oppna) and not fynd.skicka("", "t", "text", oppna)
+    # två nivåer (avsnitt 25): möjliga fynd visas och mäts för sig, och aviseras med nivån angiven
+    sk2 = pd.DataFrame([
+        dict(rad("2026-12-01T12:00:00+00:00", 0, 1.90, 0.55), mojlig=1),       # möjligt fynd: 1,90
+        dict(rad("2026-12-01T15:00:00+00:00", 1, 1.95, 0.56), mojlig=1),       # blir fynd: 1,95
+        dict(rad("2026-12-01T18:30:00+00:00", 0, 1.85, 0.57), mojlig=0),
+        dict(rad("2026-12-01T18:30:00+00:00", 0, 1.70, 0.62, eid="e3"), mojlig=1),
+    ])
+    assert abs(fynd.clv_fynd(sk2)["clv"].iloc[0] - (1.95 * 0.57 - 1)) < 1e-9
+    m = fynd.clv_fynd(sk2, "mojlig")
+    assert len(m) == 1 and m["odds"].iloc[0] == 1.90 and abs(m["clv"].iloc[0] - (1.90 * 0.57 - 1)) < 1e-9
+    assert list(fynd.just_nu(sk2, "2026-12-01T18:45:00Z")["event_id"]) == ["e3"]   # möjligt fynd visas under Just nu
+    assert len(fynd.clv_fynd(sk, "mojlig")) == 1                                 # gammal data utan kolumnen: som godkänd
+    comp2 = pd.DataFrame([dict(event_id="e9", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=1.9,
+                               bookmaker="betsson", ev=0.05, godkand=False, mojlig=True)])
+    os.environ["NTFY_TOPIC"] = "hemligt-amne-123"
+    try:
+        assert fynd.avisera_nya(con, comp2, "NHL", oppna) == 1 and fynd.avisera_nya(con, comp2, "NHL", oppna) == 0
+        assert fynd.avisera_nya(con, comp2.assign(godkand=True), "NHL", oppna) == 1   # blir det ett fynd sägs det till igen
+    finally:
+        del os.environ["NTFY_TOPIC"]
+    assert skickat[1][1].startswith("Möjligt:") and skickat[2][1].startswith("FYND:")
+    # databasen: äldre skanningar utan kolumnen får nivån möjlig = godkänd
+    gammal = DB.connect(tmp_path / "gammal.db")
+    DB._detaljer(gammal)
+    assert "mojlig" in {r[1] for r in gammal.execute("PRAGMA table_info(skanningar)")}
+    DB.spara_skanning(gammal, "2026-12-01T12:00:00+00:00", "skanning", comp2.assign(
+        start="2026-12-01T19:00:00Z", p_fair=0.55, harledd=False, n_ref=1))
+    assert gammal.execute("SELECT godkand, mojlig FROM skanningar").fetchone() == (0, 1)
 
 
 def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):

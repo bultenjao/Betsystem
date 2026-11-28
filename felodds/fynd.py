@@ -21,23 +21,30 @@ def just_nu(sk: pd.DataFrame, nu=None) -> pd.DataFrame:
     nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
     senast = sk[sk["hamtad"] == sk["hamtad"].max()]
     start = pd.to_datetime(senast["start"], utc=True, errors="coerce")
-    return senast[(senast["godkand"] == 1) & (start > nu)].sort_values("ev", ascending=False)
+    niva = (senast["godkand"] == 1) | (_mojlig(senast) == 1)       # fynd och möjliga fynd (avsnitt 25)
+    return senast[niva & (start > nu)].sort_values(["godkand", "ev"], ascending=False)
 
 
-def clv_fynd(sk: pd.DataFrame) -> pd.DataFrame:
-    """CLV per fynd: oddset första gången utfallet klarade kraven mot det rättvisa priset vid sista hämtningen före start.
+def _mojlig(sk: pd.DataFrame) -> pd.Series:
+    """Nivån möjliga fynd; i äldre data utan kolumnen är den lika med godkänd."""
+    return sk["mojlig"].fillna(sk["godkand"]) if "mojlig" in sk.columns else sk["godkand"]
 
-    Bara fynd med minst en senare hämtning före matchstart räknas.
+
+def clv_fynd(sk: pd.DataFrame, kolumn: str = "godkand") -> pd.DataFrame:
+    """CLV per fynd: oddset första gången utfallet klarade nivån mot det rättvisa priset vid sista hämtningen före start.
+
+    kolumn: "godkand" (fynd) eller "mojlig" (möjliga fynd). Bara fynd med minst en senare hämtning före start räknas.
     """
     kol = ["event_id", "market", "outcome", "match", "val", "bolag", "hittad", "odds", "p_slut", "clv"]
     if sk is None or sk.empty:
         return pd.DataFrame(columns=kol)
     d = sk.assign(t=pd.to_datetime(sk["hamtad"], utc=True, errors="coerce"),
-                  s=pd.to_datetime(sk["start"], utc=True, errors="coerce")).dropna(subset=["t", "s"])
+                  s=pd.to_datetime(sk["start"], utc=True, errors="coerce"),
+                  niva=_mojlig(sk) if kolumn == "mojlig" else sk["godkand"]).dropna(subset=["t", "s"])
     d = d[d["t"] < d["s"]].sort_values("t")
     ut = []
     for _, g in d.groupby(NYCKEL, sort=False):
-        godk = g[g["godkand"] == 1]
+        godk = g[g["niva"] == 1]
         if godk.empty:
             continue
         forsta, sista = godk.iloc[0], g.iloc[-1]
@@ -76,13 +83,16 @@ def avisera_nya(con, comp: pd.DataFrame, sport: str, oppna=urllib.request.urlope
     if comp is None or comp.empty or "godkand" not in comp.columns:
         return 0
     nya = []
-    for r in comp[comp["godkand"].astype(bool)].itertuples():
-        nyckel = f"{r.event_id}|{r.market}|{r.outcome}"
+    urval = comp["godkand"].astype(bool) | (comp["mojlig"].astype(bool) if "mojlig" in comp.columns else False)
+    for r in comp[urval].itertuples():
+        # ett möjligt fynd som senare blir ett strikt fynd aviseras en gång till
+        nyckel = f"{r.event_id}|{r.market}|{r.outcome}|{'fynd' if r.godkand else 'mojligt'}"
         if con.execute("SELECT 1 FROM aviserat WHERE nyckel = ?", (nyckel,)).fetchone() is None:
             nya.append((nyckel, r))
     if not nya:
         return 0
-    rader = [f"{r.match}: {r.val} {r.price:.2f} ({r.bookmaker}) {r.ev:+.1%}" for _, r in nya[:6]]
+    rader = [f"{'FYND' if r.godkand else 'Möjligt'}: {r.match}: {r.val} {r.price:.2f} ({r.bookmaker}) {r.ev:+.1%}"
+             for _, r in nya[:6]]
     skicka(os.environ.get("NTFY_TOPIC", "").strip(), f"Betsystem: {len(nya)} fynd ({sport})", "\n".join(rader), oppna)
     con.executemany("INSERT OR IGNORE INTO aviserat VALUES (?, datetime('now'))", [(k,) for k, _ in nya])
     con.commit()

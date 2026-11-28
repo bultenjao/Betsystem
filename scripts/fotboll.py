@@ -1,4 +1,4 @@
-"""Fotboll: hämta 1X2-odds för tre ligor, jämför Unibet/ATG mot de skarpa priserna och välj högst 3 spel.
+"""Fotboll: hämta 1X2-odds för tre ligor, jämför de svenska bolagen mot de skarpa priserna och välj högst 3 spel.
 
     python3 scripts/fotboll.py                # analys: dagens fotbollsspel (1 anrop per liga som har match)
     python3 scripts/fotboll.py --skanning     # logga jämförelser och uppdatera CLV (kör analysen om den uteblivit)

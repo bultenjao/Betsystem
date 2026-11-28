@@ -133,6 +133,10 @@ def _rensa_clv_dubbletter(con):
 
 def _detaljer(con):
     con.executescript(SCHEMA_DETALJER)
+    if "mojlig" not in {r[1] for r in con.execute("PRAGMA table_info(skanningar)")}:   # nivån möjliga fynd (avsnitt 25)
+        con.execute("ALTER TABLE skanningar ADD COLUMN mojlig INTEGER")
+        con.execute("UPDATE skanningar SET mojlig = godkand")
+        con.commit()
 
 
 def spara_match_analys(con, datum: str, matcher: list[dict]):
@@ -212,10 +216,13 @@ def spara_skanning(con, hamtad: str, syfte: str, comp: pd.DataFrame):
     _detaljer(con)
     if comp is None or comp.empty:
         return
-    con.executemany("INSERT INTO skanningar VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    har_mojlig = "mojlig" in comp.columns
+    con.executemany("INSERT INTO skanningar (hamtad, syfte, event_id, match, start, market, outcome, val, bolag, odds, "
+                    "p_fair, ev, godkand, harledd, n_ref, mojlig) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     [(hamtad, syfte, r.event_id, r.match, r.start, r.market, r.outcome, r.val, r.bookmaker,
                       float(r.price), float(r.p_fair), float(r.ev), int(bool(r.godkand)), int(bool(r.harledd)),
-                      int(r.n_ref) if not pd.isna(r.n_ref) else 1) for r in comp.itertuples()])
+                      int(r.n_ref) if not pd.isna(r.n_ref) else 1,
+                      int(bool(r.mojlig)) if har_mojlig else int(bool(r.godkand))) for r in comp.itertuples()])
     con.commit()
 
 

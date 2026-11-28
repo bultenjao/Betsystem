@@ -18,7 +18,8 @@ from .spelbok import VARNING, Spelbok
 
 E = html.escape
 BOLAG = {"unibet_se": "Unibet", "atg_se": "ATG", "pinnacle": "Pinnacle", "betsson": "Betsson",
-         "nordicbet": "NordicBet", "betmgm_se": "BetMGM", "expekt_se": "Nya Expekt"}
+         "nordicbet": "NordicBet", "betmgm_se": "BetMGM", "expekt_se": "Nya Expekt", "leovegas_se": "LeoVegas",
+         "svenskaspel": "Svenska Spel", "betfair_ex_eu": "Betfair", "matchbook": "Matchbook"}
 
 
 def _bolag(k: str) -> str:
@@ -593,7 +594,7 @@ def _dagens_matcher(udata: Path) -> str:
                 f"sammanvägt och kalibrerat <b>{m['p_cal']:.1%}</b>.</li>"
                 f"<li>Målvakter: {E(mv_txt)}.</li>"
                 f"<li>Varje utfall jämförs nedan med Pinnacles pris utan marginal (marknadens rättvisa sannolikhet) "
-                f"och bästa odds hos Unibet eller ATG. EV = odds × rättvis sannolikhet − 1.</li></ol>")
+                f"och bästa odds hos de svenska bolagen. EV = odds × rättvis sannolikhet − 1.</li></ol>")
         rows = []
         for x in j.sort_values(["market", "outcome"]).itertuples() if not j.empty else []:
             bk = json.loads(x.alla_bolag or "{}")
@@ -1093,7 +1094,7 @@ SPORTVALJARE = ("<div class='sport'><button type='button' class='sportknapp' ari
                 "<button type='button' data-sport='fotboll'>⚽ Fotboll</button></div></div>")
 
 def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
-    """En rad per match: marknadens chans för 1, X och 2 som stapel, och bästa odds hos Unibet/ATG med värdet.
+    """En rad per match: marknadens chans för 1, X och 2 som stapel, och bästa odds hos de svenska bolagen med värdet.
 
     d: jämförelser (kolumner event_id, match, start, outcome, odds, p_fair, ev, godkand).
     """
@@ -1138,7 +1139,7 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
 
 X12_FORKLARING = ("<p class='sub fforkl'><span class='fl h'></span>1 hemma <span class='fl x'></span>X oavgjort "
                   "<span class='fl a'></span>2 borta · övre stapeln = marknaden · tunna stapeln = vår modell · rutorna = "
-                  "bästa odds hos Unibet/ATG och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
+                  "bästa odds hos de svenska bolagen och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
 
 
 def _las_skanningar(dbp: Path, dagar: int = 21) -> pd.DataFrame:
@@ -1161,26 +1162,32 @@ def _just_nu_html(sk: pd.DataFrame) -> str:
     if d.empty:
         return ""
     rader = []
-    for r in d.head(8).itertuples():
+    for r in d.head(10).itertuples():
         try:
             t = pd.Timestamp(r.hamtad).tz_convert(ZoneInfo("Europe/Stockholm")).strftime("%H:%M")
         except (ValueError, TypeError):
             t = ""
+        strikt = bool(r.godkand)
         rader.append(f"<div class='ufel'><div><b>{E(str(r.val))}</b><div class='sub'>{E(str(r.match))} · "
-                     f"{E(_bolag(r.bolag))} · hittat {E(t)}</div></div><div class='uodds'>{float(r.odds):.2f}</div>"
-                     f"<div class='pvalue'>{float(r.ev):+.0%}</div></div>")
+                     f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}</div></div>"
+                     f"<div class='uodds'>{float(r.odds):.2f}</div>"
+                     f"<div class='pvalue{'' if strikt else ' svag'}'>{float(r.ev):+.0%}</div></div>")
     return ("<section class='sektion justnu'><div class='sekhuvud'><h2><span class='puls'></span>Just nu</h2>"
-            "<p class='sub'>Klarar kraven vid senaste hämtningen. Kolla oddset hos bolaget innan du spelar.</p></div>"
+            "<p class='sub'><b class='pos'>Grönt</b> = fynd, <b style='color:var(--warning)'>gult</b> = möjligt fynd. "
+            "Kolla oddset hos bolaget innan du spelar.</p></div>"
             f"<div class='panel'>{''.join(rader)}</div></section>")
 
 
 def _fynd_sektion(sk: pd.DataFrame, titel: str = "Höll fynden?") -> str:
     """Mätning av fynden: oddset när utfallet först klarade kraven mot priset vid sista hämtningen före start."""
     from .fynd import clv_fynd
-    f = clv_fynd(sk)
-    return _slar_vi_marknaden(f[["clv"]] if not f.empty else f).replace("Slår vi marknaden?", titel, 1).replace(
-        "Mätta ben", "Mätta fynd", 1).replace("Första spelen mäts mot slutpriset före matchstart.",
-                                             "Fynd mäts mot priset vid sista hämtningen före matchstart.", 1)
+
+    def panel(kolumn, rubrik):
+        f = clv_fynd(sk, kolumn)
+        return _slar_vi_marknaden(f[["clv"]] if not f.empty else f).replace("Slår vi marknaden?", rubrik, 1).replace(
+            "Mätta ben", "Mätta", 1).replace("Första spelen mäts mot slutpriset före matchstart.",
+                                            "Mäts mot priset vid sista hämtningen före matchstart.", 1)
+    return panel("godkand", titel) + panel("mojlig", "Höll de möjliga fynden?")
 
 
 def _hockeyligor_html(udata: Path) -> tuple[str, pd.DataFrame]:
