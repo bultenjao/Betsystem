@@ -72,17 +72,27 @@ def _get(url: str, params: dict, key: str, timeout: int = 30):
     return data, kvot
 
 
-def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30) -> tuple[list, dict]:
-    """Hämtar dagens NHL-odds. Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
+def _url(sport: str | None, del_: str) -> str:
+    """Adress för en sport (standard NHL). sport är tjänstens nyckel, t.ex. soccer_spain_la_liga."""
+    if sport is None:
+        return URL if del_ == "odds/" else URL.replace("/odds/", "/" + del_)
+    if not sport.replace("_", "").isalnum():
+        raise OddsApiFel("Ogiltig sportnyckel.")
+    return f"https://api.the-odds-api.com/v4/sports/{sport}/{del_}"
+
+
+def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30,
+          sport: str | None = None) -> tuple[list, dict]:
+    """Hämtar odds för en sport (standard NHL). Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
     if len(bookmakers) > 10:
         raise OddsApiFel("Högst 10 bolag per hämtning (fler kostar en extra region).")
-    return _get(URL, {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
+    return _get(_url(sport, "odds/"), {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
                       "dateFormat": "iso"}, key, timeout)
 
 
-def events(key: str) -> list:
-    """Kommande NHL-matcher (kostar inga anrop enligt tjänstens dokumentation)."""
-    data, _ = _get(URL.replace("/odds/", "/events"), {"dateFormat": "iso"}, key)
+def events(key: str, sport: str | None = None) -> list:
+    """Kommande matcher för en sport (kostar inga anrop enligt tjänstens dokumentation)."""
+    data, _ = _get(_url(sport, "events"), {"dateFormat": "iso"}, key)
     return data
 
 

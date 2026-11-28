@@ -1379,5 +1379,22 @@
     "godkand": false
    }
   }
+ },
+ {
+  "namn": "fotboll_v1",
+  "parametrar": {
+   "avsnitt": "20 i docs/utveckling-plan.md",
+   "ligor": [
+    "soccer_efl_champ",
+    "soccer_france_ligue_one",
+    "soccer_spain_la_liga"
+   ],
+   "marknad": "h2h (1X2)",
+   "min_ev": 0.03,
+   "modellkontroll": false
+  },
+  "matt": {
+   "anmarkning": "inga hämtningar än; utvärderas med CLV"
+  }
  }
 ]

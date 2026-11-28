@@ -384,3 +384,31 @@ Rättningarna gör reglerna striktare och räknas inte som en ny variant.
 **Vad felet beror på:** modellen underskattar segrar med två mål eller fler, särskilt för bortalaget (prognos 21,9 % mot faktiskt 29,1 %), och därmed också totalmål över 4,5. Den räknar målen som oberoende, men i verkligheten avgörs många matcher med mål i tom kasse i slutet. Att rätta det kräver en egen modell för matchens slutskede, och den ska testas på nya matcher eftersom testdelen nu är använd två gånger. Inga fler justeringar görs mot den här testdelen.
 
 **Bättre väg för de här marknaderna:** jämför Unibets odds i de uppladdade filerna med Pinnacles rättvisa pris för totalmål och handikapp (marknad mot marknad, som Dagens spel), i stället för med vår egen modell. Det kräver en egen förregistrering.
+
+---
+
+## 20. Förregistrering: fotboll, första versionen (2026-11-28, innan något hämtats)
+
+**Användarens beslut:** börja med fotboll. Tre ligor, var för sig på fotbollssidan: Championship (England), Ligue 1 (Frankrike) och La Liga (Spanien). Anropen delas mellan sporterna.
+
+**Odds:** The Odds API, marknaden 1X2 (`h2h`, som i fotboll har tre utfall hos alla bolag). Samma 8 bolag som hockeyn: Pinnacle, Betfair och Matchbook (skarpa referenser), Unibet SE och ATG SE (spelbara), Betsson, BetMGM SE och Expekt SE (visas). 1 anrop per liga och hämtning.
+
+**Rättvist pris:** medel av de skarpa referensernas 1X2 utan marginal (Shin), enligt avsnitt 15. Pinnacle måste finnas med. Eftersom priset är direkt (ingen härledning) jämförs alla tre utfall, även oavgjort. Osäkerhet 1,5 procentenheter.
+
+**Ett ben godkänns om alla gäller:**
+1. Bästa odds hos Unibet SE eller ATG SE ger minst +3 % mot det rättvisa priset.
+2. Klarar Benjamini–Hochberg (FDR 0,20) över dagens alla jämförda utfall i alla tre ligorna tillsammans.
+3. Referenserna skiljer sig åt med högst 3 procentenheter.
+4. Färskhetskravet i avsnitt 12 (skarpa priser högst 60 minuter gamla, övriga högst 120).
+
+**Ingen modellkontroll.** Vi har ingen egen fotbollsmodell. Skyddet "vår modell får inte säga emot" saknas alltså, och det ska synas på sidan. En egen modell byggs och testas senare, med egen förregistrering.
+
+**Spel:** som i avsnitt 15: singel 1,75–2,50 eller dubbel 2,25–3,00, högst 3 fotbollsspel per dag (räknas skilt från hockeyn), en match i högst ett spel, 100 kr papperspengar. Matcher som startar inom 24 timmar från analysen.
+
+**Körningar (UTC):** analys 08:00 (dagens spel), skanning 12:00 och 17:30 (loggar jämförelser och uppdaterar CLV). En liga hämtas bara om den har match inom 36 timmar; den kontrollen kostar inga anrop. Har analysen uteblivit kör nästa skanning den.
+
+**Budget:** hockeyn går före. Fotbollen hämtar bara om anropen som blir kvar räcker till hockeyns 11 körningar per återstående dag plus reserven på 10.
+
+**Uppföljning:** CLV mot det rättvisa priset vid sista hämtningen före avspark, samma kriterium som hockeyn (positiv CLV med 95 % KI över noll på minst 300 ben, räknat per sport). Automatisk rättning av spelen (vinst/förlust) byggs i nästa steg.
+
+Räknas som variant 25.

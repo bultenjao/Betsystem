@@ -3,6 +3,7 @@
     python3 scripts/moln.py analys       # morgon: hämta data, analysera (ersätter tidigare spel samma dag), avgör
     python3 scripts/moln.py uppdatering  # kväll: ny analys med färska odds; ersätter dagens spel
     python3 scripts/moln.py skanning     # under dygnet: logga jämförelser och uppdatera CLV (inga nya spel)
+    python3 scripts/moln.py fotboll      # fotboll: dagens spel i tre ligor (fotbollsskanning: logga och mät CLV)
     python3 scripts/moln.py eftersyn     # reserv: kör analysen/uppdateringen om GitHub hoppat över den (annars inget)
 
 1. Återställer läget (databas, spelbok, sparade hämtningar) från grenen `data`.
@@ -130,8 +131,9 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     lage_namn = argv[0] if argv else "analys"
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
-    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn"):
-        print("Ange analys, uppdatering, skanning, inkorg, eftersyn eller spelartest.")
+    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll",
+                         "fotbollsskanning"):
+        print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning eller spelartest.")
         return 2
     har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
     if lage_namn != "inkorg" and not har_nyckel:
@@ -144,6 +146,13 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         kod = spelartest.main(["--utdata", str(lage)])
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
+        return kod
+    if lage_namn in ("fotboll", "fotbollsskanning"):   # fotbollen har egen databas och egna regler (plan avsnitt 20)
+        import fotboll
+        from felodds import dashboard
+        kod = fotboll.main(["--utdata", str(lage)] + (["--skanning"] if lage_namn == "fotbollsskanning" else []))
+        dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
+        publicera_lage(root, lage)
         return kod
     import inkorg
     res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen

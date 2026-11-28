@@ -174,7 +174,8 @@ def farska(rows: pd.DataFrame) -> pd.DataFrame:
     return rows[(ref & _farsk(rows, MAX_ALDER_REF)) | (~ref & _farsk(rows, MAX_ALDER_BOLAG))]
 
 
-def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA) -> pd.DataFrame:
+def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA,
+            modellkontroll: bool = True) -> pd.DataFrame:
     """Alla jämförda utfall: bästa odds hos spelbara bolag mot Pinnacles rättvisa sannolikhet.
 
     model: {event_id: {"ml": {lag: p}, "reg_1x2": {lag/Draw: p}}} från vår egen modell.
@@ -202,7 +203,9 @@ def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA) ->
         mm = (model or {}).get(r.event_id, {}).get(FAMILJ[r.market], {})
         pm.append(mm.get(r.outcome, np.nan) if r.market != "totals" else np.nan)
     m["p_modell"] = pm
-    model_ok = np.where(m["market"] == "totals", True, m["p_modell"] >= m["p_fair"] - MODELL_TOL)
+    # modellkontroll=False: sporten har ingen egen modell (fotboll, plan avsnitt 20)
+    model_ok = np.where((m["market"] == "totals") | (not modellkontroll), True,
+                        m["p_modell"] >= m["p_fair"] - MODELL_TOL)
     m["modell_ok"] = model_ok
     m["ref_ok"] = m["spridning"].fillna(0) <= MAX_SPRIDNING
     m["godkand"] = (m["ev"] >= MIN_EV) & m["bh_ok"] & m["modell_ok"] & m["ref_ok"]

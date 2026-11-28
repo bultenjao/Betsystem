@@ -1,0 +1,162 @@
+"""Fotboll: hämta 1X2-odds för tre ligor, jämför Unibet/ATG mot de skarpa priserna och välj högst 3 spel.
+
+    python3 scripts/fotboll.py                # analys: dagens fotbollsspel (1 anrop per liga som har match)
+    python3 scripts/fotboll.py --skanning     # logga jämförelser och uppdatera CLV (kör analysen om den uteblivit)
+
+Reglerna är förregistrerade i docs/utveckling-plan.md, avsnitt 20. Inga riktiga spel läggs, aldrig.
+18+. Spelpaus.se. Stödlinjen 020-81 91 00.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import warnings
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from felodds import dagens as D  # noqa: E402
+from felodds import databas as DB  # noqa: E402
+from felodds import fotboll as F  # noqa: E402
+from felodds import oddsapi  # noqa: E402
+
+
+def _start(e) -> datetime:
+    return datetime.fromisoformat(str(e["commence_time"]).replace("Z", "+00:00"))
+
+
+def hamta_ligor(con, udata: Path, syfte: str, now: datetime) -> tuple[pd.DataFrame, int | None, str | None]:
+    """Hämtar odds för de ligor som har match inom 36 timmar. Returnerar (rader, senaste hämtnings-id, tid)."""
+    key = oddsapi.load_key(ROOT)
+    delar, hid, hamtad = [], None, None
+    for liga, (sport, namn) in F.LIGOR.items():
+        try:
+            kommande = [e for e in oddsapi.events(key, sport)
+                        if now < _start(e) <= now + timedelta(hours=F.HORISONT_HAMTA_H)]
+        except oddsapi.OddsApiFel as e:
+            print(f"{namn}: kunde inte läsa matchlistan ({e}).")
+            continue
+        if not kommande:
+            print(f"{namn}: ingen match inom {F.HORISONT_HAMTA_H} timmar, inget anrop.")
+            continue
+        ok, varfor = F.far_hamta(F.senaste_kvot(udata), now)
+        if not ok:
+            print(f"{namn}: ingen hämtning ({varfor}).")
+            continue
+        try:
+            data, kvot = oddsapi.fetch(key, markets=("h2h",), sport=sport)
+        except oddsapi.OddsApiFel as e:
+            print(f"{namn}: hämtningen misslyckades ({e}).")
+            continue
+        f = oddsapi.save_raw(data, kvot, udata / "odds_api", f"fotboll-{syfte}-{liga}")
+        hamtad = json.loads(f.read_text(encoding="utf-8"))["hamtad"]
+        rows = oddsapi.to_rows(data, hamtad)
+        hid = DB.save_fetch(con, hamtad, f"{syfte}:{liga}", kvot, str(f), rows)
+        con.executemany("INSERT OR REPLACE INTO matcher VALUES (?,?,?,?,?)",
+                        [(e["id"], liga, e.get("home_team"), e.get("away_team"), e.get("commence_time")) for e in data])
+        con.commit()
+        delar.append(rows)
+        print(f"{namn}: {rows['event_id'].nunique()} matcher hämtade. Kvar denna månad: {kvot.get('kvar')}.")
+    return (pd.concat(delar, ignore_index=True) if delar else pd.DataFrame()), hid, hamtad
+
+
+def jamfor(rows: pd.DataFrame, hamtad: str) -> pd.DataFrame:
+    """Matcher inom 24 timmar, jämförda utan modellkontroll (avsnitt 20)."""
+    if rows.empty:
+        return pd.DataFrame()
+    t0 = pd.Timestamp(hamtad)
+    start = pd.to_datetime(rows["start"], utc=True)
+    idag = rows[(start > t0) & (start <= t0 + pd.Timedelta(hours=F.HORISONT_SPEL_H))]
+    comp = D.compare(idag, None, modellkontroll=False)
+    if not comp.empty:
+        comp["val"] = [F.val_text(o) for o in comp["outcome"]]
+        comp["familj"] = "fotboll_1x2"
+    return comp
+
+
+def analys(con, udata: Path, today: str, now: datetime, insats: float) -> bool:
+    rows, hid, hamtad = hamta_ligor(con, udata, "analys", now)
+    if hid is None:
+        print("Fotboll: inget hämtat (inga matcher eller inga anrop över).")
+        return False
+    comp = jamfor(rows, hamtad)
+    DB.spara_skanning(con, hamtad, "analys", comp)
+    befintliga = DB.spel_for_datum(con, today)
+    bort = DB.ta_bort_spel(con, today, nu=hamtad) if befintliga else []   # aldrig spel vars match har startat
+    kvar_fran_forr = len(befintliga) - len(bort)
+    if not comp.empty:
+        idag = rows[rows["event_id"].isin(set(comp["event_id"]))]
+        alla = {}
+        for r in D.klassa_marknader(idag).itertuples():
+            pt = None if pd.isna(r.point) else float(r.point)
+            alla.setdefault((r.event_id, r.market, r.outcome, pt), {})[r.bookmaker] = float(r.price)
+        DB.spara_jamforelser(con, today, comp, alla)
+        DB.slapp_clv_for_ej_godkanda(con, today)
+    upptagna = {b["event_id"] for s in DB.spel_for_datum(con, today) for b in s["ben"]}
+    spel = D.pick(comp, max_spel=max(0, D.MAX_SPEL - kvar_fran_forr), upptagna=upptagna)
+    for s in spel:
+        s["insats"] = insats
+    DB.spara_spel(con, today, spel, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    godkanda = int(comp["godkand"].sum()) if not comp.empty else 0
+    DB.spara_analys(con, today, hid, len(comp), godkanda, len(spel) + kvar_fran_forr)
+    print(f"Fotboll: {len(comp)} utfall jämförda, {godkanda} godkända ben, {len(spel)} spel (högst {D.MAX_SPEL}).")
+    for r in comp.head(5).itertuples() if not comp.empty else []:
+        print(f"  {r.match}: {r.val} {r.price:.2f} ({r.bookmaker}) mot rättvist {1 / r.p_fair:.2f} -> EV {r.ev:+.1%}"
+              f"  {'GODKÄNT' if r.godkand else '(' + r.skal + ')'}")
+    return True
+
+
+def skanning(con, udata: Path, now: datetime):
+    from dagens import uppdatera_clv
+    rows, hid, hamtad = hamta_ligor(con, udata, "skanning", now)
+    if hid is None:
+        print("Fotboll: inget hämtat.")
+        return
+    comp = jamfor(rows, hamtad)
+    DB.spara_skanning(con, hamtad, "skanning", comp)
+    n, k = uppdatera_clv(con, rows, hid, pd.Timestamp(hamtad).to_pydatetime())
+    godk = int(comp["godkand"].sum()) if not comp.empty else 0
+    print(f"Fotboll, skanning: {len(comp)} utfall jämförda, {godk} godkända just nu. CLV uppdaterad för {n} + {k} ben.")
+
+
+def analys_saknas(con, today: str, now: datetime) -> bool:
+    """True om dagens analys borde ha körts (efter 08:00 UTC) men inte har gjort det."""
+    if (now.hour, now.minute) < F.ANALYS_UTC:
+        return False
+    return con.execute("SELECT 1 FROM dagens_analys WHERE datum = ?", (today,)).fetchone() is None
+
+
+def main(argv=None) -> int:
+    warnings.filterwarnings("ignore")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--skanning", action="store_true", help="logga jämförelser och uppdatera CLV, inga nya spel")
+    ap.add_argument("--insats", type=float, default=100.0)
+    ap.add_argument("--utdata", help="mapp för data/ (standard: repot)")
+    a = ap.parse_args(argv)
+    udata = (Path(a.utdata) if a.utdata else ROOT) / "data"
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    con = DB.connect(udata / F.DB_NAMN)
+    con.executescript(F.SCHEMA)
+    try:
+        if a.skanning and not analys_saknas(con, today, now):
+            skanning(con, udata, now)
+        else:
+            if a.skanning:
+                print("Dagens fotbollsanalys har inte körts än; den körs nu.")
+            analys(con, udata, today, now, a.insats)
+    except oddsapi.OddsApiFel as e:
+        print(f"Avbröts: {e}")
+        return 1
+    DB.rensa(con, (now - timedelta(days=21)).isoformat())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
