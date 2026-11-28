@@ -104,8 +104,9 @@ def test_dashboard_bygger_och_escapar(tmp_path):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "<script>alert(1)</script>" not in html and "&lt;script&gt;" in html
     assert "class='lc'" in html and "Visa som tabell" in html            # kassakurva med hårkors + tabellvy
-    assert "Spelpaus" in html and "Stödlinjen" in html and "Ingen edge är bevisad" in html
-    assert "Datakontroll" in html and "Hur vi räknar" in html and "Kalibrering" in html
+    assert "Spelpaus" in html and "Stödlinjen" in html and "ingen fördel mot marknaden är bevisad" in html
+    assert "Datakontroll" in html and "Kalibrering" in html and "Betsystem dashboard" in html
+    assert "start:10000" not in html and "Mitt resultat" in html          # kassan visar plus/minus från 0
     assert not re.search(r"(?<!o)\bsäkr(a|ast|aste)\b", html.lower())   # inget språk om "säkra spel"
 
 

@@ -246,3 +246,32 @@ Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
 5. CLV för ett härlett ben räknas på samma sätt mot Pinnacles stängningspris, med samma D som vid analysen.
 
 **Ärlig bedömning:** metoden blandar marknadens pris med vår modells skattning av oavgjort. Den är svagare än en direkt jämförelse och räknas som en ny variant (nummer 19). Om Pinnacles 1X2 senare blir tillgänglig ersätter den härledningen.
+
+---
+
+## 15. Version 2 av Dagens spel (2026-11-28, användarens beslut; inga spel har avgjorts)
+
+**Vad som har setts:** två hämtningar natten till 2026-11-28 (0 godkända ben efter rättningen i avsnitt 14). Inga utfall. Ändringarna nedan bygger på matematik och på hur oddsmarknaden fungerar, inte på resultat. De räknas som variant 20.
+
+**1. Fler skarpa referenser, samma kostnad.** Hämtningen tar 8 bolag (högst 10 kostar en region): Pinnacle, Betfair Exchange och Matchbook (skarpa referenser), Unibet SE och ATG SE (spelbara), samt Betsson, BetMGM SE och Expekt SE (visas). Totalmål hämtas inte längre: de svenska bolagen gav inga totalmålsodds, så marknaden kostade ett anrop utan att kunna ge spel. En hämtning kostar nu 1 anrop.
+
+**2. Rättvist pris = medel av de skarpa referenserna.**
+- Varje skarp referens ger en skattning per utfall: direkt (marginalen borttagen med Shin) om bolaget har samma marknad, annars härledd 1X2 ur dess vinnarmarknad enligt avsnitt 14.
+- En börs (Betfair, Matchbook) används bara om summan av 1/odds är högst 1,05 (annars är marknaden för tunn) och priset är högst 60 minuter gammalt.
+- Pinnacle måste finnas med. Skattningarna medelvärdesbildas.
+- Skiljer sig referenserna åt med mer än 3 procentenheter godkänns utfallet inte ("referenserna är oense").
+- Osäkerhet: 1,5 procentenheter om minst en direkt skattning ingår, annars 2,0.
+- Oavgjort jämförs fortfarande inte.
+
+**3. Spelen (användarens beslut):** singel med odds 1,75–2,50 eller dubbel (två ben från olika matcher) med totalodds 2,25–3,00. Volatila spel (5–6) och tripplar utgår. Högst 3 spel per dag, 0 är giltigt. Rangordning efter väntevärdets nedre gräns (80 %). Vid lika väljs singeln, eftersom den har lägre varians.
+
+Matematik för dubbeln: väntevärdet blir (1 + EV₁)(1 + EV₂) − 1, ungefär EV₁ + EV₂. Båda benen måste vara godkända var för sig. Ett ben utan värde blir aldrig bättre av att kombineras, eftersom marginalen då multipliceras.
+
+**4. Skanning under dygnet.** 14 hämtningar per dag (UTC): analys 06:30, uppdatering 17:00 (ersätter dagens spel), och skanningar 10:00, 13:00, 15:00, 16:00, 18:00, 19:30, 21:00, 22:00, 23:00, 23:45, 00:45, 01:45.
+- En skanning sparar alla jämförelser (tid, utfall, bästa odds, rättvist pris, EV, godkänt) men skapar inga spel.
+- Varje hämtning uppdaterar CLV för ben som ännu inte startat. Det sista priset före nedsläpp räknas som stängningspris.
+- Syfte: mäta när på dygnet avvikelser uppstår och om de håller (CLV). Efter minst 30 dagar får tidpunkten för dagens spel ändras. Det räknas då som en ny variant.
+
+**5. Budget:** 500 anrop per månad. Analys och uppdatering prioriteras. En skanning hoppas över om (kvarvarande anrop − 10) / dagar kvar i månaden inte räcker. De minst viktiga skanningarna (morgon) hoppas över först, de närmast nedsläpp sist. Med 14 per dag går en 31-dagarsmånad åt 434 anrop.
+
+**6. Vad formen och vår modell gör:** form, vila, resor, målvakter och skador ingår i vår modell. Ablationen (version 3) visade att de inte förbättrar prognosen utöver Elo och målmodellen, och marknaden prisar redan in dem. Modellen används därför som kontroll: den får inte säga emot med mer än 3 procentenheter. Den används aldrig för att skapa ett spel på egen hand. Värdet hittas där Unibet eller ATG ligger efter de skarpa referenserna.

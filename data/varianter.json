@@ -1030,5 +1030,30 @@
   "matt": {
    "anmarkning": "inga avgjorda spel än; utvärderas med CLV mot Pinnacles stängning (kriterium i avsnitt 11)"
   }
+ },
+ {
+  "namn": "dagens_v2",
+  "parametrar": {
+   "avsnitt": "15 i docs/utveckling-plan.md",
+   "referenser": [
+    "pinnacle",
+    "betfair_ex_eu",
+    "matchbook"
+   ],
+   "max_overround_bors": 1.05,
+   "max_spridning": 0.03,
+   "singel": [
+    1.75,
+    2.5
+   ],
+   "dubbel": [
+    2.25,
+    3.0
+   ],
+   "skanningar_per_dag": 12
+  },
+  "matt": {
+   "anmarkning": "inga avgjorda spel; utvärderas med CLV"
+  }
  }
 ]
