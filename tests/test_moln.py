@@ -234,3 +234,24 @@ def test_eftersyn_gor_inget_om_allt_ar_gjort_men_tar_ifatt_en_missad_analys(tmp_
     assert moln.main(["eftersyn"], root=repo, lage=tmp_path / "l2") == 0
     assert len(korningar) == 1 and "--om" in korningar[0] and "--skanning" not in korningar[0]
     assert _git(remote, "show", "dashboard:index.html").startswith("<!DOCTYPE html>")
+
+
+def test_push_till_kor_filen_startar_valt_lage(tmp_path):
+    import moln
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    g = lambda *a: _git(repo, "-c", "user.email=t@e", "-c", "user.name=T", *a)
+    (repo / "kor").mkdir()
+    (repo / "kor" / "lage.txt").write_text("eftersyn\n")
+    (repo / "annat.txt").write_text("1")
+    g("add", "-A"); g("commit", "-q", "-m", "start")
+    (repo / "annat.txt").write_text("2")
+    g("add", "-A"); g("commit", "-q", "-m", "annat")
+    assert moln.lage_fran_push(repo) == "inkorg"                       # kor-filen rördes inte: pushen gäller inkorgen
+    (repo / "kor" / "lage.txt").write_text("fotboll 2026-11-28T12:30Z\n")
+    g("add", "-A"); g("commit", "-q", "-m", "kör fotboll")
+    assert moln.lage_fran_push(repo) == "fotboll"
+    (repo / "kor" / "lage.txt").write_text("rm -rf / \n")
+    g("add", "-A"); g("commit", "-q", "-m", "ogiltigt")
+    assert moln.lage_fran_push(repo) == "inkorg"                       # okänt ord körs aldrig

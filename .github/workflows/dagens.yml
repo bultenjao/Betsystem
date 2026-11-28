@@ -19,7 +19,7 @@ on:
     - cron: "30 17 * * *"       # fotboll: skanning
   push:
     branches: [main]
-    paths: ["inkorg/**"]     # Unibet-filer du laddat upp: analyseras direkt (inga anrop)
+    paths: ["inkorg/**", "kor/**"]   # uppladdade Unibet-filer, eller kor/lage.txt som startar ett valt läge
   workflow_dispatch:
     inputs:
       lage:
@@ -56,5 +56,5 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: felodds-bot
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          LAGE: ${{ github.event_name == 'push' && 'inkorg' || github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || (github.event.schedule == '10 7,8,9 * * *' || github.event.schedule == '40 17,18 * * *') && 'eftersyn' || github.event.schedule == '0 8 * * *' && 'fotboll' || (github.event.schedule == '0 12 * * *' || github.event.schedule == '30 17 * * *') && 'fotbollsskanning' || 'skanning' }}
+          LAGE: ${{ github.event_name == 'push' && 'push' || github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || (github.event.schedule == '10 7,8,9 * * *' || github.event.schedule == '40 17,18 * * *') && 'eftersyn' || github.event.schedule == '0 8 * * *' && 'fotboll' || (github.event.schedule == '0 12 * * *' || github.event.schedule == '30 17 * * *') && 'fotbollsskanning' || 'skanning' }}
         run: python3 scripts/moln.py "$LAGE"

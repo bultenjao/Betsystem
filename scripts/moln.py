@@ -126,13 +126,35 @@ def hamta_nhl_data():
     hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
 
 
+LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning")
+
+
+def lage_fran_push(root: Path) -> str:
+    """Vilket läge en push till main ska köra.
+
+    Ändrades kor/lage.txt i den senaste committen körs läget som står först i filen (så kan en körning startas
+    genom att ändra filen). Annars gäller pushen inkorgen.
+    """
+    r = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], cwd=root, capture_output=True, text=True)
+    if r.returncode == 0 and "kor/lage.txt" in r.stdout.split():
+        try:
+            ord_ = (root / "kor" / "lage.txt").read_text(encoding="utf-8").split()
+        except OSError:
+            ord_ = []
+        if ord_ and ord_[0] in LAGEN:
+            return ord_[0]
+    return "inkorg"
+
+
 def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     lage_namn = argv[0] if argv else "analys"
+    if lage_namn == "push":
+        lage_namn = lage_fran_push(root)
+        print(f"Push till main: kör läget {lage_namn}.")
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
-    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll",
-                         "fotbollsskanning"):
+    if lage_namn not in LAGEN:
         print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning eller spelartest.")
         return 2
     har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
