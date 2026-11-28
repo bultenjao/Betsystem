@@ -262,11 +262,12 @@ def test_budget_racker_hela_manaden():
     now = datetime(2026, 12, 1, 23, 45)
     assert B.far_hamta("skanning", None, None, now)[0]                       # okänd kvot: hämta
     assert B.far_hamta("skanning", 480, "2026-11-30T23:00", now)[0]         # ny månad
-    assert B.far_hamta("skanning", 434, "2026-12-01T22:00", now)[0]         # 14 per dag räcker
-    assert B.KORNINGAR_PER_DAG == 14 and 14 * 31 <= B.KVOT - 60
+    assert B.far_hamta("skanning", 434, "2026-12-01T22:00", now)[0]         # 11 per dag räcker
+    assert B.direkt_tillatet(400, now, 9) == B.MAX_DIREKT and B.direkt_tillatet(10 + 2 * 31 + 1, now, 3) == 1
+    assert B.KORNINGAR_PER_DAG == 11 and 11 * 31 + 4 * 31 <= B.KVOT    # plats för direkt 1X2 (avsnitt 17)
     # ont om anrop: morgonskanningen hoppas över men skanningen nära nedsläpp körs
     lite = 31 * 6 + 10
-    assert not B.far_hamta("skanning", lite, "2026-12-01T09:00", datetime(2026, 12, 1, 10, 0))[0]
+    assert not B.far_hamta("skanning", lite, "2026-12-01T09:00", datetime(2026, 12, 1, 16, 0))[0]
     assert B.far_hamta("skanning", lite, "2026-12-01T09:00", datetime(2026, 12, 1, 23, 45))[0]
     assert B.far_hamta("analys", 20, "2026-12-20T09:00", datetime(2026, 12, 20, 6, 30))[0]   # analys prioriteras
     assert not B.far_hamta("analys", 5, "2026-12-20T09:00", datetime(2026, 12, 20, 6, 30))[0]
@@ -327,3 +328,29 @@ def test_spelartest_sammanfattar_bolag_och_marknader(monkeypatch, tmp_path, caps
     ut = capsys.readouterr().out
     assert anrop == [("ev1", spelartest.MARKNADER)] and "Kostnad 3" in ut
     assert "unibet_se" in ut and "player_shots_on_goal" in ut and "1 spelare" in ut and "h2h_3_way" in ut
+
+
+def test_direkt_1x2_fran_pinnacle_jamfor_aven_oavgjort(monkeypatch, tmp_path):
+    edm, sea = "Edmonton Oilers", "Seattle Kraken"
+    ev = _natt_edm_sea()
+    ev[0]["bookmakers"].append(dict(key="pinnacle", title="p", last_update=ev[0]["commence_time"], markets=[
+        dict(key="h2h_3_way", outcomes=[dict(name=edm, price=1.90), dict(name=sea, price=4.10),
+                                        dict(name="Draw", price=3.95)])]))
+    rows = oddsapi.to_rows(ev, "2026-11-28T00:11:52+00:00")
+    model = {"e9": {"ml": {edm: 0.66, sea: 0.34}, "reg_1x2": {edm: 0.50, "Draw": 0.25, sea: 0.25}}}
+    c = D.compare(rows, model)
+    x = c[c.market == "h2h_3_way"]
+    assert "Draw" in set(x["outcome"]) and not x["harledd"].any()                # direkt pris: oavgjort jämförs
+    assert (x["se"] == D.SE_FAIR).all()
+    # hjälpfunktionen hämtar högst så många matcher som budgeten tillåter
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens as skript
+    from felodds import databas as DB
+    con = DB.connect(tmp_path / "data" / "felodds.db")
+    monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
+    hamtade = []
+    monkeypatch.setattr(oddsapi, "fetch_event", lambda key, eid, m: (hamtade.append((eid, tuple(m))) or ev[0],
+                                                                       {"kvar": 300, "anvant": 200, "kostnad": 1}))
+    from datetime import datetime as dt
+    r = skript.direkt_1x2(con, tmp_path / "data", ["e9", "a", "b", "c", "d", "e"], "analys", dt(2026, 12, 1, 17, 0))
+    assert len(hamtade) == 4 and hamtade[0] == ("e9", ("h2h_3_way",)) and not r.empty

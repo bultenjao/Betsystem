@@ -1,4 +1,4 @@
-# Dagens spel i molnet. GitHub räknar i UTC (svensk vintertid = UTC+1). 14 körningar per dag à 1 anrop:
+# Dagens spel i molnet. GitHub räknar i UTC (svensk vintertid = UTC+1). 11 körningar per dag à 1 anrop (+ direkt 1X2 per match vid behov):
 #   06:30 analys (dagens spel)  ·  17:00 uppdatering (ny analys efter uppställningar; ersätter dagens spel)
 #   övriga: skanning (loggar jämförelser och uppdaterar CLV; skapar inga spel; hoppas över om budgeten inte räcker)
 # Kräver hemligheten ODDS_API_KEY (Settings → Secrets and variables → Actions). Lägger aldrig några spel.
@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "30 6 * * *"     # analys
     - cron: "0 17 * * *"     # uppdatering
-    - cron: "0 10,13,15,16,18,21,22,23 * * *"   # skanning
+    - cron: "0 16,18,21,22,23 * * *"   # skanning
     - cron: "30 19 * * *"    # skanning
     - cron: "45 23,0,1 * * *"   # skanning nära nedsläpp
   workflow_dispatch:

@@ -144,6 +144,13 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         x = pin[(pin["event_id"] == eid) & (pin["market"] == "h2h") & (pin["outcome"] == d["home"])]
         d["p_marknad"] = None if x.empty else float(x["p_fair"].iloc[0])
     comp = D.compare(idag, probs)
+    if not a.fran_fil and not comp.empty:   # avsnitt 17: kontrollera lovande 1X2 mot Pinnacles direkta pris
+        kand = comp[(comp["market"] == "h2h_3_way") & comp["harledd"] & (comp["ev"] >= 0.015)]
+        ids = list(kand.sort_values("ev", ascending=False)["event_id"].drop_duplicates())
+        extra = direkt_1x2(con, udata, ids, "analys", now)
+        if not extra.empty:
+            idag = pd.concat([idag, extra], ignore_index=True)
+            comp = D.compare(idag, probs)
     DB.spara_skanning(con, hamtad, "analys", comp)
     spel = D.pick(comp)
     DB.spara_match_analys(con, today, list(detaljer.values()))
@@ -181,6 +188,31 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
             print(f"   {b['match']}: {b['val']} – {b['odds']:.2f} hos {_bolag(b['bolag'])} (Pinnacle rättvist {1 / b['p_fair']:.2f})")
     if not spel:
         print("Inget spel klarar kraven idag. Det är ett giltigt svar.")
+
+
+def direkt_1x2(con, udata: Path, event_ids: list, syfte: str, now: datetime) -> pd.DataFrame:
+    """Pinnacles (och övriga bolags) 1X2 i ordinarie tid direkt, 1 anrop per match (avsnitt 17)."""
+    from felodds.budget import direkt_tillatet
+    kvar, _ = DB.senaste_hamtning(con)
+    n = direkt_tillatet(kvar, now, len(event_ids))
+    if not event_ids or n == 0:
+        return pd.DataFrame()
+    key = oddsapi.load_key(ROOT)
+    delar = []
+    for eid in event_ids[:n]:
+        try:
+            data, kvot = oddsapi.fetch_event(key, eid, ["h2h_3_way"])
+        except oddsapi.OddsApiFel as e:
+            print(f"Direkt 1X2 kunde inte hämtas: {e}")
+            break
+        f = oddsapi.save_raw([data], kvot, udata / "odds_api", f"{syfte}-1x2")
+        hamtad = json.loads(f.read_text(encoding="utf-8"))["hamtad"]
+        r = oddsapi.to_rows([data], hamtad)
+        DB.save_fetch(con, hamtad, f"{syfte} 1x2", kvot, str(f), r)
+        delar.append(r)
+    if delar:
+        print(f"Direkt 1X2 från Pinnacle m.fl. hämtad för {len(delar)} matcher.")
+    return pd.concat(delar, ignore_index=True) if delar else pd.DataFrame()
 
 
 def modell_fran_db(con, event_ids) -> dict:
@@ -237,6 +269,17 @@ def skanning(a, con, udata: Path, now: datetime):
     DB.spara_skanning(con, hamtad, "skanning", comp)
     godk = int(comp["godkand"].sum()) if not comp.empty else 0
     print(f"Skanning: {len(comp)} utfall jämförda, {godk} godkända ben just nu (skapar inga spel).")
+    if not a.fran_fil:   # avsnitt 17: direkt 1X2 nära nedsläpp för matcher med 1X2-ben i dagens spel
+        t0 = pd.Timestamp(hamtad)
+        snart = []
+        for s_ in DB.alla_spel(con):
+            for b in s_["ben"]:
+                st = pd.Timestamp(b["start"])
+                if b["market"] == "h2h_3_way" and t0 < st <= t0 + pd.Timedelta(minutes=75):
+                    snart.append(b["event_id"])
+        extra = direkt_1x2(con, udata, list(dict.fromkeys(snart)), "skanning", now)
+        if not extra.empty:
+            rows = pd.concat([rows, extra], ignore_index=True)
     n, k = uppdatera_clv(con, rows, hid, pd.Timestamp(hamtad).to_pydatetime())
     print(f"CLV uppdaterad för {n} ben i dagens spel och {k} godkända ben.")
 

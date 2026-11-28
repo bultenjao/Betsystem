@@ -272,6 +272,33 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
+nav a{display:inline-flex;align-items:center;gap:7px}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ol.steg3{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;color:var(--text-secondary);
+ font-size:.9rem}ol.steg3 li{display:flex;align-items:center;gap:8px}
+ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color:#04140a;display:inline-flex;
+ align-items:center;justify-content:center;font-size:.8rem}ol.steg3 i{font-style:normal;color:var(--text-primary)}
+.tomikon{font-size:2.4rem;margin-bottom:8px;opacity:.7}
+@media (max-width:640px){
+ .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
+  border-bottom:none}.toppin{justify-content:center;padding:14px 12px 0}
+ .status-rad{gap:6px}.pill{font-size:.74rem;padding:5px 10px}.pill.info{display:none}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  background:rgba(10,14,19,.94);backdrop-filter:blur(12px);border-top:1px solid var(--border);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav a{flex-direction:column;gap:3px;padding:6px 2px;border-radius:12px;font-size:.68rem;text-align:center}
+ nav svg{width:22px;height:22px}
+ nav a.aktiv{background:transparent;color:var(--good)}
+ .wrap{padding-bottom:96px}}
+a.krad{grid-template-columns:52px 92px minmax(0,1fr) 92px}
+.krad .kl{font-size:.9rem;white-space:nowrap}.krad .kl.a{text-align:right}.krad .kl b{font-weight:800}
+.krad .kl.h b{color:var(--series-1)}.krad .kl.a b{color:var(--series-2)}
+.krad .kb,.sannbar{position:relative}
+.mitt50{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:rgba(255,255,255,.55);
+ border-radius:1px;pointer-events:none}
+.krad .kb i,.sannbar .marknad{background:var(--warning)}
+@media (max-width:640px){a.krad{grid-template-columns:40px 70px minmax(0,1fr) 70px;gap:6px;padding:12px 10px}
+ .krad .kl{font-size:.8rem}}
 .dygn .drad{display:grid;grid-template-columns:56px minmax(0,1fr) 64px 64px;gap:12px;align-items:center;padding:7px 0;
  border-bottom:1px solid var(--grid);font-size:.85rem}.dygn .drad:last-child{border-bottom:none}
 .dygn .dh{color:var(--text-secondary);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
@@ -686,7 +713,8 @@ def _spelkort(p: dict, nr: int) -> str:
     ev = p["ev"]
     return (f"<article class='pick' data-id='{p['id']}' data-odds='{p['odds']}' data-start='{E(p['start'])}'>"
             f"<div class='pt'><span class='picknr'>{nr}</span><span class='pchip'>{E(p['typ'])}</span>"
-            f"<span class='pvalue{'' if ev >= 0.05 else ' svag'}'>{ev:+.1%} value</span></div>"
+            f"<span class='pvalue{'' if ev >= 0.05 else ' svag'}'>{'Bra värde' if ev >= 0.05 else 'Litet värde'} "
+            f"{ev:+.0%}</span></div>"
             f"<div class='pmid'><div><div class='plabel'>Odds</div><div class='pickodds'>{p['odds']:.2f}</div></div>"
             f"<div><div class='plabel'>Chans</div><div class='pchans'>{chans:.0%}</div></div>"
             f"<div><div class='plabel'>Väntat</div><div class='pvant'>{ev * 100:+.0f} kr</div></div></div>"
@@ -714,11 +742,14 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
         if m.get("p_marknad") is not None:
             pin = m["p_marknad"]
         mark = "" if pin is None else f"<i style='left:{pin * 100:.1f}%'></i>"
-        rows.append(f"<a class='krad' href='#matcher'><span class='kt'>{E(kl)}</span><span class='km'>"
-                    f"{E(_abbr_match(m['home'], m['away']))}</span><span class='kb'><span class='h' style='width:"
-                    f"{m['p_cal'] * 100:.1f}%'></span>{mark}</span><span class='kp'>{m['p_cal']:.0%}</span></a>")
-    return ("<section class='sektion'><div class='sekhuvud'><h2>Kvällens matcher</h2><p class='sub'>Stapel = vår "
-            "modell för hemmalaget · streck = marknaden</p></div>"
+        from .livemodel import FULLNAME_TO_ABBR as A
+        ph = m["p_cal"]
+        rows.append(f"<a class='krad' href='#matcher'><span class='kt'>{E(kl)}</span>"
+                    f"<span class='kl h'><b>{E(A.get(m['home'], m['home']))}</b> {ph:.0%}</span>"
+                    f"<span class='kb'><span class='h' style='width:{ph * 100:.1f}%'></span><span class='mitt50'></span>"
+                    f"{mark}</span><span class='kl a'>{1 - ph:.0%} <b>{E(A.get(m['away'], m['away']))}</b></span></a>")
+    return ("<section class='sektion'><div class='sekhuvud'><h2>Kvällens matcher</h2><p class='sub'>Vår modells chans "
+            "att vinna · gult streck = marknaden · mitten = 50/50</p></div>"
             f"<div class='kompakt'>{''.join(rows)}</div></section>")
 
 
@@ -889,8 +920,14 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
             combo_stats = last.get("combo_stats")
             flags_today = pd.DataFrame(last.get("felodds", []))
 
-    nav = "".join(f"<a href='#{a}'>{t}</a>" for a, t in (
-        ("idag", "Idag"), ("kassa", "Min kassa"), ("matcher", "Matcher"), ("system", "System")))
+    ikon = {
+        "idag": "<path d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z'/>",
+        "kassa": "<rect x='2' y='6' width='20' height='14' rx='3'/><path d='M16 13h2M2 10h20'/>",
+        "matcher": "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3v18'/>",
+        "system": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>"}
+    nav = "".join(f"<a href='#{a}'><svg viewBox='0 0 24 24' aria-hidden='true'>{ikon[a]}</svg><span>{t}</span></a>"
+                  for a, t in (("idag", "Dagens spel"), ("kassa", "Min kassa"), ("matcher", "Matcher"),
+                               ("system", "Statistik")))
     nu = datetime.now(ZoneInfo("Europe/Stockholm"))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'>"
@@ -921,18 +958,23 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     pills = [f"<span class='pill gron'><i></i>Uppdaterad <b>{now[11:]}</b></span>",
              f"<span class='pill'><i></i>Nästa <b>{E(_nasta_korning(nu))}</b></span>"]
     if an:
-        pills.append(f"<span class='pill'><i></i><b>{len(db['matcher'])}</b> matcher · <b>{an[1]}</b> utfall jämförda</span>")
+        pills.append(f"<span class='pill info'><i></i><b>{len(db['matcher'])}</b> matcher · <b>{an[1]}</b> utfall "
+                     "jämförda</span>")
     if db["kvar"] is not None:
-        pills.append(f"<span class='pill {'gul' if db['kvar'] < 60 else ''}'><i></i><b>{db['kvar']}</b> anrop kvar</span>")
+        pills.append(f"<span class='pill info {'gul' if db['kvar'] < 60 else ''}'><i></i><b>{db['kvar']}</b> anrop kvar"
+                     "</span>")
     idag = [f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div></div>"]
     if idag_spel:
+        idag.append("<ol class='steg3'><li><b>1</b>Välj ett spel</li><li><b>2</b>Tryck <i>Lägg 100 kr</i></li>"
+                    "<li><b>3</b>Följ resultatet i <a href='#kassa'>Min kassa</a></li></ol>")
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
     elif an:
-        idag.append("<div class='tomt stort'><b>Inget värt att spela just nu</b>Systemet letar vidare under dagen.</div>")
+        idag.append(f"<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
+                    f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
     else:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     idag.append(_kompakta_matcher(db["matcher"], db["jamf"]))
-    system.append(f"<div class='hero'><h1>Systemet</h1>{_korlogg(udata)}</div>")
+    system.append(f"<div class='hero'><h1>Statistik</h1>{_korlogg(udata)}</div>")
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar
     behov = KORNINGAR_PER_DAG * dagar_kvar(nu)
