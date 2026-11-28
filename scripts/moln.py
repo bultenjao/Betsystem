@@ -2,11 +2,11 @@
 
     python3 scripts/moln.py analys       # morgon: hämta data, analysera (ersätter tidigare spel samma dag), avgör
     python3 scripts/moln.py uppdatering  # kväll: ny analys med färska odds; ersätter dagens spel
-    python3 scripts/moln.py stangning    # före nedsläpp: stängningsodds för CLV
+    python3 scripts/moln.py skanning     # under dygnet: logga jämförelser och uppdatera CLV (inga nya spel)
 
 1. Återställer läget (databas, spelbok, sparade hämtningar) från grenen `data`.
 2. Analys: hämtar NHL-data och MoneyPucks filer för pågående säsong och kör scripts/dagens.py.
-   Stängning: kör scripts/dagens.py --stangning.
+   Skanning: kör scripts/dagens.py --skanning (hämtar ingen NHL-data, använder senaste modellanalysen).
 3. Lägger dashboarden på grenen `dashboard` (index.html, som Render visar) och läget på grenen `data`.
 
 Nyckeln läses från miljövariabeln ODDS_API_KEY (en krypterad hemlighet i GitHub) och skrivs aldrig ut.
@@ -51,8 +51,10 @@ def sasong(now: datetime) -> tuple[str, str]:
 def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     lage_namn = argv[0] if argv else "analys"
-    if lage_namn not in ("analys", "uppdatering", "stangning"):
-        print("Ange analys, uppdatering eller stangning.")
+    if lage_namn == "stangning":   # äldre namn
+        lage_namn = "skanning"
+    if lage_namn not in ("analys", "uppdatering", "skanning"):
+        print("Ange analys, uppdatering eller skanning.")
         return 2
     if not os.environ.get("ODDS_API_KEY"):
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
@@ -68,14 +70,15 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         # båda ersätter tidigare spel samma dag (t.ex. en manuell körning efter midnatt), innan något avgörs
         kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om"])
     else:
-        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--stangning"])
+        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--skanning"])
     html = lage / "rapporter" / "dashboard.html"
-    if html.exists():
-        c = commit_dashboard(root, html)
+    if html.exists():   # grenarna sparas utan historik så att repot inte växer med 14 körningar per dag
+        server = root / "felodds" / "server.py"
+        c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
         if c:
             push(root, "dashboard")
             print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}); Render publicerar den.")
-    if commit_katalog(root, lage, "data"):
+    if commit_katalog(root, lage, "data", historik=False):
         push(root, "data")
         print("Läget sparat på grenen data.")
     return kod

@@ -107,6 +107,10 @@ CREATE TABLE IF NOT EXISTS jamforelser (
     datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, val TEXT, bolag TEXT, odds REAL, p_fair REAL,
     pinnacle_odds REAL, ev REAL, p_varde REAL, bh_ok INTEGER, p_modell REAL, godkand INTEGER, skal TEXT,
     alla_bolag TEXT, start TEXT, match TEXT);
+CREATE TABLE IF NOT EXISTS skanningar (
+    hamtad TEXT, syfte TEXT, event_id TEXT, match TEXT, start TEXT, market TEXT, outcome TEXT, val TEXT, bolag TEXT,
+    odds REAL, p_fair REAL, ev REAL, godkand INTEGER, harledd INTEGER, n_ref INTEGER);
+CREATE INDEX IF NOT EXISTS skanningar_tid ON skanningar(hamtad);
 CREATE TABLE IF NOT EXISTS ben_clv_alla (
     datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, odds REAL, p_stangning REAL, clv REAL,
     PRIMARY KEY (datum, event_id, market, outcome, point));
@@ -175,3 +179,46 @@ def ta_bort_spel(con, datum: str) -> list[dict]:
     con.execute("DELETE FROM dagens_spel WHERE datum = ?", (datum,))
     con.commit()
     return gamla
+
+
+def spara_skanning(con, hamtad: str, syfte: str, comp: pd.DataFrame):
+    """Alla jämförelser från en hämtning (analys, uppdatering eller skanning), för mätning under dygnet."""
+    _detaljer(con)
+    if comp is None or comp.empty:
+        return
+    con.executemany("INSERT INTO skanningar VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [(hamtad, syfte, r.event_id, r.match, r.start, r.market, r.outcome, r.val, r.bookmaker,
+                      float(r.price), float(r.p_fair), float(r.ev), int(bool(r.godkand)), int(bool(r.harledd)),
+                      int(r.n_ref) if not pd.isna(r.n_ref) else 1) for r in comp.itertuples()])
+    con.commit()
+
+
+def skanningar(con, fran: str | None = None) -> pd.DataFrame:
+    _detaljer(con)
+    q, par = "SELECT * FROM skanningar", ()
+    if fran:
+        q, par = q + " WHERE hamtad >= ?", (fran,)
+    return pd.read_sql_query(q + " ORDER BY hamtad", con, params=par)
+
+
+def senaste_modell(con, event_ids) -> dict:
+    """Senaste sparade modellanalys per match (från analys/uppdatering), för skanningarnas modellkontroll."""
+    _detaljer(con)
+    ids = set(event_ids)
+    out = {}
+    for datum, eid, det in con.execute("SELECT datum, event_id, detaljer FROM match_analys ORDER BY datum"):
+        if eid in ids:
+            out[eid] = json.loads(det)
+    return out
+
+
+def senaste_hamtning(con) -> tuple[int | None, str | None]:
+    r = con.execute("SELECT kvar, hamtad FROM hamtningar WHERE kvar IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    return (r[0], r[1]) if r else (None, None)
+
+
+def rensa(con, fran: str):
+    """Tar bort sparade oddsrader från hämtningar före `fran` (ISO-tid); jämförelserna och CLV finns kvar."""
+    con.execute("DELETE FROM odds WHERE hamtning_id IN (SELECT id FROM hamtningar WHERE hamtad < ?)", (fran,))
+    con.commit()
+    con.execute("VACUUM")

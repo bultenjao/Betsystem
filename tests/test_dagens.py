@@ -5,6 +5,7 @@ import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -253,3 +254,54 @@ def test_harled_1x2_summerar_till_ett():
     p1, p2, d = D.harled_1x2(0.62, 0.38, 0.40)
     assert d == D.OAVGJORT_GRANS[1] and abs(p1 + p2 + d - 1) < 1e-12
     assert p1 < 0.62 - d / 2 + 0.03 and p2 > 0.38 - d / 2 - 0.03
+
+
+def test_budget_racker_hela_manaden():
+    from datetime import datetime
+    from felodds import budget as B
+    now = datetime(2026, 12, 1, 23, 45)
+    assert B.far_hamta("skanning", None, None, now)[0]                       # okänd kvot: hämta
+    assert B.far_hamta("skanning", 480, "2026-11-30T23:00", now)[0]         # ny månad
+    assert B.far_hamta("skanning", 434, "2026-12-01T22:00", now)[0]         # 14 per dag räcker
+    assert B.KORNINGAR_PER_DAG == 14 and 14 * 31 <= B.KVOT - 60
+    # ont om anrop: morgonskanningen hoppas över men skanningen nära nedsläpp körs
+    lite = 31 * 6 + 10
+    assert not B.far_hamta("skanning", lite, "2026-12-01T09:00", datetime(2026, 12, 1, 10, 0))[0]
+    assert B.far_hamta("skanning", lite, "2026-12-01T09:00", datetime(2026, 12, 1, 23, 45))[0]
+    assert B.far_hamta("analys", 20, "2026-12-20T09:00", datetime(2026, 12, 20, 6, 30))[0]   # analys prioriteras
+    assert not B.far_hamta("analys", 5, "2026-12-20T09:00", datetime(2026, 12, 20, 6, 30))[0]
+
+
+def test_borsen_medelvardesbildas_och_oense_referenser_godkanns_inte():
+    edm, sea = "Edmonton Oilers", "Seattle Kraken"
+    ev = _natt_edm_sea()
+    ev[0]["bookmakers"].append(dict(key="betfair_ex_eu", title="b", last_update=ev[0]["commence_time"], markets=[
+        dict(key="h2h", outcomes=[dict(name=edm, price=1.85), dict(name=sea, price=4.00), dict(name="Draw", price=4.4)])]))
+    rows = oddsapi.to_rows(ev, "2026-11-28T00:11:52+00:00")
+    model = {"e9": {"ml": {edm: 0.66, sea: 0.34}, "reg_1x2": {edm: 0.53, "Draw": 0.23, sea: 0.24}}}
+    r = D.rattvisa(D.klassa_marknader(rows), oavgjort={"e9": 0.23})
+    x = r[(r.market == "h2h_3_way") & (r.outcome == sea)].iloc[0]
+    assert x.n_ref == 2 and not x.harledd                                    # direkt 1X2 från börsen ingår
+    c = D.compare(rows, model)
+    assert (c[c.market == "h2h_3_way"]["se"] == D.SE_FAIR).all()
+    # en börs med för stor marginal används inte
+    ev[0]["bookmakers"][-1]["markets"][0]["outcomes"][0]["price"] = 1.50
+    r2 = D.rattvisa(D.klassa_marknader(oddsapi.to_rows(ev, "2026-11-28T00:11:52+00:00")), oavgjort={"e9": 0.23})
+    assert (r2["n_ref"] == 1).all()
+
+
+def test_spelens_oddsintervall():
+    def ben(eid, odds, ev=0.06):
+        return dict(event_id=eid, market="h2h_3_way", outcome=eid, point=None, odds=odds, p_fair=(1 + ev) / odds,
+                    se=0.015, match=eid, val="x", bolag="unibet_se")
+    import itertools
+    legs = [ben("a", 2.0), ben("b", 1.5), ben("c", 1.6), ben("d", 4.0)]
+    comp = pd.DataFrame([dict(event_id=b["event_id"], match=b["event_id"], home=b["event_id"], away="z", start="2026-12-01T00:00:00Z",
+                              familj="reg_1x2", market=b["market"], outcome=b["outcome"], point=np.nan,
+                              val="x", bookmaker="unibet_se", price=b["odds"], p_fair=b["p_fair"], pinnacle_odds=b["odds"],
+                              ev=0.06, harledd=False, se=0.015, p_modell=np.nan, godkand=True) for b in legs])
+    spel = D.pick(comp)
+    for s in spel:
+        lo, hi = D.INTERVALL_SINGEL if s["typ"] == "singel" else D.INTERVALL_DUBBEL
+        assert lo <= s["odds"] <= hi and len(s["ben"]) <= 2
+    assert all(b["event_id"] != "d" for s in spel for b in s["ben"])        # 4,0 passar inget intervall

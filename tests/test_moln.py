@@ -54,9 +54,9 @@ def test_molnflode_sparar_och_aterstaller_lage(tmp_path, monkeypatch):
     _git(tmp_path, "clone", "-q", str(remote), str(repo2))
     assert moln.main(["stangning"], root=repo2, lage=tmp_path / "lage2") == 0
     assert _git(remote, "show", "data:data/spelbok.json") == "2"
-    assert "--stangning" in korningar[-1]
+    assert "--skanning" in korningar[-1]
     assert moln.main(["uppdatering"], root=repo2, lage=tmp_path / "lage3") == 0
-    assert "--om" in korningar[-1] and "--stangning" not in korningar[-1]
+    assert "--om" in korningar[-1] and "--skanning" not in korningar[-1]
     assert _git(remote, "show", "dashboard:index.html").startswith("<!DOCTYPE html>felodds")
 
 

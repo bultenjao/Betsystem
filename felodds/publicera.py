@@ -37,11 +37,12 @@ def _parent(root: Path, gren: str) -> str:
     return ""
 
 
-def _commit_tree(root: Path, tree: str, gren: str, msg: str) -> str | None:
+def _commit_tree(root: Path, tree: str, gren: str, msg: str, historik: bool = True) -> str | None:
+    """historik=False: commit utan förälder (grenen hålls liten; push sker med --force-with-lease)."""
     parent = _parent(root, gren)
     if parent and _git(root, "rev-parse", f"{parent}^{{tree}}") == tree:
         return None
-    commit = _git(root, "commit-tree", tree, *(["-p", parent] if parent else []), "-m", msg,
+    commit = _git(root, "commit-tree", tree, *(["-p", parent] if parent and historik else []), "-m", msg,
                   env={"GIT_AUTHOR_NAME": os.environ.get("GIT_AUTHOR_NAME", "felodds"),
                        "GIT_AUTHOR_EMAIL": os.environ.get("GIT_AUTHOR_EMAIL", "felodds@localhost"),
                        "GIT_COMMITTER_NAME": os.environ.get("GIT_COMMITTER_NAME", "felodds"),
@@ -50,22 +51,30 @@ def _commit_tree(root: Path, tree: str, gren: str, msg: str) -> str | None:
     return commit
 
 
-def commit_dashboard(root: str | Path, html_path: str | Path, gren: str = GREN) -> str | None:
-    """Lägger html_path som index.html och dashboard.html i en ny commit. None om oförändrat."""
+def commit_dashboard(root: str | Path, html_path: str | Path, gren: str = GREN, extra: dict | None = None,
+                     historik: bool = True) -> str | None:
+    """Lägger html_path som index.html och dashboard.html (plus extra filer {namn: sökväg}) i en ny commit.
+
+    None om oförändrat.
+    """
     root = Path(root)
     blob = _git(root, "hash-object", "-w", str(Path(html_path).resolve()))
-    tree = _git(root, "mktree", inp="".join(f"100644 blob {blob}\t{f}\n" for f in sorted(FILNAMN)))
-    return _commit_tree(root, tree, gren, f"dashboard {datetime.now(timezone.utc).isoformat(timespec='minutes')}")
+    filer = {f: blob for f in FILNAMN}
+    for namn, sokvag in (extra or {}).items():
+        filer[namn] = _git(root, "hash-object", "-w", str(Path(sokvag).resolve()))
+    tree = _git(root, "mktree", inp="".join(f"100644 blob {b}\t{f}\n" for f, b in sorted(filer.items())))
+    return _commit_tree(root, tree, gren, f"dashboard {datetime.now(timezone.utc).isoformat(timespec='minutes')}",
+                        historik)
 
 
-def commit_katalog(root: str | Path, katalog: str | Path, gren: str) -> str | None:
+def commit_katalog(root: str | Path, katalog: str | Path, gren: str, historik: bool = True) -> str | None:
     """Hela katalogens innehåll som en commit på grenen (eget tillfälligt index). None om oförändrat."""
     root = Path(root)
     with tempfile.TemporaryDirectory() as td:
         env = {"GIT_INDEX_FILE": str(Path(td) / "index")}
         _git(root, f"--work-tree={Path(katalog).resolve()}", "add", "-A", "--force", ".", env=env)
         tree = _git(root, "write-tree", env=env)
-    return _commit_tree(root, tree, gren, f"läge {datetime.now(timezone.utc).isoformat(timespec='minutes')}")
+    return _commit_tree(root, tree, gren, f"läge {datetime.now(timezone.utc).isoformat(timespec='minutes')}", historik)
 
 
 def push(root: str | Path, gren: str, remote: str = "origin"):

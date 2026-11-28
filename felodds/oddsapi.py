@@ -4,7 +4,7 @@ Nyckeln läses från miljövariabeln ODDS_API_KEY eller från filen .env i repot
 ut, loggas aldrig och sparas aldrig i hämtade filer. Verktyget loggar aldrig in hos något spelbolag.
 
 Kostnad per anrop = antal marknader x antal "regioner"; upp till 10 namngivna bolag räknas som en
-region. Standard: 2 marknader och högst 10 bolag = 2 anrop per hämtning.
+region. Standard: 1 marknad (h2h) och 8 bolag = 1 anrop per hämtning (avsnitt 15).
 """
 from __future__ import annotations
 
@@ -20,11 +20,14 @@ import pandas as pd
 
 URL = "https://api.the-odds-api.com/v4/sports/icehockey_nhl/odds/"
 REFERENS = "pinnacle"
+SKARPA = ("pinnacle", "betfair_ex_eu", "matchbook")   # skarpa referenser (Pinnacle måste finnas med)
+BORSER = ("betfair_ex_eu", "matchbook")
 SPELBARA = ("unibet_se", "atg_se")
-VISAS = ("betsson", "nordicbet", "betmgm_se", "expekt_se")
+VISAS = ("betsson", "betmgm_se", "expekt_se")
 # Bara "featured markets" går att hämta för alla matcher i ett anrop. 1X2 i ordinarie tid (h2h_3_way) är en
-# tilläggsmarknad som bara finns per match (/events/{id}/odds) och kostar då ett anrop per match.
-MARKNADER = ("h2h", "totals")
+# tilläggsmarknad som bara finns per match (/events/{id}/odds) och kostar då ett anrop per match. Svenska bolag ger
+# ändå sin 1X2 under nyckeln h2h. Totalmål hämtas inte: de svenska bolagen gav inga (avsnitt 15).
+MARKNADER = ("h2h",)
 MIN_KVAR = 10          # hämta inte om färre anrop än så återstår denna månad
 UA = {"User-Agent": "felodds-privat-analys/0.1"}
 
@@ -46,7 +49,7 @@ def load_key(root: str | Path) -> str:
     return key
 
 
-def fetch(key: str, bookmakers=(REFERENS,) + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30) -> tuple[list, dict]:
+def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30) -> tuple[list, dict]:
     """Hämtar dagens NHL-odds. Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
     if len(bookmakers) > 10:
         raise OddsApiFel("Högst 10 bolag per hämtning (fler kostar en extra region).")

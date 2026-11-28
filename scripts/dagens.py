@@ -1,12 +1,12 @@
 """Dagens spel: hämta odds, jämför Unibet/ATG mot Pinnacle, välj högst 3 spel, lägg dem med
 papperspengar i övningsspelboken och uppdatera dashboarden. Inga riktiga spel läggs, aldrig.
 
-    python3 scripts/dagens.py                      # morgon/eftermiddag: analys (2 anrop av 500/månad)
-    python3 scripts/dagens.py --stangning          # nära första nedsläpp: stängningsodds och CLV (2 anrop)
+    python3 scripts/dagens.py                      # analys: dagens spel (1 anrop av 500/månad)
+    python3 scripts/dagens.py --skanning           # skanning: logga jämförelser och uppdatera CLV (1 anrop)
     python3 scripts/dagens.py --fran-fil data/odds_api/<fil>.json   # analysera en sparad hämtning (0 anrop)
     python3 scripts/dagens.py --dailyfaceoff sparade/*.html         # med startmålvakter från DailyFaceoff
 
-Reglerna är förregistrerade i docs/utveckling-plan.md, avsnitt 11. Nyckeln läses från .env (ODDS_API_KEY).
+Reglerna är förregistrerade i docs/utveckling-plan.md, avsnitt 11–15. Nyckeln läses från .env (ODDS_API_KEY).
 18+. Spelpaus.se. Stödlinjen 020-81 91 00.
 """
 from __future__ import annotations
@@ -29,11 +29,18 @@ from felodds import dashboard  # noqa: E402
 from felodds.dashboard import _bolag  # noqa: E402
 from felodds import databas as DB  # noqa: E402
 from felodds import oddsapi  # noqa: E402
+from felodds.budget import far_hamta  # noqa: E402
 from felodds.goals import MatchProbs  # noqa: E402
 from felodds.livemodel import FULLNAME_TO_ABBR, LiveModel  # noqa: E402
 from felodds.spelbok import VARNING, Spelbok  # noqa: E402
 
 HORISONT_TIMMAR = 24   # "dagens matcher" = matcher som startar inom så många timmar
+BEHALL_RADATA_DAGAR = 14
+BEHALL_ODDSRADER_DAGAR = 21
+
+
+class BudgetStopp(Exception):
+    pass
 
 
 def hamta(con, udata: Path, syfte: str, fran_fil: str | None) -> tuple[int, pd.DataFrame, str]:
@@ -42,9 +49,10 @@ def hamta(con, udata: Path, syfte: str, fran_fil: str | None) -> tuple[int, pd.D
         rows = oddsapi.to_rows(d["data"], d["hamtad"])
         hid = DB.save_fetch(con, d["hamtad"], syfte + " (från fil)", d.get("kvot", {}), str(fran_fil), rows)
         return hid, rows, d["hamtad"]
-    kvar = DB.senaste_kvot(con)
-    if kvar is not None and kvar < oddsapi.MIN_KVAR:
-        raise oddsapi.OddsApiFel(f"Bara {kvar} anrop kvar denna månad; hämtar inte (gräns {oddsapi.MIN_KVAR}).")
+    kvar, senaste = DB.senaste_hamtning(con)
+    ok, varfor = far_hamta(syfte, kvar, senaste, datetime.now(timezone.utc))
+    if not ok:
+        raise BudgetStopp(varfor)
     data, kvot = oddsapi.fetch(oddsapi.load_key(ROOT))
     f = oddsapi.save_raw(data, kvot, udata / "odds_api", syfte)
     hamtad = json.loads(f.read_text(encoding="utf-8"))["hamtad"]
@@ -125,6 +133,7 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         x = pin[(pin["event_id"] == eid) & (pin["market"] == "h2h") & (pin["outcome"] == d["home"])]
         d["p_marknad"] = None if x.empty else float(x["p_fair"].iloc[0])
     comp = D.compare(idag, probs)
+    DB.spara_skanning(con, hamtad, "analys", comp)
     spel = D.pick(comp)
     DB.spara_match_analys(con, today, list(detaljer.values()))
     if not comp.empty:
@@ -163,53 +172,77 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         print("Inget spel klarar kraven idag. Det är ett giltigt svar.")
 
 
-def stangning(a, con, udata: Path, today: str, now: datetime):
+def modell_fran_db(con, event_ids) -> dict:
+    """Vår modells sannolikheter från senaste analysen (skanningar tränar inte om modellen)."""
+    out = {}
+    for eid, m in DB.senaste_modell(con, event_ids).items():
+        r = m.get("reg_1x2") or {}
+        out[eid] = {"ml": {m["home"]: m["p_cal"], m["away"]: 1 - m["p_cal"]},
+                    "reg_1x2": {m["home"]: r.get("1"), "Draw": r.get("X"), m["away"]: r.get("2")}}
+    return out
+
+
+def uppdatera_clv(con, rows: pd.DataFrame, hid: int, now: datetime) -> tuple[int, int]:
+    """Senaste rättvisa pris före nedsläpp för dagens spel och alla godkända ben (avsnitt 15, punkt 4)."""
     fran = (now - timedelta(days=2)).strftime("%Y-%m-%d")
     spel = [s for s in DB.alla_spel(con) if s["datum"] >= fran]
-    oppna_ben = [(s, i, b) for s in spel for i, b in enumerate(s["ben"])
-                 if pd.Timestamp(b["start"]) > pd.Timestamp(now)]
+    oppna_ben = [(s, i, b) for s in spel for i, b in enumerate(s["ben"]) if pd.Timestamp(b["start"]) > pd.Timestamp(now)]
     godk = DB.godkanda_ben(con, fran)
     godk = godk[pd.to_datetime(godk["start"], utc=True) > pd.Timestamp(now)] if not godk.empty else godk
     if not oppna_ben and godk.empty:
-        print("Inga ben kvar före nedsläpp; ingen hämtning (sparar anrop).")
-        return
-    hid, rows, _ = hamta(con, udata, "stangning", a.fran_fil)
-    oavgjort = {}   # samma chans för oavgjort som vid analysen (avsnitt 14)
-    for datum in sorted({s["datum"] for s in spel} | (set(godk["datum"]) if not godk.empty else set())):
-        for m in DB.match_analys_for(con, datum):
-            oavgjort[m["event_id"]] = (m.get("reg_1x2") or {}).get("X")
-    fair = D.fair_probs(rows, oavgjort=oavgjort)
-    n = 0
+        return 0, 0
+    ids = {b["event_id"] for _, _, b in oppna_ben} | (set(godk["event_id"]) if not godk.empty else set())
+    oavgjort = {e: (m.get("reg_1x2") or {}).get("X") for e, m in DB.senaste_modell(con, ids).items()}
+    fair = D.rattvisa(D.klassa_marknader(rows), oavgjort=oavgjort)
+    if fair.empty:
+        return 0, 0
+
+    def _p(eid, market, outcome, point):
+        f = fair[(fair["event_id"] == eid) & (fair["market"] == market) & (fair["outcome"] == outcome)]
+        if point is not None and not pd.isna(point):
+            f = f[f["point"].astype(float) == float(point)]
+        return None if f.empty else float(f["p_fair"].iloc[0])
+
+    n = k = 0
     for s, i, b in oppna_ben:
-        f = fair[(fair["event_id"] == b["event_id"]) & (fair["market"] == b["market"]) & (fair["outcome"] == b["outcome"])]
-        if b.get("point") is not None:
-            f = f[f["point"].astype(float) == float(b["point"])]
-        if f.empty:
-            continue
-        p = float(f["p_fair"].iloc[0])
-        DB.spara_clv(con, s["id"], i, p, b["odds"] * p - 1, hid)
-        n += 1
-    print(f"Stängningsodds sparade för {n} av {len(oppna_ben)} ben i dagens spel.")
-    # alla godkända ben (även de som inte fick plats bland dagens högst 3 spel); redovisas separat
-    k = 0
+        p = _p(b["event_id"], b["market"], b["outcome"], b.get("point"))
+        if p is not None:
+            DB.spara_clv(con, s["id"], i, p, b["odds"] * p - 1, hid)
+            n += 1
     for r in godk.itertuples():
-        f = fair[(fair["event_id"] == r.event_id) & (fair["market"] == r.market) & (fair["outcome"] == r.outcome)]
-        if r.point is not None and not pd.isna(r.point):
-            f = f[f["point"].astype(float) == float(r.point)]
-        if f.empty:
-            continue
-        p = float(f["p_fair"].iloc[0])
-        DB.spara_clv_alla(con, r.datum, r.event_id, r.market, r.outcome, None if pd.isna(r.point) else float(r.point),
-                          r.odds, p, r.odds * p - 1)
-        k += 1
-    if len(godk):
-        print(f"Stängningsodds sparade för {k} av {len(godk)} godkända ben totalt.")
+        p = _p(r.event_id, r.market, r.outcome, r.point)
+        if p is not None:
+            DB.spara_clv_alla(con, r.datum, r.event_id, r.market, r.outcome,
+                              None if pd.isna(r.point) else float(r.point), r.odds, p, r.odds * p - 1)
+            k += 1
+    return n, k
+
+
+def skanning(a, con, udata: Path, now: datetime):
+    hid, rows, hamtad = hamta(con, udata, "skanning", a.fran_fil)
+    rows = D.klassa_marknader(rows)
+    kommande = dagens_rader(rows, pd.Timestamp(hamtad).to_pydatetime())
+    comp = D.compare(kommande, modell_fran_db(con, set(kommande["event_id"])))
+    DB.spara_skanning(con, hamtad, "skanning", comp)
+    godk = int(comp["godkand"].sum()) if not comp.empty else 0
+    print(f"Skanning: {len(comp)} utfall jämförda, {godk} godkända ben just nu (skapar inga spel).")
+    n, k = uppdatera_clv(con, rows, hid, pd.Timestamp(hamtad).to_pydatetime())
+    print(f"CLV uppdaterad för {n} ben i dagens spel och {k} godkända ben.")
+
+
+def rensa(con, udata: Path, now: datetime):
+    DB.rensa(con, (now - timedelta(days=BEHALL_ODDSRADER_DAGAR)).isoformat())
+    grans = (now - timedelta(days=BEHALL_RADATA_DAGAR)).strftime("%Y-%m-%dT")
+    for f in (udata / "odds_api").glob("*.json") if (udata / "odds_api").exists() else []:
+        if f.name[:11] < grans:
+            f.unlink()
 
 
 def main(argv=None) -> int:
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stangning", action="store_true", help="hämta stängningsodds för dagens spel (CLV)")
+    ap.add_argument("--skanning", action="store_true", help="logga jämförelser och uppdatera CLV, inga nya spel")
+    ap.add_argument("--stangning", action="store_true", help="samma som --skanning (äldre namn)")
     ap.add_argument("--fran-fil", help="analysera en sparad hämtning i stället för att anropa tjänsten")
     ap.add_argument("--insats", type=float, default=100.0, help="papperspengar per spel (standard 100)")
     ap.add_argument("--dailyfaceoff", nargs="+", default=[], help="sparade DailyFaceoff-sidor (startmålvakter)")
@@ -230,13 +263,17 @@ def main(argv=None) -> int:
     if sb.forlustgrans is None and sb.budget is None and not sb.spel:
         print("Tips: sätt en gräns för papperspengarna, t.ex. python3 scripts/spelbok.py granser --forlustgrans 3000\n")
     try:
-        if a.stangning:
-            stangning(a, con, udata, today, now)
+        if a.skanning or a.stangning:
+            skanning(a, con, udata, now)
         else:
             analys(a, con, udata, sb, today, now)
+    except BudgetStopp as e:
+        print(f"Ingen hämtning ({e}).")
+        return 0
     except oddsapi.OddsApiFel as e:
         print(f"Avbröts: {e}")
         return 1
+    rensa(con, udata, now)
     if not a.utan_resultat and not a.fran_fil:
         import hamta_nhl
         season = f"{now.year}{now.year + 1}" if now.month >= 9 else f"{now.year - 1}{now.year}"
