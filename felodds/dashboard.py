@@ -273,6 +273,11 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
+/* stapeln går över hela kortets bredd, så att mittlinjen (50/50) hamnar rakt under starttiden */
+.mrad{display:block;position:relative}.mrad .mstatus{position:absolute;right:0;bottom:-3px}
+.sannrad{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline}.sannrad > span:last-child{text-align:right}
+.sannunder{padding-right:150px}
+@media (max-width:640px){.mrad .mstatus{position:static;margin-top:8px}.sannunder{padding-right:0}}
 .slar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
 .slar .mater{height:12px;border-radius:6px}.slar .mater > div{background:linear-gradient(90deg,#16a34a,#22c55e)}
 details.mer{margin-top:34px;border-top:1px solid var(--border);padding-top:10px}
