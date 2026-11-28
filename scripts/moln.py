@@ -48,6 +48,14 @@ def sasong(now: datetime) -> tuple[str, str]:
     return f"{y}{y + 1}", str(y)
 
 
+def spara_repo(lage: Path):
+    """Repots namn (för uppladdningslänken till inkorgen på dashboarden)."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if repo:
+        (lage / "data").mkdir(parents=True, exist_ok=True)
+        (lage / "data" / "repo.txt").write_text(repo, encoding="utf-8")
+
+
 def publicera_lage(root: Path, lage: Path):
     # läget först: ett fel när dashboarden laddas upp får aldrig kosta körningens data
     if commit_katalog(root, lage, "data", historik=False):
@@ -69,10 +77,7 @@ def inkorg_lage(root: Path, lage: Path) -> int:
     """Sorterar in uppladdade Unibet-filer, analyserar matchfilerna och tömmer inkorgen på main."""
     import inkorg
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    if repo:
-        (lage / "data").mkdir(parents=True, exist_ok=True)
-        (lage / "data" / "repo.txt").write_text(repo, encoding="utf-8")
+    spara_repo(lage)
     res = inkorg.behandla(root / "inkorg", lage)
     print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, {len(res['okanda'])} okända.")
     if res["matchfiler"]:
@@ -109,6 +114,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
+    spara_repo(lage)
     import dagens
     if lage_namn == "spelartest":   # engångstest (3 anrop): sparas i läget men ändrar inte dashboarden
         import spelartest

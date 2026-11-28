@@ -303,14 +303,14 @@ ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color
  nav svg{width:22px;height:22px}
  nav a.aktiv{background:transparent;color:var(--good)}
  .wrap{padding-bottom:96px}}
-a.krad{grid-template-columns:52px 92px minmax(0,1fr) 92px}
+a.krad{grid-template-columns:76px 92px minmax(0,1fr) 92px}.krad .kt small{text-transform:capitalize}
 .krad .kl{font-size:.9rem;white-space:nowrap}.krad .kl.a{text-align:right}.krad .kl b{font-weight:800}
 .krad .kl.h b{color:var(--series-1)}.krad .kl.a b{color:var(--series-2)}
 .krad .kb,.sannbar{position:relative}
 .mitt50{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:rgba(255,255,255,.55);
  border-radius:1px;pointer-events:none}
 .krad .kb i,.sannbar .marknad{background:var(--warning)}
-@media (max-width:640px){a.krad{grid-template-columns:40px 70px minmax(0,1fr) 70px;gap:6px;padding:12px 10px}
+@media (max-width:640px){a.krad{grid-template-columns:64px 66px minmax(0,1fr) 66px;gap:6px;padding:12px 10px}
  .krad .kl{font-size:.8rem}}
 .dygn .drad{display:grid;grid-template-columns:56px minmax(0,1fr) 64px 64px;gap:12px;align-items:center;padding:7px 0;
  border-bottom:1px solid var(--grid);font-size:.85rem}.dygn .drad:last-child{border-bottom:none}
@@ -757,7 +757,7 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
         mark = "" if pin is None else f"<i style='left:{pin * 100:.1f}%'></i>"
         from .livemodel import FULLNAME_TO_ABBR as A
         ph = m["p_cal"]
-        rows.append(f"<a class='krad' href='#matcher'><span class='kt'>{E(kl)}</span>"
+        rows.append(f"<a class='krad' href='#matcher'><span class='kt'><small>{E(_[:3])}</small> {E(kl)}</span>"
                     f"<span class='kl h'><b>{E(A.get(m['home'], m['home']))}</b> {ph:.0%}</span>"
                     f"<span class='kb'><span class='h' style='width:{ph * 100:.1f}%'></span><span class='mitt50'></span>"
                     f"{mark}</span><span class='kl a'>{1 - ph:.0%} <b>{E(A.get(m['away'], m['away']))}</b></span></a>")
