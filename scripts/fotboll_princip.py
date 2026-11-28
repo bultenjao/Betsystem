@@ -51,14 +51,17 @@ def shin(rad, prefix) -> np.ndarray | None:
         return None
 
 
-def kandidater(d: pd.DataFrame) -> pd.DataFrame:
+def kandidater(d: pd.DataFrame, bolag: str = "tva") -> pd.DataFrame:
     rader = []
     for r in d.to_dict("records"):
         p0, p1 = shin(r, "PS"), shin(r, "PSC")
         if p0 is None or p1 is None:
             continue
         for i, u in enumerate(UTFALL):
-            odds = np.nanmax([r.get(f"B365{u}", np.nan), r.get(f"BW{u}", np.nan)])
+            if bolag == "max":      # marknadens högsta odds bland alla bolag källan följer (tillägget i avsnitt 21)
+                odds = r.get(f"Max{u}", np.nan)
+            else:
+                odds = np.nanmax([r.get(f"B365{u}", np.nan), r.get(f"BW{u}", np.nan)])
             if not np.isfinite(odds) or odds <= 1:
                 continue
             rader.append(dict(datum=r["datum"], liga=r["liga"], sasong=r["sasong"], utfall=u, odds=float(odds),
@@ -90,9 +93,11 @@ def matt(s: pd.DataFrame, rng) -> dict:
 
 
 def main(argv=None) -> int:
-    mapp = Path((argv or sys.argv[1:])[0])
+    argv = argv or sys.argv[1:]
+    mapp = Path(argv[0])
+    bolag = "max" if "--max" in argv else "tva"
     d = las(mapp)
-    k = kandidater(d)
+    k = kandidater(d, bolag)
     rng = np.random.default_rng(20261128)
     g = k[k["godkand"]]
     ut = dict(kalla="football-data.co.uk", matcher=int(len(d)), utfall=int(len(k)),
@@ -102,7 +107,8 @@ def main(argv=None) -> int:
               per_liga={LIGOR[l]: matt(g[g["liga"] == l], rng) for l in LIGOR},
               per_utfall={u: matt(g[g["utfall"] == u], rng) for u in UTFALL},
               bara_ev_krav=matt(k[k["ev"] >= MIN_EV], rng))
-    (ROOT / "data" / "fotboll_princip.json").write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
+    ut["bolag"] = "marknadens högsta odds" if bolag == "max" else "Bet365 och Bwin"
+    (ROOT / "data" / ("fotboll_princip_max.json" if bolag == "max" else "fotboll_princip.json")).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
 
     def rad(namn, m):
         if not m.get("n"):

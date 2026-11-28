@@ -515,3 +515,13 @@ Räknas som variant 28.
 **Förbehåll:** Unibets odds är från ögonblicket filen sparades, Pinnacles från uppladdningen. Ligger det lång tid emellan kan ett fynd bero på att marknaden har rört sig. Ladda upp direkt efter att filerna sparats.
 
 Räknas som variant 29.
+
+**Tillägg till avsnitt 21 (2026-11-28, innan något räknats): fler bolag.** Samma data och samma regel, men det spelbara priset är marknadens högsta odds före match (kolumnerna MaxH/MaxD/MaxA, det bästa priset bland alla bolag källan följer) i stället för det bästa av Bet365 och Bwin. Frågan är om fler bolag ger fler fynd och om de håller mot slutpriset. Förbehåll: i "högsta odds" ingår bolag som inte går att spela hos från Sverige och troligen Pinnacle självt, så resultatet är en övre gräns. Datan har nu använts tre gånger; resultatet redovisas som vägledning och räknas som variant 30.
+
+**Resultat av tillägget (2026-11-28, 8 213 matcher med alla odds, 24 639 utfall):**
+- Med marknadens högsta odds hade 1 124 utfall (4,6 %) minst +3 % mot Pinnacles rättvisa pris, mot 0,6 % med bara Bet365 och Bwin. De slog slutpriset: CLV +3,3 % (KI +2,5 till +4,0 %). ROI −2,0 % (KI −13,8 till +10,7 %), alltså ingen slutsats om vinst. Snittoddset var 5,2, så de flesta var skrällar.
+- Med hela regeln (BH per matchdag): 18 utfall, CLV +6,7 % (KI +3,3 till +9,4 %), ROI utan slutsats.
+- Utforskande, inte förregistrerat: i oddsintervallet 2,00–2,75 fanns 126 utfall med minst +3 % (0,5 % av utfallen, ungefär 18 per säsong i de tre ligorna), CLV +5,2 % (KI +3,7 till +6,7 %), ROI +2,4 % (KI −17 till +23 %). Med bara två bolag fanns 8 sådana utfall på elva säsonger.
+- Antalet fynd minskar över tid (266 säsongen 2021/22, 50 säsongen 2025/26).
+
+**Tolkning:** antalet bolag är den avgörande spaken. Med två bolag finns nästan inga fynd; med många bolag finns fynd som slår slutpriset. Att de också ger vinst är inte visat (för få spel), och "högsta odds" innehåller bolag som inte går att spela hos från Sverige.

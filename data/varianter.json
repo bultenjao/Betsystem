@@ -1560,5 +1560,47 @@
   "matt": {
    "anmarkning": "inte provad mot riktiga Pinnacle-priser för totalmål/handikapp än"
   }
+ },
+ {
+  "namn": "fotboll_princip_hogsta_odds",
+  "parametrar": {
+   "avsnitt": "21 (tillägg)",
+   "bolag": "marknadens högsta odds",
+   "min_ev": 0.03
+  },
+  "matt": {
+   "bara_ev_krav": {
+    "n": 1124,
+    "matchdagar": 592,
+    "snittodds": 5.186316725978648,
+    "traff": 0.2669039145907473,
+    "clv": 0.03272562901748097,
+    "clv_ki": [
+     0.02538817587641837,
+     0.04005171833034452
+    ],
+    "roi": -0.01975978647686833,
+    "roi_ki": [
+     -0.13816573243647237,
+     0.1072070021802494
+    ]
+   },
+   "godkanda": {
+    "n": 18,
+    "matchdagar": 15,
+    "snittodds": 1.8566666666666667,
+    "traff": 0.5,
+    "clv": 0.06725740170676897,
+    "clv_ki": [
+     0.03321807762987954,
+     0.09345897652731094
+    ],
+    "roi": -0.15888888888888889,
+    "roi_ki": [
+     -0.5776590073529411,
+     0.2395000000000002
+    ]
+   }
+  }
  }
 ]
