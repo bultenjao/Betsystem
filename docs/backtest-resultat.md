@@ -171,3 +171,15 @@ Upplägget förregistrerades i `docs/utveckling-plan.md`, avsnitt 10, och commit
 Komboregeln (förregistrerad: varje ben minst +3 %, kombinerat minst +10 % och nedre gräns > 0) har **ingen korrigering för multipla tester**. Med 227 möjliga ben blir det miljontals kombinationer. Redan innan steg 3 gav regeln 10 kombos, byggda av oavgjort-ben. Nu ingår spelarben i 7 av de 10. Kombos bör läsas med stor försiktighet tills regeln har prövats.
 
 Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
+
+## Version 5: målmarknader (2026-11-28)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 19. Körs med `python3 scripts/malmarknader_nhl.py`; siffrorna sparas i `data/malmarknader.json`.
+
+- Data: 1 711 walk-forward-prognoser. Kalibreringsdel 1 026 matcher (till 2026-03-11), testdel 685 matcher.
+- Fast variant (nivåfaktor 1,013 och oavgjortfaktor 1,75 från kalibreringsdelen): 1 av 20 händelser klarade alla fyra kraven (hemmalagets mål över 3,5 i ordinarie tid). Bortalagets motsvarande test föll, så ingen marknad godkänns.
+- Rullande variant (faktorerna ur de 400 föregående matcherna; bestämd efter att första resultatet setts): 0 av 20.
+- Totalmål slår inte en konstant basnivå på någon linje. Lagens mål, handikapp, dubbelchans och förlängning har lägre log loss än basnivån men faller på kalibreringen (avvikelser på 1–8 procentenheter).
+- Största felet: bortaseger med minst två mål, prognos 21,9 % mot faktiskt 29,1 %.
+
+Slutsats: målmarknaderna får fortsatt bara bevakas. Antal provade varianter: 24.

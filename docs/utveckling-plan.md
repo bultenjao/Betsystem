@@ -340,3 +340,47 @@ Rättningarna gör reglerna striktare och räknas inte som en ny variant.
 - Ett spel-id återanvänds aldrig, och ett val i papperskassan gäller bara spelet det gjordes på.
 - CLV för "alla godkända ben" gäller benen i dagens senaste analys; ben som inte längre är godkända räknas inte.
 - NHL-speldagen räknas från 10:00 UTC, så att nattens matcher hör till kvällen före.
+
+---
+
+## 19. Förregistrering: målmarknader (totalmål, lagens mål, handikapp m.fl.) (2026-11-28, innan något test körts)
+
+**Bakgrund:** målmarknaderna får i dag bara bevakas. Totalmålsmodellen låg för lågt i backtestet (54,4 % mot 57,9 % över 5,5). Användaren vill att de ska kunna flaggas. Det får de bara om de klarar samma krav som spelarmarknaderna (avsnitt 10).
+
+**Data:** de 1 711 matcherna i `data/backtest_prognoser.csv` (2025-10-07 till 2026-11-25). Väntade mål och den kalibrerade vinstchansen kommer från walk-forward-prognoser som aldrig sett matchen.
+
+**Modell som testas ("målmarknadsmodellen"):** väntade mål multipliceras med en nivåfaktor k, förhållandet mellan lagen ställs in så att vinstchansen matchar den kalibrerade, och andelen oavgjorda styrs av en oavgjortfaktor. Samma funktion används i testet och på matchdagen. k och oavgjortfaktorn skattas bara på kalibreringsdelen.
+
+**Uppdelning i tid:** kalibreringsdel = de första 60 % av matcherna, testdel = de sista 40 %. Allt nedan mäts på testdelen.
+
+**Linjer (22 st):**
+- totalmål i ordinarie tid: över 4,5, 5,5 och 6,5
+- totalmål inklusive förlängning: över 5,5, 6,5 och 7,5
+- lagets mål i ordinarie tid, hemma och borta: över 2,5 och 3,5
+- lagets mål inklusive förlängning, hemma och borta: över 2,5 och 3,5
+- handikapp: hemmalaget vinner med minst 2 i ordinarie tid, bortalaget vinner med minst 2 (täcker ±1,5 både i ordinarie tid och inklusive förlängning, eftersom en förlängningsseger alltid är med ett mål)
+- båda lagen gör mål i ordinarie tid
+- matchen går till förlängning
+- dubbelchans 1X och X2
+
+**Basnivå:** händelsens andel i kalibreringsdelen (en konstant).
+
+**Kriterium per linje (alla fyra måste klaras, samma som avsnitt 10):**
+1. Modellens log loss är lägre än basnivåns, och övre gränsen i 95 % KI för skillnaden är under 0 (bootstrap över matcher).
+2. Klarar Benjamini–Hochberg med FDR 0,20 över de 22 linjerna.
+3. Snittprognosen avviker högst 1,0 procentenhet från den faktiska andelen.
+4. ECE (10 fack) högst 0,02.
+
+**Följd:** bara linjer som klarar kriteriet får flaggas. För lagets mål och handikapp krävs att både hemma- och bortatestet klaras på linjen. Flaggor på målmarknader bygger på vår modell mot spelbolaget, inte på marknad mot marknad, och märks så. Räknas som variant 23.
+
+**Ärlig förväntan:** totalmål varierar lite mellan matcher, så en konstant basnivå är svår att slå. Det är troligt att flera linjer inte klarar kriterium 1. Lagskott och powerplaymål testas inte här; de kräver annan data.
+
+**Resultat av första testet (2026-11-28):** 1 av 20 händelser klarade alla fyra kraven (hemmalagets mål över 3,5 i ordinarie tid), och eftersom bortalagets motsvarande test föll godkänns ingen marknad. Flera linjer slog basnivån i log loss (lagens mål, handikapp, dubbelchans, förlängning) men föll på kalibreringen: målnivån och andelen oavgjorda i testdelen skilde sig från kalibreringsdelen (t.ex. över 4,5 mål 74,7 % mot prognosen 70,4 %, oavgjort 21,6 % mot 25,2 %).
+
+**Variant 24, bestämd efter att resultatet ovan setts (ärligt redovisat):** nivåfaktorn och oavgjortfaktorn räknas om löpande. För varje match används bara de 400 närmast föregående matcherna: k = gjorda mål / väntade mål, och oavgjortfaktorn ställs in så att modellens andel oavgjorda träffar andelen i de 400 matcherna. Samma testdel (de sista 40 %), samma 20 händelser och samma fyra krav. Eftersom testdelen nu har använts två gånger korrigeras för multipla tester över båda varianterna tillsammans (40 tester, FDR 0,20). Ett godkännande här är därför svagare bevis än ett godkännande i första försöket, och det ska sägas när sådana spel visas.
+
+**Resultat av variant 24 (2026-11-28):** 0 av 20 händelser godkända. Målmarknaderna får alltså fortsatt bara bevakas.
+
+**Vad felet beror på:** modellen underskattar segrar med två mål eller fler, särskilt för bortalaget (prognos 21,9 % mot faktiskt 29,1 %), och därmed också totalmål över 4,5. Den räknar målen som oberoende, men i verkligheten avgörs många matcher med mål i tom kasse i slutet. Att rätta det kräver en egen modell för matchens slutskede, och den ska testas på nya matcher eftersom testdelen nu är använd två gånger. Inga fler justeringar görs mot den här testdelen.
+
+**Bättre väg för de här marknaderna:** jämför Unibets odds i de uppladdade filerna med Pinnacles rättvisa pris för totalmål och handikapp (marknad mot marknad, som Dagens spel), i stället för med vår egen modell. Det kräver en egen förregistrering.

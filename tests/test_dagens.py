@@ -423,3 +423,20 @@ def test_malvaktsbesked_maste_galla_matchen():
     assert galler_match(st, "2026-11-28T00:10:00Z") and galler_match({"namn": "X"}, None)
     assert not galler_match(None, "2026-11-29T00:00:00Z") and not galler_match(st, None)
     assert galler_match({"namn": "X", "datum": "2026-11-28T00:00:00"}, "2026-11-28T01:00:00Z")   # utan tidszon = UTC
+
+
+def test_malmarknadsmodellen_ar_konsekvent_och_inga_malmarknader_flaggas():
+    from felodds import malmarknad as M
+    from felodds.flagging import VALIDATED
+    m = M.malmodell(3.2, 2.7, 0.58, 1.01, 1.4)
+    assert abs(m.moneyline()["1"] - 0.58) < 1e-3                              # vinstchansen matchar den kalibrerade
+    d = pd.DataFrame([dict(hg_reg=3, ag_reg=3, home_win=1, outcome="OT"), dict(hg_reg=1, ag_reg=4, home_win=0, outcome="REG")])
+    assert list(M.handelse(d, "total_ot>6.5")) == [True, False]             # 3–3 plus förlängningsmål = 7
+    assert list(M.handelse(d, "team_total_ot:home>3.5")) == [True, False]
+    assert list(M.handelse(d, "handicap:away-1.5")) == [False, True]
+    assert list(M.handelse(d, "dc_reg:1X")) == [True, False]
+    for namn in M.LINJER:
+        assert 0 < M.sannolikhet(m, namn) < 1
+    res = M.las(ROOT)
+    assert res is not None and res["godkanda"] == []                         # testet 2026-11-28: ingen linje godkänd
+    assert not {"total_reg", "total_ot", "handicap_reg", "team_total_reg"} & set(VALIDATED)

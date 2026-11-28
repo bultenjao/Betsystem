@@ -1079,5 +1079,305 @@
   "matt": {
    "anmarkning": "inte testad bakåt; utvärderas framåt"
   }
+ },
+ {
+  "namn": "malmarknader_fast",
+  "parametrar": {
+   "avsnitt": "19",
+   "k": 1.0132337437350636,
+   "oavgjortfaktor": 1.75,
+   "kal_andel": 0.6
+  },
+  "matt": {
+   "fast:total_reg>4.5": {
+    "log_loss": 0.57084,
+    "log_loss_bas": 0.56574,
+    "avvikelse": 0.04321,
+    "ece": 0.04321,
+    "godkand": false
+   },
+   "fast:total_reg>5.5": {
+    "log_loss": 0.68104,
+    "log_loss_bas": 0.67875,
+    "avvikelse": 0.02052,
+    "ece": 0.02393,
+    "godkand": false
+   },
+   "fast:total_reg>6.5": {
+    "log_loss": 0.67715,
+    "log_loss_bas": 0.67631,
+    "avvikelse": 0.0121,
+    "ece": 0.02835,
+    "godkand": false
+   },
+   "fast:total_ot>5.5": {
+    "log_loss": 0.68104,
+    "log_loss_bas": 0.67875,
+    "avvikelse": 0.02052,
+    "ece": 0.02393,
+    "godkand": false
+   },
+   "fast:total_ot>6.5": {
+    "log_loss": 0.69741,
+    "log_loss_bas": 0.69268,
+    "avvikelse": 0.01338,
+    "ece": 0.03531,
+    "godkand": false
+   },
+   "fast:total_ot>7.5": {
+    "log_loss": 0.59227,
+    "log_loss_bas": 0.58849,
+    "avvikelse": 0.00306,
+    "ece": 0.03595,
+    "godkand": false
+   },
+   "fast:team_total_reg:home>2.5": {
+    "log_loss": 0.66978,
+    "log_loss_bas": 0.68005,
+    "avvikelse": 0.02343,
+    "ece": 0.03141,
+    "godkand": false
+   },
+   "fast:team_total_reg:home>3.5": {
+    "log_loss": 0.64391,
+    "log_loss_bas": 0.65861,
+    "avvikelse": 0.0084,
+    "ece": 0.01339,
+    "godkand": true
+   },
+   "fast:team_total_reg:away>2.5": {
+    "log_loss": 0.6718,
+    "log_loss_bas": 0.68095,
+    "avvikelse": 0.02527,
+    "ece": 0.02527,
+    "godkand": false
+   },
+   "fast:team_total_reg:away>3.5": {
+    "log_loss": 0.64784,
+    "log_loss_bas": 0.65681,
+    "avvikelse": 0.03657,
+    "ece": 0.0368,
+    "godkand": false
+   },
+   "fast:team_total_ot:home>2.5": {
+    "log_loss": 0.65616,
+    "log_loss_bas": 0.66777,
+    "avvikelse": 0.02933,
+    "ece": 0.03178,
+    "godkand": false
+   },
+   "fast:team_total_ot:home>3.5": {
+    "log_loss": 0.66401,
+    "log_loss_bas": 0.67539,
+    "avvikelse": 0.00999,
+    "ece": 0.0253,
+    "godkand": false
+   },
+   "fast:team_total_ot:away>2.5": {
+    "log_loss": 0.66131,
+    "log_loss_bas": 0.66997,
+    "avvikelse": 0.018,
+    "ece": 0.018,
+    "godkand": false
+   },
+   "fast:team_total_ot:away>3.5": {
+    "log_loss": 0.67012,
+    "log_loss_bas": 0.67495,
+    "avvikelse": 0.03944,
+    "ece": 0.04053,
+    "godkand": false
+   },
+   "fast:handicap:home-1.5": {
+    "log_loss": 0.60086,
+    "log_loss_bas": 0.62059,
+    "avvikelse": 0.03731,
+    "ece": 0.03758,
+    "godkand": false
+   },
+   "fast:handicap:away-1.5": {
+    "log_loss": 0.60153,
+    "log_loss_bas": 0.60478,
+    "avvikelse": 0.07949,
+    "ece": 0.07949,
+    "godkand": false
+   },
+   "fast:btts_reg": {
+    "log_loss": 0.28292,
+    "log_loss_bas": 0.27642,
+    "avvikelse": 0.01179,
+    "ece": 0.01986,
+    "godkand": false
+   },
+   "fast:to_ot": {
+    "log_loss": 0.52381,
+    "log_loss_bas": 0.5265,
+    "avvikelse": 0.03559,
+    "ece": 0.03559,
+    "godkand": false
+   },
+   "fast:dc_reg:1X": {
+    "log_loss": 0.6471,
+    "log_loss_bas": 0.66865,
+    "avvikelse": 0.04514,
+    "ece": 0.04694,
+    "godkand": false
+   },
+   "fast:dc_reg:X2": {
+    "log_loss": 0.65227,
+    "log_loss_bas": 0.67361,
+    "avvikelse": 0.00955,
+    "ece": 0.02235,
+    "godkand": false
+   }
+  }
+ },
+ {
+  "namn": "malmarknader_rullande",
+  "parametrar": {
+   "avsnitt": "19 (variant 24)",
+   "fonster": 400
+  },
+  "matt": {
+   "rullande:total_reg>4.5": {
+    "log_loss": 0.57017,
+    "log_loss_bas": 0.56574,
+    "avvikelse": 0.0359,
+    "ece": 0.0359,
+    "godkand": false
+   },
+   "rullande:total_reg>5.5": {
+    "log_loss": 0.68155,
+    "log_loss_bas": 0.67875,
+    "avvikelse": 0.01706,
+    "ece": 0.02575,
+    "godkand": false
+   },
+   "rullande:total_reg>6.5": {
+    "log_loss": 0.67724,
+    "log_loss_bas": 0.67631,
+    "avvikelse": 0.00466,
+    "ece": 0.02317,
+    "godkand": false
+   },
+   "rullande:total_ot>5.5": {
+    "log_loss": 0.68155,
+    "log_loss_bas": 0.67875,
+    "avvikelse": 0.01706,
+    "ece": 0.02575,
+    "godkand": false
+   },
+   "rullande:total_ot>6.5": {
+    "log_loss": 0.69822,
+    "log_loss_bas": 0.69268,
+    "avvikelse": 0.01289,
+    "ece": 0.03775,
+    "godkand": false
+   },
+   "rullande:total_ot>7.5": {
+    "log_loss": 0.59231,
+    "log_loss_bas": 0.58849,
+    "avvikelse": 0.00019,
+    "ece": 0.03334,
+    "godkand": false
+   },
+   "rullande:team_total_reg:home>2.5": {
+    "log_loss": 0.67011,
+    "log_loss_bas": 0.68005,
+    "avvikelse": 0.02671,
+    "ece": 0.03199,
+    "godkand": false
+   },
+   "rullande:team_total_reg:home>3.5": {
+    "log_loss": 0.64404,
+    "log_loss_bas": 0.65861,
+    "avvikelse": 0.01388,
+    "ece": 0.02627,
+    "godkand": false
+   },
+   "rullande:team_total_reg:away>2.5": {
+    "log_loss": 0.67204,
+    "log_loss_bas": 0.68095,
+    "avvikelse": 0.02224,
+    "ece": 0.02224,
+    "godkand": false
+   },
+   "rullande:team_total_reg:away>3.5": {
+    "log_loss": 0.64699,
+    "log_loss_bas": 0.65681,
+    "avvikelse": 0.03156,
+    "ece": 0.03544,
+    "godkand": false
+   },
+   "rullande:team_total_ot:home>2.5": {
+    "log_loss": 0.65611,
+    "log_loss_bas": 0.66777,
+    "avvikelse": 0.02886,
+    "ece": 0.03181,
+    "godkand": false
+   },
+   "rullande:team_total_ot:home>3.5": {
+    "log_loss": 0.66415,
+    "log_loss_bas": 0.67539,
+    "avvikelse": 0.01191,
+    "ece": 0.02955,
+    "godkand": false
+   },
+   "rullande:team_total_ot:away>2.5": {
+    "log_loss": 0.66205,
+    "log_loss_bas": 0.66997,
+    "avvikelse": 0.01854,
+    "ece": 0.01854,
+    "godkand": false
+   },
+   "rullande:team_total_ot:away>3.5": {
+    "log_loss": 0.67002,
+    "log_loss_bas": 0.67495,
+    "avvikelse": 0.03782,
+    "ece": 0.03887,
+    "godkand": false
+   },
+   "rullande:handicap:home-1.5": {
+    "log_loss": 0.60011,
+    "log_loss_bas": 0.62059,
+    "avvikelse": 0.02931,
+    "ece": 0.03989,
+    "godkand": false
+   },
+   "rullande:handicap:away-1.5": {
+    "log_loss": 0.59835,
+    "log_loss_bas": 0.60478,
+    "avvikelse": 0.07201,
+    "ece": 0.07201,
+    "godkand": false
+   },
+   "rullande:btts_reg": {
+    "log_loss": 0.28336,
+    "log_loss_bas": 0.27642,
+    "avvikelse": 0.01307,
+    "ece": 0.0188,
+    "godkand": false
+   },
+   "rullande:to_ot": {
+    "log_loss": 0.52178,
+    "log_loss_bas": 0.5265,
+    "avvikelse": 0.0119,
+    "ece": 0.01525,
+    "godkand": false
+   },
+   "rullande:dc_reg:1X": {
+    "log_loss": 0.6453,
+    "log_loss_bas": 0.66865,
+    "avvikelse": 0.0336,
+    "ece": 0.04003,
+    "godkand": false
+   },
+   "rullande:dc_reg:X2": {
+    "log_loss": 0.65331,
+    "log_loss_bas": 0.67361,
+    "avvikelse": 0.02169,
+    "ece": 0.02607,
+    "godkand": false
+   }
+  }
  }
 ]
