@@ -274,6 +274,13 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
 .sp-fotboll nav{visibility:hidden}
+.ligaval{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.lv{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--axis);background:var(--surface-2);
+ font-weight:600;font-size:.88rem}.lv.vald{background:var(--good);color:#04140a;border-color:transparent}
+.fforkl{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.fl{display:inline-block;width:14px;height:8px;border-radius:3px;vertical-align:middle}
+.fl.h{background:var(--series-1)}.fl.x{background:var(--neutral)}.fl.a{background:var(--series-2)}
+.fo.tom{opacity:.45}
 .fpick ul.ben li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
 .fliga .frad{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;
  border-bottom:1px solid var(--grid)}.fliga .frad:last-child{border-bottom:none}
@@ -910,7 +917,13 @@ function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','k
   m.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('betsystem-sport',b.dataset.sport);}catch(e){}
    stang();visaFlik();window.scrollTo(0,0);}));
   document.addEventListener('click',stang);document.addEventListener('keydown',e=>{if(e.key==='Escape')stang();});}}
-window.addEventListener('hashchange',visaFlik);visaFlik();ritaKort();ritaKassa();
+function visaLiga(){let v='alla';try{v=localStorage.getItem('betsystem-liga')||'alla';}catch(e){}
+ const knappar=[...document.querySelectorAll('.lv')];if(!knappar.some(b=>b.dataset.liga===v))v='alla';
+ knappar.forEach(b=>b.classList.toggle('vald',b.dataset.liga===v));
+ document.querySelectorAll('.ligadel').forEach(x=>x.hidden=v!=='alla'&&x.dataset.liga!==v);}
+document.querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('betsystem-liga',b.dataset.liga);}catch(e){}
+ visaLiga();}));
+window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();ritaKort();ritaKassa();
 }</script>"""
 
 
@@ -1058,6 +1071,59 @@ SPORTVALJARE = ("<div class='sport'><button type='button' class='sportknapp' ari
                 "<div class='sportmeny' hidden><button type='button' data-sport='hockey'>🏒 Hockey</button>"
                 "<button type='button' data-sport='fotboll'>⚽ Fotboll</button></div></div>")
 
+def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
+    """En rad per match: marknadens chans för 1, X och 2 som stapel, och bästa odds hos Unibet/ATG med värdet.
+
+    d: jämförelser (kolumner event_id, match, start, outcome, odds, p_fair, ev, godkand).
+    """
+    from .dashboard_matcher import _tid
+    rader = []
+    for eid, g in sorted(d.groupby("event_id"), key=lambda kv: str(kv[1]["start"].iloc[0])):
+        match = str(g["match"].iloc[0])
+        home, _, away = match.partition(" - ")
+        kl, dag = _tid(str(g["start"].iloc[0]))
+        p = {u: (float(g[g["outcome"] == u]["p_fair"].iloc[0]) if (g["outcome"] == u).any() else None)
+             for u in (home, "Draw", away)}
+        if p["Draw"] is None and p[home] is not None and p[away] is not None:
+            p["Draw"] = max(0.0, 1 - p[home] - p[away])       # hockey: oavgjort är resten när den inte jämförs
+        celler, bar = [], []
+        for utfall, etikett, klass in ((home, "1", "h"), ("Draw", "X", "x"), (away, "2", "a")):
+            if p[utfall] is not None:
+                bar.append(f"<span class='{klass}' style='width:{p[utfall] * 100:.1f}%' data-tip='{p[utfall]:.0%}|"
+                           f"Marknadens chans: {etikett}'></span>")
+            r = g[g["outcome"] == utfall]
+            if r.empty:
+                celler.append(f"<span class='fo tom'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
+                continue
+            r = r.iloc[0]
+            farg = "bra" if r.godkand else "nara" if r.ev >= 0 else ""
+            celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{r.ev:+.1%}</small></span>")
+        visa = forkorta or (lambda x: x)
+        rader.append(f"<div class='frad'><div class='ft'><small>{E(dag[:3])}</small> {E(kl)}</div>"
+                     f"<div class='fm'><div class='fnamn'><span>{E(visa(home))}</span><span>{E(visa(away))}</span></div>"
+                     f"<div class='fbar'>{''.join(bar)}</div></div><div class='fodds'>{''.join(celler)}</div></div>")
+    return "".join(rader)
+
+
+X12_FORKLARING = ("<p class='sub fforkl'><span class='fl h'></span>1 hemma <span class='fl x'></span>X oavgjort "
+                  "<span class='fl a'></span>2 borta · stapeln = marknadens chans · rutorna = bästa odds hos Unibet/ATG "
+                  "och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
+
+
+def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
+    """NHL på samma sätt som fotbollen: 1X2 i ordinarie tid för kvällens matcher."""
+    d = jf[jf["market"] == "h2h_3_way"] if not jf.empty else jf
+    if d.empty:
+        return ("<section class='sektion'><div class='sekhuvud'><h2>NHL</h2></div><div class='panel'><div class='sub'>"
+                "Inga jämförpriser för kvällens matcher än.</div></div></section>") if ma else ""
+    utan = len({m["event_id"] for m in ma} - set(d["event_id"]))
+    under = f"{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben · 1X2 i ordinarie tid"
+    if utan:
+        under += f" · {utan} matcher saknar jämförpris än"
+    return (f"<section class='sektion'><div class='sekhuvud'><h2>NHL</h2><p class='sub'>{E(under)}</p></div>"
+            f"<div class='panel fliga'>{_x12_rader(d)}</div>{X12_FORKLARING}</section>")
+
+
 FOTBOLL_TOM = ("<div class='tomt stort'><div class='tomikon'>⚽</div><b>Här kommer fotbollen</b>"
                "Första hämtningen görs vid nästa körning.</div>")
 
@@ -1115,37 +1181,21 @@ def _fotboll_html(udata: Path) -> str:
     elif an:
         ut.append("<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                   "Systemet kollar igen vid nästa körning.</div>")
-    # en del per liga
+    # ligaväljare: en del per liga
+    kommande = ("Premier League", "Serie A", "Bundesliga", "Allsvenskan")
+    ut.append("<div class='ligaval'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
+              + "".join(f"<button type='button' class='lv' data-liga='{E(k)}'>{E(n)}</button>" for k, (_, n) in LIGOR.items())
+              + "".join(f"<span class='chip2' title='Inte igång än'>{E(n)}</span>" for n in kommande) + "</div>")
     for liga, (_, namn) in LIGOR.items():
         d = jf[jf["event_id"].map(liga_for) == liga] if not jf.empty else jf
         if d.empty:
-            ut.append(f"<section class='sektion'><div class='sekhuvud'><h2>{E(namn)}</h2></div>"
+            ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2></div>"
                       "<div class='panel'><div class='sub'>Ingen match inom 24 timmar.</div></div></section>")
             continue
-        rader = []
-        for eid, g in sorted(d.groupby("event_id"), key=lambda kv: str(kv[1]["start"].iloc[0])):
-            match = str(g["match"].iloc[0])
-            home, _, away = match.partition(" - ")
-            kl, dag = _tid(str(g["start"].iloc[0]))
-            celler, bar = [], []
-            for utfall, etikett, klass in ((home, "1", "h"), ("Draw", "X", "x"), (away, "2", "a")):
-                r = g[g["outcome"] == utfall]
-                if r.empty:
-                    celler.append("<span class='fo tom'>–</span>")
-                    continue
-                r = r.iloc[0]
-                farg = "bra" if r.godkand else "nara" if r.ev >= 0 else ""
-                celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{r.ev:+.1%}</small></span>")
-                bar.append(f"<span class='{klass}' style='width:{r.p_fair * 100:.1f}%'></span>")
-            rader.append(f"<div class='frad'><div class='ft'><small>{E(dag[:3])}</small> {E(kl)}</div>"
-                         f"<div class='fm'><div class='fnamn'><span>{E(home)}</span><span>{E(away)}</span></div>"
-                         f"<div class='fbar'>{''.join(bar)}</div></div><div class='fodds'>{''.join(celler)}</div></div>")
-        godk = int(d["godkand"].sum())
-        ut.append(f"<section class='sektion'><div class='sekhuvud'><h2>{E(namn)}</h2><p class='sub'>"
-                  f"{d['event_id'].nunique()} matcher · {godk} godkända ben</p></div>"
-                  f"<div class='panel fliga'>{''.join(rader)}</div></section>")
-    ut.append("<p class='sub' style='margin-top:18px'>Stapeln visar marknadens chans för 1, X och 2. Siffrorna är bästa odds "
-              "hos Unibet eller ATG och värdet mot det rättvisa priset. Grönt klarar kraven.</p>")
+        ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2>"
+                  f"<p class='sub'>{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben</p></div>"
+                  f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
+    ut.append(X12_FORKLARING)
     ut.append(_slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1))
     ut.append("</div>")
     return "".join(ut)
@@ -1237,7 +1287,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                     f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
     else:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
-    idag.append(_kompakta_matcher(db["matcher"], db["jamf"]))
+    idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     from datetime import timedelta   # NHL-speldagen byter 10:00 UTC, så nattens matcher hör till kvällen före
     idag.append(_unibet_sektion(udata, (datetime.now(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d")))
     system.append(f"<div class='hero'><h1>Statistik</h1>{_korlogg(udata)}</div>")
