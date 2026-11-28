@@ -112,3 +112,33 @@ def test_rollregeln():
     assert rollregel("player_shots", "OT_UNDER", False) is None and rollregel("player_points", "OT_YES", True) is None
     assert rollregel("player_shots", "OT_OVER", None)                               # okänd roll: granskas inte
     assert rollregel("ml", "OT_ONE", None) is None                                  # lagspel berörs inte
+
+
+def test_molnets_inkorg_tar_emot_oversikten_och_tommer_inkorgen(tmp_path, monkeypatch):
+    import json
+    from datetime import datetime, timedelta, timezone
+    import moln
+    remote = tmp_path / "remote.git"
+    _git(tmp_path, "init", "-q", "--bare", "-b", "main", str(remote))
+    repo = tmp_path / "repo"
+    _git(tmp_path, "clone", "-q", str(remote), str(repo))
+    _git(repo, "checkout", "-q", "-b", "main")
+    (repo / "inkorg").mkdir()
+    (repo / "inkorg" / "LÄS MIG.md").write_text("x")
+    start = (datetime.now(timezone.utc) + timedelta(hours=4)).isoformat().replace("+00:00", "Z")
+    (repo / "inkorg" / "oversikt.json").write_text(json.dumps({"events": [
+        {"event": {"id": 7, "homeName": "Boston Bruins", "awayName": "Toronto Maple Leafs", "start": start}}]}))
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.email=t@e", "-c", "user.name=T", "commit", "-q", "-m", "uppladdning")
+    _git(repo, "push", "-q", "origin", "HEAD:main")
+    for k, v in dict(GIT_AUTHOR_NAME="b", GIT_AUTHOR_EMAIL="b@e", GIT_COMMITTER_NAME="b", GIT_COMMITTER_EMAIL="b@e",
+                     GITHUB_REPOSITORY="agare/repo").items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("ODDS_API_KEY", raising=False)                 # inkorgen behöver ingen nyckel
+    assert moln.main(["inkorg"], root=repo, lage=tmp_path / "lage") == 0
+    m = json.loads(_git(remote, "show", "data:data/unibet_matcher.json"))["matcher"]
+    assert [x["id"] for x in m] == [7]
+    html = _git(remote, "show", "dashboard:index.html")
+    assert "betoffer/event/7.json" in html and "agare/repo/upload/main/inkorg" in html
+    filer = _git(remote, "ls-tree", "-r", "--name-only", "main")
+    assert "oversikt.json" not in filer and "inkorg/" in filer        # inkorgen tömd, LÄS MIG finns kvar

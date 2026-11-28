@@ -7,7 +7,7 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 - `docs/backtest-resultat.md` – backtest och verifiering, inklusive tillägget om totalmål och marknadsgrinden.
 - `README.md` – körning och skyddsräcken.
 
-## Läge (2026-11-27)
+## Läge (2026-11-28)
 - Backtest på 1 711 NHL-matcher utanför träningsdata: den kalibrerade ensemblen slår en konstant basnivå (log loss 0,6830 mot 0,6924) men inte Elo signifikant. Någon kant mot marknaden är inte visad. Det kräver historiska odds eller CLV framåt.
 - Marknaderna `ml`, `reg_1x2` och `dnb_reg` (`VALIDATED`) och nio spelarlinjer (`VALIDATED_PLAYER`: skott 1,5/2,5/3,5, poäng 1+/2+/3+, assist 1+/2+, mål 1+) får flaggas, allt i `felodds/flagging.py`. Spelarlinjerna är validerade mot en enkel basnivå, inte mot spelbolaget. Modellen för totalmål saknar träffsäkerhet och ligger för lågt (54,4 % mot 57,9 % över 5,5).
 - Kvällens körning gav 0 felodds av 747 marknader. "Inget hittat idag" är ett giltigt svar.
@@ -23,6 +23,8 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 - Molnkörning: `.github/workflows/dagens.yml` kör `scripts/moln.py analys|uppdatering|skanning`, 11 gånger per dag à 1 anrop (analys 06:30 UTC, uppdatering 17:00 UTC som ersätter dagens spel, 9 skanningar som loggar jämförelser och uppdaterar CLV) plus Pinnacles direkta 1X2 per match när ett 1X2-ben ser lovande ut eller närmar sig nedsläpp (avsnitt 17; spelartestet visade att inget av våra bolag har spelarspel i The Odds API). Budgetvakten `felodds/budget.py` ser till att 500 anrop räcker månaden ut. Referenser: Pinnacle plus börserna Betfair och Matchbook (medelvärde, avsnitt 15). Spel: singel 1,75–2,50 eller dubbel 2,25–3,00. Läget sparas på grenen `data` och dashboarden på grenen `dashboard`, båda utan historik.
 - Matchrapport (`felodds/matchrapport.py`, `felodds/dashboard_matcher.py`): lagstatistik säsong/senaste 10 (NHL:s lagrapporter per match), form, vila, målvakter och byten, spelare, skador/kedjor (DailyFaceoff). Bara information; påverkar inte sannolikheterna.
 - Inkorgen (2026-11-28, plan avsnitt 18): användaren sparar själv Unibets filer (översikt + en fil per match) och laddar upp dem i `inkorg/` på `main`. Uppladdningen startar `scripts/moln.py inkorg` (`scripts/inkorg.py` → `matchdag.py --rollregel --farska-malvakter --ovningsinsats 100`), som analyserar hela marknaden, visar resultatet under "Hela marknaden från Unibet" på dashboarden och tömmer inkorgen. Rollregeln: över-spel bara för spelare i PP/kedja 1–2/backpar 1 enligt DailyFaceoff, under-spel bara för övriga, okänd roll granskas inte. Översiktslänken (Kambi listView) är inte provad mot riktig fil än.
+- Oberoende kodgranskning 2026-11-28 hittade 9 fel som är rättade (bl.a. dubblerade CLV-rader och att en ny analys raderade spel innan oddsen hämtats). En match används i högst ett spel per dag; spel vars match startat ersätts aldrig. Kör gärna en ny oberoende granskning efter större ändringar.
+- Sidan visas just nu som Render Static Site (användarens val): inget lösenord, men repot är privat. `felodds/server.py` används först om användaren byter till Web Service.
 - Att bevaka: spelarmodellen överskattar systematiskt med upp till 0,9 pe. Osäkerheten per spelarspel (`se` i live.py) är en tumregel.
 
 ## Nästa steg (beslutade av användaren)
