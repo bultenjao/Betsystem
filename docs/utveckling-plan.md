@@ -567,3 +567,44 @@ Räknas som variant 31.
 **Begränsning att komma ihåg:** provet omfattar några få dagar i slutet av varje månad. Det är ett litet urval, och resultatet ska läsas med osäkerhetsintervall.
 
 Räknas inte som en ny variant: inga regler för vad som godkänns ändras.
+
+---
+
+## 27. Faktorbank för fotbollsmodellen (2026-11-28; skrivet innan någon ny faktor beräknats eller testats)
+
+**Användarens beslut:** all statistik som går att få fram gratis ska in i modellerna, för NHL och de tre fotbollsligorna, och varje faktor ska prövas. Statistiken används bara i modellerna, inte som nya vyer.
+
+**Kartläggning av gratiskällor (2026-11-28):**
+- football-data.co.uk (har vi): utöver mål, skott, skott på mål och hörnor finns fouls, gula och röda kort, domare (bara Championship) och avsparkstid. xG finns bara för säsongen 2026/27; det är för lite för att validera och prövas när minst två hela säsonger finns.
+- football-data.org gratis: bara spelschema och tabeller. Startelvor, trupper och matchstatistik kostar från 29 euro per månad. Används inte nu.
+- Startelvor, skador och spelarstatistik för fotboll finns inte i någon gratiskälla som vi får använda automatiskt. FBref begränsar robotar hårt, Understat svarade inte, och API-Footballs gratisnivå saknar pågående säsong.
+- NHL: det öppna API:et har spelhändelser, byten och spelarloggar. Prövas i ett eget avsnitt.
+
+**Faktorer som prövas (var och en som tillägg till dagens modell: Elo + skott på mål + skott).** Allt räknas bara från tidigare matcher. Om inget annat sägs är faktorn hemmalagets värde minus bortalagets, och formen är tidsviktad med halveringstid 8 matcher som förut.
+1. `kort`: form i kort (gula + 2 × röda), netto mot motståndaren.
+2. `fouls`: form i fouls, netto.
+3. `vila`: dagar sedan förra ligamatchen, högst 14.
+4. `tabell`: poäng per match den här säsongen (0 innan laget spelat 3 matcher).
+5. `hemmaborta`: hemmalagets form i poäng på hemmaplan minus bortalagets form i poäng på bortaplan.
+6. `kortform`: form i poäng med halveringstid 3 matcher.
+7. `effektivitet`: mål minus förväntade mål ur skott på mål (ligans löpande utdelning per skott på mål), netto för och emot. Mäter tur eller skicklighet i avsluten.
+8. `anfall_forsvar`: skott på mål framåt och skott på mål emot som två separata faktorer i stället för ett netto.
+9. `nykomling`: laget fanns inte i ligan säsongen innan.
+10. `inbordes`: tidigare möten mellan lagen (krympt mot noll när mötena är få).
+11. `jamnhet`: avståndet i Elo oavsett riktning, och dess kvadrat. Ska fånga att jämna matcher oftare slutar oavgjort.
+12. `oavgjort`: lagens sammanlagda andel oavgjorda matcher (form).
+13. `malsnitt`: lagens sammanlagda antal mål per match (form).
+
+**Krav (samma som avsnitt 22, punkt 4):** en faktor behålls bara om log loss blir bättre med den än med dagens modell, med nedre gränsen i 95 % KI över 0 (bootstrap över matchdagar) och Benjamini–Hochberg (FDR 0,20) över alla 13. Den nya modellen = dagens modell plus de faktorer som klarar sig. Den måste sedan klara samma kalibreringskrav som förut (övre KI-gräns mot basnivån under 0, snittprognos inom 1,0 procentenhet, ECE högst 0,02), annars behålls dagens modell.
+
+**Redovisas rakt, oavsett utfall:** log loss mot Pinnacles pris före match och vid stängning, och om en blandning av marknad och modell slår marknaden ensam (samma metod som förut).
+
+**Svaghet som ska stå med:** testsäsongerna 2021/22–2025/26 har redan använts en gång för att välja faktorer. En andra omgång på samma data ökar risken att något klarar sig av slump. Därför (a) räknas alla 13 som egna varianter med BH över hela omgången, och (b) redovisas den nya modellen mot den gamla även på säsongen 2026/27, som inte använts i något tidigare test. Den säsongen är kort, så det är en rimlighetskontroll och inget bevis.
+
+**Vad som inte ändras:** reglerna för fynd och spel. Modellen fortsätter att användas bara som kontroll, om inte blandningstestet visar något annat.
+
+Räknas som varianterna 32–44.
+
+**Resultat (2026-11-28, 6 264 testmatcher):** ingen av de 13 faktorerna klarade kravet. Störst var inbördes möten (+0,0010 i log loss, KI −0,0002 till +0,0020, p 0,045), som inte klarar Benjamini–Hochberg. Modellen är oförändrad (Elo + skott på mål + skott). Blandningsvikten mot marknaden är fortfarande 0. Eftersom ingen faktor behölls finns inget att kontrollera på den orörda säsongen. Tabell i `docs/backtest-resultat.md`, version 8.
+
+**Följd:** den fria lagstatistiken är uttömd för fotbollen. Avståndet till marknaden (0,0125 i log loss) är mer än tio gånger större än den största enskilda faktorn. Nästa möjliga steg kräver data vi inte har gratis: startelvor, skador och spelarstatistik (football-data.org från 29 euro per månad, eller API-Footballs betalnivå). Det beslutet är användarens.

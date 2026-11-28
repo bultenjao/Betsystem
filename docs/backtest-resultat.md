@@ -205,3 +205,32 @@ Förregistrerat i `docs/utveckling-plan.md` avsnitt 22. Körs med `python3 scrip
 - En blandning av marknad och modell blev aldrig bättre än marknaden ensam (vikt 0 alla säsonger).
 
 Slutsats: modellen är kalibrerad och godkänd som kontroll, men den hittar inget marknaden inte redan vet.
+
+## Version 8: faktorbank för fotbollsmodellen (2026-11-28)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 27. Körs med `python3 scripts/fotbollsfaktorer.py <mapp>`; siffrorna sparas i `data/fotbollsfaktorer.json`. Data: football-data.co.uk, samma 6 264 testmatcher som version 7.
+
+Varje faktor prövades som tillägg till dagens modell (Elo + skott på mål + skott). Förbättring i log loss (positivt = bättre), 95 % KI:
+
+| Faktor | Förbättring | KI | p |
+|---|---|---|---|
+| Kort | +0,00009 | -0,00008 till +0,00026 | 0,155 |
+| Fouls | +0,00002 | -0,00033 till +0,00039 | 0,449 |
+| Vila | -0,00034 | -0,00088 till +0,00016 | 0,908 |
+| Poäng per match i säsongen | -0,00017 | -0,00086 till +0,00052 | 0,684 |
+| Hemma-/bortaform | +0,00042 | -0,00010 till +0,00095 | 0,061 |
+| Kort form (3 matcher) | -0,00032 | -0,00059 till -0,00004 | 0,989 |
+| Effektivitet i avsluten | -0,00037 | -0,00121 till +0,00048 | 0,803 |
+| Anfall och försvar var för sig | +0,00023 | -0,00009 till +0,00054 | 0,074 |
+| Nykomling | -0,00054 | -0,00133 till +0,00027 | 0,903 |
+| Inbördes möten | +0,00095 | -0,00016 till +0,00201 | 0,045 |
+| Jämnhet (oavgjort) | -0,00009 | -0,00095 till +0,00079 | 0,586 |
+| Andel oavgjorda | -0,00003 | -0,00028 till +0,00021 | 0,609 |
+| Målsnitt | +0,00025 | -0,00044 till +0,00091 | 0,246 |
+
+- Ingen av de 13 faktorerna klarade kravet (nedre KI-gräns över 0 och Benjamini–Hochberg, FDR 0,20). Närmast var inbördes möten (+0,0010), som inte klarar korrigeringen.
+- Modellen är därför oförändrad: Elo + skott på mål + skott, log loss 1,0143.
+- Avståndet till marknaden är 0,0125 i log loss (Pinnacle före match 1,0005). Den största enskilda faktorn gav under en tiondel av det. Lagstatistik av det här slaget kan alltså inte stänga gapet.
+- xG finns bara för säsongen 2026/27 och prövas när minst två hela säsonger finns.
+
+Slutsats: den fria lagstatistiken är uttömd för fotbollsmodellen. Det marknaden vet och vi saknar är i första hand startelvor, skador och nyheter, och det finns inte i någon gratiskälla vi får använda automatiskt. Antal provade varianter: 44.

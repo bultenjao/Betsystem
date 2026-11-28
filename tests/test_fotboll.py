@@ -329,3 +329,43 @@ def test_shl_kandidat_kontrolleras_mot_pinnacles_direkta_pris(tmp_path, monkeypa
     assert skript.main(["--utdata", str(tmp_path / "b"), "--hockeyligor"]) == 0
     sk2 = DB.skanningar(DB.connect(tmp_path / "b" / "data" / F.HOCKEY_DB))
     assert len(sk2) >= 1 and sk2["godkand"].sum() == 0 and sk2["harledd"].all()
+
+
+def test_faktorbanken_anvander_bara_tidigare_matcher(tmp_path):
+    """Plan avsnitt 27: ingen ny faktor får läcka matchens eget utfall eller statistik."""
+    import numpy as np
+    import pandas as pd
+    from felodds import fotbollsmodell as M
+    rng = np.random.default_rng(3)
+    lag = ["A", "B", "C", "D"]
+
+    def filer(andra_sista):
+        for kod, start in (("2324", "2023-08-01"), ("2425", "2024-08-01")):
+            rader, dag = [], pd.Timestamp(start)
+            for varv in range(6):
+                for h in lag:
+                    for a in lag:
+                        if h == a or (kod == "2324" and "D" in (h, a)):      # D kommer upp säsongen 2024/25
+                            continue
+                        hg, ag = int(rng.integers(0, 4)), int(rng.integers(0, 4))
+                        rader.append(dict(Div="E1", Date=dag.strftime("%d/%m/%Y"), HomeTeam=h, AwayTeam=a, FTHG=hg, FTAG=ag,
+                                          FTR="H" if hg > ag else "A" if ag > hg else "D", HS=10 + hg, AS=9 + ag, HST=3 + hg,
+                                          AST=3 + ag, HC=5, AC=4, HF=11, AF=13, HY=2, AY=1, HR=0, AR=0))
+                        dag += pd.Timedelta(days=3)
+            if kod == "2425" and andra_sista:
+                rader[-1].update(FTHG=9, FTAG=0, FTR="H", HST=20, AST=0, HY=0, AY=6, HR=0, AR=2, HF=1, AF=30)
+            pd.DataFrame(rader).to_csv(tmp_path / f"E1_{kod}.csv", index=False)
+        return M.bygg_indata(M.las_historik(tmp_path))
+    rng = np.random.default_rng(3)
+    d1 = filer(False)
+    rng = np.random.default_rng(3)
+    d2 = filer(True)
+    kol = ["elo_diff", *M.ALLA_KOLUMNER]
+    assert np.allclose(d1[kol].to_numpy(), d2[kol].to_numpy())             # sista matchens egna siffror påverkar ingenting
+    assert d1[kol].iloc[0].drop("elo_diff").abs().sum() == 0 or d1["f_vila"].iloc[0] == 0   # första matchen: inget är känt
+    forsta_d = d1[(d1.sasong == "2425") & ((d1.home == "D") | (d1.away == "D"))].iloc[0]
+    assert abs(forsta_d.f_nykomling) == 1.0 and (d1[d1.sasong == "2324"]["f_nykomling"] == 0).all()
+    assert d1["f_vila"].abs().max() <= M.MAX_VILA and d1["f_jamn"].min() >= 0
+    assert set(M.NYA_GRUPPER) <= set(M.KOLUMNER) and len(M.NYA_GRUPPER) == 13
+    par = M.trana(d1[M.anvandbara(d1)], ("sot", "skott", "anfall_forsvar", "jamnhet"))   # flerkolumnsgrupper går att träna
+    assert np.allclose(M.prognos(par, d1.tail(5)).sum(axis=1), 1.0)

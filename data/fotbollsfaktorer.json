@@ -1,0 +1,234 @@
+{
+ "kalla": "football-data.co.uk",
+ "testsasonger": [
+  "2122",
+  "2223",
+  "2324",
+  "2425",
+  "2526"
+ ],
+ "dagens_modell": [
+  "sot",
+  "skott"
+ ],
+ "faktorer": [
+  {
+   "grupp": "kort",
+   "matcher": 6264,
+   "forbattring": 9.051939552796446e-05,
+   "ki": [
+    -8.018707444700559e-05,
+    0.00026079566003664906
+   ],
+   "p_varde": 0.15475,
+   "behalls": false
+  },
+  {
+   "grupp": "fouls",
+   "matcher": 6264,
+   "forbattring": 2.4478962389386325e-05,
+   "ki": [
+    -0.00032738104787003434,
+    0.000387633960483657
+   ],
+   "p_varde": 0.44925,
+   "behalls": false
+  },
+  {
+   "grupp": "vila",
+   "matcher": 6264,
+   "forbattring": -0.00034244372525909394,
+   "ki": [
+    -0.0008816099559954973,
+    0.00016494628865905528
+   ],
+   "p_varde": 0.90825,
+   "behalls": false
+  },
+  {
+   "grupp": "tabell",
+   "matcher": 6264,
+   "forbattring": -0.00017130318306756887,
+   "ki": [
+    -0.0008567358228954202,
+    0.0005151126662396793
+   ],
+   "p_varde": 0.684,
+   "behalls": false
+  },
+  {
+   "grupp": "hemmaborta",
+   "matcher": 6264,
+   "forbattring": 0.0004194074856383982,
+   "ki": [
+    -0.00010302568077023063,
+    0.0009541954866635859
+   ],
+   "p_varde": 0.06125,
+   "behalls": false
+  },
+  {
+   "grupp": "kortform",
+   "matcher": 6264,
+   "forbattring": -0.0003161781740734083,
+   "ki": [
+    -0.0005891511931313168,
+    -4.387500153294842e-05
+   ],
+   "p_varde": 0.98925,
+   "behalls": false
+  },
+  {
+   "grupp": "effektivitet",
+   "matcher": 6264,
+   "forbattring": -0.00037089403523472516,
+   "ki": [
+    -0.001213200554653538,
+    0.00048386862623617553
+   ],
+   "p_varde": 0.80325,
+   "behalls": false
+  },
+  {
+   "grupp": "anfall_forsvar",
+   "matcher": 6264,
+   "forbattring": 0.00022602506770127832,
+   "ki": [
+    -8.640014513929204e-05,
+    0.0005374284179947082
+   ],
+   "p_varde": 0.07425,
+   "behalls": false
+  },
+  {
+   "grupp": "nykomling",
+   "matcher": 6264,
+   "forbattring": -0.0005399468743424517,
+   "ki": [
+    -0.0013316726002690898,
+    0.000273198367488609
+   ],
+   "p_varde": 0.903,
+   "behalls": false
+  },
+  {
+   "grupp": "inbordes",
+   "matcher": 6264,
+   "forbattring": 0.0009506363135168677,
+   "ki": [
+    -0.0001558755350439827,
+    0.002014013978874155
+   ],
+   "p_varde": 0.045,
+   "behalls": false
+  },
+  {
+   "grupp": "jamnhet",
+   "matcher": 6264,
+   "forbattring": -8.681389581561213e-05,
+   "ki": [
+    -0.0009498775476549975,
+    0.0007904544493826973
+   ],
+   "p_varde": 0.5855,
+   "behalls": false
+  },
+  {
+   "grupp": "oavgjort",
+   "matcher": 6264,
+   "forbattring": -2.7913646801734166e-05,
+   "ki": [
+    -0.0002820642564674365,
+    0.0002085013791539459
+   ],
+   "p_varde": 0.6085,
+   "behalls": false
+  },
+  {
+   "grupp": "malsnitt",
+   "matcher": 6264,
+   "forbattring": 0.0002463220842581446,
+   "ki": [
+    -0.0004437567881938503,
+    0.0009128842164309508
+   ],
+   "p_varde": 0.2465,
+   "behalls": false
+  }
+ ],
+ "behallna": [],
+ "ny_modell": [
+  "sot",
+  "skott"
+ ],
+ "matcher": 6264,
+ "ny_mot_dagens": null,
+ "kalibrering_ny": {
+  "ll_modell": 1.0142595475595928,
+  "ll_bas": 1.0718847936702478,
+  "ki_lag": -0.0665296388871096,
+  "ki_hog": -0.04847236328720572,
+  "avvikelse": [
+   0.00043147615944894024,
+   0.0034460550009996482,
+   0.003877531160448644
+  ],
+  "ece": 0.006796916967946167,
+  "godkand": true
+ },
+ "marknaden_ny": {
+  "matcher": 5625,
+  "ll_modell": 1.013030192076691,
+  "ll_pinnacle_slut": 0.9996439160866081,
+  "ll_pinnacle_fore": 1.0004726933760433,
+  "skillnad_mot_slut_ki": [
+   0.009531091529672672,
+   0.01731745175174434
+  ],
+  "blandning": {
+   "matcher": 4329,
+   "vikter": {
+    "2223": 0.0,
+    "2324": 0.0,
+    "2425": 0.0,
+    "2526": 0.0
+   },
+   "skillnad": 1.405089950604083e-17,
+   "ki": [
+    1.094700937375684e-17,
+    1.7190957248451534e-17
+   ],
+   "tillfor_nagot": false
+  }
+ },
+ "marknaden_dagens": {
+  "matcher": 5625,
+  "ll_modell": 1.013030192076691,
+  "ll_pinnacle_slut": 0.9996439160866081,
+  "ll_pinnacle_fore": 1.0004726933760433,
+  "skillnad_mot_slut_ki": [
+   0.009352271367384948,
+   0.017358976212720742
+  ],
+  "blandning": {
+   "matcher": 4329,
+   "vikter": {
+    "2223": 0.0,
+    "2324": 0.0,
+    "2425": 0.0,
+    "2526": 0.0
+   },
+   "skillnad": 1.405089950604083e-17,
+   "ki": [
+    1.1148779540792457e-17,
+    1.7112316532107665e-17
+   ],
+   "tillfor_nagot": false
+  }
+ },
+ "ororda_sasongen": {
+  "sasong": "2627",
+  "matcher": 0
+ },
+ "byter_modell": false
+}

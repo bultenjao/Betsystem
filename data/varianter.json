@@ -1632,5 +1632,369 @@
   },
   "matt": null,
   "kommentar": "Förregistrerad innan något resultat setts. Mäts framåt i tabellen skanningar (kolumnerna godkand och mojlig)."
+ },
+ {
+  "namn": "fotboll_faktor_kort",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": 9.051939552796446e-05,
+   "ki": [
+    -8.018707444700559e-05,
+    0.00026079566003664906
+   ],
+   "p_varde": 0.15475,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_fouls",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": 2.4478962389386325e-05,
+   "ki": [
+    -0.00032738104787003434,
+    0.000387633960483657
+   ],
+   "p_varde": 0.44925,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_vila",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -0.00034244372525909394,
+   "ki": [
+    -0.0008816099559954973,
+    0.00016494628865905528
+   ],
+   "p_varde": 0.90825,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_tabell",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -0.00017130318306756887,
+   "ki": [
+    -0.0008567358228954202,
+    0.0005151126662396793
+   ],
+   "p_varde": 0.684,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_hemmaborta",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": 0.0004194074856383982,
+   "ki": [
+    -0.00010302568077023063,
+    0.0009541954866635859
+   ],
+   "p_varde": 0.06125,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_kortform",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -0.0003161781740734083,
+   "ki": [
+    -0.0005891511931313168,
+    -4.387500153294842e-05
+   ],
+   "p_varde": 0.98925,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_effektivitet",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -0.00037089403523472516,
+   "ki": [
+    -0.001213200554653538,
+    0.00048386862623617553
+   ],
+   "p_varde": 0.80325,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_anfall_forsvar",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": 0.00022602506770127832,
+   "ki": [
+    -8.640014513929204e-05,
+    0.0005374284179947082
+   ],
+   "p_varde": 0.07425,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_nykomling",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -0.0005399468743424517,
+   "ki": [
+    -0.0013316726002690898,
+    0.000273198367488609
+   ],
+   "p_varde": 0.903,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_inbordes",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": 0.0009506363135168677,
+   "ki": [
+    -0.0001558755350439827,
+    0.002014013978874155
+   ],
+   "p_varde": 0.045,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_jamnhet",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -8.681389581561213e-05,
+   "ki": [
+    -0.0009498775476549975,
+    0.0007904544493826973
+   ],
+   "p_varde": 0.5855,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_oavgjort",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": -2.7913646801734166e-05,
+   "ki": [
+    -0.0002820642564674365,
+    0.0002085013791539459
+   ],
+   "p_varde": 0.6085,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "fotboll_faktor_malsnitt",
+  "parametrar": {
+   "avsnitt": "27",
+   "tillagg_till": [
+    "elo",
+    "sot",
+    "skott"
+   ],
+   "testsasonger": [
+    "2122",
+    "2223",
+    "2324",
+    "2425",
+    "2526"
+   ]
+  },
+  "matt": {
+   "matcher": 6264,
+   "forbattring_log_loss": 0.0002463220842581446,
+   "ki": [
+    -0.0004437567881938503,
+    0.0009128842164309508
+   ],
+   "p_varde": 0.2465,
+   "behalls": false
+  }
  }
 ]
