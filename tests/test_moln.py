@@ -46,6 +46,7 @@ def test_molnflode_sparar_och_aterstaller_lage(tmp_path, monkeypatch):
     monkeypatch.setattr(dagens, "main", fake_dagens)
     lage = tmp_path / "lage1"
     assert moln.main(["analys"], root=repo, lage=lage) == 0
+    assert "--om" in korningar[-1]                                  # morgonens analys ersätter nattens manuella
     assert _git(remote, "show", "dashboard:index.html") == "<!DOCTYPE html>felodds 1"
     assert _git(remote, "show", "data:data/spelbok.json") == "1"
     # ny körning i en helt ny kopia (som en ny GitHub Actions-körning): läget ska återställas

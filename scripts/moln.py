@@ -1,6 +1,6 @@
 """Hela dagliga flödet i molnet (GitHub Actions), utan att din dator behöver vara igång.
 
-    python3 scripts/moln.py analys       # morgon: hämta data, avgör nattens spel, analysera, dagens spel
+    python3 scripts/moln.py analys       # morgon: hämta data, analysera (ersätter tidigare spel samma dag), avgör
     python3 scripts/moln.py uppdatering  # kväll: ny analys med färska odds; ersätter dagens spel
     python3 scripts/moln.py stangning    # före nedsläpp: stängningsodds för CLV
 
@@ -65,7 +65,8 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         a0 = int(s[:4])
         tidigare = [f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}"]   # modellen tränas på tre säsonger
         hamta_nhl.main(tidigare + [s, "--moneypuck-ar", y, "--forny"])
-        kod = dagens.main(["--utdata", str(lage), "--utan-resultat"] + (["--om"] if lage_namn == "uppdatering" else []))
+        # båda ersätter tidigare spel samma dag (t.ex. en manuell körning efter midnatt), innan något avgörs
+        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om"])
     else:
         kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--stangning"])
     html = lage / "rapporter" / "dashboard.html"
