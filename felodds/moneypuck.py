@@ -47,7 +47,7 @@ def team_game_stats(all_teams: pd.DataFrame) -> pd.DataFrame:
 
     PP-tillfällen finns inte i filen; istid i 5 mot 4 delat med 120 sekunder används som mått.
     """
-    d = all_teams[all_teams["situation"].isin(["all", "5on4"])].copy()
+    d = all_teams[all_teams["situation"].isin(["all", "5on4", "5on5"])].copy()
     d["team"] = _codes(d["playerTeam"])
     d["opp"] = _codes(d["opposingTeam"])
     d = d[d["team"] != d["opp"]]
@@ -61,8 +61,34 @@ def team_game_stats(all_teams: pd.DataFrame) -> pd.DataFrame:
         "hpp_opp": p["iceTime"].xs("HOME", level=1) / 120.0, "hpp_g": p["goalsFor"].xs("HOME", level=1),
         "app_opp": p["iceTime"].xs("AWAY", level=1) / 120.0, "app_g": p["goalsFor"].xs("AWAY", level=1),
     })
+    # faktorbanken (plan avsnitt 28): fler mått per lag och match, om kolumnerna finns i filen
+    f = d[d["situation"] == "5on5"].drop_duplicates(["gameId", "home_or_away"], keep=False).set_index(["gameId", "home_or_away"])
+    for namn, (tabell, kolumn) in BANK.items():
+        if kolumn in tabell_for(tabell, a, f).columns:
+            t = tabell_for(tabell, a, f)[kolumn]
+            out["h" + namn], out["a" + namn] = t.xs("HOME", level=1), t.xs("AWAY", level=1)
     out.index.name = "game_id"
     return out.dropna(subset=["hxg", "axg"])
+
+
+# namn i games (utan h/a) -> (situation, kolumn i MoneyPucks fil). "For" = laget självt, "Against" = motståndaren.
+BANK = {
+    "_x5f": ("5on5", "scoreVenueAdjustedxGoalsFor"), "_x5a": ("5on5", "scoreVenueAdjustedxGoalsAgainst"),
+    "_hdf": ("all", "highDangerxGoalsFor"), "_hda": ("all", "highDangerxGoalsAgainst"),
+    "_caf": ("all", "scoreAdjustedShotsAttemptsFor"), "_caa": ("all", "scoreAdjustedShotsAttemptsAgainst"),
+    "_fow": ("all", "faceOffsWonFor"), "_fol": ("all", "faceOffsWonAgainst"),
+    "_penf": ("all", "penaltiesFor"), "_pena": ("all", "penaltiesAgainst"),
+    "_hitf": ("all", "hitsFor"), "_hita": ("all", "hitsAgainst"),
+    "_tk": ("all", "takeawaysFor"), "_gv": ("all", "giveawaysFor"),
+    "_gf_all": ("all", "goalsFor"), "_ga_all": ("all", "goalsAgainst"), "_xga_all": ("all", "xGoalsAgainst"),
+    "_rbf": ("all", "reboundxGoalsFor"), "_rba": ("all", "reboundxGoalsAgainst"),
+    "_blf": ("all", "blockedShotAttemptsFor"), "_bla": ("all", "blockedShotAttemptsAgainst"),
+}
+BANK_KOLUMNER = tuple(dict.fromkeys(k for _, k in BANK.values()))
+
+
+def tabell_for(situation: str, alla: pd.DataFrame, fem: pd.DataFrame) -> pd.DataFrame:
+    return fem if situation == "5on5" else alla
 
 
 # ------------------------------------------------------------------ 2. målvakter
@@ -185,6 +211,8 @@ def attach(games: pd.DataFrame, raw_dir: str | Path, years=(2024, 2025, 2026)) -
     mp = raw / "moneypuck"
     cols = ["gameId", "situation", "playerTeam", "opposingTeam", "home_or_away", "xGoalsFor", "shotsOnGoalFor",
             "goalsFor", "iceTime"]
+    finns = set(pd.read_csv(mp / "all_teams.csv", nrows=0).columns)
+    cols += [k for k in BANK_KOLUMNER if k in finns and k not in cols]
     teams = pd.read_csv(mp / "all_teams.csv", usecols=cols)
     teams = teams[teams["gameId"] >= years[0] * 1_000_000]
     gl = pd.concat([pd.read_csv(mp / f"goalies_{y}.zip", usecols=["playerId", "gameId", "playerTeam", "home_or_away",

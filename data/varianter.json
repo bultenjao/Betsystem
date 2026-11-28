@@ -1996,5 +1996,327 @@
    "p_varde": 0.2465,
    "behalls": false
   }
+ },
+ {
+  "namn": "nhl_faktor_xg_5v5",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.001026754856241007,
+   "ki": [
+    -0.008053074246947248,
+    0.004914487325868617
+   ],
+   "p_varde": 0.6036981509245377,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_farliga_lagen",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.00222522886490393,
+   "ki": [
+    -0.006845258970098436,
+    0.0006505983507360842
+   ],
+   "p_varde": 0.9045477261369316,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_puckinnehav",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": 0.002583226456489726,
+   "ki": [
+    -0.0016509583678860076,
+    0.006639509814881157
+   ],
+   "p_varde": 0.12093953023488256,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_tekningar",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0017539281011994634,
+   "ki": [
+    -0.006115196203753189,
+    0.000847683497437175
+   ],
+   "p_varde": 0.8320839580209896,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_utvisningar",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0004864181078886637,
+   "ki": [
+    -0.0018565307472751898,
+    0.0007659379287862606
+   ],
+   "p_varde": 0.7681159420289855,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_fysiskt",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0001271793729649088,
+   "ki": [
+    -0.0006630670983317332,
+    0.0004084930110497679
+   ],
+   "p_varde": 0.6926536731634183,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_puckvard",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": 0.00036251791162168095,
+   "ki": [
+    -0.0002422668609701367,
+    0.0010367218234455142
+   ],
+   "p_varde": 0.12543728135932034,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_avslutstur",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": 0.0008077044427829719,
+   "ki": [
+    -0.0021787516155452715,
+    0.0039046863782889805
+   ],
+   "p_varde": 0.29235382308845576,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_returer",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0019025109060399506,
+   "ki": [
+    -0.003997404531905035,
+    0.0002909452302566489
+   ],
+   "p_varde": 0.9560219890054973,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_blockerade",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0008824675326243085,
+   "ki": [
+    -0.006332010632917075,
+    0.0034379013011693214
+   ],
+   "p_varde": 0.6186906546726637,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_stallning",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0016933963670432053,
+   "ki": [
+    -0.006016838140104192,
+    0.000847001096374426
+   ],
+   "p_varde": 0.8140929535232384,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_hemmaborta",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.00028256352984296117,
+   "ki": [
+    -0.0007621414361464596,
+    -4.0922067981021215e-06
+   ],
+   "p_varde": 0.9765117441279361,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_svit_plats",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0014261949314186217,
+   "ki": [
+    -0.005687332300117413,
+    0.0010758591392144934
+   ],
+   "p_varde": 0.7476261869065467,
+   "behalls": false
+  }
+ },
+ {
+  "namn": "nhl_faktor_tidszon",
+  "parametrar": {
+   "avsnitt": "28",
+   "tillagg_till": [
+    "vila",
+    "resor",
+    "form_mal",
+    "kalibrering"
+   ],
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "forbattring_log_loss": -0.0012176050798668081,
+   "ki": [
+    -0.005694264023268976,
+    0.001591120509288549
+   ],
+   "p_varde": 0.7186406796601699,
+   "behalls": false
+  }
  }
 ]

@@ -234,3 +234,32 @@ Varje faktor prövades som tillägg till dagens modell (Elo + skott på mål + s
 - xG finns bara för säsongen 2026/27 och prövas när minst två hela säsonger finns.
 
 Slutsats: den fria lagstatistiken är uttömd för fotbollsmodellen. Det marknaden vet och vi saknar är i första hand startelvor, skador och nyheter, och det finns inte i någon gratiskälla vi får använda automatiskt. Antal provade varianter: 44.
+
+## Version 9: faktorbank för NHL-modellen (2026-11-28)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 28. Körs med `python3 scripts/nhl_faktorer.py`; siffrorna sparas i `data/nhl_faktorer.json`. Data: MoneyPuck.com och NHL.com, samma 1 711 osedda matcher som förut (från 2025-10-01).
+
+Varje faktor prövades som tillägg till dagens modell v2 (vila, resor, målform; log loss 0,6830). Förbättring i log loss (positivt = bättre), 95 % KI:
+
+| Faktor | Förbättring | KI | p |
+|---|---|---|---|
+| xG fem mot fem, justerat | -0,00103 | -0,00805 till +0,00491 | 0,604 |
+| Farliga lägen | -0,00223 | -0,00685 till +0,00065 | 0,905 |
+| Puckinnehav (skottförsök) | +0,00258 | -0,00165 till +0,00664 | 0,121 |
+| Tekningar | -0,00175 | -0,00612 till +0,00085 | 0,832 |
+| Utvisningar | -0,00049 | -0,00186 till +0,00077 | 0,768 |
+| Tacklingar | -0,00013 | -0,00066 till +0,00041 | 0,693 |
+| Brytningar och puckförluster | +0,00036 | -0,00024 till +0,00104 | 0,125 |
+| Avslutstur (mål minus xG) | +0,00081 | -0,00218 till +0,00390 | 0,292 |
+| Returer | -0,00190 | -0,00400 till +0,00029 | 0,956 |
+| Blockerade skott | -0,00088 | -0,00633 till +0,00344 | 0,619 |
+| Tabelläge | -0,00169 | -0,00602 till +0,00085 | 0,814 |
+| Hemma-/bortaform | -0,00028 | -0,00076 till -0,00000 | 0,977 |
+| Hemmasvit och bortaturné | -0,00143 | -0,00569 till +0,00108 | 0,748 |
+| Tidszoner | -0,00122 | -0,00569 till +0,00159 | 0,719 |
+
+- Ingen av de 14 faktorerna klarade kravet. Störst var puckinnehav (+0,0026), men intervallet går från −0,0017 till +0,0066 och säger alltså ingenting säkert.
+- Tio av fjorton faktorer gjorde modellen något sämre. Det är vad man väntar sig när man lägger till brus på 1 711 matcher.
+- Tillsammans med steg 2 är nu 22 faktorgrupper prövade för NHL utan att någon klarat sig. Modellen är oförändrad v2.
+
+Slutsats: lagstatistiken är uttömd även för NHL. Antal provade varianter: 58.

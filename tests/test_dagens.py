@@ -472,3 +472,36 @@ def test_okant_bolag_ger_ny_hamtning_med_den_beprovade_listan():
         oddsapi._med_reserv(annat_fel, alla)                                      # andra fel görs inte om
     with pytest.raises(oddsapi.OddsApiFel):
         oddsapi._med_reserv(svar, ("pinnacle", "leovegas_se", "svenskaspel_se")[1:])   # ingen beprövad lista kvar
+
+
+def test_nhl_faktorbanken_anvander_bara_tidigare_matcher():
+    """Plan avsnitt 28: faktorbankens mått får inte läcka matchens egna siffror."""
+    from felodds import features as FE
+    rng = np.random.default_rng(5)
+    lag = ["BOS", "TOR", "VAN", "SEA"]
+    rader, dag = [], pd.Timestamp("2026-10-01")
+    for i in range(60):
+        h, a = rng.choice(lag, 2, replace=False)
+        hg, ag = int(rng.integers(0, 6)), int(rng.integers(0, 6))
+        if hg == ag:
+            hg += 1
+        rad = dict(game_id=i, date=dag, season=20262027, home=h, away=a, hg=hg, ag=ag, hg_reg=hg, ag_reg=ag,
+                   outcome="OT" if i % 7 == 0 else "REG", home_win=int(hg > ag), hxg=2.5, axg=2.2, hsog=30, asog=28)
+        for k in FE.BANK_MATT:
+            rad["h" + k], rad["a" + k] = float(rng.integers(1, 30)), float(rng.integers(1, 30))
+        rader.append(rad)
+        dag += pd.Timedelta(days=1)
+    g1 = pd.DataFrame(rader)
+    g2 = g1.copy()
+    sista = g2.index[-1]
+    for k in FE.BANK_MATT:
+        g2.loc[sista, ["h" + k, "a" + k]] = [999.0, -999.0]
+    g2.loc[sista, ["hg", "hg_reg", "ag", "ag_reg", "home_win", "outcome"]] = [0, 0, 9, 9, 0, "SO"]
+    kol = [s + f for v in FE.BANK_GRUPPER.values() for f in v for s in ("h_", "a_")]
+    F1, F2 = FE.build_features(g1), FE.build_features(g2)
+    assert np.allclose(F1[kol].to_numpy(float), F2[kol].to_numpy(float), equal_nan=True)   # sista matchen påverkar inget
+    assert len(FE.BANK_GRUPPER) == 14 and set(FE.BANK_GRUPPER) <= set(FE.FEATURE_GROUPS)
+    assert (F1["h_f_svit"] >= 0).all() and (F1["a_f_svit"] <= 0).all()            # hemmasvit plus, bortaturné minus
+    assert F1["h_f_stallning"].between(0, 1).all() and (F1[["h_f_tz_ost", "h_f_tz_vast"]] >= 0).all().all()
+    X = FE.design_matrix(F1, ["vila", "puckinnehav", "tidszon"])
+    assert {"d_f_caf", "d_f_caa", "d_f_tz_ost", "d_f_tz_vast"} <= set(X.columns)

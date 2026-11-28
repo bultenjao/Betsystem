@@ -608,3 +608,35 @@ Räknas som varianterna 32–44.
 **Resultat (2026-11-28, 6 264 testmatcher):** ingen av de 13 faktorerna klarade kravet. Störst var inbördes möten (+0,0010 i log loss, KI −0,0002 till +0,0020, p 0,045), som inte klarar Benjamini–Hochberg. Modellen är oförändrad (Elo + skott på mål + skott). Blandningsvikten mot marknaden är fortfarande 0. Eftersom ingen faktor behölls finns inget att kontrollera på den orörda säsongen. Tabell i `docs/backtest-resultat.md`, version 8.
 
 **Följd:** den fria lagstatistiken är uttömd för fotbollen. Avståndet till marknaden (0,0125 i log loss) är mer än tio gånger större än den största enskilda faktorn. Nästa möjliga steg kräver data vi inte har gratis: startelvor, skador och spelarstatistik (football-data.org från 29 euro per månad, eller API-Footballs betalnivå). Det beslutet är användarens.
+
+---
+
+## 28. Faktorbank för NHL-modellen (2026-11-28; skrivet innan någon ny faktor beräknats eller testats)
+
+**Bakgrund:** samma beslut som avsnitt 27. Ablationen i steg 2 prövade form i xG, skott, PP/BP, målvakt och skador; ingen klarade kravet. MoneyPucks matchfil har mycket mer statistik per lag och match som aldrig prövats.
+
+**Faktorer som prövas (var och en som tillägg till dagens modell v2: vila, resor, målform, med kalibrering).** Allt räknas bara från lagets tidigare matcher, tidsviktat med halveringstid 10 matcher som övriga formmått, och går in som hemmalagets värde minus bortalagets.
+1. `xg_5v5`: xG framåt och bakåt i spel fem mot fem, justerat för ställning och hemmaplan.
+2. `farliga_lagen`: xG framåt och bakåt från farliga lägen.
+3. `puckinnehav`: skottförsök framåt och bakåt, justerade för ställning.
+4. `tekningar`: andel vunna tekningar.
+5. `utvisningar`: utvisningar för och emot.
+6. `fysiskt`: tacklingar för och emot.
+7. `puckvard`: brytningar och puckförluster.
+8. `avslutstur`: mål minus xG framåt, och insläppta mål minus xG bakåt.
+9. `returer`: xG på returer framåt och bakåt.
+10. `blockerade`: blockerade skott för och emot.
+11. `stallning`: andel tagna poäng den här säsongen (0 innan laget spelat 5 matcher).
+12. `hemmaborta`: hemmalagets form i hemmamatcher mot bortalagets form i bortamatcher (vinst = 1).
+13. `svit_plats`: hemmalagets antal raka hemmamatcher plus bortalagets antal raka bortamatcher före matchen.
+14. `tidszon`: tidszoner laget rest österut respektive västerut sedan förra matchen (0 om mer än 4 dagar gått).
+
+**Krav (samma som steg 2):** log loss för den kalibrerade sannolikheten på samma osedda matcher som förut (från 2025-10-01), parvis test. En faktor behålls bara om förbättringen har nedre KI-gräns över 0 och klarar Benjamini–Hochberg (FDR 0,20) över alla 14. Den nya modellen = v2 plus de faktorer som klarar sig.
+
+**Svaghet som ska stå med:** testperioden har använts flera gånger förut (v1, v2, ablationen i steg 2 och målmarknaderna). Det finns ingen orörd NHL-period av någon storlek. Klarar en faktor kravet ska den därför först följas framåt på nya matcher innan modellen på matchdagen byts; den här omgången kan bara peka ut kandidater.
+
+Räknas som varianterna 45–58.
+
+**Resultat (2026-11-28, 1 711 testmatcher):** ingen av de 14 faktorerna klarade kravet, och det finns inga kandidater att följa framåt. Störst var puckinnehav (+0,0026 i log loss, KI −0,0017 till +0,0066, p 0,12). Tio av fjorton gjorde modellen något sämre. Modellen är oförändrad v2. Tabell i `docs/backtest-resultat.md`, version 9.
+
+**Följd för avsnitt 27 och 28 tillsammans:** 27 nya faktorer ur fri lagstatistik är prövade i två sporter, och ingen gav en mätbar förbättring. Mer lagstatistik är inte vägen till felodds. Det som återstår att pröva är sådant marknaden kan vara långsam på: (a) sena besked om målvakt, kedjor och startelva (tidpunkten, inte statistiken), (b) spelarmarknader, där priserna är mjukare och där vår modell hittills bara är validerad mot en enkel basnivå, och (c) bolag som hänger efter, vilket skanningarna redan mäter.
