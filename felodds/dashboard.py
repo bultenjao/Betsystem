@@ -284,6 +284,8 @@ a.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(-
 .urad{grid-template-columns:52px minmax(0,1fr) auto}.urad .um{font-weight:700}
 .ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
+.uvarn{margin-top:10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;font-size:.85rem;
+ background:color-mix(in srgb,var(--warning) 10%,transparent)}
 .uodds{font-family:"Inter Tight","Inter",sans-serif;font-weight:800;font-size:1.3rem}
 nav a{display:inline-flex;align-items:center;gap:7px}
 nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -768,23 +770,27 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
 
 KASSA_JS = """<script>{
 const D=JSON.parse(document.getElementById('fdata').textContent);const KEY='betsystem-kassa-v2';
-const P=Object.fromEntries(D.picks.map(p=>[String(p.id),p]));
+const P0=Object.fromEntries(D.picks.map(p=>[String(p.id),p]));
+// Ett sparat val pekar bara på spelet om odds och datum stämmer (ett id får aldrig byta innehåll under ett val).
+function pk(id,v){const p=P0[id];if(!p)return null;if(v&&v.odds!=null&&(Math.abs(v.odds-p.odds)>0.001||(v.datum&&v.datum!==p.datum)))return null;return p;}
+const P=new Proxy({},{get:(_,id)=>pk(String(id),S&&S.val?S.val[String(id)]:null)});
 function ladda(){for(const k of [KEY,'felodds-kassa-v1']){try{const s=JSON.parse(localStorage.getItem(k));
  if(s&&s.val)return{val:s.val};}catch(e){}}return{val:{}};}
 function spara(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true;}catch(e){return false;}}
 let S=ladda();
 const kr=v=>Math.round(v).toLocaleString('sv-SE')+' kr';
 const pm=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('sv-SE')+' kr';
-function utfall(id,v){const p=P[id];if(!p||!p.status)return null;if(p.status==='vann')return v.insats*(p.odds_eff-1);
+function utfall(id,v){const p=pk(id,v);if(!p)return 0;if(!p.status)return null;if(p.status==='vann')return v.insats*(p.odds_eff-1);
  if(p.status==='forlorade')return -v.insats;return 0;}
 function lage(){let res=0,oppet=0,ins=0,n=0,vunna=0,forl=0;const kurva=[['start',0]];
  const lista=Object.entries(S.val).sort((a,b)=>(P[a[0]]?.datum||'').localeCompare(P[b[0]]?.datum||''));
- for(const [id,v] of lista){const u=utfall(id,v);if(u===null){oppet+=v.insats;continue;}
-  res+=u;n++;if(u>0)vunna++;else if(u<0)forl++;if(P[id]?.status!=='ogiltigt')ins+=v.insats;kurva.push([P[id]?.datum||'',res]);}
+ for(const [id,v] of lista){const p=pk(id,v);if(!p)continue;const u=utfall(id,v);if(u===null){oppet+=v.insats;continue;}
+  res+=u;n++;if(u>0)vunna++;else if(u<0)forl++;if(p.status!=='ogiltigt')ins+=v.insats;kurva.push([p.datum||'',res]);}
  return{res,oppet,ins,n,vunna,forl,kurva,lista};}
 function startat(p){return p&&p.start&&new Date(p.start)<=new Date();}
-function ritaKort(){document.querySelectorAll('article.pick').forEach(el=>{const id=el.dataset.id,p=P[id];
- const knapp=el.querySelector('.lagg'),inp=el.querySelector('.insats'),txt=el.querySelector('.lagd');const v=S.val[id];
+function ritaKort(){document.querySelectorAll('article.pick').forEach(el=>{const id=el.dataset.id,p=P0[id];
+ const knapp=el.querySelector('.lagg'),inp=el.querySelector('.insats'),txt=el.querySelector('.lagd');
+ const v=S.val[id]&&pk(id,S.val[id])?S.val[id]:null;
  if(v){el.classList.add('vald');inp.value=v.insats;inp.disabled=true;knapp.textContent=startat(p)?'Lagt':'Ångra';
   knapp.disabled=!!startat(p);txt.textContent='✓ '+kr(v.insats)+' lagt';}
  else{el.classList.remove('vald');inp.disabled=!!startat(p);knapp.disabled=!!startat(p);
@@ -793,8 +799,10 @@ function ritaKort(){document.querySelectorAll('article.pick').forEach(el=>{const
 document.querySelectorAll('article.pick .insats').forEach(i=>i.addEventListener('input',ritaKort));
 document.querySelectorAll('article.pick .lagg').forEach(b=>b.addEventListener('click',()=>{
  const el=b.closest('article.pick'),id=el.dataset.id,inp=el.querySelector('.insats'),txt=el.querySelector('.lagd');
- if(S.val[id]){delete S.val[id];}else{const ins=Math.round(parseFloat(inp.value));
-  if(!(ins>0)){txt.textContent='Ange en insats över 0.';return;}S.val[id]={insats:ins,tid:new Date().toISOString()};}
+ if(startat(P0[id])){ritaKort();return;}
+ if(S.val[id]&&pk(id,S.val[id])){delete S.val[id];}else{const ins=Math.round(parseFloat(inp.value));
+  if(!(ins>0)){txt.textContent='Ange en insats över 0.';return;}
+  S.val[id]={insats:ins,tid:new Date().toISOString(),odds:P0[id].odds,datum:P0[id].datum};}
  if(!spara(S))txt.textContent='Webbläsaren tillåter inte sparande här.';ritaKort();ritaKassa();}));
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e;}
 function ritaKurva(box,kurva){box.replaceChildren();if(kurva.length<2){box.append(el('div','tomt',
@@ -831,9 +839,9 @@ function ritaKassa(){const L=lage(),k=document.getElementById('minkassa');if(!k)
  const ul=k.querySelector('.minalista');ul.replaceChildren();
  const lista=L.lista.slice().reverse();if(!lista.length)ul.append(el('li','tomt','Inga spel än. Välj ett spel under Idag.'));
  for(const [id,v] of lista){const p=P[id];const li=el('li');const u=utfall(id,v);
-  const st=!p?'okänt':(!p.status?'öppet':({vann:'vann',forlorade:'förlorade',ogiltigt:'ogiltigt'}[p.status]));
+  const st=!p?'struket':(!p.status?'öppet':({vann:'vann',forlorade:'förlorade',ogiltigt:'ogiltigt'}[p.status]));
   const mu=el('span','mu '+(u>0?'pos':u<0?'neg':''),u===null?'':pm(u));
-  li.append(el('span','md',p?p.datum.slice(5):''),el('span','mb',p?p.ben.map(b=>b.match+' '+b.val).join(' + '):'(borttaget)'),
+  li.append(el('span','md',p?p.datum.slice(5):''),el('span','mb',p?p.ben.map(b=>b.match+' '+b.val).join(' + '):'Spelet ersattes av en ny analys'),
    el('span','mo',p?p.odds.toFixed(2):''),el('span','mi',kr(v.insats)),el('span','bricka '+st,st),mu);ul.append(li);}}
 const k=document.getElementById('minkassa');
 if(k){const nb=k.querySelector('.nollstall');nb.addEventListener('click',()=>{if(nb.dataset.steg!=='1'){nb.dataset.steg='1';
@@ -887,14 +895,25 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
     matcher = lista.get("matcher", []) if lista.get("datum") == idag else []
     klara = {f.stem for f in (udata / "odds" / idag).glob("*.json")} if (udata / "odds" / idag).exists() else set()
     rader = []
+    nu = pd.Timestamp.now(tz="UTC")
     for m in matcher:
         kl, _ = _tid(m.get("start", ""))
-        klar = str(m["id"]) in klara
-        lank = (f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(MATCHLANK.format(id=int(m['id'])))}'>"
-                "Öppna</a>")
+        try:
+            startad = pd.Timestamp(m.get("start")) <= nu
+        except (ValueError, TypeError):
+            startad = True
+        if str(m["id"]) in klara:
+            hoger = "<span class='bricka vann'>analyserad</span>"
+        elif startad:   # liveodds analyseras aldrig
+            hoger = "<span class='bricka'>har startat</span>"
+        else:
+            hoger = (f"<a class='knapp liten' target='_blank' rel='noopener' "
+                     f"href='{E(MATCHLANK.format(id=int(m['id'])))}'>Öppna</a>")
         rader.append(f"<div class='urad'><span class='kt'>{E(kl)}</span><span class='um'>"
-                     f"{E(_abbr_match(m['home'], m['away']))}</span>"
-                     + (f"<span class='bricka vann'>analyserad</span>" if klar else lank) + "</div>")
+                     f"{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
+    status = _read_json(udata / "inkorg_status.json") or {}
+    if status.get("datum") == idag and status.get("avvisade"):
+        rader.append("<div class='uvarn'>" + "<br>".join(E(str(x)) for x in status["avvisade"][:6]) + "</div>")
     steg = (f"<div class='usteg'><b>1</b><span>Öppna översikten och spara filen</span>"
             f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(LISTLANK)}'>Öppna</a></div>"
             f"<div class='usteg'><b>2</b><span>Ladda upp filen</span>{ladda}</div>"
@@ -1042,7 +1061,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     else:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     idag.append(_kompakta_matcher(db["matcher"], db["jamf"]))
-    idag.append(_unibet_sektion(udata, datetime.now(timezone.utc).strftime("%Y-%m-%d")))
+    from datetime import timedelta   # NHL-speldagen byter 10:00 UTC, så nattens matcher hör till kvällen före
+    idag.append(_unibet_sektion(udata, (datetime.now(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d")))
     system.append(f"<div class='hero'><h1>Statistik</h1>{_korlogg(udata)}</div>")
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar

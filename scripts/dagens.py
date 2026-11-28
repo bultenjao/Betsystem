@@ -167,6 +167,7 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
             pt = None if pd.isna(r.point) else float(r.point)
             alla.setdefault((r.event_id, r.market, r.outcome, pt), {})[r.bookmaker] = float(r.price)
         DB.spara_jamforelser(con, today, comp, alla)
+        DB.slapp_clv_for_ej_godkanda(con, today)
     godkanda = int(comp["godkand"].sum()) if not comp.empty else 0
     print(f"Jämförde {len(comp)} utfall i {idag['event_id'].nunique()} matcher mot Pinnacle. "
           f"Godkända ben: {godkanda}. Dagens spel: {len(spel)} (högst {D.MAX_SPEL}).")

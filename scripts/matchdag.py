@@ -76,6 +76,12 @@ def main(argv=None):
     ap.add_argument("--dailyfaceoff", nargs="+", default=[],
                     help="sparade sidor från DailyFaceoff: starting-goalies och/eller lagens line-combinations")
     ap.add_argument("--skador")
+    ap.add_argument("--snapshot-bara", nargs="+", default=None,
+                    help="spara ögonblicksbild bara för dessa filer (övriga har redan sparats vid en tidigare körning)")
+    ap.add_argument("--utan-snapshot", action="store_true", help="spara ingen ögonblicksbild (ny analys av gamla filer)")
+    ap.add_argument("--ersatt-oppna", action="store_true",
+                    help="ta bort öppna flaggspel (ej startade) som inte längre flaggas när filerna analyseras om")
+    ap.add_argument("--speldag", help="datum som resultatet märks med (standard: dagens datum)")
     ap.add_argument("--farska-malvakter", action="store_true",
                     help="använd bara målvaktsbesked som gäller just den här matchen (automatiskt hämtade sidor)")
     ap.add_argument("--rollregel", action="store_true",
@@ -105,7 +111,8 @@ def main(argv=None):
         offers = read_kambi(f)
         if offers.empty:
             continue
-        save_snapshot(offers, udata, "manuell-oddsfil")
+        if not a.utan_snapshot and (a.snapshot_bara is None or str(f) in set(a.snapshot_bara)):
+            save_snapshot(offers, udata, "manuell-oddsfil")
         home, away = offers["home"].iloc[0], offers["away"].iloc[0]
         h_ab, a_ab = FULLNAME_TO_ABBR.get(home, home), FULLNAME_TO_ABBR.get(away, away)
         goalie_txt = []
@@ -172,6 +179,12 @@ def main(argv=None):
     if not a.ingen_registrering and rows:
         register_flags(udata / "flaggor.csv", rows)
     sb = Spelbok.load(udata / "spelbok.json")
+    if a.ersatt_oppna:
+        from datetime import timezone
+        from felodds.clv import flagg_nyckel
+        n = sb.ta_bort_ej_langre_flaggade({flagg_nyckel(r) for r in rows}, datetime.now(timezone.utc).isoformat())
+        if n:
+            print(f"Övningsspelbok: {n} öppna flaggspel togs bort eftersom de inte längre flaggas.")
     if a.ovningsinsats and rows:
         added = sb.lagg_till_fran_flaggor(pd.DataFrame(rows).assign(registrerad=today), a.ovningsinsats)
         print(f"Övningsspelbok: {len(added)} spel tillagda med insats {a.ovningsinsats:g} (hypotetiskt).")
@@ -181,7 +194,7 @@ def main(argv=None):
     ft = pd.DataFrame([dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, modell=b.p, ev=b.ev,
                             ev_nedre=b.ev_lag, spelare=b.meta.get("deltagare") or "", start=b.meta.get("start"))
                        for b in cl["felodds"]])
-    last = dict(datum=today, antal_granskade=cl["antal_granskade"], antal_bevakning=len(cl["bevakning"]),
+    last = dict(datum=a.speldag or today, antal_granskade=cl["antal_granskade"], antal_bevakning=len(cl["bevakning"]),
                 combo_stats=combo_stats, felodds=ft.to_dict("records"), uppstallning=uppst,
                 matcher=sorted({b.match for b in all_bets}), antal_filer=len(a.oddsfiler),
                 kombos=[dict(odds=c.odds, ev=c.ev, ben=[dict(match=b.match, val=b.val, marknad=b.marknad, odds=b.odds)

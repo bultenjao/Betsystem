@@ -180,7 +180,7 @@ def rollregel(familj: str, utfallstyp: str, offensiv: bool | None) -> str | None
         return None
     if offensiv is None:
         return "roll okänd (saknas hos DailyFaceoff)"
-    under = utfallstyp == "OT_UNDER"
+    under = utfallstyp in ("OT_UNDER", "OT_NO")   # "nej" (t.ex. gör inte mål) är ett under-spel
     if under and offensiv:
         return "under-spel på spelare med offensiv roll"
     if not under and not offensiv:

@@ -19,6 +19,23 @@ LEDGER_COLS = ["registrerad", "event_id", "offer_id", "match", "marknad", "val",
                "odds", "p", "se", "ev", "niva", "start", "familj", "marknadslinje"]
 
 
+def flagg_nyckel(r: dict) -> str:
+    """Identitet för ett flaggat utfall: marknad (offer_id), utfallstyp, deltagare och linje."""
+    linje = r.get("linje")
+    try:
+        linje = "" if linje is None or pd.isna(linje) else f"{float(linje):g}"
+    except (TypeError, ValueError):
+        linje = str(linje)
+    delt = r.get("deltagare")
+    delt = "" if delt is None or (isinstance(delt, float) and pd.isna(delt)) else str(delt)
+    oid = r.get("offer_id")
+    try:
+        oid = str(int(float(oid)))
+    except (TypeError, ValueError):
+        oid = str(oid)
+    return f"{oid}|{r.get('utfallstyp')}|{delt}|{linje}"
+
+
 def register_flags(path: str | Path, rows: list[dict]) -> Path:
     """Lägger till flaggor i registret. Ett äldre register med färre kolumner skrivs om med de nya."""
     path = Path(path)
@@ -27,6 +44,11 @@ def register_flags(path: str | Path, rows: list[dict]) -> Path:
     df = pd.DataFrame([{**{c: r.get(c) for c in LEDGER_COLS}, "registrerad": now} for r in rows], columns=LEDGER_COLS)
     if path.exists():
         old = pd.read_csv(path)
+        # samma utfall registreras bara en gång (första gången det flaggades), även om analysen körs om
+        finns = {flagg_nyckel(r) for r in old.to_dict("records")}
+        df = df[[flagg_nyckel(r) not in finns for r in df.to_dict("records")]]
+        if df.empty:
+            return path
         if list(old.columns) != LEDGER_COLS:
             pd.concat([old.reindex(columns=LEDGER_COLS), df]).to_csv(path, index=False)
             return path

@@ -331,3 +331,12 @@ Målvaktsbesked äldre än 12 timmar används inte, eftersom sidan på morgonen 
 - När Pinnacles direkta 1X2 hämtas används bara odds från samma hämtning för den matchen (regel 4 i avsnitt 11).
 
 Rättningarna gör reglerna striktare och räknas inte som en ny variant.
+
+**Rättningar efter en andra oberoende granskning (2026-11-28, inga spel avgjorda):**
+- Inkorgen analyserar aldrig en fil vars match har startat (liveodds), som inte är NHL eller som inte går att läsa. En trasig fil stoppar inte nästa uppladdning.
+- När dagens filer analyseras om registreras ett flaggat utfall bara en gång, ögonblicksbilden sparas bara för nya filer, och öppna flaggspel som inte längre flaggas tas bort (om matchen inte har startat).
+- Rollregeln räknar "nej"-spel som under-spel.
+- Inkorgen läses i alla körningar. En analys eller uppdatering som trängts undan i GitHubs kö körs av nästa körning.
+- Ett spel-id återanvänds aldrig, och ett val i papperskassan gäller bara spelet det gjordes på.
+- CLV för "alla godkända ben" gäller benen i dagens senaste analys; ben som inte längre är godkända räknas inte.
+- NHL-speldagen räknas från 10:00 UTC, så att nattens matcher hör till kvällen före.

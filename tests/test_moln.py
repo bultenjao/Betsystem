@@ -33,6 +33,7 @@ def test_molnflode_sparar_och_aterstaller_lage(tmp_path, monkeypatch):
     _git(repo, "push", "-q", "origin", "HEAD:main")
     monkeypatch.setenv("ODDS_API_KEY", "test")
     monkeypatch.setattr(hamta_nhl, "main", lambda argv=None: None)
+    monkeypatch.setattr(moln, "forfallet_lage", lambda lage, now: None)   # prövas i ett eget test
     korningar = []
 
     def fake_dagens(argv):
@@ -87,7 +88,7 @@ def test_inkorg_sorterar_filer_och_visar_lankar(tmp_path):
     (ink / "skrap.json").write_text("inte json")
     (ink / "LÄS MIG.md").write_text("x")
     res = inkorg.behandla(ink, lage)
-    assert res["listor"] == 1 and len(res["matchfiler"]) == 1 and res["okanda"] == ["skrap.json"]
+    assert res["listor"] == 1 and len(res["matchfiler"]) == 1 and res["avvisade"] == ["skrap.json: gick inte att läsa"]
     assert len(res["behandlade"]) == 3                                              # LÄS MIG.md rörs inte
     m = json.loads((lage / "data" / "unibet_matcher.json").read_text())["matcher"]
     assert [x["id"] for x in m] == [111]
@@ -142,3 +143,62 @@ def test_molnets_inkorg_tar_emot_oversikten_och_tommer_inkorgen(tmp_path, monkey
     assert "betoffer/event/7.json" in html and "agare/repo/upload/main/inkorg" in html
     filer = _git(remote, "ls-tree", "-r", "--name-only", "main")
     assert "oversikt.json" not in filer and "inkorg/" in filer        # inkorgen tömd, LÄS MIG finns kvar
+
+
+def test_forfallen_analys_kors_i_efterhand(tmp_path):
+    import sqlite3
+    from datetime import timezone
+    import moln
+    d = lambda h, m=0: datetime(2026, 11, 28, h, m, tzinfo=timezone.utc)
+    lage = tmp_path / "lage"
+    (lage / "data").mkdir(parents=True)
+    assert moln.forfallet_lage(lage, d(5)) is None and moln.forfallet_lage(lage, d(7)) == "analys"
+    con = sqlite3.connect(lage / "data" / "felodds.db")
+    con.execute("CREATE TABLE hamtningar (id INTEGER PRIMARY KEY, hamtad TEXT, syfte TEXT)")
+    con.execute("INSERT INTO hamtningar (hamtad, syfte) VALUES ('2026-11-28T06:41:00+00:00', 'analys')")
+    con.execute("INSERT INTO hamtningar (hamtad, syfte) VALUES ('2026-11-28T16:00:00+00:00', 'skanning')")
+    con.commit()
+    assert moln.forfallet_lage(lage, d(16)) is None                    # morgonens analys är gjord
+    assert moln.forfallet_lage(lage, d(18)) == "uppdatering"           # 17:00 trängdes undan: körs nu
+    con.execute("INSERT INTO hamtningar (hamtad, syfte) VALUES ('2026-11-28T17:20:00+00:00', 'analys')")
+    con.commit()
+    assert moln.forfallet_lage(lage, d(21)) is None
+
+
+def test_inkorgen_avvisar_startade_matcher_liveodds_och_trasiga_filer(tmp_path):
+    import json
+    from datetime import timedelta, timezone
+    import inkorg
+    nu = datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc)
+    def fil(namn, **e):
+        bas = dict(id=5, homeName="Boston Bruins", awayName="Toronto Maple Leafs",
+                   start=(nu + timedelta(hours=3)).isoformat(), state="NOT_STARTED")
+        bas.update(e)
+        p = tmp_path / namn
+        p.write_text(json.dumps({"betOffers": [{"eventId": 5, "criterion": {"label": "x"}}], "events": [bas]}))
+        return p
+    assert inkorg.las(fil("ok.json"), nu)[0] == "match"
+    assert inkorg.las(fil("live.json", state="STARTED"), nu)[0] == "startad"
+    assert inkorg.las(fil("sen.json", start=(nu - timedelta(hours=1)).isoformat()), nu)[0] == "startad"
+    assert inkorg.las(fil("shl.json", homeName="Frölunda", awayName="Luleå"), nu)[0] == "ej_nhl"
+    assert inkorg.las(fil("id.json", id="abc"), nu)[0] == "okand"
+    assert inkorg.las(fil("naiv.json", start="2026-11-28T21:00:00"), nu)[0] == "match"        # utan tidszon = UTC
+    (tmp_path / "bom.json").write_text("\ufeff" + (tmp_path / "ok.json").read_text())
+    assert inkorg.las(tmp_path / "bom.json", nu)[0] == "match"
+    (tmp_path / "trasig.json").write_text(json.dumps({"betOffers": [{"x": 1}], "events": ["text"]}))
+    assert inkorg.las(tmp_path / "trasig.json", nu)[0] == "okand"
+    assert inkorg.speldag(datetime(2026, 11, 29, 2, 0, tzinfo=timezone.utc)) == "2026-11-28"   # natten hör till kvällen
+
+
+def test_flaggor_registreras_en_gang_och_nej_ar_under(tmp_path):
+    import pandas as pd
+    from felodds.clv import register_flags
+    from felodds.dailyfaceoff import rollregel
+    rad = dict(event_id=1, offer_id=77, match="A - B", marknad="m", val="Över 2.5", deltagare="X", linje=2.5,
+               utfallstyp="OT_OVER", odds=2.0, p=0.55, se=0.03, ev=0.1, niva="felodds", start="2026-11-29T00:00:00Z",
+               familj="player_shots", marknadslinje=2.5)
+    f = tmp_path / "flaggor.csv"
+    register_flags(f, [rad])
+    register_flags(f, [rad, {**rad, "offer_id": 78}])
+    assert len(pd.read_csv(f)) == 2
+    assert rollregel("player_goal", "OT_NO", True) and rollregel("player_goal", "OT_NO", False) is None

@@ -132,6 +132,24 @@ class Spelbok:
             self.save()
         return fore - len(self.spel)
 
+    def ta_bort_ej_langre_flaggade(self, nycklar, nu: str) -> int:
+        """Tar bort öppna flaggspel vars match inte startat och som inte längre flaggas (vid ny analys av filer)."""
+        from .clv import flagg_nyckel
+        nycklar, fore = set(nycklar), len(self.spel)
+
+        def bort(x) -> bool:
+            if x.get("kalla") != "flaggregister" or x.get("utfall") is not None or not x.get("start"):
+                return False
+            try:
+                startat = pd.Timestamp(x["start"]) <= pd.Timestamp(nu)
+            except (ValueError, TypeError):
+                return False
+            return not startat and flagg_nyckel(x) not in nycklar
+        self.spel = [x for x in self.spel if not bort(x)]
+        if len(self.spel) != fore:
+            self.save()
+        return fore - len(self.spel)
+
     def ta_bort_dagens_spel(self, ids) -> int:
         """Tar bort ännu inte avgjorda övningsspel som hör till de givna dagens-spel-id:na (vid ny analys)."""
         ids, fore = set(ids), len(self.spel)

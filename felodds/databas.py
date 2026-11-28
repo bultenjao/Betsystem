@@ -75,12 +75,18 @@ def alla_spel(con) -> list[dict]:
 def spara_spel(con, datum: str, spel: list[dict], skapad: str) -> list[int]:
     ids = []
     forsta = con.execute("SELECT COALESCE(MAX(nr), 0) FROM dagens_spel WHERE datum = ?", (datum,)).fetchone()[0] + 1
+    # Ett id får aldrig återanvändas (sidans papperskassa pekar på id): räknaren överlever borttagna spel.
+    con.execute("CREATE TABLE IF NOT EXISTS raknare (namn TEXT PRIMARY KEY, varde INTEGER)")
+    r = con.execute("SELECT varde FROM raknare WHERE namn = 'dagens_spel'").fetchone()
+    nasta = max(r[0] if r else 0, con.execute("SELECT COALESCE(MAX(id), 0) FROM dagens_spel").fetchone()[0]) + 1
     for i, s in enumerate(spel, forsta):
-        cur = con.execute("INSERT INTO dagens_spel (datum, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index, "
-                          "skapad) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                          (datum, i, s["typ"], s["odds"], s["p"], s["ev"], s["ev_lag"], s.get("insats"),
-                           json.dumps(s["ben"], ensure_ascii=False, default=float), s.get("spelbok_index"), skapad))
-        ids.append(cur.lastrowid)
+        con.execute("INSERT INTO dagens_spel (id, datum, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index, "
+                    "skapad) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (nasta, datum, i, s["typ"], s["odds"], s["p"], s["ev"], s["ev_lag"], s.get("insats"),
+                     json.dumps(s["ben"], ensure_ascii=False, default=float), s.get("spelbok_index"), skapad))
+        ids.append(nasta)
+        nasta += 1
+    con.execute("INSERT OR REPLACE INTO raknare VALUES ('dagens_spel', ?)", (nasta - 1,))
     con.commit()
     return ids
 
@@ -242,3 +248,16 @@ def rensa(con, fran: str):
     con.execute("DELETE FROM odds WHERE hamtning_id IN (SELECT id FROM hamtningar WHERE hamtad < ?)", (fran,))
     con.commit()
     con.execute("VACUUM")
+
+
+def slapp_clv_for_ej_godkanda(con, datum: str):
+    """Efter en ny analys: ta bort CLV-rader för ben som jämförs igen men inte längre är godkända.
+
+    Annars skulle ett ben som godkändes på morgonen men inte vid uppdateringen ligga kvar med ett gammalt pris
+    som "stängning". Ben vars match redan har startat finns inte i den nya jämförelsen och rörs inte.
+    """
+    _detaljer(con)
+    con.execute("DELETE FROM ben_clv_alla WHERE datum = ? AND EXISTS (SELECT 1 FROM jamforelser j WHERE j.datum = "
+                "ben_clv_alla.datum AND j.event_id = ben_clv_alla.event_id AND j.market = ben_clv_alla.market AND "
+                "j.outcome = ben_clv_alla.outcome AND j.godkand = 0)", (datum,))
+    con.commit()
