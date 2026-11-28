@@ -1,0 +1,145 @@
+"""Fyndboken (plan avsnitt 30): 100 kr papperspengar på varje utfall första gången det klarar nivån möjligt fynd.
+
+Boken är skild från systemets spel (Dagens spel). Inga riktiga spel läggs, aldrig.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+INSATS = 100.0
+PROVPERIOD_START = "2026-11-29"      # dagen efter att delarna i avsnitt 29 blev klara
+PROVPERIOD_DAGAR = 18                # 2,5 veckor
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS pappersfynd (
+    id INTEGER PRIMARY KEY, hittad TEXT, niva TEXT, event_id TEXT, match TEXT, home TEXT, away TEXT, start TEXT,
+    market TEXT, outcome TEXT, val TEXT, bolag TEXT, odds REAL, p_fair REAL, ev REAL, insats REAL,
+    status TEXT DEFAULT 'oppen', vinst REAL, avgjord TEXT, p_slut REAL,
+    UNIQUE (event_id, market, outcome));
+"""
+
+
+def provperiod(nu=None) -> dict:
+    """Start, slut och om provperioden pågår."""
+    start = pd.Timestamp(PROVPERIOD_START)
+    slut = start + pd.Timedelta(days=PROVPERIOD_DAGAR)
+    t = (pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC"))
+    t = t.tz_convert(None) if t.tzinfo is not None else t
+    return dict(start=start.strftime("%Y-%m-%d"), slut=(slut - pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
+                pagar=bool(start <= t < slut), dag=int((t.normalize() - start).days) + 1, dagar=PROVPERIOD_DAGAR)
+
+
+def registrera(con, comp: pd.DataFrame, hamtad: str) -> int:
+    """Lägger nya utfall i boken. Returnerar antal nya rader."""
+    from .fynd import inom_odds
+    con.executescript(SCHEMA)
+    if comp is None or comp.empty or "mojlig" not in comp.columns:
+        return 0
+    t0, n = pd.Timestamp(hamtad), 0
+    for r in comp[comp["mojlig"].astype(bool)].itertuples():
+        start = pd.Timestamp(r.start)
+        if inom_odds(float(r.price)) is None or (start.tz_localize("UTC") if start.tzinfo is None else start) <= t0:
+            continue
+        home, away = getattr(r, "home", None), getattr(r, "away", None)
+        if not home or not away:
+            home, _, away = str(r.match).partition(" - ")
+        cur = con.execute(
+            "INSERT OR IGNORE INTO pappersfynd (hittad, niva, event_id, match, home, away, start, market, outcome, val, bolag, "
+            "odds, p_fair, ev, insats) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (hamtad, "fynd" if bool(r.godkand) else "mojligt", r.event_id, r.match, home, away, r.start, r.market, r.outcome,
+             getattr(r, "val", r.outcome), r.bookmaker, float(r.price), float(r.p_fair), float(r.ev), INSATS))
+        n += cur.rowcount
+    con.commit()
+    return n
+
+
+def uppdatera_slutpris(con, comp: pd.DataFrame, hamtad: str) -> None:
+    """Sparar det senaste rättvisa priset före start för öppna rader (CLV)."""
+    con.executescript(SCHEMA)
+    if comp is None or comp.empty:
+        return
+    for r in comp.itertuples():
+        con.execute("UPDATE pappersfynd SET p_slut = ? WHERE event_id = ? AND market = ? AND outcome = ? AND start > ? "
+                    "AND hittad < ?", (float(r.p_fair), r.event_id, r.market, r.outcome, hamtad, hamtad))
+    con.commit()
+
+
+def _bokfor(con, rid: int, odds: float, vann: bool | None, nu: str) -> None:
+    if vann is None:   # t.ex. oavgjort i ett spel utan oavgjort: insatsen tillbaka
+        con.execute("UPDATE pappersfynd SET status = 'aterbetald', vinst = 0, avgjord = ? WHERE id = ?", (nu, rid))
+    else:
+        con.execute("UPDATE pappersfynd SET status = ?, vinst = ?, avgjord = ? WHERE id = ?",
+                    ("vann" if vann else "forlorade", INSATS * (odds - 1) if vann else -INSATS, nu, rid))
+
+
+def avgor_nhl(con, results: pd.DataFrame, nu: str) -> int:
+    """Rättar öppna NHL-rader mot NHL:s resultat. h2h = vinnare inklusive förlängning, h2h_3_way = ordinarie tid."""
+    from .avgorande import find_game
+    con.executescript(SCHEMA)
+    n = 0
+    for rid, home, away, start, market, outcome, odds in con.execute(
+            "SELECT id, home, away, start, market, outcome, odds FROM pappersfynd WHERE status = 'oppen'").fetchall():
+        g = find_game(results, home, away, start) if results is not None and not results.empty else None
+        if g is None or market not in ("h2h", "h2h_3_way"):
+            continue
+        if market == "h2h":
+            vann = bool(g["home_win"]) == (outcome == home)
+        else:
+            res = "H" if g["hg_reg"] > g["ag_reg"] else "A" if g["ag_reg"] > g["hg_reg"] else "D"
+            vann = res == ("D" if outcome == "Draw" else "H" if outcome == home else "A")
+        _bokfor(con, rid, float(odds), vann, nu)
+        n += 1
+    con.commit()
+    return n
+
+
+def avgor_fotboll(con, historik: pd.DataFrame, nu: str) -> int:
+    """Rättar öppna fotbollsrader (1X2) mot football-datas resultat."""
+    from .fotboll import matchresultat
+    con.executescript(SCHEMA)
+    liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
+    n = 0
+    for rid, eid, home, away, start, outcome, odds in con.execute(
+            "SELECT id, event_id, home, away, start, outcome, odds FROM pappersfynd WHERE status = 'oppen'").fetchall():
+        res = matchresultat(historik, liga_for.get(eid), home, away, start)
+        if res is None:
+            continue
+        _bokfor(con, rid, float(odds), res == ("D" if outcome == "Draw" else "H" if outcome == home else "A"), nu)
+        n += 1
+    con.commit()
+    return n
+
+
+def las(con, fran: str | None = None) -> pd.DataFrame:
+    con.executescript(SCHEMA)
+    d = pd.read_sql_query("SELECT * FROM pappersfynd ORDER BY hittad", con)
+    return d[d["hittad"] >= fran] if fran and not d.empty else d
+
+
+def sammanfatta(d: pd.DataFrame, n_boot: int = 2000, seed: int = 1) -> dict:
+    """Antal, resultat i kronor, avkastning i procent och CLV, med 95 % KI (bootstrap över dagar)."""
+    if d is None or d.empty:
+        return dict(spel=0, avgjorda=0, oppna=0, resultat=0.0, insatt=0.0, roi=None, roi_ki=None, clv=None, clv_ki=None)
+    klara = d[d["status"].isin(["vann", "forlorade", "aterbetald"])]
+    ut = dict(spel=int(len(d)), avgjorda=int(len(klara)), oppna=int((d["status"] == "oppen").sum()),
+              vunna=int((klara["status"] == "vann").sum()), resultat=float(klara["vinst"].sum()),
+              insatt=float(klara["insats"].sum()), roi=None, roi_ki=None, clv=None, clv_ki=None)
+    rng = np.random.default_rng(seed)
+
+    def ki(v, w, dag):
+        g = pd.DataFrame(dict(v=v, w=w, dag=dag)).groupby("dag").sum().to_numpy()
+        if len(g) < 2:
+            return None
+        idx = rng.integers(0, len(g), size=(n_boot, len(g)))
+        b = g[idx].sum(axis=1)
+        b = b[:, 0] / np.where(b[:, 1] == 0, np.nan, b[:, 1])
+        return [float(np.nanquantile(b, 0.025)), float(np.nanquantile(b, 0.975))]
+    if ut["insatt"] > 0:
+        ut["roi"] = ut["resultat"] / ut["insatt"]
+        ut["roi_ki"] = ki(klara["vinst"].to_numpy(float), klara["insats"].to_numpy(float), klara["hittad"].str[:10].to_numpy())
+    m = d[d["p_slut"].notna()]
+    if not m.empty:
+        clv = m["odds"].to_numpy(float) * m["p_slut"].to_numpy(float) - 1
+        ut["clv"], ut["clv_n"] = float(clv.mean()), int(len(m))
+        ut["clv_ki"] = ki(clv, np.ones(len(m)), m["hittad"].str[:10].to_numpy())
+    return ut

@@ -17,8 +17,6 @@ NYCKEL = ["event_id", "market", "outcome"]
 MIN_EV = 0.03
 ODDS_SINGEL = (1.20, 2.00)
 HOGSTA_BEN = 2.75 / 1.20          # högsta odds för ett ben som ryms i en dubbel på 2,75
-INSATS = {"mojligt": 100, "fynd": 200, "starkt": 300}   # papperspengar; en enkel trappa, ingen Kelly
-STARKT_EV = 0.08
 STOCKHOLM = ZoneInfo("Europe/Stockholm")
 
 
@@ -35,7 +33,8 @@ def lagsta_odds(p_fair: float) -> float:
 
 
 def pappersinsats(godkand: bool, ev: float) -> int:
-    return INSATS["mojligt"] if not godkand else INSATS["starkt"] if ev >= STARKT_EV else INSATS["fynd"]
+    """100 kr rakt av (användarens beslut, avsnitt 30). Trappan i avsnitt 29 används inte."""
+    return 100
 
 
 def notistid(nu=None) -> bool:

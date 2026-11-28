@@ -351,6 +351,14 @@ def main(argv=None) -> int:
             hamta_nhl.main([season, "--utan-moneypuck", "--forny"])
         except Exception as e:  # nätverksfel ska inte stoppa resten
             print(f"Kunde inte uppdatera NHL-resultat: {e}")
+    try:   # fyndboken (avsnitt 30) rättas mot samma NHL-resultat
+        from felodds import pappersbok
+        from felodds.avgorande import load_results
+        n_fynd = pappersbok.avgor_nhl(con, load_results(ROOT / "data" / "raw"), now.isoformat(timespec="seconds"))
+        if n_fynd:
+            print(f"Fyndboken: {n_fynd} spel rättade.")
+    except Exception as e:
+        print(f"Fyndboken kunde inte rättas nu ({type(e).__name__}: {str(e)[:120]}).")
     from matchdag import settle_open
     done = settle_open(sb)
     if done:

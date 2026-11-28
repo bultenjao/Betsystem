@@ -1193,6 +1193,38 @@ def _fynd_sektion(sk: pd.DataFrame, titel: str = "Höll fynden?") -> str:
             + panel("stoppad", "Stoppade av modellen: hade de hållit?"))
 
 
+def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockeyligor.db")) -> str:
+    """Provperiodens fyndbok (plan avsnitt 30): 100 kr papperspengar på varje fynd och möjligt fynd."""
+    from . import databas as DB
+    from . import pappersbok
+    delar = []
+    for namn in databaser:
+        if (udata / namn).exists():
+            con = DB.connect(udata / namn)
+            try:
+                delar.append(pappersbok.las(con, pappersbok.PROVPERIOD_START))
+            finally:
+                con.close()
+    d = pd.concat([x for x in delar if not x.empty], ignore_index=True) if any(not x.empty for x in delar) else pd.DataFrame()
+    pp, s = pappersbok.provperiod(), pappersbok.sammanfatta(d)
+    lage = (f"dag {min(max(pp['dag'], 1), pp['dagar'])} av {pp['dagar']}" if pp["pagar"]
+            else "börjar " + pp["start"] if pp["dag"] < 1 else "avslutad " + pp["slut"])
+    res, roi = s["resultat"], s["roi"]
+    farg = "pos" if res > 0 else "neg" if res < 0 else ""
+    kort = (_kort("Fyndboken", f"<span class='{farg}'>{_fmt_kr(res)} kr</span>",
+                  "inga avgjorda spel än" if roi is None else f"{roi:+.1%} på {s['insatt']:.0f} kr insatt")
+            + _kort("Spel", str(s["spel"]), f"{s['avgjorda']} avgjorda · {s['oppna']} öppna")
+            + _kort("Mot slutpriset", "–" if s["clv"] is None else f"{s['clv']:+.1%}",
+                    "mäts när en senare hämtning finns" if s["clv"] is None else f"{s.get('clv_n', 0)} mätta spel"))
+    if not d.empty:
+        for niva, rubrik in (("fynd", "Varav fynd"), ("mojligt", "Varav möjliga fynd")):
+            x = pappersbok.sammanfatta(d[d["niva"] == niva])
+            kort += _kort(rubrik, f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel"
+                          + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
+    return (f"<section class='sektion'><div class='sekhuvud'><h2>Provperioden</h2><p class='sub'>{E(lage)} · "
+            f"{E(pp['start'])} till {E(pp['slut'])} · 100 kr papperspengar per spel</p></div><div class='kpi'>{kort}</div></section>")
+
+
 def _hockeyligor_html(udata: Path) -> tuple[str, pd.DataFrame]:
     """SHL och Liiga på hockeysidan: bevakning utan spel (plan avsnitt 23). Returnerar (html, skanningar)."""
     from . import databas as DB
@@ -1454,6 +1486,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
              + _kort("Dagens spel", "–" if not an else f"{an[3]} av 3",
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
+    system.append(_provperiod_html(udata))
     system.append(_slar_vi_marknaden(alla_clv))
     system.append(_fynd_sektion(sk_hockey))
     system.append(_varde_under_dygnet(udata))

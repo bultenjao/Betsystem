@@ -249,7 +249,7 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
     finally:
         del os.environ["NTFY_TOPIC"]
     assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-123" and "A vinner 1.90 hos Unibet" in skickat[0][1]
-    assert "värde ned till 1.78" in skickat[0][1] and "modellen 60%" in skickat[0][1] and "pappersinsats 300 kr" in skickat[0][1]
+    assert "värde ned till 1.78" in skickat[0][1] and "modellen 60%" in skickat[0][1] and "pappersinsats 100 kr" in skickat[0][1]
     assert not fynd.skicka("../x", "t", "text", oppna) and not fynd.skicka("", "t", "text", oppna)
     # två nivåer (avsnitt 25): möjliga fynd visas och mäts för sig, och aviseras med nivån angiven
     sk2 = pd.DataFrame([
@@ -272,7 +272,7 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
     finally:
         del os.environ["NTFY_TOPIC"]
     assert skickat[1][1].startswith("Möjligt:") and skickat[2][1].startswith("FYND:")
-    assert "bara i dubbel" in skickat[1][1] and "pappersinsats 100 kr" in skickat[1][1] and "pappersinsats 200 kr" in skickat[2][1]
+    assert "bara i dubbel" in skickat[1][1] and "pappersinsats 100 kr" in skickat[1][1] and "pappersinsats 100 kr" in skickat[2][1]
     # användarens upplägg (avsnitt 29): odds, tider, lägsta odds och stoppade av modellen
     assert [fynd.inom_odds(o) for o in (1.19, 1.20, 2.00, 2.01, 2.29, 2.30)] == [None, "singel", "singel", "dubbel", "dubbel", None]
     assert abs(fynd.lagsta_odds(0.5) - 2.06) < 1e-9
@@ -387,3 +387,40 @@ def test_faktorbanken_anvander_bara_tidigare_matcher(tmp_path):
     assert set(M.NYA_GRUPPER) <= set(M.KOLUMNER) and len(M.NYA_GRUPPER) == 13
     par = M.trana(d1[M.anvandbara(d1)], ("sot", "skott", "anfall_forsvar", "jamnhet"))   # flerkolumnsgrupper går att träna
     assert np.allclose(M.prognos(par, d1.tail(5)).sum(axis=1), 1.0)
+
+
+def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path):
+    """Plan avsnitt 30: varje möjligt fynd inom användarens odds läggs en gång med 100 kr och rättas mot resultatet."""
+    import pandas as pd
+    from felodds import dashboard, pappersbok
+    con = DB.connect(tmp_path / "felodds.db")
+    start = "2026-12-02T00:10:00Z"
+    def rad(eid, market, utfall, odds, p, godk, moj, home="Boston Bruins", away="Toronto Maple Leafs", st=start):
+        return dict(event_id=eid, match=f"{home} - {away}", home=home, away=away, start=st, market=market, outcome=utfall,
+                    val=f"{utfall} vinner", bookmaker="svenskaspel_se", price=odds, p_fair=p, ev=odds * p - 1, godkand=godk,
+                    mojlig=moj, harledd=False, n_ref=3)
+    comp = pd.DataFrame([
+        rad("e1", "h2h", "Boston Bruins", 1.90, 0.56, True, True),                 # fynd
+        rad("e1", "h2h_3_way", "Draw", 2.20, 0.48, False, True),                   # möjligt fynd, bara i dubbel
+        rad("e2", "h2h", "Toronto Maple Leafs", 3.40, 0.32, False, True),          # utanför oddsen: läggs inte
+        rad("e3", "h2h", "Boston Bruins", 1.80, 0.50, False, False),               # klarar ingen nivå
+        rad("e4", "h2h", "Boston Bruins", 1.85, 0.58, True, True, st="2026-12-01T10:00:00Z"),   # matchen har startat
+    ])
+    DB.spara_skanning(con, "2026-12-01T18:00:00+00:00", "skanning", comp)
+    DB.spara_skanning(con, "2026-12-01T22:00:00+00:00", "skanning", comp.assign(p_fair=0.60))   # senare rättvist pris
+    bok = pappersbok.las(con)
+    assert list(bok["event_id"]) == ["e1", "e1"] and set(bok["niva"]) == {"fynd", "mojligt"}      # läggs bara en gång
+    assert (bok["insats"] == 100).all() and list(bok["odds"]) == [1.90, 2.20] and (bok["p_slut"] == 0.60).all()
+    resultat = pd.DataFrame([dict(game_id=1, date="2026-12-01", home="BOS", away="TOR", hg_reg=2, ag_reg=2, outcome="OT",
+                                  home_win=1)])
+    assert pappersbok.avgor_nhl(con, resultat, "2026-12-02T08:00:00+00:00") == 2 and pappersbok.avgor_nhl(con, resultat, "x") == 0
+    bok = pappersbok.las(con)
+    assert dict(zip(bok["market"], bok["status"])) == {"h2h": "vann", "h2h_3_way": "vann"}        # 2–2 och seger i förlängning
+    s = pappersbok.sammanfatta(bok)
+    assert s["spel"] == 2 and s["avgjorda"] == 2 and abs(s["resultat"] - (90 + 120)) < 1e-9 and abs(s["roi"] - 1.05) < 1e-9
+    assert abs(s["clv"] - ((1.90 * 0.60 - 1) + (2.20 * 0.60 - 1)) / 2) < 1e-9
+    assert pappersbok.sammanfatta(pd.DataFrame())["roi"] is None
+    pp = pappersbok.provperiod("2026-11-30T12:00:00Z")
+    assert pp["pagar"] and pp["dag"] == 2 and not pappersbok.provperiod("2026-12-20T12:00:00Z")["pagar"]
+    html = dashboard._provperiod_html(tmp_path)
+    assert "Provperioden" in html and "Fyndboken" in html and "+210 kr" in html

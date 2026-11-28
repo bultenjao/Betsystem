@@ -672,3 +672,49 @@ Räknas som varianterna 45–58.
 - (c) Spelarspel mot ett skarpt marknadspris: engångstest av vilka bolag som har spelarspel för NHL i The Odds API.
 - (d) Uppladdning på 2–3 minuter: en översiktsfil per liga varje dag, plus matchfiler bara för de matcher systemet pekar ut. Kräver att översiktsfilen prövas mot en riktig fil.
 - (e) Fler ligor: prövas på historiken liga för liga (andel fynd och CLV mot slutpriset). En liga läggs bara till om den är minst lika bra som dagens tre.
+
+---
+
+## 30. Provperiodens pappersböcker (2026-11-28, användarens beslut; skrivet innan boken byggts)
+
+**Användarens beslut:** under provperioden läggs 100 kr papperspengar automatiskt på varje spel systemet hittar, så att resultatet i procent kan läsas av efter 2,5 veckor. Det ersätter trappan 100/200/300 kr i avsnitt 29, punkt 4: insatsen är 100 kr rakt av.
+
+**Två böcker, redovisade var för sig:**
+- **Systemets spel:** som förut. Dagens spel (högst 3 per dag och sport, singel 1,20–2,00 eller dubbel 2,00–2,75, bara fynd) med 100 kr per spel.
+- **Fyndboken:** varje utfall läggs som en singel på 100 kr första gången det klarar nivån möjligt fynd (dit hör också fynden) inom användarens odds 1,20–2,29, till oddset och hos bolaget vid den hämtningen. Ett utfall läggs bara en gång. Matchen får inte ha startat. Boken redovisas totalt och uppdelad på nivån vid första tillfället (fynd eller möjligt fynd).
+
+**Rättning:** NHL mot NHL:s resultat (vinnare inklusive förlängning respektive 1X2 i ordinarie tid). Fotboll mot football-datas resultat. SHL och Liiga har ingen resultatkälla; de spelen står kvar som öppna och mäts bara mot slutpriset.
+
+**Mått efter provperioden:** antal spel, resultat i kronor, avkastning i procent av insatt belopp och CLV, med 95 % KI (bootstrap över dagar). Med så få spel som 2,5 veckor ger kommer intervallet att vara brett; CLV är det mått som går att läsa först.
+
+**Provperioden** börjar dagen efter att delarna i avsnitt 29 är klara och pågår i 18 dagar. Startdatumet står i `felodds/pappersbok.py`.
+
+## 31. Engångstest: spelarspel för NHL hos andra bolag i The Odds API (2026-11-28, före hämtningen)
+
+Syfte: se om det finns ett skarpt jämförpris för spelarspel, så att Unibets spelarodds kan jämföras med marknaden och inte bara med vår modell. En kommande NHL-match hämtas med marknaderna `player_shots_on_goal`, `player_points`, `player_goals` och `player_assists` hos Pinnacle och nio amerikanska bolag (högst 10 bolag = 4 anrop). Inga spel skapas. Resultatet avgör bara om en jämförelse går att bygga; hur den i så fall ska se ut förregistreras för sig.
+
+## 32. Fler fotbollsligor: prövning liga för liga (2026-11-28, före körningen)
+
+**Användarens krav:** en liga läggs bara till om kvaliteten är minst lika bra som i dagens ligor.
+
+**Data:** football-data.co.uk, säsongerna 2019/20–2024/25 (Pinnacles odds i källan är opålitliga från juli 2025). 17 ligor: dagens tre (Championship, Ligue 1, La Liga) och 14 kandidater (Premier League, Bundesliga, Serie A, Eredivisie, Primeira Liga, La Liga 2, 2. Bundesliga, Serie B, Ligue 2, League One, skotska Premiership, Belgien, Turkiet, Grekland). Allsvenskan finns bara med slutodds i källan och går därför inte att pröva.
+
+**Mått per liga:** utfall där marknadens högsta odds ger minst +3 % mot Pinnacles rättvisa pris före match, inom användarens odds 1,20–2,29. Andel sådana utfall, CLV mot Pinnacles slutpris med 95 % KI (bootstrap över matchdagar) och ROI.
+
+**Krav för att en liga ska räknas som minst lika bra:** nedre KI-gränsen för CLV över 0, och CLV i punkt minst lika hög som dagens tre ligor tillsammans. Ligorna rangordnas; inget läggs till utan att anropsbudgeten räcker (varje liga kostar ett anrop per hämtning). Samma förbehåll som i avsnitt 21: "högsta odds" omfattar bolag som inte går att nå från Sverige och är en övre gräns.
+
+Räknas som variant 59.
+
+## 33. Skott på mål i match och per lag, NHL (2026-11-28, före modellen)
+
+**Mål:** en modell för lagens skott på mål i ordinarie tid plus förlängning, som får flagga Unibets linjer för skott på mål (per lag och totalt) först när den klarat samma sorts krav som spelarlinjerna.
+
+**Modell:** förväntade skott för ett lag = ligasnitt × lagets skottstyrka framåt × motståndarens skottstyrka bakåt × hemmafaktor, där styrkorna är tidsviktade snitt av tidigare matcher (halveringstid 15 matcher, krympta mot ligasnittet med 5 matchers vikt). Antalet skott antas följa en negativ binomialfördelning vars spridning skattas på träningsdelen. Matchens total = summan av lagens, med korrelationen skattad på träningsdelen.
+
+**Test:** walk-forward på samma matcher som övriga NHL-test (från 2025-10-01), modellen ser bara tidigare matcher. Linjer: per lag 26,5–32,5 och totalt 54,5–62,5 (heltalssteg).
+
+**Krav per linje (som för spelarlinjerna):** log loss bättre än basnivån (ligans andel över linjen i träningsdelen) med övre KI-gräns under 0, och kalibrering: snittprognosen inom 2,0 procentenheter från utfallet. Benjamini–Hochberg (FDR 0,20) över alla linjer. Bara linjer som klarar sig får flaggas, och bara mot Unibets odds i uppladdade filer.
+
+**Svaghet:** basnivån är enkel. Att slå den visar att modellen är användbar, inte att den slår spelbolagets linje. Det mäts framåt med CLV.
+
+Räknas som variant 60 (plus en per linje).

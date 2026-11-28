@@ -232,6 +232,9 @@ def spara_skanning(con, hamtad: str, syfte: str, comp: pd.DataFrame):
                       int(bool(r.stoppad)) if har_stoppad else 0,
                       float(r.p_modell) if har_pm and not pd.isna(r.p_modell) else None) for r in comp.itertuples()])
     con.commit()
+    from . import pappersbok   # fyndboken (avsnitt 30): nya utfall läggs in, öppna rader får senaste rättvisa pris
+    pappersbok.uppdatera_slutpris(con, comp, hamtad)
+    pappersbok.registrera(con, comp, hamtad)
 
 
 def skanningar(con, fran: str | None = None) -> pd.DataFrame:

@@ -1,9 +1,10 @@
-"""Engångstest: finns spelarspel (och Pinnacles 1X2) hos våra bolag i The Odds API? Kostar 3 anrop.
+"""Engångstest (plan avsnitt 31): vilka bolag har spelarspel för NHL i The Odds API? Kostar 4 anrop.
 
     python3 scripts/spelartest.py --utdata moln
 
-Hämtar en kommande match med marknaderna player_shots_on_goal, player_points och h2h_3_way för samma 8 bolag
-som Dagens spel och skriver vilka bolag som har vilka marknader. Inga spel skapas.
+Det första testet (2026-11-28) visade att inget av de svenska bolagen har spelarspel i tjänsten. Det här testet
+hämtar en kommande match med fyra spelarmarknader hos Pinnacle och nio amerikanska bolag, för att se om det finns
+ett skarpt jämförpris för Unibets spelarodds. Inga spel skapas.
 """
 from __future__ import annotations
 
@@ -19,7 +20,9 @@ sys.path.insert(0, str(ROOT))
 from felodds import databas as DB  # noqa: E402
 from felodds import oddsapi  # noqa: E402
 
-MARKNADER = ("player_shots_on_goal", "player_points", "h2h_3_way")
+MARKNADER = ("player_shots_on_goal", "player_points", "player_goals", "player_assists")
+BOLAG = ("pinnacle", "fanduel", "draftkings", "betmgm", "williamhill_us", "betrivers", "espnbet", "fanatics", "bovada",
+         "betonlineag")
 
 
 def sammanfatta(ev: dict) -> list[str]:
@@ -45,7 +48,7 @@ def main(argv=None) -> int:
             print("Inga kommande matcher just nu; inga anrop gjorda.")
             return 0
         ev = kommande[0]
-        data, kvot = oddsapi.fetch_event(key, ev["id"], MARKNADER)
+        data, kvot = oddsapi.fetch_event(key, ev["id"], MARKNADER, bookmakers=BOLAG)
     except oddsapi.OddsApiFel as e:
         print(f"Avbröts: {e}")
         return 1
