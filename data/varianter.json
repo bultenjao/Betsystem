@@ -1055,5 +1055,17 @@
   "matt": {
    "anmarkning": "inga avgjorda spel; utvärderas med CLV"
   }
+ },
+ {
+  "namn": "dagens_direkt_1x2",
+  "parametrar": {
+   "avsnitt": "17 i docs/utveckling-plan.md",
+   "troskel_harledd_ev": 0.015,
+   "max_direkt_per_korning": 4,
+   "skanningar_per_dag": 9
+  },
+  "matt": {
+   "anmarkning": "inga avgjorda spel; utvärderas med CLV"
+  }
  }
 ]

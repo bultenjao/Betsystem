@@ -291,3 +291,15 @@ Målvaktsbesked äldre än 12 timmar används inte, eftersom sidan på morgonen 
 **Unibet och ATG hämtas aldrig automatiskt.** Regeln om skrapning av spelbolag gäller oförändrad, även med AI-verktyg.
 
 **Engångstest av spelarspel:** körningen `spelartest` (3 anrop) visar vilka av våra 8 bolag som har spelarspel (skott, poäng) och om Pinnacle har 1X2 i ordinarie tid (`h2h_3_way`) i The Odds API. Inga spel skapas. Om spelarspel finns hos Unibet eller ATG skrivs en egen förregistrering innan de används. Den ska ange vilka linjer som jämförs, vilket rättvist pris som används och hur din regel om kedja och powerplay tillämpas.
+
+---
+
+## 17. Pinnacles 1X2 direkt där det spelar roll (2026-11-28, innan något spel avgjorts)
+
+**Vad som har setts:** spelartestet (en match, Vegas–Montréal). Inget av våra 8 bolag har spelarspel i The Odds API. Pinnacle har 1X2 i ordinarie tid (`h2h_3_way`) per match, och det kostar 1 anrop per match.
+
+**Regel:**
+1. **Vid analys och uppdatering:** för de matcher (högst 4) där ett ben i 1X2 visar minst +1,5 % mot det härledda priset hämtas 1X2 direkt från alla våra bolag (1 anrop per match). Jämförelsen görs om med Pinnacles direkta 1X2 (Shin), osäkerhet 1,5 procentenheter. Oavgjort får då jämföras, eftersom priset kommer från marknaden.
+2. **Vid skanningarna:** för matcher där dagens spel har ett 1X2-ben och som startar inom 75 minuter hämtas 1X2 direkt (högst 4 per skanning). CLV räknas då mot Pinnacles direkta pris.
+3. **Budget:** skanningarna minskas från 12 till 9 per dag (10:00, 13:00 och 15:00 UTC utgår). Det blir 11 körningar à 1 anrop per dag (cirka 341 per månad), plus direkta 1X2-hämtningar. Direkta hämtningar görs bara om (anrop kvar − 10) räcker till minst 2 körningar per återstående dag.
+4. Allt annat i avsnitt 11–15 gäller. Räknas som variant 21.

@@ -71,7 +71,7 @@ def _sannolikhet(m: dict, pin_hem: float | None, h: str, a: str) -> str:
             f"förlängning, vår modell</span><span>{1 - ph:.0%} <b>{E(a)}</b></span></div>"
             f"<div class='sannbar'><div class='h' style='width:{ph * 100:.1f}%' data-tip='{ph:.1%}|Vår modell: {E(h)} "
             f"vinner'></div><div class='a' style='width:{(1 - ph) * 100:.1f}%' data-tip='{1 - ph:.1%}|Vår modell: "
-            f"{E(a)} vinner'></div>{mark}</div><div class='sannunder'>{under} · markeringen visar marknaden</div></div>")
+            f"{E(a)} vinner'></div><span class='mitt50'></span>{mark}</div><div class='sannunder'>{under} · markeringen visar marknaden</div></div>")
 
 
 def _signaler(r: dict | None, mv: dict) -> list[str]:
