@@ -97,7 +97,8 @@ def linje(punkter: list[tuple[str, float]], ref: float | None = None, ref_text: 
 
 
 # ------------------------------------------------------------------ divergerande staplar (resultat per dag)
-def staplar(items: list[tuple[str, float]], fmt: str = "kr", hojd: int = 210, tom: str = "Inga avgjorda dagar än.") -> str:
+def staplar(items: list[tuple[str, float]], fmt: str = "kr", hojd: int = 210, tom: str = "Inga avgjorda dagar än.",
+            enhet: str = " kr", rubriker: tuple[str, str] = ("Dag", "Resultat")) -> str:
     if not items:
         return _tom(tom)
     L, R, T, B = 60, 16, 14, 28
@@ -113,7 +114,7 @@ def staplar(items: list[tuple[str, float]], fmt: str = "kr", hojd: int = 210, to
         top, bot = (y(v), y(0)) if v >= 0 else (y(0), y(v))
         h = max(bot - top, 1.0)
         r = min(4.0, w / 2, h)
-        farg = "var(--series-1)" if v >= 0 else "var(--neg)"
+        farg = "var(--good)" if v >= 0 else "var(--neg)"
         # rundad ände bort från baslinjen
         if v >= 0:
             d = (f"M{cx:.1f},{bot:.1f} V{top + r:.1f} Q{cx:.1f},{top:.1f} {cx + r:.1f},{top:.1f} H{cx + w - r:.1f} "
@@ -121,11 +122,11 @@ def staplar(items: list[tuple[str, float]], fmt: str = "kr", hojd: int = 210, to
         else:
             d = (f"M{cx:.1f},{top:.1f} V{bot - r:.1f} Q{cx:.1f},{bot:.1f} {cx + r:.1f},{bot:.1f} H{cx + w - r:.1f} "
                  f"Q{cx + w:.1f},{bot:.1f} {cx + w:.1f},{bot - r:.1f} V{top:.1f} Z")
-        g.append(f"<path d='{d}' fill='{farg}' class='mark' data-tip='{E(_fmt(v, fmt))} kr|{E(lab)}'/>")
+        g.append(f"<path d='{d}' fill='{farg}' class='mark' data-tip='{E(_fmt(v, fmt))}{E(enhet)}|{E(lab)}'/>")
     g.append(f"<text x='{L}' y='{hojd - 8}' class='ax'>{E(items[0][0])}</text>"
              f"<text x='{W - R}' y='{hojd - 8}' text-anchor='end' class='ax'>{E(items[-1][0])}</text>")
     return (f"<svg viewBox='0 0 {W} {hojd}' role='img'>{''.join(g)}</svg>"
-            + _tabell(["Dag", "Resultat"], [[lab, _fmt(v, fmt)] for lab, v in items]))
+            + _tabell(list(rubriker), [[lab, _fmt(v, fmt)] for lab, v in items]))
 
 
 # ------------------------------------------------------------------ histogram
