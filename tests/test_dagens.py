@@ -215,3 +215,41 @@ def test_bara_featured_markets_och_tydligt_fel(monkeypatch):
     with pytest.raises(oddsapi.OddsApiFel) as e:
         oddsapi.fetch(hemlig)
     assert "Markets not supported" in str(e.value) and hemlig not in str(e.value)
+
+
+def _natt_edm_sea():
+    """Riktiga odds från första skarpa körningen (2026-11-28): svenska bolag ger 1X2 under nyckeln h2h."""
+    edm, sea = "Edmonton Oilers", "Seattle Kraken"
+    return [_event("e9", edm, sea, "2026-11-28T01:10:00Z", {
+        "pinnacle": {"h2h": [(edm, 1.48, None), (sea, 2.86, None)]},
+        "unibet_se": {"h2h": [(edm, 1.80, None), (sea, 3.95, None), ("Draw", 4.6, None)]},
+        "atg_se": {"h2h": [(edm, 1.82, None), (sea, 3.95, None), ("Draw", 4.6, None)]},
+        "betsson": {"h2h": [(edm, 1.47, None), (sea, 2.70, None)]}})]
+
+
+def test_1x2_under_h2h_jamfors_aldrig_med_vinnarmarknaden():
+    rows = oddsapi.to_rows(_natt_edm_sea(), "2026-11-28T00:11:52+00:00")
+    k = D.klassa_marknader(rows)
+    assert set(k[k.bookmaker.isin(["unibet_se", "atg_se"])]["market"]) == {"h2h_3_way"}
+    assert set(k[k.bookmaker.isin(["pinnacle", "betsson"])]["market"]) == {"h2h"}
+    # utan modell (ingen chans för oavgjort) finns inget att jämföra: inga falska +33 %
+    assert D.compare(rows).empty
+
+
+def test_harledd_1x2_ger_rimligt_vantevarde():
+    rows = oddsapi.to_rows(_natt_edm_sea(), "2026-11-28T00:11:52+00:00")
+    model = {"e9": {"ml": {"Edmonton Oilers": 0.66, "Seattle Kraken": 0.34},
+                    "reg_1x2": {"Edmonton Oilers": 0.53, "Draw": 0.23, "Seattle Kraken": 0.24}}}
+    c = D.compare(rows, model)
+    assert set(c["market"]) == {"h2h_3_way"} and c["harledd"].all()
+    assert "Draw" not in set(c["outcome"])                      # oavgjort jämförs aldrig
+    sea = c[c.outcome == "Seattle Kraken"].iloc[0]
+    assert 0.22 < sea.p_fair < 0.26 and sea.ev < 0              # 3,95 är inget värde i ordinarie tid
+    assert not c["godkand"].any()
+    assert (c["se"] == D.SE_HARLEDD).all()
+
+
+def test_harled_1x2_summerar_till_ett():
+    p1, p2, d = D.harled_1x2(0.62, 0.38, 0.40)
+    assert d == D.OAVGJORT_GRANS[1] and abs(p1 + p2 + d - 1) < 1e-12
+    assert p1 < 0.62 - d / 2 + 0.03 and p2 > 0.38 - d / 2 - 0.03

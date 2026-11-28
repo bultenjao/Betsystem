@@ -16,6 +16,9 @@ from .odds import devig
 from .oddsapi import REFERENS, SPELBARA
 
 SE_FAIR = 0.015         # osäkerhet i Pinnacles rättvisa sannolikhet
+SE_HARLEDD = 0.020      # osäkerhet i en 1X2-sannolikhet härledd ur Pinnacles vinnarmarknad (avsnitt 14)
+OAVGJORT_GRANS = (0.18, 0.26)   # vår modells chans för oavgjort efter 60 min begränsas hit (avsnitt 14)
+OT_LUTNING = 0.4        # hemmalagets chans i förlängning = 0,5 + 0,4 x (p_hemma - 0,5)
 MIN_EV = 0.03           # minsta väntevärde mot Pinnacle
 FDR_Q = 0.20
 MODELL_TOL = 0.03       # modellen får vara högst så mycket lägre än Pinnacle
@@ -32,9 +35,42 @@ def _key(r) -> tuple:
     return (r.event_id, r.market, pt)
 
 
-def fair_probs(rows: pd.DataFrame, ref: str = REFERENS) -> pd.DataFrame:
-    """Pinnacles odds utan marginal (Shin), per match, marknad och linje."""
+def klassa_marknader(rows: pd.DataFrame) -> pd.DataFrame:
+    """En h2h-marknad med utfallet "Draw" är 1X2 i ordinarie tid och döps om till h2h_3_way (avsnitt 14).
+
+    Svenska bolag (Kambi m.fl.) ger i The Odds API sin 1X2 under nyckeln h2h. Den får aldrig jämföras med
+    Pinnacles h2h, som är vinnare inklusive förlängning.
+    """
+    if rows is None or rows.empty:
+        return rows
+    h2h = rows["market"] == "h2h"
+    if not h2h.any():
+        return rows
+    med_draw = rows[h2h & (rows["outcome"] == "Draw")][["event_id", "bookmaker"]].drop_duplicates()
+    if med_draw.empty:
+        return rows
+    nyckel = set(zip(med_draw["event_id"], med_draw["bookmaker"]))
+    tre = h2h & pd.Series([(e, b) in nyckel for e, b in zip(rows["event_id"], rows["bookmaker"])], index=rows.index)
+    out = rows.copy()
+    out.loc[tre, "market"] = "h2h_3_way"
+    return out
+
+
+def harled_1x2(p_hemma: float, p_borta: float, oavgjort: float) -> tuple[float, float, float]:
+    """Rättvis 1X2 (hemma, borta, D) ur vinnarmarknaden och en chans för oavgjort (avsnitt 14)."""
+    d = float(np.clip(oavgjort, *OAVGJORT_GRANS))
+    q = 0.5 + OT_LUTNING * (p_hemma - 0.5)
+    return p_hemma - d * q, p_borta - d * (1 - q), d
+
+
+def fair_probs(rows: pd.DataFrame, ref: str = REFERENS, oavgjort: dict | None = None) -> pd.DataFrame:
+    """Pinnacles odds utan marginal (Shin), per match, marknad och linje.
+
+    oavgjort: {event_id: chans för oavgjort efter 60 min}. Då läggs härledd 1X2 (utan oavgjort-utfallet) till
+    för matcher där Pinnacle saknar h2h_3_way; kolumnen harledd är True för dem.
+    """
     out = []
+    rows = klassa_marknader(rows)
     ref_rows = rows[rows["bookmaker"] == ref]
     for key, g in ref_rows.groupby([ref_rows["event_id"], ref_rows["market"], ref_rows["point"].fillna(-999.0)]):
         g = g.drop_duplicates("outcome")
@@ -46,10 +82,29 @@ def fair_probs(rows: pd.DataFrame, ref: str = REFERENS) -> pd.DataFrame:
             p = devig(g["price"].to_numpy(), "shin")
         except ValueError:
             continue
-        out.append(g.assign(p_fair=p, pinnacle_odds=g["price"])[["event_id", "market", "point", "outcome", "p_fair",
-                                                                  "pinnacle_odds"]])
-    cols = ["event_id", "market", "point", "outcome", "p_fair", "pinnacle_odds"]
-    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+        out.append(g.assign(p_fair=p, pinnacle_odds=g["price"], harledd=False)[
+            ["event_id", "market", "point", "outcome", "p_fair", "pinnacle_odds", "harledd"]])
+    cols = ["event_id", "market", "point", "outcome", "p_fair", "pinnacle_odds", "harledd"]
+    direkt = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+    if not oavgjort or direkt.empty:
+        return direkt
+    har_1x2 = set(direkt.loc[direkt["market"] == "h2h_3_way", "event_id"])
+    hemma = ref_rows.drop_duplicates("event_id").set_index("event_id")["home"]
+    extra = []
+    for eid, g in direkt[direkt["market"] == "h2h"].groupby("event_id"):
+        if eid in har_1x2 or eid not in oavgjort or oavgjort[eid] is None or eid not in hemma.index:
+            continue
+        h = hemma[eid]
+        if h not in set(g["outcome"]) or len(g) != 2:
+            continue
+        ph = float(g.loc[g["outcome"] == h, "p_fair"].iloc[0])
+        b = g[g["outcome"] != h].iloc[0]
+        p1, p2, _ = harled_1x2(ph, float(b["p_fair"]), float(oavgjort[eid]))
+        hr = g[g["outcome"] == h].iloc[0]
+        for r, p in ((hr, p1), (b, p2)):
+            extra.append(dict(event_id=eid, market="h2h_3_way", point=np.nan, outcome=r["outcome"], p_fair=p,
+                              pinnacle_odds=float(r["pinnacle_odds"]), harledd=True))
+    return pd.concat([direkt, pd.DataFrame(extra, columns=cols)], ignore_index=True) if extra else direkt
 
 
 def _val(market: str, outcome: str, point) -> str:
@@ -82,11 +137,13 @@ def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA) ->
     model: {event_id: {"ml": {lag: p}, "reg_1x2": {lag/Draw: p}}} från vår egen modell.
     Kolumnen godkand följer reglerna i avsnitt 11.
     """
+    rows = klassa_marknader(rows)
     if "hamtad" in rows.columns and "last_update" in rows.columns:   # färskhetskrav (avsnitt 12)
         ref = rows["bookmaker"] == REFERENS
         ok = (ref & _farsk(rows, MAX_ALDER_REF)) | (~ref & _farsk(rows, MAX_ALDER_BOLAG))
         rows = rows[ok]
-    fair = fair_probs(rows)
+    oavgjort = {e: (v.get("reg_1x2") or {}).get("Draw") for e, v in (model or {}).items()}
+    fair = fair_probs(rows, oavgjort=oavgjort)
     b = rows[rows["bookmaker"].isin(bettable)]
     if fair.empty or b.empty:
         return pd.DataFrame()
@@ -96,8 +153,10 @@ def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA) ->
     m = best.merge(fair, on=["event_id", "market", "point", "outcome"], how="inner")
     if m.empty:
         return m
+    m["harledd"] = m["harledd"].fillna(False).astype(bool)
+    m["se"] = np.where(m["harledd"], SE_HARLEDD, SE_FAIR)
     m["ev"] = m["price"] * m["p_fair"] - 1
-    m["p_varde"] = [p_value_positive_ev(p, SE_FAIR, o) for p, o in zip(m["p_fair"], m["price"])]
+    m["p_varde"] = [p_value_positive_ev(p, se, o) for p, se, o in zip(m["p_fair"], m["se"], m["price"])]
     m["bh_ok"] = benjamini_hochberg(m["p_varde"].to_numpy(), q=FDR_Q)
     pm = []
     for r in m.itertuples():
@@ -129,14 +188,14 @@ def _ben(r) -> dict:
                 market=r.market, outcome=r.outcome, point=None if pd.isna(r.point) else float(r.point),
                 linje=None if pd.isna(r.point) else float(r.point), utfallstyp=_utfallstyp(r.market, r.outcome, r.home),
                 val=r.val, bolag=r.bookmaker, odds=float(r.price), p_fair=float(r.p_fair),
-                pinnacle_odds=float(r.pinnacle_odds), ev=float(r.ev),
+                pinnacle_odds=float(r.pinnacle_odds), ev=float(r.ev), harledd=bool(r.harledd), se=float(r.se),
                 p_modell=None if pd.isna(r.p_modell) else float(r.p_modell))
 
 
 def _spel(ben: list[dict], typ: str) -> dict:
     odds = float(np.prod([b["odds"] for b in ben]))
     p = float(np.prod([b["p_fair"] for b in ben]))
-    se = p * float(np.sqrt(sum((SE_FAIR / b["p_fair"]) ** 2 for b in ben)))
+    se = p * float(np.sqrt(sum((b.get("se", SE_FAIR) / b["p_fair"]) ** 2 for b in ben)))
     return dict(typ=typ, ben=ben, odds=odds, p=p, ev=p * odds - 1, ev_lag=max(0.0, p - Z80 * se) * odds - 1)
 
 

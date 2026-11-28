@@ -118,8 +118,12 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         n = sb.ta_bort_oppna("dagens-spel", today)
         print(f"Ny analys: {len(befintliga)} tidigare spel idag ersätts ({n} öppna övningsspel borttagna).")
     hid, rows, hamtad = hamta(con, udata, "analys", a.fran_fil)
-    idag = dagens_rader(rows, pd.Timestamp(hamtad).to_pydatetime())   # matcher inom 24 h från hämtningen
+    idag = dagens_rader(D.klassa_marknader(rows), pd.Timestamp(hamtad).to_pydatetime())   # inom 24 h
     probs, detaljer = modell(idag, today, a.dailyfaceoff)
+    pin = D.fair_probs(idag)   # marknadens (Pinnacles) chans för hemmalaget, inkl. förlängning, för matchkorten
+    for eid, d in detaljer.items():
+        x = pin[(pin["event_id"] == eid) & (pin["market"] == "h2h") & (pin["outcome"] == d["home"])]
+        d["p_marknad"] = None if x.empty else float(x["p_fair"].iloc[0])
     comp = D.compare(idag, probs)
     spel = D.pick(comp)
     DB.spara_match_analys(con, today, list(detaljer.values()))
@@ -170,7 +174,11 @@ def stangning(a, con, udata: Path, today: str, now: datetime):
         print("Inga ben kvar före nedsläpp; ingen hämtning (sparar anrop).")
         return
     hid, rows, _ = hamta(con, udata, "stangning", a.fran_fil)
-    fair = D.fair_probs(rows)
+    oavgjort = {}   # samma chans för oavgjort som vid analysen (avsnitt 14)
+    for datum in sorted({s["datum"] for s in spel} | (set(godk["datum"]) if not godk.empty else set())):
+        for m in DB.match_analys_for(con, datum):
+            oavgjort[m["event_id"]] = (m.get("reg_1x2") or {}).get("X")
+    fair = D.fair_probs(rows, oavgjort=oavgjort)
     n = 0
     for s, i, b in oppna_ben:
         f = fair[(fair["event_id"] == b["event_id"]) & (fair["market"] == b["market"]) & (fair["outcome"] == b["outcome"])]
