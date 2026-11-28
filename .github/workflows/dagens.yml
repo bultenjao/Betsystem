@@ -14,11 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       lage:
-        description: "analys, uppdatering eller skanning"
+        description: "analys, uppdatering, skanning eller spelartest (engångstest, 3 anrop)"
         required: true
         default: "analys"
         type: choice
-        options: [analys, uppdatering, skanning]
+        options: [analys, uppdatering, skanning, spelartest]
 
 permissions:
   contents: write

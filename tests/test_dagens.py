@@ -305,3 +305,25 @@ def test_spelens_oddsintervall():
         lo, hi = D.INTERVALL_SINGEL if s["typ"] == "singel" else D.INTERVALL_DUBBEL
         assert lo <= s["odds"] <= hi and len(s["ben"]) <= 2
     assert all(b["event_id"] != "d" for s in spel for b in s["ben"])        # 4,0 passar inget intervall
+
+
+def test_spelartest_sammanfattar_bolag_och_marknader(monkeypatch, tmp_path, capsys):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import spelartest
+    ev = dict(id="ev1", home_team="Boston Bruins", away_team="Toronto Maple Leafs",
+              commence_time="2099-01-01T00:00:00Z", bookmakers=[
+                  dict(key="unibet_se", markets=[dict(key="player_shots_on_goal", outcomes=[
+                      dict(name="Over", description="David Pastrnak", price=1.8, point=3.5),
+                      dict(name="Under", description="David Pastrnak", price=1.9, point=3.5)])]),
+                  dict(key="pinnacle", markets=[dict(key="h2h_3_way", outcomes=[
+                      dict(name="Boston Bruins", price=2.3), dict(name="Draw", price=4.2),
+                      dict(name="Toronto Maple Leafs", price=2.8)])])])
+    monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
+    monkeypatch.setattr(oddsapi, "events", lambda key: [ev])
+    anrop = []
+    monkeypatch.setattr(oddsapi, "fetch_event", lambda key, eid, m: (anrop.append((eid, m)) or ev,
+                                                                       {"kvar": 400, "anvant": 100, "kostnad": 3}))
+    assert spelartest.main(["--utdata", str(tmp_path)]) == 0
+    ut = capsys.readouterr().out
+    assert anrop == [("ev1", spelartest.MARKNADER)] and "Kostnad 3" in ut
+    assert "unibet_se" in ut and "player_shots_on_goal" in ut and "1 spelare" in ut and "h2h_3_way" in ut

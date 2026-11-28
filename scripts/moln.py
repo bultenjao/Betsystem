@@ -53,14 +53,20 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     lage_namn = argv[0] if argv else "analys"
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
-    if lage_namn not in ("analys", "uppdatering", "skanning"):
-        print("Ange analys, uppdatering eller skanning.")
+    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest"):
+        print("Ange analys, uppdatering, skanning eller spelartest.")
         return 2
     if not os.environ.get("ODDS_API_KEY"):
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
     import dagens
+    if lage_namn == "spelartest":   # engångstest (3 anrop): sparas i läget men ändrar inte dashboarden
+        import spelartest
+        kod = spelartest.main(["--utdata", str(lage)])
+        if commit_katalog(root, lage, "data", historik=False):
+            push(root, "data")
+        return kod
     if lage_namn in ("analys", "uppdatering"):
         import hamta_nhl
         s, y = sasong(datetime.now(timezone.utc))
@@ -68,7 +74,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         tidigare = [f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}"]   # modellen tränas på tre säsonger
         hamta_nhl.main(tidigare + [s, "--moneypuck-ar", y, "--forny"])
         # båda ersätter tidigare spel samma dag (t.ex. en manuell körning efter midnatt), innan något avgörs
-        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om"])
+        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om", "--dfo-auto"])
     else:
         kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--skanning"])
     html = lage / "rapporter" / "dashboard.html"

@@ -49,13 +49,9 @@ def load_key(root: str | Path) -> str:
     return key
 
 
-def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30) -> tuple[list, dict]:
-    """Hämtar dagens NHL-odds. Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
-    if len(bookmakers) > 10:
-        raise OddsApiFel("Högst 10 bolag per hämtning (fler kostar en extra region).")
-    q = urllib.parse.urlencode({"apiKey": key, "bookmakers": ",".join(bookmakers), "markets": ",".join(markets),
-                                "oddsFormat": "decimal", "dateFormat": "iso"})
-    req = urllib.request.Request(URL + "?" + q, headers=UA)
+def _get(url: str, params: dict, key: str, timeout: int = 30):
+    q = urllib.parse.urlencode({"apiKey": key, **params})
+    req = urllib.request.Request(url + "?" + q, headers=UA)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             data = json.loads(r.read())
@@ -74,6 +70,27 @@ def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, tim
     kvot = dict(kvar=_int(h.get("x-requests-remaining")), anvant=_int(h.get("x-requests-used")),
                 kostnad=_int(h.get("x-requests-last")))
     return data, kvot
+
+
+def fetch(key: str, bookmakers=SKARPA + SPELBARA + VISAS, markets=MARKNADER, timeout: int = 30) -> tuple[list, dict]:
+    """Hämtar dagens NHL-odds. Returnerar (data, kvot) där kvot = {kvar, anvant, kostnad}."""
+    if len(bookmakers) > 10:
+        raise OddsApiFel("Högst 10 bolag per hämtning (fler kostar en extra region).")
+    return _get(URL, {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
+                      "dateFormat": "iso"}, key, timeout)
+
+
+def events(key: str) -> list:
+    """Kommande NHL-matcher (kostar inga anrop enligt tjänstens dokumentation)."""
+    data, _ = _get(URL.replace("/odds/", "/events"), {"dateFormat": "iso"}, key)
+    return data
+
+
+def fetch_event(key: str, event_id: str, markets, bookmakers=SKARPA + SPELBARA + VISAS) -> tuple[dict, dict]:
+    """Odds för en match och valfria marknader (kostnad = antal marknader per 10 bolag)."""
+    url = URL.replace("/odds/", f"/events/{urllib.parse.quote(event_id)}/odds")
+    return _get(url, {"bookmakers": ",".join(bookmakers), "markets": ",".join(markets), "oddsFormat": "decimal",
+                      "dateFormat": "iso"}, key)
 
 
 def _int(x):

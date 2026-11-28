@@ -275,3 +275,19 @@ Matematik för dubbeln: väntevärdet blir (1 + EV₁)(1 + EV₂) − 1, ungefä
 **5. Budget:** 500 anrop per månad. Analys och uppdatering prioriteras. En skanning hoppas över om (kvarvarande anrop − 10) / dagar kvar i månaden inte räcker. De minst viktiga skanningarna (morgon) hoppas över först, de närmast nedsläpp sist. Med 14 per dag går en 31-dagarsmånad åt 434 anrop.
 
 **6. Vad formen och vår modell gör:** form, vila, resor, målvakter och skador ingår i vår modell. Ablationen (version 3) visade att de inte förbättrar prognosen utöver Elo och målmodellen, och marknaden prisar redan in dem. Modellen används därför som kontroll: den får inte säga emot med mer än 3 procentenheter. Den används aldrig för att skapa ett spel på egen hand. Värdet hittas där Unibet eller ATG ligger efter de skarpa referenserna.
+
+---
+
+## 16. Automatisering av DailyFaceoff och test av spelarspel (2026-11-28, användarens beslut)
+
+**DailyFaceoff hämtas automatiskt.** Användaren har beslutat det. Deras användarvillkor har inte gått att hitta. Deras robots.txt tillåter sidorna för startmålvakter och kedjor (bara `/api/` och `/cms/` är spärrade). Hämtningen är varsam:
+- bara kvällens lag,
+- en sida i taget med 3 sekunders paus,
+- ett namn som visar vem som hämtar,
+- bara vid analys och uppdatering (två gånger per dag).
+
+Målvaktsbesked äldre än 12 timmar används inte, eftersom sidan på morgonen kan visa gårdagens matcher. Sidorna sparas i 7 dagar. Påverkan på sannolikheterna är oförändrad: bekräftade målvakter justerar vår modell, som bara används som kontroll. Ändringen räknas inte som en ny variant.
+
+**Unibet och ATG hämtas aldrig automatiskt.** Regeln om skrapning av spelbolag gäller oförändrad, även med AI-verktyg.
+
+**Engångstest av spelarspel:** körningen `spelartest` (3 anrop) visar vilka av våra 8 bolag som har spelarspel (skott, poäng) och om Pinnacle har 1X2 i ordinarie tid (`h2h_3_way`) i The Odds API. Inga spel skapas. Om spelarspel finns hos Unibet eller ATG skrivs en egen förregistrering innan de används. Den ska ange vilka linjer som jämförs, vilket rättvist pris som används och hur din regel om kedja och powerplay tillämpas.
