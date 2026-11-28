@@ -79,7 +79,13 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, 
     if dfo_files:
         from felodds.dailyfaceoff import malvakts_indata, read_files
         u, grows = read_files(dfo_files), load_goalie_rows()
+        gans = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=12)
         for ab, st in u.malvakter.items():
+            try:   # sidan kan fortfarande visa gårdagens matcher: gamla besked används aldrig
+                if st.get("datum") and pd.Timestamp(st["datum"]) < gans:
+                    continue
+            except (ValueError, TypeError):
+                pass
             starters[ab] = st
             if st["status"] in ("Confirmed", "Likely"):
                 ind = malvakts_indata(grows, ab, st["namn"])
@@ -127,6 +133,11 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         print(f"Ny analys: {len(befintliga)} tidigare spel idag ersätts ({n} öppna övningsspel borttagna).")
     hid, rows, hamtad = hamta(con, udata, "analys", a.fran_fil)
     idag = dagens_rader(D.klassa_marknader(rows), pd.Timestamp(hamtad).to_pydatetime())   # inom 24 h
+    if a.dfo_auto and not idag.empty:   # startmålvakter och kedjor för kvällens lag (varsamt, se dfo_hamta)
+        from felodds import dfo_hamta
+        filer = dfo_hamta.hamta(set(idag["home"]) | set(idag["away"]), udata / "dailyfaceoff" / today)
+        print(f"DailyFaceoff: {len(filer)} sidor hämtade.")
+        a.dailyfaceoff = list(a.dailyfaceoff) + [str(f) for f in filer]
     probs, detaljer = modell(idag, today, a.dailyfaceoff)
     pin = D.fair_probs(idag)   # marknadens (Pinnacles) chans för hemmalaget, inkl. förlängning, för matchkorten
     for eid, d in detaljer.items():
@@ -236,6 +247,10 @@ def rensa(con, udata: Path, now: datetime):
     for f in (udata / "odds_api").glob("*.json") if (udata / "odds_api").exists() else []:
         if f.name[:11] < grans:
             f.unlink()
+    import shutil
+    for d in (udata / "dailyfaceoff").glob("20*") if (udata / "dailyfaceoff").exists() else []:
+        if d.is_dir() and d.name < (now - timedelta(days=7)).strftime("%Y-%m-%d"):
+            shutil.rmtree(d)
 
 
 def main(argv=None) -> int:
@@ -246,6 +261,7 @@ def main(argv=None) -> int:
     ap.add_argument("--fran-fil", help="analysera en sparad hämtning i stället för att anropa tjänsten")
     ap.add_argument("--insats", type=float, default=100.0, help="papperspengar per spel (standard 100)")
     ap.add_argument("--dailyfaceoff", nargs="+", default=[], help="sparade DailyFaceoff-sidor (startmålvakter)")
+    ap.add_argument("--dfo-auto", action="store_true", help="hämta DailyFaceoffs sidor för kvällens lag automatiskt")
     ap.add_argument("--om", action="store_true", help="analysera igen fast dagens spel redan finns")
     ap.add_argument("--torr", action="store_true", help="lägg inte spelen i övningsboken")
     ap.add_argument("--utan-resultat", action="store_true", help="hämta inte nya NHL-resultat för avgörande")

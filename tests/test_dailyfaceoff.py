@@ -55,8 +55,34 @@ def test_fel_sida_ger_tydligt_fel(tmp_path):
     p.write_text("<html>ingen data</html>")
     with pytest.raises(ValueError, match="endast HTML"):
         page_props(p)
-    with pytest.raises(ValueError, match="känner inte igen"):
-        read_files([_page(tmp_path, "annan.html", {"foo": 1})])
+    u = read_files([_page(tmp_path, "annan.html", {"foo": 1}), p])          # okända/trasiga sidor hoppas över
+    assert not u.filer and not u.lag and not u.malvakter
+
+
+def test_automatisk_hamtning_ar_varsam(tmp_path):
+    import io
+    from felodds import dfo_hamta as H
+    anrop = []
+
+    class Svar(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def oppna(req, timeout=0):
+        anrop.append((req.full_url, req.get_header("User-agent")))
+        if "boston" in req.full_url:
+            raise H.urllib.error.URLError("nere")
+        return Svar(b"<html></html>")
+    filer = H.hamta(["Boston Bruins", "TOR", "Toronto Maple Leafs"], tmp_path, paus=0, oppna=oppna)
+    urls = [u for u, _ in anrop]
+    assert urls[0].endswith("/starting-goalies") and len(urls) == 3              # inga dubbletter, bara kvällens lag
+    assert all("/teams/" in u and u.endswith("/line-combinations") for u in urls[1:])
+    assert all("/api/" not in u and "/cms/" not in u for u in urls)              # spärrat i robots.txt
+    assert all(ua.startswith("betsystem-privat-analys") for _, ua in anrop)
+    assert len(filer) == 2                                                       # ett fel stoppar inte resten
 
 
 def test_malvakts_indata():

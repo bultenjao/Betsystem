@@ -1,8 +1,7 @@
-"""Läser sidor från DailyFaceoff som DU har sparat i webbläsaren (Ctrl+S / Cmd+S, "Webbsida, endast HTML").
+"""Läser sidor från DailyFaceoff: sparade i webbläsaren eller hämtade av felodds.dfo_hamta.
 
-Verktyget hämtar aldrig något från DailyFaceoff självt; det läser bara filer på din dator, precis som
-med oddsfilerna. (DailyFaceoffs användarvillkor har inte gått att hitta, och projektets regel är att
-bara hämta automatiskt där villkoren tillåter det.)
+Sedan 2026-11-28 hämtas sidorna automatiskt två gånger per dag (användarens beslut; robots.txt tillåter dem,
+villkoren har inte gått att hitta). Sparade sidor fungerar som förut.
 
 Två sidtyper känns igen automatiskt:
 - dailyfaceoff.com/starting-goalies            -> startmålvakter med status (Confirmed / Likely / okänd)
@@ -113,7 +112,11 @@ def parse_line_combinations(pp: dict) -> tuple[str | None, dict]:
 def read_files(paths) -> Uppstallning:
     u = Uppstallning()
     for path in paths:
-        pp = page_props(path)
+        try:
+            pp = page_props(path)
+        except (ValueError, KeyError, json.JSONDecodeError) as e:   # en trasig sida stoppar inte resten
+            print(f"DailyFaceoff: {Path(path).name} hoppas över ({e}).")
+            continue
         if "combinations" in pp:
             team, info = parse_line_combinations(pp)
             if team:
@@ -121,7 +124,8 @@ def read_files(paths) -> Uppstallning:
         elif isinstance(pp.get("data"), list) and pp["data"] and "homeGoalieName" in pp["data"][0]:
             u.malvakter.update(parse_starting_goalies(pp))
         else:
-            raise ValueError(f"{Path(path).name}: känner inte igen sidan (varken startmålvakter eller kedjor).")
+            print(f"DailyFaceoff: {Path(path).name} känns inte igen (varken startmålvakter eller kedjor).")
+            continue
         u.filer.append(str(path))
     return u
 
