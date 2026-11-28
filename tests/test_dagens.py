@@ -202,3 +202,16 @@ def test_dashboard_flikar_och_spelkort(tmp_path):
     assert html.count("<article class='pick'") == len(spel)
     if spel:
         assert data["picks"][0]["ben"][0]["bolag"] in ("Unibet", "ATG")
+
+
+def test_bara_featured_markets_och_tydligt_fel(monkeypatch):
+    assert "h2h_3_way" not in oddsapi.MARKNADER                       # tilläggsmarknad: kräver anrop per match
+    hemlig = "NYCKEL123456789"
+
+    def boom(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 422, "Unprocessable", {},
+                                     io.BytesIO(b'{"message": "Markets not supported by this endpoint: h2h_3_way"}'))
+    monkeypatch.setattr(oddsapi.urllib.request, "urlopen", boom)
+    with pytest.raises(oddsapi.OddsApiFel) as e:
+        oddsapi.fetch(hemlig)
+    assert "Markets not supported" in str(e.value) and hemlig not in str(e.value)

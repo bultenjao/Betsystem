@@ -219,3 +219,9 @@ Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
 **Marknadens marginal visas:** för varje marknad och bolag visas bolagets marginal (summan av 1/odds − 1). Det är information och ingen regel.
 
 **Användarens egna val:** systemet föreslår högst 3 spel per dag. Användaren väljer själv vilka och med vilken insats i papperskassan på sidan (sparas i webbläsaren). Systemets egen mätning (alla spel à 100 kr och CLV) påverkas inte av användarens val och är fortsatt det som avgör om metoden fungerar.
+
+---
+
+## 13. Tillägg till avsnitt 11 (2026-11-28, innan någon lyckad skarp körning)
+
+**1X2 i ordinarie tid utgår ur Dagens spel.** The Odds API räknar `h2h_3_way` som en tilläggsmarknad som bara kan hämtas per match (ett anrop per match och dag), vilket gratiskvoten inte räcker till. Första molnkörningen avbröts därför (svar 422). Dagens spel jämför nu vinnare inklusive förlängning (`h2h`) och totalmål (`totals`), 2 anrop per hämtning. Inga resultat har setts; ändringen räknas inte som en ny variant.

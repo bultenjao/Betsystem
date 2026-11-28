@@ -4,7 +4,7 @@ Nyckeln läses från miljövariabeln ODDS_API_KEY eller från filen .env i repot
 ut, loggas aldrig och sparas aldrig i hämtade filer. Verktyget loggar aldrig in hos något spelbolag.
 
 Kostnad per anrop = antal marknader x antal "regioner"; upp till 10 namngivna bolag räknas som en
-region. Standard: 3 marknader och högst 10 bolag = 3 anrop per hämtning.
+region. Standard: 2 marknader och högst 10 bolag = 2 anrop per hämtning.
 """
 from __future__ import annotations
 
@@ -22,7 +22,9 @@ URL = "https://api.the-odds-api.com/v4/sports/icehockey_nhl/odds/"
 REFERENS = "pinnacle"
 SPELBARA = ("unibet_se", "atg_se")
 VISAS = ("betsson", "nordicbet", "betmgm_se", "expekt_se")
-MARKNADER = ("h2h", "h2h_3_way", "totals")
+# Bara "featured markets" går att hämta för alla matcher i ett anrop. 1X2 i ordinarie tid (h2h_3_way) är en
+# tilläggsmarknad som bara finns per match (/events/{id}/odds) och kostar då ett anrop per match.
+MARKNADER = ("h2h", "totals")
 MIN_KVAR = 10          # hämta inte om färre anrop än så återstår denna månad
 UA = {"User-Agent": "felodds-privat-analys/0.1"}
 
@@ -57,7 +59,13 @@ def fetch(key: str, bookmakers=(REFERENS,) + SPELBARA + VISAS, markets=MARKNADER
             h = r.headers
     except urllib.error.HTTPError as e:   # meddelandet byggs själv så att nyckeln (i URL:en) aldrig visas
         orsak = {401: "nyckeln avvisades", 422: "felaktig fråga", 429: "för många anrop eller slut på kvoten"}
-        raise OddsApiFel(f"The Odds API svarade {e.code}: {orsak.get(e.code, 'okänt fel')}.") from None
+        try:   # tjänstens egen förklaring (svarets text innehåller aldrig nyckeln, men den rensas ändå bort)
+            detalj = json.loads(e.read().decode("utf-8", "replace")).get("message", "")
+        except Exception:
+            detalj = ""
+        detalj = detalj.replace(key, "***")[:200] if detalj else ""
+        raise OddsApiFel(f"The Odds API svarade {e.code}: {orsak.get(e.code, 'okänt fel')}."
+                         + (f" Tjänsten säger: {detalj}" if detalj else "")) from None
     except urllib.error.URLError as e:
         raise OddsApiFel(f"Kunde inte nå The Odds API ({e.reason}).") from None
     kvot = dict(kvar=_int(h.get("x-requests-remaining")), anvant=_int(h.get("x-requests-used")),

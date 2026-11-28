@@ -1,8 +1,8 @@
 """Dagens spel: hämta odds, jämför Unibet/ATG mot Pinnacle, välj högst 3 spel, lägg dem med
 papperspengar i övningsspelboken och uppdatera dashboarden. Inga riktiga spel läggs, aldrig.
 
-    python3 scripts/dagens.py                      # morgon/eftermiddag: analys (3 anrop av 500/månad)
-    python3 scripts/dagens.py --stangning          # nära första nedsläpp: stängningsodds och CLV (3 anrop)
+    python3 scripts/dagens.py                      # morgon/eftermiddag: analys (2 anrop av 500/månad)
+    python3 scripts/dagens.py --stangning          # nära första nedsläpp: stängningsodds och CLV (2 anrop)
     python3 scripts/dagens.py --fran-fil data/odds_api/<fil>.json   # analysera en sparad hämtning (0 anrop)
     python3 scripts/dagens.py --dailyfaceoff sparade/*.html         # med startmålvakter från DailyFaceoff
 
