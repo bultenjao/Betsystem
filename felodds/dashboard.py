@@ -494,7 +494,10 @@ prognoserna varit tidigare (walk-forward, utan att se framtiden).</p>
 <p><b>3. Matchdagens information.</b> Bekräftade startmålvakter (DailyFaceoff) justerar de väntade målen utifrån
 målvaktens räddningsprocent jämfört med lagets. Justeringen är inte testad bakåt och märks därför.</p>
 <p><b>4. Marknadens pris.</b> Pinnacles odds med marginalen borttagen (Shin-metoden) används som marknadens rättvisa
-sannolikhet p. Det är bolaget vars priser i praktiken ligger närmast verkligheten.</p>
+sannolikhet p. Det är bolaget vars priser i praktiken ligger närmast verkligheten. Unibet och ATG erbjuder 1X2 i
+ordinarie tid, som Pinnacle inte ger här. Då härleds p ur Pinnacles vinnarmarknad: chansen för oavgjort efter 60
+minuter (vår modell, 18–26 %) dras bort, och förlängningen delas nästan lika mellan lagen. Det härledda priset får
+större osäkerhet (2 procentenheter). Oavgjort jämförs aldrig.</p>
 <p><b>5. Väntevärde.</b> EV = odds × p − 1. Exempel: odds 2,30 och p = 46 % ger 2,30 × 0,46 − 1 = +5,8 %.</p>
 <p><b>6. Krav för ett godkänt ben.</b> EV minst +3 % hos Unibet eller ATG; att det inte bara kan vara slump bland alla
 utfall vi jämför den dagen (Benjamini–Hochberg, FDR 20 %, med 1,5 procentenheters osäkerhet i p); och att vår egen
@@ -654,6 +657,8 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
         if not jf.empty:
             r = jf[(jf["event_id"] == m["event_id"]) & (jf["market"] == "h2h") & (jf["outcome"] == m["home"])]
             pin = None if r.empty else float(r["p_fair"].iloc[0])
+        if m.get("p_marknad") is not None:
+            pin = m["p_marknad"]
         mark = "" if pin is None else f"<i style='left:{pin * 100:.1f}%'></i>"
         rows.append(f"<a class='krad' href='#matcher'><span class='kt'>{E(kl)}</span><span class='km'>"
                     f"{E(_abbr_match(m['home'], m['away']))}</span><span class='kb'><span class='h' style='width:"
@@ -864,6 +869,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         if not jf.empty:
             r = jf[(jf["event_id"] == m["event_id"]) & (jf["market"] == "h2h") & (jf["outcome"] == m["home"])]
             pin = None if r.empty else float(r["p_fair"].iloc[0])
+        if m.get("p_marknad") is not None:
+            pin = m["p_marknad"]
         hrad.append((_abbr_match(m["home"], m["away"]), m["p_cal"], pin))
     evr = []
     if not jf.empty:

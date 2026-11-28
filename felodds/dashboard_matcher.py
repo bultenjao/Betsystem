@@ -152,6 +152,8 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     if not j.empty:
         x = j[(j["market"] == "h2h") & (j["outcome"] == m["home"])]
         pin = None if x.empty else float(x["p_fair"].iloc[0])
+    if m.get("p_marknad") is not None:
+        pin = m["p_marknad"]
     kl, dag = _tid(m.get("start", ""))
     godk = int(j["godkand"].sum()) if not j.empty else 0
     best = j["ev"].max() if not j.empty else None

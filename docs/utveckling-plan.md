@@ -225,3 +225,24 @@ Data: MoneyPuck.com (krediteras enligt villkoren), NHL.com.
 ## 13. Tillägg till avsnitt 11 (2026-11-28, innan någon lyckad skarp körning)
 
 **1X2 i ordinarie tid utgår ur Dagens spel.** The Odds API räknar `h2h_3_way` som en tilläggsmarknad som bara kan hämtas per match (ett anrop per match och dag), vilket gratiskvoten inte räcker till. Första molnkörningen avbröts därför (svar 422). Dagens spel jämför nu vinnare inklusive förlängning (`h2h`) och totalmål (`totals`), 2 anrop per hämtning. Inga resultat har setts; ändringen räknas inte som en ny variant.
+
+---
+
+## 14. Tillägg till avsnitt 11 (2026-11-28, efter första skarpa körningen)
+
+**Fel som upptäcktes:** i första skarpa körningen (2026-11-28, 00:11 UTC) gav The Odds API Unibet SE, ATG SE, BetMGM SE och Expekt SE marknaden `h2h` med tre utfall (hemma, oavgjort, borta). Det är alltså 1X2 i ordinarie tid och inte vinnare inklusive förlängning. Pinnacles `h2h` har två utfall. Systemet jämförde de två som om de vore samma marknad. Därför såg Seattle (3,95, ordinarie tid) ut att ha +33 % mot Pinnacles 2,97 (inklusive förlängning). Båda spelen som godkändes den natten var felaktiga. De svenska bolagen gav inga totalmålsodds alls.
+
+**Vad som har setts:** oddsen från den körningen (17 matcher). Regeln nedan är bestämd utifrån NHL-historik (säsongerna 2023/24–2026/27 i `data/raw`), inte utifrån utfall i Dagens spel, eftersom inga spel har avgjorts.
+
+**Rättning:**
+1. En `h2h`-marknad med utfallet "Draw" behandlas som 1X2 i ordinarie tid (`h2h_3_way`). Den jämförs aldrig med Pinnacles `h2h`.
+2. Pinnacle ger ingen 1X2 i de marknader som gratiskvoten räcker till. Rättvis 1X2 härleds därför ur Pinnacles vinnarmarknad (Shin):
+   - D = sannolikhet för oavgjort efter 60 minuter, från vår modell (Dixon–Coles med oavgjortfaktor, marknaden `reg_1x2` som är validerad), begränsad till 0,18–0,26. Historiskt slutar 22,0 % av NHL-matcherna oavgjort efter ordinarie tid (4 335 matcher), 20–24 % beroende på styrkeskillnad.
+   - q = hemmalagets chans att vinna förlängning/straffar = 0,5 + 0,4 × (Pinnacles hemmasannolikhet − 0,5). Historiskt är förlängningen mycket jämnare än ordinarie tid: hemmalagets vinstandel i förlängning går från 48 % till 56 % över samma styrkeintervall där ordinarie tid går från 41 % till 65 %.
+   - Hemma i ordinarie tid = p_hemma − D·q, borta = p_borta − D·(1 − q).
+   - Oavgjort jämförs inte: det priset skulle vara vår modells och inte marknadens.
+3. Osäkerheten i ett härlett pris sätts till 2,0 procentenheter (mot 1,5 för ett direkt Pinnacle-pris). Ett fel på 0,02 i D ger ungefär 0,01 i det härledda priset.
+4. Övriga regler i avsnitt 11 gäller oförändrade (+3 %, BH, modellkontroll, färskhet, högst 3 spel).
+5. CLV för ett härlett ben räknas på samma sätt mot Pinnacles stängningspris, med samma D som vid analysen.
+
+**Ärlig bedömning:** metoden blandar marknadens pris med vår modells skattning av oavgjort. Den är svagare än en direkt jämförelse och räknas som en ny variant (nummer 19). Om Pinnacles 1X2 senare blir tillgänglig ersätter den härledningen.

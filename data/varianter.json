@@ -1013,5 +1013,22 @@
     "ece": 0.008066565857476053
    }
   }
+ },
+ {
+  "namn": "dagens_harledd_1x2",
+  "parametrar": {
+   "avsnitt": "14 i docs/utveckling-plan.md",
+   "oavgjort_grans": [
+    0.18,
+    0.26
+   ],
+   "ot_lutning": 0.4,
+   "se_harledd": 0.02,
+   "min_ev": 0.03,
+   "fdr_q": 0.2
+  },
+  "matt": {
+   "anmarkning": "inga avgjorda spel än; utvärderas med CLV mot Pinnacles stängning (kriterium i avsnitt 11)"
+  }
  }
 ]
