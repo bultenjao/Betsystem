@@ -546,3 +546,24 @@ Räknas som variant 29.
 **Följd för mätningen:** jämförelserna före den här ändringen gjordes med två bolag. Datainsamlingen på 2–3 veckor räknas från den första hämtningen med den nya bolagslistan.
 
 Räknas som variant 31.
+
+---
+
+## 26. Tät skanning med månadens överskott (2026-11-28; skrivet innan någon tät skanning körts)
+
+**Bakgrund:** kvoten hos The Odds API nollställs vid månadsskiftet, och anrop som inte använts går förlorade. Användaren vill ha fynd inom minuter, vilket annars kräver betalnivån. Överskottet ger ett gratis prov på hur mycket tätare hämtningar ger.
+
+**Regel:**
+- Överskott = anrop kvar − reserven (10) − 30 anrop per återstående dag i månaden (dagens inräknad). De 30 täcker allt som redan är planerat: NHL, fotboll, SHL och Liiga. Den täta skanningen får aldrig använda mer än överskottet.
+- Körs bara mellan 12:00 och 04:00 UTC, och bara de sista dagarna i månaden (schemat går dag 28–31).
+- Takten anpassas så att överskottet räcker månaden ut: minsta avstånd mellan två hämtningar = fönstrets återstående minuter × uppskattad kostnad per runda (4 anrop) ÷ överskottet, dock minst 15 minuter.
+- En runda hämtar bara sporter och ligor som har en match inom 8 timmar.
+- Är kvoten okänd hämtas ingenting.
+
+**Vad som inte ändras:** kraven för fynd och möjliga fynd, valet av spel och alla intervall. Den täta skanningen skapar inga spel; den loggar jämförelser, uppdaterar CLV och aviserar, precis som en vanlig skanning.
+
+**Vad som mäts:** samma som i avsnitt 23 och 25 ("Höll fynden?" för båda nivåerna). Vid uppföljningen redovisas dessutom, för sig, hur många fynd som bara syntes i de täta hämtningarna (alltså inte vid de ordinarie tiderna) och hur länge ett fynd låg kvar. Det är underlaget för beslutet om betalnivån.
+
+**Begränsning att komma ihåg:** provet omfattar några få dagar i slutet av varje månad. Det är ett litet urval, och resultatet ska läsas med osäkerhetsintervall.
+
+Räknas inte som en ny variant: inga regler för vad som godkänns ändras.

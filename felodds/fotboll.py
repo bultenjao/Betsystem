@@ -50,8 +50,13 @@ def far_hamta(kvar: int | None, now: datetime, kostnad: int = 1) -> tuple[bool, 
 
 def senaste_kvot(udata: Path) -> int | None:
     """Anrop kvar enligt den senaste hämtningen, oavsett sport (kvoten är gemensam)."""
+    return senaste_kvotlage(udata)[1]
+
+
+def senaste_kvotlage(udata: Path) -> tuple[str | None, int | None]:
+    """(tid, anrop kvar) för den senaste hämtningen i någon av databaserna."""
     bast = None
-    for namn in ("felodds.db", DB_NAMN):
+    for namn in ("felodds.db", DB_NAMN, HOCKEY_DB):
         p = Path(udata) / namn
         if not p.exists():
             continue
@@ -64,7 +69,7 @@ def senaste_kvot(udata: Path) -> int | None:
             con.close()
         if r and (bast is None or str(r[0]) > bast[0]):
             bast = (str(r[0]), r[1])
-    return None if bast is None else int(bast[1])
+    return (None, None) if bast is None else (bast[0], int(bast[1]))
 
 
 def val_text(outcome: str) -> str:

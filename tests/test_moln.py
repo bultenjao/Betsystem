@@ -295,3 +295,62 @@ def test_unibetfil_mot_pinnacle_vinnare_totalmal_och_handikapp(tmp_path):
     assert not c[c.market == "h2h"]["godkand"].any()                             # 2,40 mot 2,30: under +3 % efter marginal
     assert U.jamfor([fil], rows.assign(home="Boston Bruins"), modell, "x").empty   # matchen finns inte hos Pinnacle
     assert D.FAMILJ.get("spreads") is None and "spreads" in D.UTAN_MODELLKONTROLL
+
+
+def test_tat_skanning_anvander_bara_overskottet():
+    """Plan avsnitt 26: bara överskottet, bara i fönstret, och i en takt som räcker månaden ut."""
+    from datetime import datetime, timezone
+    from felodds import budget as B
+    nu = datetime(2026, 11, 28, 14, 30, tzinfo=timezone.utc)
+    assert B.overskott(477, nu) == 477 - 10 - 30 * 3
+    assert B.fonsterminuter_kvar(nu) == (9 * 60 + 30) + 4 * 60 + 12 * 60 + 4 * 60 + 12 * 60   # lör, sön och mån till midnatt
+    ok, _ = B.tat_tillaten(477, "2026-11-28T13:40:00+00:00", nu)
+    assert ok
+    assert not B.tat_tillaten(477, "2026-11-28T14:20:00+00:00", nu)[0]                 # för tätt inpå förra hämtningen
+    assert not B.tat_tillaten(100, "2026-11-28T13:00:00+00:00", nu)[0]                 # 100 kvar: allt behövs till det planerade
+    assert not B.tat_tillaten(None, None, nu)[0] and not B.tat_tillaten(477, "2026-10-31T23:00:00+00:00", nu)[0]   # okänd kvot
+    assert not B.tat_tillaten(477, "2026-11-28T03:00:00+00:00", nu.replace(hour=8))[0]   # utanför fönstret
+    assert not B.tat_tillaten(500, "2026-12-01T00:10:00+00:00", datetime(2026, 12, 1, 13, 0, tzinfo=timezone.utc))[0]   # månadens början
+    # litet överskott ger gles takt: 20 över och 2 490 minuter kvar -> en runda var 498:e minut
+    assert not B.tat_tillaten(120, "2026-11-28T12:30:00+00:00", nu)[0]
+    assert B.tat_tillaten(120, "2026-11-28T04:00:00+00:00", nu)[0]
+
+
+def test_tat_lage_kor_alla_sporter_eller_ingenting(tmp_path, monkeypatch):
+    import dagens
+    import fotboll
+    import hamta_nhl
+    import moln
+    remote = tmp_path / "remote.git"
+    _git(tmp_path, "init", "-q", "--bare", "-b", "main", str(remote))
+    repo = tmp_path / "repo"
+    _git(tmp_path, "clone", "-q", str(remote), str(repo))
+    (repo / "kod.py").write_text("x = 1\n")
+    _git(repo, "add", "kod.py")
+    _git(repo, "-c", "user.email=t@e", "-c", "user.name=T", "commit", "-q", "-m", "kod")
+    _git(repo, "push", "-q", "origin", "HEAD:main")
+    monkeypatch.setenv("ODDS_API_KEY", "test")
+    monkeypatch.setattr(hamta_nhl, "main", lambda argv=None: None)
+    monkeypatch.setattr(moln, "forfallet_lage", lambda lage, now: None)
+    hockey, fot = [], []
+
+    def fake_dagens(argv):
+        ut = Path(argv[argv.index("--utdata") + 1])
+        (ut / "rapporter").mkdir(parents=True, exist_ok=True)
+        (ut / "rapporter" / "dashboard.html").write_text("<!DOCTYPE html>x")
+        hockey.append(argv)
+        return 0
+    monkeypatch.setattr(dagens, "main", fake_dagens)
+    monkeypatch.setattr(fotboll, "main", lambda argv: fot.append(argv) or 0)
+    monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (False, False))
+    assert moln.main(["tat"], root=repo, lage=tmp_path / "l1") == 0
+    assert hockey == [] and fot == [] and "dashboard" not in _git(remote, "branch", "--list")   # inget överskott: inga anrop
+    monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (True, True))
+    assert moln.main(["tat"], root=repo, lage=tmp_path / "l2") == 0
+    assert len(hockey) == 1 and "--skanning" in hockey[0] and "--om" not in hockey[0]              # aldrig nya spel
+    assert [a[-1] for a in fot] == ["--skanning", "--hockeyligor"] and all("--horisont" in a for a in fot)
+    assert _git(remote, "show", "dashboard:index.html").startswith("<!DOCTYPE html>")
+    hockey.clear(), fot.clear()
+    monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (True, False))            # NHL har ingen match snart
+    assert moln.main(["tat"], root=repo, lage=tmp_path / "l3") == 0
+    assert hockey == [] and len(fot) == 2

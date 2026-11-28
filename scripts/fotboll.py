@@ -32,19 +32,24 @@ def _start(e) -> datetime:
     return datetime.fromisoformat(str(e["commence_time"]).replace("Z", "+00:00"))
 
 
-def hamta_ligor(con, udata: Path, syfte: str, now: datetime, ligor=None) -> tuple[pd.DataFrame, int | None, str | None]:
-    """Hämtar odds för de ligor som har match inom 36 timmar. Returnerar (rader, senaste hämtnings-id, tid)."""
+def hamta_ligor(con, udata: Path, syfte: str, now: datetime, ligor=None,
+                horisont: float | None = None) -> tuple[pd.DataFrame, int | None, str | None]:
+    """Hämtar odds för de ligor som har match inom 36 timmar (eller inom `horisont` timmar vid tät skanning).
+
+    Returnerar (rader, senaste hämtnings-id, tid).
+    """
     key = oddsapi.load_key(ROOT)
+    timmar = horisont or F.HORISONT_HAMTA_H
     delar, hid, hamtad = [], None, None
     for liga, (sport, namn) in (ligor or F.LIGOR).items():
         try:
             kommande = [e for e in oddsapi.events(key, sport)
-                        if now < _start(e) <= now + timedelta(hours=F.HORISONT_HAMTA_H)]
+                        if now < _start(e) <= now + timedelta(hours=timmar)]
         except oddsapi.OddsApiFel as e:
             print(f"{namn}: kunde inte läsa matchlistan ({e}).")
             continue
         if not kommande:
-            print(f"{namn}: ingen match inom {F.HORISONT_HAMTA_H} timmar, inget anrop.")
+            print(f"{namn}: ingen match inom {timmar:g} timmar, inget anrop.")
             continue
         ok, varfor = F.far_hamta(F.senaste_kvot(udata), now)
         if not ok:
@@ -151,9 +156,9 @@ def analys(con, udata: Path, today: str, now: datetime, insats: float) -> bool:
     return True
 
 
-def skanning(con, udata: Path, now: datetime):
+def skanning(con, udata: Path, now: datetime, horisont: float | None = None):
     from dagens import uppdatera_clv
-    rows, hid, hamtad = hamta_ligor(con, udata, "skanning", now)
+    rows, hid, hamtad = hamta_ligor(con, udata, "skanning", now, horisont=horisont)
     if hid is None:
         print("Fotboll: inget hämtat.")
         return
@@ -165,9 +170,10 @@ def skanning(con, udata: Path, now: datetime):
     print(f"Fotboll, skanning: {len(comp)} utfall jämförda, {godk} godkända just nu. CLV uppdaterad för {n} + {k} ben.")
 
 
-def bevakning(con, udata: Path, today: str, now: datetime, ligor: dict, namn: str) -> bool:
+def bevakning(con, udata: Path, today: str, now: datetime, ligor: dict, namn: str,
+              horisont: float | None = None) -> bool:
     """Ligor utan egen modell (SHL, Liiga): jämför och logga fynd, men skapa inga spel (plan avsnitt 23)."""
-    rows, hid, hamtad = hamta_ligor(con, udata, "bevakning", now, ligor)
+    rows, hid, hamtad = hamta_ligor(con, udata, "bevakning", now, ligor, horisont=horisont)
     if hid is None:
         print(f"{namn}: inget hämtat (inga matcher eller inga anrop över).")
         return False
@@ -229,6 +235,7 @@ def main(argv=None) -> int:
     ap.add_argument("--skanning", action="store_true", help="logga jämförelser och uppdatera CLV, inga nya spel")
     ap.add_argument("--hockeyligor", action="store_true", help="SHL och Liiga: bevakning utan spel (egen databas)")
     ap.add_argument("--insats", type=float, default=100.0)
+    ap.add_argument("--horisont", type=float, help="hämta bara ligor med match inom så många timmar (tät skanning)")
     ap.add_argument("--utdata", help="mapp för data/ (standard: repot)")
     a = ap.parse_args(argv)
     udata = (Path(a.utdata) if a.utdata else ROOT) / "data"
@@ -238,7 +245,7 @@ def main(argv=None) -> int:
         con = DB.connect(udata / F.HOCKEY_DB)
         con.executescript(F.SCHEMA)
         try:
-            bevakning(con, udata, today, now, F.HOCKEYLIGOR, "SHL och Liiga")
+            bevakning(con, udata, today, now, F.HOCKEYLIGOR, "SHL och Liiga", horisont=a.horisont)
         except oddsapi.OddsApiFel as e:
             print(f"Avbröts: {e}")
             return 1
@@ -248,7 +255,7 @@ def main(argv=None) -> int:
     con.executescript(F.SCHEMA)
     try:
         if a.skanning and not analys_saknas(con, today, now):
-            skanning(con, udata, now)
+            skanning(con, udata, now, horisont=a.horisont)
         else:
             if a.skanning:
                 print("Dagens fotbollsanalys har inte körts än; den körs nu.")

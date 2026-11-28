@@ -6,7 +6,7 @@ Analys och uppdatering prioriteras. Skanningar hoppas över när budgeten inte r
 from __future__ import annotations
 
 import calendar
-from datetime import datetime
+from datetime import datetime, timedelta
 
 KVOT = 500
 RESERV = 10
@@ -56,3 +56,48 @@ def direkt_tillatet(kvar: int | None, now: datetime, onskat: int) -> int:
         return onskat
     reserv = RESERV + len(VIKTIGA) * dagar_kvar(now)
     return max(0, min(onskat, kvar - reserv))
+
+
+# Tät skanning med månadens överskott (plan avsnitt 26): kvoten nollställs vid månadsskiftet.
+PLANERAT_PER_DAG = 30        # allt som redan är planerat per dag: NHL, fotboll, SHL och Liiga
+TAT_FONSTER_UTC = (12, 4)    # från 12:00 till 04:00 UTC
+TAT_MIN_INTERVALL = 15       # minuter
+TAT_KOSTNAD = 4              # uppskattad kostnad per runda
+TAT_HORISONT_H = 8           # en sport eller liga hämtas bara om den har match inom så många timmar
+
+
+def overskott(kvar: int, now: datetime) -> int:
+    """Anrop som blir över när allt planerat resten av månaden är betalt."""
+    return kvar - RESERV - PLANERAT_PER_DAG * dagar_kvar(now)
+
+
+def _i_fonstret(t: datetime) -> bool:
+    return t.hour >= TAT_FONSTER_UTC[0] or t.hour < TAT_FONSTER_UTC[1]
+
+
+def fonsterminuter_kvar(now: datetime) -> int:
+    """Minuter inom fönstret från nu till månadens slut."""
+    slut = (now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) + timedelta(days=32)).replace(day=1)
+    t, n = now.replace(second=0, microsecond=0), 0
+    while t < slut:
+        steg = min(60 - t.minute, int((slut - t).total_seconds() // 60))
+        if _i_fonstret(t):
+            n += steg
+        t += timedelta(minutes=steg)
+    return n
+
+
+def tat_tillaten(kvar: int | None, senaste: str | None, now: datetime) -> tuple[bool, str]:
+    """(ok, förklaring) för en tät skanning. senaste = tiden för den senaste hämtningen av något slag (ISO)."""
+    if kvar is None or not senaste or senaste[:7] != now.strftime("%Y-%m"):
+        return False, "kvoten okänd eller ny månad"
+    if not _i_fonstret(now):
+        return False, "utanför fönstret 12:00–04:00 UTC"
+    o = overskott(kvar, now)
+    if o < TAT_KOSTNAD:
+        return False, f"inget överskott ({kvar} kvar, {o} över)"
+    intervall = max(TAT_MIN_INTERVALL, fonsterminuter_kvar(now) * TAT_KOSTNAD / o)
+    sedan = (now - datetime.fromisoformat(senaste.replace("Z", "+00:00"))).total_seconds() / 60
+    if sedan < intervall:
+        return False, f"för tätt: {sedan:.0f} min sedan senaste hämtningen, takten är {intervall:.0f} min ({o} över)"
+    return True, f"{o} anrop över, takt {intervall:.0f} min"

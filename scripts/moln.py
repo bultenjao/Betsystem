@@ -126,8 +126,29 @@ def hamta_nhl_data():
     hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
 
 
-LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning",
+LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
          "hockeyligor", "apitest")
+
+
+def tat_runda(lage: Path, now: datetime) -> tuple[bool, bool]:
+    """(får en tät runda köras nu, har NHL en match inom några timmar). Plan avsnitt 26."""
+    from datetime import timedelta
+    from felodds import budget, oddsapi
+    from felodds.fotboll import senaste_kvotlage
+    senaste, kvar = senaste_kvotlage(lage / "data")
+    ok, varfor = budget.tat_tillaten(kvar, senaste, now)
+    print(f"Tät skanning: {'körs' if ok else 'körs inte'} ({varfor}).")
+    if not ok:
+        return False, False
+    try:   # matchlistan är gratis
+        nhl = any(now < datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
+                  <= now + timedelta(hours=budget.TAT_HORISONT_H) for e in oddsapi.events(oddsapi.load_key(ROOT)))
+    except Exception as e:
+        print(f"NHL:s matchlista kunde inte läsas ({type(e).__name__}); NHL hoppas över i den här rundan.")
+        nhl = False
+    if not nhl:
+        print(f"NHL: ingen match inom {budget.TAT_HORISONT_H} timmar, inget anrop.")
+    return True, nhl
 
 
 def lage_fran_push(root: Path) -> str:
@@ -156,7 +177,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
     if lage_namn not in LAGEN:
-        print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning eller spelartest.")
+        print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat eller spelartest.")
         return 2
     if lage_namn == "apitest":   # engångstest av API-Football (högst 5 anrop mot den tjänsten, inga mot The Odds API)
         import apifotboll_test
@@ -185,6 +206,10 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
         publicera_lage(root, lage)
         return kod
+    tat = False
+    if lage_namn == "tat":   # tät skanning med månadens överskott (plan avsnitt 26)
+        tat, nhl = tat_runda(lage, datetime.now(timezone.utc))
+        lage_namn = "skanning" if tat and nhl else "eftersyn"
     import inkorg
     res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen
     if res["behandlade"]:
@@ -197,7 +222,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"]:
+        if eff == "eftersyn" and not res["behandlade"] and not tat:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         if eff in ("analys", "uppdatering") or res["matchfiler"]:
@@ -207,6 +232,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                 inkorg.analysera(lage, res)
             except Exception as e:   # får aldrig stoppa dagens spel
                 print(f"Analysen av Unibet-filerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
+        if tat:   # fotboll, SHL och Liiga i samma runda; bara ligor med match inom några timmar
+            import fotboll
+            from felodds.budget import TAT_HORISONT_H
+            for extra in (["--skanning"], ["--hockeyligor"]):
+                try:
+                    fotboll.main(["--utdata", str(lage), "--horisont", str(TAT_HORISONT_H)] + extra)
+                except Exception as e:   # en sport får aldrig stoppa de andra
+                    print(f"Tät skanning, {extra[0]}: {type(e).__name__}: {str(e)[:200]}")
         import dagens
         if eff in ("analys", "uppdatering"):
             # båda ersätter tidigare spel samma dag, men aldrig spel vars match har startat
