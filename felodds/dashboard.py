@@ -273,6 +273,11 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
+.slar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.slar .mater{height:12px;border-radius:6px}.slar .mater > div{background:linear-gradient(90deg,#16a34a,#22c55e)}
+details.mer{margin-top:34px;border-top:1px solid var(--border);padding-top:10px}
+details.mer > summary{font-size:1rem;font-weight:600;color:var(--text-primary);padding:10px 0}
+@media (max-width:640px){.slar{grid-template-columns:1fr}}
 a.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;
  background:var(--good);color:#04140a;font-weight:700;text-decoration:none;white-space:nowrap}
 a.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(--surface-2);color:var(--text-primary);
@@ -942,6 +947,31 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
             f"<div class='panel'>{steg}{''.join(rader)}{res}</div></section>")
 
 
+MAL_BEN = 300   # förregistrerat: minst så många ben innan något sägs om metoden (plan avsnitt 11)
+
+
+def _slar_vi_marknaden(clv: pd.DataFrame) -> str:
+    """En enda tydlig mätare: slår spelen slutpriset (CLV), och hur långt har mätningen kommit?"""
+    n = 0 if clv is None or clv.empty else len(clv)
+    if n == 0:
+        dom, farg, tal, under = "Mätningen har inte börjat", "", "–", "Första spelen mäts mot slutpriset före matchstart."
+    else:
+        from .evaluate import bootstrap_ci
+        m, lo, hi = bootstrap_ci(clv["clv"].to_numpy())
+        tal = f"{m:+.1%}"
+        under = f"Troligt intervall {lo:+.1%} till {hi:+.1%}" if n >= 10 else "För få ben för att ge ett intervall"
+        if n < MAL_BEN:
+            dom, farg = "För tidigt att säga", "gul"
+        elif lo > 0:
+            dom, farg = "Spelen slår slutpriset", "gron"
+        else:
+            dom, farg = "Ingen fördel visad", "rod"
+    return (f"<section class='sektion'><div class='sekhuvud'><h2>Slår vi marknaden?</h2></div><div class='panel slar'>"
+            f"<div><span class='pill {farg}'><i></i><b>{E(dom)}</b></span><div class='storsiffra' style='margin-top:10px'>"
+            f"{tal}</div><div class='sub'>{E(under)}</div></div><div><div class='plabel'>Mätta ben: {n} av {MAL_BEN}</div>"
+            f"{_mater(n / MAL_BEN)}</div></div></section>")
+
+
 def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
     """Hur många godkända ben skanningarna hittat per klockslag (svensk tid) de senaste dagarna."""
     dbp = udata / "felodds.db"
@@ -1075,14 +1105,14 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                      f"{_fmt_kr(s['resultat'])} kr</span>", f"ROI {s['roi']:+.1%}" if s["avgjorda"] else "inga avgjorda spel")
              + _kort("Dagens spel", "–" if not an else f"{an[3]} av 3",
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
-             + _kort("CLV mot marknaden", clv_txt, clv_sub)
              + budget_kort + "</div>")
+    system.append(_slar_vi_marknaden(alla_clv))
     system.append(_varde_under_dygnet(udata))
 
     # ---- dagens spel
     ds = _dagens_spel(udata, sb)
     ds = ds.replace("<h2 id='dagens'>Dagens spel</h2>", "<div class='sekhuvud'><h2>Dagens spel</h2></div>", 1)
-    system.append(f"<section id='dagens' class='sektion'>{ds}</section>")
+    system_mer = [f"<section id='dagens' class='sektion'>{ds}</section>"]
 
     # ---- matcher: diagram + utfällbara uträkningar
     jf, ma = db["jamf"], db["matcher"]
@@ -1142,10 +1172,10 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                 + _diagram("Löpande CLV med 95 % intervall", "Kriteriet uppfyllt när hela bandet ligger över noll "
                            "på minst 300 ben", G.linje(pts, ref=0.0, ref_text="0", fmt="pct+", band=band))
                 + _diagram("Fördelning av CLV per ben", "", G.histogram(list(alla_clv["clv"]))) + "</div>")
-    system.append(_sektion("matning", "Mätning: slår vi marknaden?", "", mat))
+    system_mer.append(_sektion("matning", "Mätning i detalj", "", mat))
 
     # ---- datakontroll
-    system.append(_datakontroll_html(root, udata).replace("<h2 id='data'>Datakontroll</h2>",
+    system_mer.append(_datakontroll_html(root, udata).replace("<h2 id='data'>Datakontroll</h2>",
                                                      "<section id='data' class='sektion'><div class='sekhuvud'>"
                                                      "<h2>Datakontroll</h2><p class='sub'>Är dagens underlag färskt och "
                                                      "komplett?</p></div>", 1) + "</section>")
@@ -1197,13 +1227,14 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     md.append("<div class='rad'>" + _kort("Flaggor med stängningsodds (matchdag)", f"{n_fl}",
                                           "" if clv_fl is None else f"CLV {clv_fl:+.1%}, KI {ki_fl[0]:+.1%} till "
                                           f"{ki_fl[1]:+.1%}") + "</div>")
-    system.append(_sektion("modell", "Modellen", "Hur bra vår egen sannolikhetsmodell är, mätt på matcher den inte sett.",
+    system_mer.append(_sektion("modell", "Modellen", "Hur bra vår egen sannolikhetsmodell är, mätt på matcher den inte sett.",
                       "".join(mod) + "<h3>Matchdag med Kambi-filer</h3>" + "".join(md)))
 
     data_js = json.dumps({"picks": _picks_data(db, sb)}, ensure_ascii=False).replace("</", "<\\/")
     p.append(f"<div class='flik' id='idag'>{''.join(idag)}</div>")
     p.append(f"<div class='flik' id='kassa'><div class='hero'><h1>Min kassa</h1></div>{MIN_KASSA_HTML}</div>")
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
+    system.append("<details class='mer'><summary>Mer detaljer</summary>" + "".join(system_mer) + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
     p.append("<footer>Papperspengar · ingen fördel mot marknaden är bevisad än · 18+ · Spelpaus.se · "
              "Stödlinjen 020-81 91 00<br><small>Data: MoneyPuck.com, NHL.com, The Odds API</small> · "
