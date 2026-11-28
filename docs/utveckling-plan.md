@@ -640,3 +640,35 @@ Räknas som varianterna 45–58.
 **Resultat (2026-11-28, 1 711 testmatcher):** ingen av de 14 faktorerna klarade kravet, och det finns inga kandidater att följa framåt. Störst var puckinnehav (+0,0026 i log loss, KI −0,0017 till +0,0066, p 0,12). Tio av fjorton gjorde modellen något sämre. Modellen är oförändrad v2. Tabell i `docs/backtest-resultat.md`, version 9.
 
 **Följd för avsnitt 27 och 28 tillsammans:** 27 nya faktorer ur fri lagstatistik är prövade i två sporter, och ingen gav en mätbar förbättring. Mer lagstatistik är inte vägen till felodds. Det som återstår att pröva är sådant marknaden kan vara långsam på: (a) sena besked om målvakt, kedjor och startelva (tidpunkten, inte statistiken), (b) spelarmarknader, där priserna är mjukare och där vår modell hittills bara är validerad mot en enkel basnivå, och (c) bolag som hänger efter, vilket skanningarna redan mäter.
+
+---
+
+## 29. Systemets upplägg inför provperioden (2026-11-28, användarens svar på tolv frågor; skrivet innan något av det byggts)
+
+**Användarens svar:**
+- Mål: både strikta systemspel och underlag för egna spel.
+- Insats med riktiga pengar: 100–1 000 kr beroende på spelet. Antal spel: få men starka, 0–3 per vecka.
+- Provperiod: 2,5 veckor med papperspengar, som börjar först när systemet är helt klart. Användaren kan lägga små egna spel under tiden. Ser provet bra ut följer en testperiod med riktiga pengar. Systemet lägger aldrig spel.
+- Marknader: i princip hela marknaden: vinnare och 1X2, spelarspel, totalmål och handikapp, dubblar, och särskilt skott på mål i match (hockey).
+- Bolag: konto hos Unibet, ATG, Svenska Spel och LeoVegas; Betsson, BetMGM och Nya Expekt ordnas. Alla sju räknas som spelbara.
+- Fler ligor: bara om kvaliteten och träffsäkerheten är densamma eller bättre.
+- Tider då användaren kan agera: söndag–torsdag 10:00–22:30, fredag–lördag 10:00–24:00 (svensk tid).
+- Uppladdning av Unibets filer: varje dag, om det går på högst 2–3 minuter för alla ligor.
+- Möjliga fynd: egen pappersbok, skild från systemets spel.
+- Modellens spärr: mät först, bestäm sedan. Spel som modellen stoppar loggas för sig.
+- Visning och notiser: bara spel inom användarens odds, förslag på insats, kort motivering och lägsta odds att acceptera.
+
+**Regler som följer av svaren (förregistrerade):**
+1. **Visning och notiser** gäller bara utfall inom användarens odds: 1,20–2,00 (singel) eller över 2,00 till 2,29 (kan bara ingå i en dubbel; 2,29 = 2,75 ÷ 1,20). Utfall utanför sparas och mäts som förut men visas inte under "Just nu" och aviseras inte.
+2. **Notiser skickas bara under användarens tider.** Ett utfall som klarar kraven utanför tiderna aviseras vid första hämtningen inom tiderna om det fortfarande klarar kraven.
+3. **Lägsta odds att acceptera** = 1,03 ÷ den rättvisa sannolikheten, alltså det odds där värdet är precis +3 %.
+4. **Förslag på insats (papperspengar):** möjligt fynd 100 kr, fynd 200 kr, fynd med minst +8 % 300 kr. Det är en enkel trappa och ingen Kelly-beräkning. Ingen kant är visad än, och trappan ska utvärderas efter provperioden. Verkliga insatser bestämmer användaren själv.
+5. **Stoppade av modellen:** utfall som klarar +3 %, Benjamini–Hochberg och referenskravet men faller på modellkontrollen sparas med egen markering och mäts mot slutpriset på samma sätt som fynden. Är deras CLV lika bra som fyndens har spärren inget stöd; det avgörs efter provperioden och kräver då ny förregistrering.
+6. Kraven för fynd och valet av systemets spel ändras inte.
+
+**Återstår innan provperioden kan börja:**
+- (a) Pappersbok för möjliga fynd, med rättning.
+- (b) Skott på mål i match och per lag (NHL): egen modell, validerad på samma sätt som spelarlinjerna.
+- (c) Spelarspel mot ett skarpt marknadspris: engångstest av vilka bolag som har spelarspel för NHL i The Odds API.
+- (d) Uppladdning på 2–3 minuter: en översiktsfil per liga varje dag, plus matchfiler bara för de matcher systemet pekar ut. Kräver att översiktsfilen prövas mot en riktig fil.
+- (e) Fler ligor: prövas på historiken liga för liga (andel fynd och CLV mot slutpriset). En liga läggs bara till om den är minst lika bra som dagens tre.

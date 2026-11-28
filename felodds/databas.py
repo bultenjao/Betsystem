@@ -133,9 +133,14 @@ def _rensa_clv_dubbletter(con):
 
 def _detaljer(con):
     con.executescript(SCHEMA_DETALJER)
-    if "mojlig" not in {r[1] for r in con.execute("PRAGMA table_info(skanningar)")}:   # nivån möjliga fynd (avsnitt 25)
+    finns = {r[1] for r in con.execute("PRAGMA table_info(skanningar)")}
+    if "mojlig" not in finns:   # nivån möjliga fynd (avsnitt 25)
         con.execute("ALTER TABLE skanningar ADD COLUMN mojlig INTEGER")
         con.execute("UPDATE skanningar SET mojlig = godkand")
+        con.commit()
+    if "stoppad" not in finns:   # stoppade av modellen och modellens sannolikhet (avsnitt 29)
+        con.execute("ALTER TABLE skanningar ADD COLUMN stoppad INTEGER")
+        con.execute("ALTER TABLE skanningar ADD COLUMN p_modell REAL")
         con.commit()
 
 
@@ -217,12 +222,15 @@ def spara_skanning(con, hamtad: str, syfte: str, comp: pd.DataFrame):
     if comp is None or comp.empty:
         return
     har_mojlig = "mojlig" in comp.columns
+    har_stoppad, har_pm = "stoppad" in comp.columns, "p_modell" in comp.columns
     con.executemany("INSERT INTO skanningar (hamtad, syfte, event_id, match, start, market, outcome, val, bolag, odds, "
-                    "p_fair, ev, godkand, harledd, n_ref, mojlig) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "p_fair, ev, godkand, harledd, n_ref, mojlig, stoppad, p_modell) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     [(hamtad, syfte, r.event_id, r.match, r.start, r.market, r.outcome, r.val, r.bookmaker,
                       float(r.price), float(r.p_fair), float(r.ev), int(bool(r.godkand)), int(bool(r.harledd)),
                       int(r.n_ref) if not pd.isna(r.n_ref) else 1,
-                      int(bool(r.mojlig)) if har_mojlig else int(bool(r.godkand))) for r in comp.itertuples()])
+                      int(bool(r.mojlig)) if har_mojlig else int(bool(r.godkand)),
+                      int(bool(r.stoppad)) if har_stoppad else 0,
+                      float(r.p_modell) if har_pm and not pd.isna(r.p_modell) else None) for r in comp.itertuples()])
     con.commit()
 
 

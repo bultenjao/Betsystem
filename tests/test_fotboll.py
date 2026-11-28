@@ -223,13 +223,15 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
     f = fynd.clv_fynd(sk)
     assert len(f) == 1 and abs(f["clv"].iloc[0] - (2.30 * 0.50 - 1)) < 1e-9 and f["odds"].iloc[0] == 2.30
     assert fynd.just_nu(sk, "2026-12-01T18:45:00Z").empty                       # senaste hämtningen (20:00) har inga fynd
-    nu = fynd.just_nu(sk[sk.hamtad <= "2026-12-01T18:30:00+00:00"], "2026-12-01T18:45:00Z")
-    assert list(nu["event_id"]) == ["e2"]
-    assert fynd.just_nu(sk[sk.hamtad <= "2026-12-01T18:30:00+00:00"], "2026-12-01T19:30:00Z").empty   # matchen har startat
+    tidig = sk[sk.hamtad <= "2026-12-01T18:30:00+00:00"]
+    assert list(fynd.just_nu(tidig, "2026-12-01T18:45:00Z", alla_odds=True)["event_id"]) == ["e2"]
+    assert fynd.just_nu(tidig, "2026-12-01T18:45:00Z").empty                     # oddset 3,00 visas inte för användaren
+    assert fynd.just_nu(tidig, "2026-12-01T19:30:00Z", alla_odds=True).empty      # matchen har startat
     # notis: skickas en gång per fynd, aldrig utan giltigt ämne
     con = DB.connect(tmp_path / "x.db")
-    comp = pd.DataFrame([dict(event_id="e1", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=2.3,
-                              bookmaker="unibet_se", ev=0.1, godkand=True)])
+    comp = pd.DataFrame([dict(event_id="e1", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=1.9,
+                              bookmaker="unibet_se", ev=0.1, godkand=True, p_fair=0.58, p_modell=0.6)])
+    kvall = "2026-12-01T18:00:00Z"                                              # tisdag 19:00 svensk tid: inom notistiderna
     skickat = []
     class Svar:
         def __enter__(self): return self
@@ -240,10 +242,14 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
     import os
     os.environ["NTFY_TOPIC"] = "hemligt-amne-123"
     try:
-        assert fynd.avisera_nya(con, comp, "NHL", oppna) == 1 and fynd.avisera_nya(con, comp, "NHL", oppna) == 0
+        assert fynd.avisera_nya(con, comp, "NHL", oppna, nu="2026-12-02T02:00:00Z") == 0   # natt: ingen notis, inget bokfört
+        assert fynd.avisera_nya(con, comp, "NHL", oppna, nu=kvall) == 1 and fynd.avisera_nya(con, comp, "NHL", oppna, nu=kvall) == 0
+        skrall = comp.assign(event_id="e5", price=3.4)                           # utanför användarens odds: aviseras aldrig
+        assert fynd.avisera_nya(con, skrall, "NHL", oppna, nu=kvall) == 0
     finally:
         del os.environ["NTFY_TOPIC"]
-    assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-123" and "A vinner 2.30" in skickat[0][1]
+    assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-123" and "A vinner 1.90 hos Unibet" in skickat[0][1]
+    assert "värde ned till 1.78" in skickat[0][1] and "modellen 60%" in skickat[0][1] and "pappersinsats 300 kr" in skickat[0][1]
     assert not fynd.skicka("../x", "t", "text", oppna) and not fynd.skicka("", "t", "text", oppna)
     # två nivåer (avsnitt 25): möjliga fynd visas och mäts för sig, och aviseras med nivån angiven
     sk2 = pd.DataFrame([
@@ -257,22 +263,34 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
     assert len(m) == 1 and m["odds"].iloc[0] == 1.90 and abs(m["clv"].iloc[0] - (1.90 * 0.57 - 1)) < 1e-9
     assert list(fynd.just_nu(sk2, "2026-12-01T18:45:00Z")["event_id"]) == ["e3"]   # möjligt fynd visas under Just nu
     assert len(fynd.clv_fynd(sk, "mojlig")) == 1                                 # gammal data utan kolumnen: som godkänd
-    comp2 = pd.DataFrame([dict(event_id="e9", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=1.9,
+    comp2 = pd.DataFrame([dict(event_id="e9", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=2.1,
                                bookmaker="betsson", ev=0.05, godkand=False, mojlig=True)])
     os.environ["NTFY_TOPIC"] = "hemligt-amne-123"
     try:
-        assert fynd.avisera_nya(con, comp2, "NHL", oppna) == 1 and fynd.avisera_nya(con, comp2, "NHL", oppna) == 0
-        assert fynd.avisera_nya(con, comp2.assign(godkand=True), "NHL", oppna) == 1   # blir det ett fynd sägs det till igen
+        assert fynd.avisera_nya(con, comp2, "NHL", oppna, nu=kvall) == 1 and fynd.avisera_nya(con, comp2, "NHL", oppna, nu=kvall) == 0
+        assert fynd.avisera_nya(con, comp2.assign(godkand=True), "NHL", oppna, nu=kvall) == 1   # blir det ett fynd sägs det till igen
     finally:
         del os.environ["NTFY_TOPIC"]
     assert skickat[1][1].startswith("Möjligt:") and skickat[2][1].startswith("FYND:")
+    assert "bara i dubbel" in skickat[1][1] and "pappersinsats 100 kr" in skickat[1][1] and "pappersinsats 200 kr" in skickat[2][1]
+    # användarens upplägg (avsnitt 29): odds, tider, lägsta odds och stoppade av modellen
+    assert [fynd.inom_odds(o) for o in (1.19, 1.20, 2.00, 2.01, 2.29, 2.30)] == [None, "singel", "singel", "dubbel", "dubbel", None]
+    assert abs(fynd.lagsta_odds(0.5) - 2.06) < 1e-9
+    tider = {"2026-12-01T09:30:00Z": True, "2026-12-01T08:59:00Z": False, "2026-12-01T21:29:00Z": True,   # tisdag
+             "2026-12-01T21:31:00Z": False, "2026-12-04T22:30:00Z": True, "2026-12-04T23:01:00Z": False}    # fredag till 24:00
+    assert {t: fynd.notistid(t) for t in tider} == tider
+    stopp = pd.DataFrame([dict(rad("2026-12-01T12:00:00+00:00", 0, 1.90, 0.56, eid="s1"), mojlig=0, stoppad=1),
+                          dict(rad("2026-12-01T18:30:00+00:00", 0, 1.80, 0.58, eid="s1"), mojlig=0, stoppad=0)])
+    st = fynd.clv_fynd(stopp, "stoppad")
+    assert len(st) == 1 and abs(st["clv"].iloc[0] - (1.90 * 0.58 - 1)) < 1e-9 and fynd.clv_fynd(sk, "stoppad").empty
+    assert fynd.just_nu(sk2.assign(odds=3.4), "2026-12-01T18:45:00Z").empty        # utanför oddsen: visas inte
     # databasen: äldre skanningar utan kolumnen får nivån möjlig = godkänd
     gammal = DB.connect(tmp_path / "gammal.db")
     DB._detaljer(gammal)
     assert "mojlig" in {r[1] for r in gammal.execute("PRAGMA table_info(skanningar)")}
     DB.spara_skanning(gammal, "2026-12-01T12:00:00+00:00", "skanning", comp2.assign(
         start="2026-12-01T19:00:00Z", p_fair=0.55, harledd=False, n_ref=1))
-    assert gammal.execute("SELECT godkand, mojlig FROM skanningar").fetchone() == (0, 1)
+    assert gammal.execute("SELECT godkand, mojlig, stoppad, p_modell FROM skanningar").fetchone() == (0, 1, 0, None)
 
 
 def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
@@ -281,7 +299,7 @@ def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
     nu = datetime.now(timezone.utc)
     snart = (nu + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
     data = {"icehockey_sweden_hockey_league": [_ev("h1", "Frölunda HC", "Luleå HF", snart, {
-                "pinnacle": (2.20, 3.00, 4.10), "unibet_se": (2.60, 2.90, 4.00), "atg_se": (2.15, 2.95, 4.00)})],
+                "pinnacle": (1.75, 4.20, 4.40), "unibet_se": (2.00, 4.00, 4.20), "atg_se": (1.72, 4.10, 4.30)})],
             "icehockey_liiga": []}
     hamtat = []
     monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
@@ -293,7 +311,7 @@ def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
     con = DB.connect(tmp_path / "data" / F.HOCKEY_DB)
     assert con.execute("SELECT COUNT(*) FROM dagens_spel").fetchone()[0] == 0   # bevakning: aldrig egna spel
     sk = DB.skanningar(con)
-    assert len(sk) == 3 and sk["godkand"].sum() == 1                          # Frölunda 2,60 är ett fynd
+    assert len(sk) == 3 and sk["godkand"].sum() == 1                          # Frölunda 2,00 är ett fynd (inom användarens odds)
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "<h2>SHL</h2>" in html and "bevakning, inga spel skapas" in html and "Just nu" in html
     assert "data-grupp='hockey'" in html and "Höll fynden?" in html

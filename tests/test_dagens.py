@@ -448,6 +448,10 @@ def test_tva_nivaer_mojliga_fynd_och_fynd():
     assert (c["godkand"] <= c["mojlig"]).all()                                  # varje fynd är också ett möjligt fynd
     assert (c["mojlig"] == ((c["ev"] >= D.MIN_EV) & c["modell_ok"] & c["ref_ok"])).all()
     assert (c["godkand"] == (c["mojlig"] & c["bh_ok"])).all()
+    # stoppad av modellen (avsnitt 29): allt klarat utom modellkontrollen
+    c2 = D.compare(_rows(), {"e1": {"ml": {"Vegas Golden Knights": 0.40}}})
+    vgk = c2[(c2.event_id == "e1") & (c2.outcome == "Vegas Golden Knights")].iloc[0]
+    assert vgk.stoppad and not vgk.mojlig and not (c["stoppad"] & c["mojlig"]).any()
     bara_mojlig = c.assign(godkand=False)
     assert c["mojlig"].any() and D.pick(bara_mojlig) == []                     # möjliga fynd blir aldrig systemets spel
     assert set(oddsapi.SPELBARA) >= {"unibet_se", "atg_se", "betsson", "betmgm_se", "leovegas_se", "svenskaspel_se"}

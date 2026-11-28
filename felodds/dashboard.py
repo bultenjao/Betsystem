@@ -1157,7 +1157,7 @@ def _las_skanningar(dbp: Path, dagar: int = 21) -> pd.DataFrame:
 def _just_nu_html(sk: pd.DataFrame) -> str:
     """Utfall som klarar kraven vid den senaste hämtningen (plan avsnitt 23). Tomt om inget finns."""
     from zoneinfo import ZoneInfo
-    from .fynd import just_nu
+    from .fynd import inom_odds, just_nu, lagsta_odds, pappersinsats
     d = just_nu(sk)
     if d.empty:
         return ""
@@ -1169,7 +1169,9 @@ def _just_nu_html(sk: pd.DataFrame) -> str:
             t = ""
         strikt = bool(r.godkand)
         rader.append(f"<div class='ufel'><div><b>{E(str(r.val))}</b><div class='sub'>{E(str(r.match))} · "
-                     f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}</div></div>"
+                     f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}"
+                     f"{' · bara i dubbel' if inom_odds(float(r.odds)) == 'dubbel' else ''} · värde ned till "
+                     f"{lagsta_odds(float(r.p_fair)):.2f} · pappersinsats {pappersinsats(strikt, float(r.ev))} kr</div></div>"
                      f"<div class='uodds'>{float(r.odds):.2f}</div>"
                      f"<div class='pvalue{'' if strikt else ' svag'}'>{float(r.ev):+.0%}</div></div>")
     return ("<section class='sektion justnu'><div class='sekhuvud'><h2><span class='puls'></span>Just nu</h2>"
@@ -1187,7 +1189,8 @@ def _fynd_sektion(sk: pd.DataFrame, titel: str = "Höll fynden?") -> str:
         return _slar_vi_marknaden(f[["clv"]] if not f.empty else f).replace("Slår vi marknaden?", rubrik, 1).replace(
             "Mätta ben", "Mätta", 1).replace("Första spelen mäts mot slutpriset före matchstart.",
                                             "Mäts mot priset vid sista hämtningen före matchstart.", 1)
-    return panel("godkand", titel) + panel("mojlig", "Höll de möjliga fynden?")
+    return (panel("godkand", titel) + panel("mojlig", "Höll de möjliga fynden?")
+            + panel("stoppad", "Stoppade av modellen: hade de hållit?"))
 
 
 def _hockeyligor_html(udata: Path) -> tuple[str, pd.DataFrame]:
