@@ -438,3 +438,36 @@ Räknas som variant 25.
 - Är CLV inte skild från 0 håller principen inte i den här datan.
 
 Räknas som variant 26. Samma data används senare för att bygga och testa en egen fotbollsmodell, med egen förregistrering.
+
+---
+
+## 22. Förregistrering: egen fotbollsmodell (2026-11-28, innan modellen byggts eller testats)
+
+**Mål:** en lagmodell för 1X2 i Championship, Ligue 1 och La Liga som (a) är kalibrerad på matcher den inte sett och (b) prövas ärligt mot marknaden. Modellen ska användas som kontroll i Dagens spel för fotboll ("modellen får inte säga emot"), på samma sätt som i hockeyn.
+
+**Data:** football-data.co.uk, säsongerna 2015/16–2025/26. Per match: mål, skott, skott på mål, hörnor och Pinnacles odds före match och vid stängning.
+
+**Indata per match (bara från tidigare matcher, aldrig matchen själv):**
+- Elo-rating per lag med hemmafördel och målskillnadsvikt. Ratingen följer med mellan säsonger; nya lag i ligan börjar på nivån för ligans svagaste lag.
+- Form: tidsviktade snitt per lag (senaste matcherna väger tyngst) av målskillnad, skott på mål för och emot, skott för och emot samt hörnor för och emot.
+- Liga.
+
+**Modell:** multinomial logistisk regression på skillnaden hemma minus borta i indata. Walk-forward: inför varje testsäsong tränas modellen om på alla tidigare säsonger.
+
+**Testperiod:** säsongerna 2021/22–2025/26. De första sex säsongerna används bara för träning.
+
+**Det som mäts på testperioden:**
+1. Log loss mot en basnivå (ligans andelar 1/X/2 i träningsdatan). Krav: övre gränsen i 95 % KI för skillnaden under 0, snittprognosen per utfall inom 1,0 procentenhet och ECE högst 0,02. Klaras det får modellen användas som kontroll.
+2. Log loss mot Pinnacles rättvisa slutpris. Det redovisas rakt. Ingen förväntan om att modellen slår marknaden.
+3. Tillför modellen något utöver marknaden? En blandning av marknadens pris före match och modellens prognos, med vikt skattad på tidigare säsonger, jämförs med marknaden ensam. Bara om blandningen är bättre med övre KI-gräns under 0 får modellen användas till mer än kontroll.
+4. Ablation per statistikgrupp (skott på mål, skott, hörnor, målform): en grupp behålls bara om modellen blir bättre med den, med nedre KI-gräns över 0 för förbättringen och Benjamini–Hochberg (FDR 0,20) över grupperna. Annars används Elo ensam plus de grupper som klarat sig.
+
+KI tas fram med bootstrap över matchdagar. Räknas som variant 27 (plus en per ablation).
+
+**Resultat (2026-11-28, 6 264 testmatcher, säsongerna 2021/22–2025/26):**
+- Ablation: skott på mål och skott behålls (förbättring +0,0038 och +0,0036 i log loss, KI över 0). Målform och hörnor behålls inte.
+- Slutlig modell (Elo + skott på mål + skott): log loss 1,0143 mot basnivåns 1,0719, största avvikelse 0,4 procentenheter, ECE 0,007. Godkänd som kontroll.
+- Mot marknaden: modellen 1,0130, Pinnacle före match 1,0005, Pinnacle vid stängning 0,9996. Marknaden är klart bättre (KI för skillnaden +0,009 till +0,017).
+- Blandning marknad + modell: bästa vikt för modellen blev 0 varje säsong. Modellen tillför inget utöver marknaden.
+
+**Följd:** modellen används bara som kontroll i fotbollens Dagens spel: ett ben godkänns inte om modellens sannolikhet ligger mer än 3 procentenheter under det rättvisa priset, och inte heller om modellen saknas för matchen. Det ersätter "ingen modellkontroll" i avsnitt 20. Lagnamn paras ihop mellan källorna med en fast lista och en strikt normalisering; går ett lag inte att avgöra entydigt får matchen ingen prognos.

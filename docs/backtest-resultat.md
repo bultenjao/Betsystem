@@ -194,3 +194,14 @@ Förregistrerat i `docs/utveckling-plan.md` avsnitt 21. Körs med `python3 scrip
 - Med hela regeln (minst +3 % och Benjamini–Hochberg per matchdag) godkändes inget utfall på sju säsonger.
 
 Slutsats enligt förregistreringen: principen får inget stöd i den här datan. Förbehåll: datan har en enda ögonblicksbild per match och fångar inte korta stunder då ett bolag hänger efter; Bet365 och Bwin är inte Unibet och ATG. Regeln med BH kräver i praktiken ett värde på runt 8–10 % och ger därför mycket sällan ett spel.
+
+## Version 7: egen fotbollsmodell (2026-11-28)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 22. Körs med `python3 scripts/fotbollsmodell.py <mapp>`; siffrorna sparas i `data/fotbollsmodell.json`. Data: football-data.co.uk, säsongerna 2015/16–2025/26 (test 2021/22–2025/26, 6 264 matcher).
+
+- Ablation mot Elo ensam: skott på mål (+0,0038) och skott (+0,0036) behålls; målform (+0,0004) och hörnor (+0,0015) behålls inte.
+- Elo + skott på mål + skott: log loss 1,0143 mot basnivån 1,0719 (KI för skillnaden −0,066 till −0,049), största avvikelse 0,4 procentenheter, ECE 0,007.
+- Pinnacle före match 1,0005 och vid stängning 0,9996. Modellen är sämre än marknaden (skillnad mot stängning +0,009 till +0,017).
+- En blandning av marknad och modell blev aldrig bättre än marknaden ensam (vikt 0 alla säsonger).
+
+Slutsats: modellen är kalibrerad och godkänd som kontroll, men den hittar inget marknaden inte redan vet.

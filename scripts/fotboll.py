@@ -66,14 +66,51 @@ def hamta_ligor(con, udata: Path, syfte: str, now: datetime) -> tuple[pd.DataFra
     return (pd.concat(delar, ignore_index=True) if delar else pd.DataFrame()), hid, hamtad
 
 
-def jamfor(rows: pd.DataFrame, hamtad: str) -> pd.DataFrame:
-    """Matcher inom 24 timmar, jämförda utan modellkontroll (avsnitt 20)."""
+def modell_for(con, udata: Path, rows: pd.DataFrame, now: datetime) -> dict:
+    """Vår fotbollsmodells 1X2 per match (plan avsnitt 22), i formatet som jämförelsen väntar sig.
+
+    Hämtar säsongsfilerna från football-data.co.uk (gamla säsonger en gång, den pågående varje gång).
+    """
+    from felodds import fotbollsmodell as M
+    if rows.empty:
+        return {}
+    mapp = udata / "fotboll_historik"
+    try:
+        n = M.hamta_historik(mapp, now)
+        print(f"football-data: {n} säsongsfiler hämtade.")
+        liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
+        ev = rows.drop_duplicates("event_id")
+        matcher = [dict(event_id=r.event_id, liga=liga_for.get(r.event_id), home=r.home, away=r.away, start=r.start)
+                   for r in ev.itertuples()]
+        p = M.live_prognoser(mapp, matcher)
+    except Exception as e:   # utan modell godkänns inget (kontrollen saknas), men körningen ska inte krascha
+        print(f"Fotbollsmodellen kunde inte köras ({type(e).__name__}: {str(e)[:150]}). Inga ben godkänns utan den.")
+        return {}
+    DB.spara_match_analys(con, now.strftime("%Y-%m-%d"), [
+        dict(event_id=m["event_id"], home=m["home"], away=m["away"], start=m["start"], reg_1x2=p[m["event_id"]],
+             p_cal=p[m["event_id"]]["1"]) for m in matcher if m["event_id"] in p])
+    print(f"Fotbollsmodellen gav prognos för {len(p)} av {len(matcher)} matcher.")
+    return {m["event_id"]: {"reg_1x2": {m["home"]: p[m["event_id"]]["1"], "Draw": p[m["event_id"]]["X"],
+                                        m["away"]: p[m["event_id"]]["2"]}} for m in matcher if m["event_id"] in p}
+
+
+def modell_fran_db(con, event_ids) -> dict:
+    """Modellens prognoser från senaste analysen (skanningar räknar inte om modellen)."""
+    ut = {}
+    for eid, m in DB.senaste_modell(con, event_ids).items():
+        r = m.get("reg_1x2") or {}
+        ut[eid] = {"reg_1x2": {m["home"]: r.get("1"), "Draw": r.get("X"), m["away"]: r.get("2")}}
+    return ut
+
+
+def jamfor(rows: pd.DataFrame, hamtad: str, modell: dict) -> pd.DataFrame:
+    """Matcher inom 24 timmar, jämförda med modellkontroll (avsnitt 20 och 22): modellen får inte säga emot."""
     if rows.empty:
         return pd.DataFrame()
     t0 = pd.Timestamp(hamtad)
     start = pd.to_datetime(rows["start"], utc=True)
     idag = rows[(start > t0) & (start <= t0 + pd.Timedelta(hours=F.HORISONT_SPEL_H))]
-    comp = D.compare(idag, None, modellkontroll=False)
+    comp = D.compare(idag, modell)
     if not comp.empty:
         comp["val"] = [F.val_text(o) for o in comp["outcome"]]
         comp["familj"] = "fotboll_1x2"
@@ -85,7 +122,7 @@ def analys(con, udata: Path, today: str, now: datetime, insats: float) -> bool:
     if hid is None:
         print("Fotboll: inget hämtat (inga matcher eller inga anrop över).")
         return False
-    comp = jamfor(rows, hamtad)
+    comp = jamfor(rows, hamtad, modell_for(con, udata, rows, now))
     DB.spara_skanning(con, hamtad, "analys", comp)
     befintliga = DB.spel_for_datum(con, today)
     bort = DB.ta_bort_spel(con, today, nu=hamtad) if befintliga else []   # aldrig spel vars match har startat
@@ -118,7 +155,7 @@ def skanning(con, udata: Path, now: datetime):
     if hid is None:
         print("Fotboll: inget hämtat.")
         return
-    comp = jamfor(rows, hamtad)
+    comp = jamfor(rows, hamtad, modell_fran_db(con, set(rows["event_id"])))
     DB.spara_skanning(con, hamtad, "skanning", comp)
     n, k = uppdatera_clv(con, rows, hid, pd.Timestamp(hamtad).to_pydatetime())
     godk = int(comp["godkand"].sum()) if not comp.empty else 0

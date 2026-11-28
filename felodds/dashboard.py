@@ -281,6 +281,7 @@ footer{text-align:center}
 .fl{display:inline-block;width:14px;height:8px;border-radius:3px;vertical-align:middle}
 .fl.h{background:var(--series-1)}.fl.x{background:var(--neutral)}.fl.a{background:var(--series-2)}
 .fo.tom{opacity:.45}
+.fbar.modell{height:4px;margin-top:3px;opacity:.75}
 .fpick ul.ben li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
 .fliga .frad{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;
  border-bottom:1px solid var(--grid)}.fliga .frad:last-child{border-bottom:none}
@@ -1086,11 +1087,19 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
              for u in (home, "Draw", away)}
         if p["Draw"] is None and p[home] is not None and p[away] is not None:
             p["Draw"] = max(0.0, 1 - p[home] - p[away])       # hockey: oavgjort är resten när den inte jämförs
-        celler, bar = [], []
+        pm = {u: (float(g[g["outcome"] == u]["p_modell"].iloc[0])
+                  if "p_modell" in g.columns and (g["outcome"] == u).any()
+                  and pd.notna(g[g["outcome"] == u]["p_modell"].iloc[0]) else None) for u in (home, "Draw", away)}
+        if pm["Draw"] is None and pm[home] is not None and pm[away] is not None:
+            pm["Draw"] = max(0.0, 1 - pm[home] - pm[away])
+        celler, bar, mbar = [], [], []
         for utfall, etikett, klass in ((home, "1", "h"), ("Draw", "X", "x"), (away, "2", "a")):
             if p[utfall] is not None:
                 bar.append(f"<span class='{klass}' style='width:{p[utfall] * 100:.1f}%' data-tip='{p[utfall]:.0%}|"
                            f"Marknadens chans: {etikett}'></span>")
+            if all(v is not None for v in pm.values()):
+                mbar.append(f"<span class='{klass}' style='width:{pm[utfall] * 100:.1f}%' data-tip='{pm[utfall]:.0%}|"
+                            f"Vår modell: {etikett}'></span>")
             r = g[g["outcome"] == utfall]
             if r.empty:
                 celler.append(f"<span class='fo tom'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
@@ -1101,13 +1110,15 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
         visa = forkorta or (lambda x: x)
         rader.append(f"<div class='frad'><div class='ft'><small>{E(dag[:3])}</small> {E(kl)}</div>"
                      f"<div class='fm'><div class='fnamn'><span>{E(visa(home))}</span><span>{E(visa(away))}</span></div>"
-                     f"<div class='fbar'>{''.join(bar)}</div></div><div class='fodds'>{''.join(celler)}</div></div>")
+                     f"<div class='fbar'>{''.join(bar)}</div>"
+                     + (f"<div class='fbar modell'>{''.join(mbar)}</div>" if mbar else "")
+                     + f"</div><div class='fodds'>{''.join(celler)}</div></div>")
     return "".join(rader)
 
 
 X12_FORKLARING = ("<p class='sub fforkl'><span class='fl h'></span>1 hemma <span class='fl x'></span>X oavgjort "
-                  "<span class='fl a'></span>2 borta · stapeln = marknadens chans · rutorna = bästa odds hos Unibet/ATG "
-                  "och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
+                  "<span class='fl a'></span>2 borta · övre stapeln = marknaden · tunna stapeln = vår modell · rutorna = "
+                  "bästa odds hos Unibet/ATG och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
 
 
 def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
@@ -1163,7 +1174,9 @@ def _fotboll_html(udata: Path) -> str:
             pass
     if an:
         pills.append(f"<span class='pill info'><i></i><b>{an[1]}</b> utfall jämförda</span>")
-    pills.append("<span class='pill gul'><i></i>Ingen egen modell än</span>")
+    har_modell = not jf.empty and "p_modell" in jf.columns and jf["p_modell"].notna().any()
+    pills.append("<span class='pill gron'><i></i>Egen modell som kontroll</span>" if har_modell else
+                 "<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
     ut = [huvud, f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div></div>"]
     # dagens spel (visas; rättning av fotbollsspel byggs i nästa steg)
     if spel:

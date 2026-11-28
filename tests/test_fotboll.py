@@ -43,6 +43,18 @@ def api(monkeypatch):
         anrop["kvar"] -= 1
         return data[sport], {"kvar": anrop["kvar"], "anvant": 500 - anrop["kvar"], "kostnad": 1}
     monkeypatch.setattr(oddsapi, "fetch", fetch)
+    import fotboll as skript
+    from felodds import databas as DB_
+
+    def modell(con, udata, rows, now):   # modellen håller med marknaden i testerna (ingen nedladdning)
+        ut = {}
+        for r in rows.drop_duplicates("event_id").itertuples():
+            ut[r.event_id] = {"reg_1x2": {r.home: 0.45, "Draw": 0.27, r.away: 0.28}}
+        DB_.spara_match_analys(con, now.strftime("%Y-%m-%d"), [
+            dict(event_id=r.event_id, home=r.home, away=r.away, start=r.start, reg_1x2={"1": 0.45, "X": 0.27, "2": 0.28},
+                 p_cal=0.45) for r in rows.drop_duplicates("event_id").itertuples()])
+        return ut
+    monkeypatch.setattr(skript, "modell_for", modell)
     return anrop
 
 
@@ -102,7 +114,8 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     fot = html[html.index("id='fotboll'"):]
     for namn in ("Championship", "Ligue 1", "La Liga"):
         assert f"<h2>{namn}</h2>" in fot
-    assert "1 fotbollsspel idag" in fot and "Ingen egen modell än" in fot and "fo bra" in fot
+    assert "1 fotbollsspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
+    assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     assert "Ingen match inom 24 timmar" in fot                            # La Liga hade ingen match
     kort = fot[fot.index("fpick"):fot.index("</article>")]
     assert "pickfot" not in kort and "Leeds vinner" in kort              # inga papperspengar på fotboll än
@@ -127,3 +140,39 @@ def test_principprovningen_raknar_clv_och_roi_ratt(tmp_path):
     m = P.matt(hemma, np.random.default_rng(1))
     assert m["n"] == 10 and m["clv_ki"][0] > 0 and abs(m["roi"] - 1.6) < 1e-9          # alla tio vinner till 2,60
     assert not k[k.odds < 2.0]["godkand"].any()
+
+
+def test_lagnamn_och_liveprognos(tmp_path):
+    import numpy as np
+    import pandas as pd
+    from felodds import fotbollsmodell as M
+    lag = {"QPR", "Wolves", "Sheffield United", "Sheffield Weds", "Paris SG", "Ath Madrid", "Lens", "Alaves", "Leeds"}
+    assert M.fd_namn("Queens Park Rangers", lag) == "QPR" and M.fd_namn("Wolverhampton Wanderers", lag) == "Wolves"
+    assert M.fd_namn("Paris Saint Germain", lag) == "Paris SG" and M.fd_namn("Atlético Madrid", lag) == "Ath Madrid"
+    assert M.fd_namn("RC Lens", lag) == "Lens" and M.fd_namn("Alavés", lag) == "Alaves" and M.fd_namn("Leeds United", lag) == "Leeds"
+    assert M.fd_namn("Sheffield United", lag) == "Sheffield United"
+    assert M.fd_namn("Sheffield", lag) is None and M.fd_namn("Okänt Lag", lag) is None      # tvetydigt eller okänt: ingen gissning
+    from datetime import datetime
+    assert M.sasongskod(datetime(2026, 11, 28)) == "2627" and M.sasongskod(datetime(2027, 3, 1)) == "2627"
+    # liten påhittad historik: A är klart bäst, D klart sämst
+    rng = np.random.default_rng(3)
+    styrka = {"A": 2.2, "B": 1.5, "C": 1.2, "D": 0.7}
+    rader, dag = [], pd.Timestamp("2024-08-01")
+    for varv in range(30):
+        for h in styrka:
+            for a in styrka:
+                if h == a:
+                    continue
+                hg, ag = rng.poisson(styrka[h] * 1.1), rng.poisson(styrka[a] * 0.9)
+                rader.append(dict(Div="E1", Date=dag.strftime("%d/%m/%Y"), HomeTeam=h, AwayTeam=a, FTHG=hg, FTAG=ag,
+                                  FTR="H" if hg > ag else "A" if ag > hg else "D", HS=10 + 3 * hg, AS=9 + 3 * ag,
+                                  HST=3 + hg, AST=3 + ag, HC=5, AC=5))
+                dag += pd.Timedelta(days=1)
+    pd.DataFrame(rader).to_csv(tmp_path / "E1_2425.csv", index=False)
+    d = M.bygg_indata(M.las_historik(tmp_path))
+    assert d["elo_diff"].iloc[0] == M.ELO_HEMMA and d["n_h"].iloc[0] == 0          # första matchen: inget är känt
+    p = M.live_prognoser(tmp_path, [dict(event_id="x", liga="championship", home="A", away="D"),
+                                    dict(event_id="y", liga="championship", home="D", away="A"),
+                                    dict(event_id="z", liga="championship", home="A", away="Okänd")])
+    assert set(p) == {"x", "y"} and abs(sum(p["x"].values()) - 1) < 1e-9
+    assert p["x"]["1"] > 0.5 > p["y"]["1"] and p["x"]["1"] > p["x"]["2"]
