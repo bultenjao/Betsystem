@@ -117,11 +117,15 @@ def to_rows(data: list, hamtad: str) -> pd.DataFrame:
     for ev in data:
         for bk in ev.get("bookmakers", []):
             for mk in bk.get("markets", []):
+                # 1X2 skickas av svenska bolag under nyckeln h2h; märk den redan här, innan utfall utan pris tas bort
+                marknad = mk["key"]
+                if marknad == "h2h" and any(o.get("name") == "Draw" for o in mk.get("outcomes", [])):
+                    marknad = "h2h_3_way"
                 for o in mk.get("outcomes", []):
                     if not o.get("price"):
                         continue
                     rows.append(dict(event_id=ev["id"], start=ev.get("commence_time"), home=ev.get("home_team"),
-                                     away=ev.get("away_team"), bookmaker=bk["key"], market=mk["key"],
+                                     away=ev.get("away_team"), bookmaker=bk["key"], market=marknad,
                                      outcome=o.get("name"), point=o.get("point"), price=float(o["price"]),
                                      last_update=mk.get("last_update") or bk.get("last_update"), hamtad=hamtad))
     return pd.DataFrame(rows, columns=["event_id", "start", "home", "away", "bookmaker", "market", "outcome", "point",

@@ -49,16 +49,20 @@ def sasong(now: datetime) -> tuple[str, str]:
 
 
 def publicera_lage(root: Path, lage: Path):
-    html = lage / "rapporter" / "dashboard.html"
-    if html.exists():   # grenarna sparas utan historik så att repot inte växer
-        server = root / "felodds" / "server.py"
-        c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
-        if c:
-            push(root, "dashboard")
-            print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}).")
+    # läget först: ett fel när dashboarden laddas upp får aldrig kosta körningens data
     if commit_katalog(root, lage, "data", historik=False):
         push(root, "data")
         print("Läget sparat på grenen data.")
+    html = lage / "rapporter" / "dashboard.html"
+    if html.exists():   # grenarna sparas utan historik så att repot inte växer
+        server = root / "felodds" / "server.py"
+        try:
+            c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
+            if c:
+                push(root, "dashboard")
+                print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}).")
+        except (RuntimeError, subprocess.CalledProcessError) as e:
+            print(f"Dashboarden kunde inte laddas upp ({str(e)[:120]}); läget är sparat och nästa körning försöker igen.")
 
 
 def inkorg_lage(root: Path, lage: Path) -> int:

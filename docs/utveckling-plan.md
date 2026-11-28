@@ -321,3 +321,13 @@ Målvaktsbesked äldre än 12 timmar används inte, eftersom sidan på morgonen 
 - Regeln tillämpas innan något flaggas. Spel som faller på regeln räknas inte med i familjen för multipla tester.
 
 **Ärlig bedömning:** regeln är inte testad bakåt. Spelarmodellen är validerad mot en enkel basnivå, inte mot spelbolaget. Räknas som variant 22.
+
+**Rättningar efter oberoende kodgranskning (2026-11-28, inga spel avgjorda):**
+- En match används i högst ett av dagens spel. Tidigare kunde två spel ta motsatta utfall i samma match.
+- En ny analys ersätter aldrig spel vars match redan har startat, och inget raderas om oddshämtningen misslyckas.
+- CLV använder samma färskhetskrav som analysen. CLV för "alla godkända ben" sparades flera gånger per ben; nu finns bara det sista priset före nedsläpp.
+- Ett målvaktsbesked används bara om det gäller just den matchen (matchtid inom 6 timmar).
+- En 1X2 där oavgjort tillfälligt saknas tas inte för en vinnarmarknad.
+- När Pinnacles direkta 1X2 hämtas används bara odds från samma hämtning för den matchen (regel 4 i avsnitt 11).
+
+Rättningarna gör reglerna striktare och räknas inte som en ny variant.

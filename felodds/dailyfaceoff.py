@@ -188,15 +188,25 @@ def rollregel(familj: str, utfallstyp: str, offensiv: bool | None) -> str | None
     return None
 
 
-def ar_farsk(st: dict | None, nu=None, timmar: float = 12) -> bool:
-    """False om målvaktsbeskedet gäller en match som är äldre än `timmar` (sidan kan visa gårdagens matcher)."""
-    from datetime import datetime, timedelta, timezone
-    if not st or not st.get("datum"):
-        return bool(st)
-    try:
-        d = datetime.fromisoformat(str(st["datum"]).replace("Z", "+00:00"))
-    except ValueError:
+def _tid(x):
+    from datetime import datetime, timezone
+    d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def galler_match(st: dict | None, start, timmar: float = 6) -> bool:
+    """True om målvaktsbeskedet gäller matchen som startar `start` (beskedets matchtid ligger inom `timmar`).
+
+    DailyFaceoffs sida kan visa gårdagens matcher, och ett lag kan spela två dagar i rad. Saknas matchtid i
+    beskedet (äldre sparade sidor) godtas det; saknas matchens starttid godtas det inte.
+    """
+    if not st:
+        return False
+    if not st.get("datum"):
         return True
-    if d.tzinfo is None:
-        d = d.replace(tzinfo=timezone.utc)
-    return d >= (nu or datetime.now(timezone.utc)) - timedelta(hours=timmar)
+    if not start:
+        return False
+    try:
+        return abs((_tid(st["datum"]) - _tid(start)).total_seconds()) <= timmar * 3600
+    except (ValueError, TypeError):
+        return False

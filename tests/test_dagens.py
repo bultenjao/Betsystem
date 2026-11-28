@@ -354,3 +354,72 @@ def test_direkt_1x2_fran_pinnacle_jamfor_aven_oavgjort(monkeypatch, tmp_path):
     from datetime import datetime as dt
     r = skript.direkt_1x2(con, tmp_path / "data", ["e9", "a", "b", "c", "d", "e"], "analys", dt(2026, 12, 1, 17, 0))
     assert len(hamtade) == 4 and hamtade[0] == ("e9", ("h2h_3_way",)) and not r.empty
+
+
+def test_clv_for_alla_ben_ersatts_inte_dubbleras(tmp_path):
+    from felodds import databas as DB
+    con = DB.connect(tmp_path / "f.db")
+    for p in (0.50, 0.48, 0.47):                       # tre skanningar före nedsläpp: bara den sista ska finnas kvar
+        DB.spara_clv_alla(con, "2026-11-28", "e1", "h2h_3_way", "Boston Bruins", None, 2.2, p, 2.2 * p - 1)
+    DB.spara_clv_alla(con, "2026-11-28", "e1", "totals", "Over", 6.5, 2.0, 0.5, 0.0)
+    d = DB.alla_clv_alla(con)
+    assert len(d) == 2 and abs(d[d.market == "h2h_3_way"]["p_stangning"].iloc[0] - 0.47) < 1e-9
+    con.execute("INSERT INTO ben_clv_alla VALUES ('2026-11-28','e1','h2h_3_way','Boston Bruins',NULL,2.2,0.6,0.3)")
+    assert len(DB.alla_clv_alla(con)) == 2             # gamla dubbletter städas bort vid läsning
+
+
+def test_ny_analys_ror_inget_om_hamtningen_misslyckas_och_behaller_startade_spel(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dagens as skript
+    from felodds import databas as DB
+    hamtad = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (hamtad + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    fil = tmp_path / "h.json"
+    fil.write_text(json.dumps(dict(hamtad=hamtad.isoformat(), syfte="analys", kvot={"kvar": 480, "kostnad": 1},
+                                   data=_payload(start))))
+    ut = tmp_path / "ut"
+    assert skript.main(["--fran-fil", str(fil), "--utdata", str(ut), "--utan-resultat"]) == 0
+    con = DB.connect(ut / "data" / "felodds.db")
+    fore = DB.alla_spel(con)
+    assert fore
+    # hämtningen misslyckas: dagens spel och övningsspelen ska vara orörda
+    monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
+    def nere(*a, **k):
+        raise oddsapi.OddsApiFel("tjänsten svarar inte")
+    monkeypatch.setattr(oddsapi, "fetch", nere)
+    assert skript.main(["--utdata", str(ut), "--utan-resultat", "--om"]) == 1
+    assert [s["id"] for s in DB.alla_spel(con)] == [s["id"] for s in fore]
+    assert len(json.loads((ut / "data" / "spelbok.json").read_text())["spel"]) == len(fore)
+    # ny analys efter att matcherna startat: spelen behålls
+    sen = (hamtad + timedelta(hours=6)).isoformat()
+    assert DB.ta_bort_spel(con, fore[0]["datum"], nu=sen) == [] and len(DB.alla_spel(con)) == len(fore)
+    assert len(DB.ta_bort_spel(con, fore[0]["datum"], nu=hamtad.isoformat())) == len(fore)
+
+
+def test_en_match_i_hogst_ett_spel_och_ofullstandig_1x2():
+    def rad(eid, utfall, odds):
+        return dict(event_id=eid, match=eid, home="H" + eid, away="B" + eid, start="2026-12-01T00:00:00Z", familj="reg_1x2",
+                    market="h2h_3_way", outcome=utfall, point=np.nan, val="x", bookmaker="unibet_se", price=odds,
+                    p_fair=1.06 / odds, pinnacle_odds=odds, ev=0.06, harledd=False, se=0.015, p_modell=np.nan, godkand=True)
+    comp = pd.DataFrame([rad("a", "Ha", 2.0), rad("a", "Ba", 2.1), rad("b", "Hb", 2.2)])
+    spel = D.pick(comp)
+    matcher = [b["event_id"] for s in spel for b in s["ben"]]
+    assert len(matcher) == len(set(matcher))                                       # aldrig två spel i samma match
+    assert D.pick(comp, max_spel=1, upptagna={"a"})[0]["ben"][0]["event_id"] == "b"
+    # Unibets oavgjort saknas tillfälligt: två utfall med summa 1/odds långt under 1 är ingen vinnarmarknad
+    ev = _natt_edm_sea()
+    for b in ev[0]["bookmakers"]:
+        if b["key"] == "unibet_se":
+            b["markets"][0]["outcomes"] = [o for o in b["markets"][0]["outcomes"] if o["name"] != "Draw"]
+    k = D.klassa_marknader(oddsapi.to_rows(ev, "2026-11-28T00:11:52+00:00"))
+    assert set(k[k.bookmaker == "unibet_se"]["market"]) == {"h2h_3_way"}
+    assert set(k[k.bookmaker == "pinnacle"]["market"]) == {"h2h"}
+
+
+def test_malvaktsbesked_maste_galla_matchen():
+    from felodds.dailyfaceoff import galler_match
+    st = {"namn": "X", "datum": "2026-11-28T00:00:00.000Z"}                      # gårdagens match
+    assert not galler_match(st, "2026-11-29T00:00:00Z")                           # i kväll: gäller inte
+    assert galler_match(st, "2026-11-28T00:10:00Z") and galler_match({"namn": "X"}, None)
+    assert not galler_match(None, "2026-11-29T00:00:00Z") and not galler_match(st, None)
+    assert galler_match({"namn": "X", "datum": "2026-11-28T00:00:00"}, "2026-11-28T01:00:00Z")   # utan tidszon = UTC

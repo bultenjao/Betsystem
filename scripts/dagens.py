@@ -79,9 +79,13 @@ def modell(rows: pd.DataFrame, today: str, dfo_files: list[str]) -> tuple[dict, 
     if dfo_files:
         from felodds.dailyfaceoff import malvakts_indata, read_files
         u, grows = read_files(dfo_files), load_goalie_rows()
-        from felodds.dailyfaceoff import ar_farsk
+        from felodds.dailyfaceoff import galler_match
+        start_for = {}
+        for ev in rows.drop_duplicates("event_id").itertuples():
+            for namn in (ev.home, ev.away):
+                start_for[FULLNAME_TO_ABBR.get(namn)] = ev.start
         for ab, st in u.malvakter.items():
-            if not ar_farsk(st):   # sidan kan fortfarande visa gårdagens matcher: gamla besked används aldrig
+            if not galler_match(st, start_for.get(ab)):   # sidan kan visa gårdagens match: beskedet måste gälla den här
                 continue
             starters[ab] = st
             if st["status"] in ("Confirmed", "Likely"):
@@ -124,11 +128,14 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
     if befintliga and not a.om:
         print(f"Dagens spel finns redan ({len(befintliga)} st). Använd --om för att analysera igen.")
         return
-    if befintliga and a.om:   # ny analys samma dag ersätter dagens spel (och öppna övningsspel från dem)
-        DB.ta_bort_spel(con, today)
-        n = sb.ta_bort_oppna("dagens-spel", today)
-        print(f"Ny analys: {len(befintliga)} tidigare spel idag ersätts ({n} öppna övningsspel borttagna).")
-    hid, rows, hamtad = hamta(con, udata, "analys", a.fran_fil)
+    hid, rows, hamtad = hamta(con, udata, "analys", a.fran_fil)   # först: misslyckas hämtningen rörs inget
+    kvar_fran_forr = 0
+    if befintliga and a.om:   # ny analys samma dag ersätter dagens spel, men aldrig spel vars match har startat
+        bort = DB.ta_bort_spel(con, today, nu=hamtad)
+        n = sb.ta_bort_dagens_spel([s["id"] for s in bort])
+        kvar_fran_forr = len(befintliga) - len(bort)
+        print(f"Ny analys: {len(bort)} tidigare spel idag ersätts ({n} öppna övningsspel borttagna), "
+              f"{kvar_fran_forr} behålls eftersom matchen har startat.")
     idag = dagens_rader(D.klassa_marknader(rows), pd.Timestamp(hamtad).to_pydatetime())   # inom 24 h
     if a.dfo_auto and not idag.empty:   # startmålvakter och kedjor för kvällens lag (varsamt, se dfo_hamta)
         from felodds import dfo_hamta
@@ -145,11 +152,14 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
         kand = comp[(comp["market"] == "h2h_3_way") & comp["harledd"] & (comp["ev"] >= 0.015)]
         ids = list(kand.sort_values("ev", ascending=False)["event_id"].drop_duplicates())
         extra = direkt_1x2(con, udata, ids, "analys", now)
-        if not extra.empty:
-            idag = pd.concat([idag, extra], ignore_index=True)
+        if not extra.empty:   # regel 4 (samma hämtning): för matcher med Pinnacles direkta 1X2 används bara den hämtningen
+            direkt = set(extra.loc[(extra["bookmaker"] == oddsapi.REFERENS) & (extra["market"] == "h2h_3_way"), "event_id"])
+            extra = extra[extra["event_id"].isin(direkt)]
+            idag = pd.concat([idag[~idag["event_id"].isin(direkt)], extra], ignore_index=True)
             comp = D.compare(idag, probs)
     DB.spara_skanning(con, hamtad, "analys", comp)
-    spel = D.pick(comp)
+    upptagna = {b["event_id"] for s in DB.spel_for_datum(con, today) for b in s["ben"]}   # behållna spel
+    spel = D.pick(comp, max_spel=max(0, D.MAX_SPEL - kvar_fran_forr), upptagna=upptagna)
     DB.spara_match_analys(con, today, list(detaljer.values()))
     if not comp.empty:
         alla = {}
@@ -177,7 +187,7 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
                          start=start, ev=s["ev"], dagens_spel_id=sid)
         except ValueError as e:
             print(f"  Lades inte i övningsboken: {e}")
-    DB.spara_analys(con, today, hid, len(comp), godkanda, len(spel))
+    DB.spara_analys(con, today, hid, len(comp), godkanda, len(spel) + kvar_fran_forr)
     for i, s in enumerate(spel, 1):
         print(f"\nSpel {i} ({s['typ']}): odds {s['odds']:.2f}, EV {s['ev']:+.1%} (nedre {s['ev_lag']:+.1%}), "
               f"{a.insats:g} kr i papperspengar")
@@ -233,7 +243,7 @@ def uppdatera_clv(con, rows: pd.DataFrame, hid: int, now: datetime) -> tuple[int
         return 0, 0
     ids = {b["event_id"] for _, _, b in oppna_ben} | (set(godk["event_id"]) if not godk.empty else set())
     oavgjort = {e: (m.get("reg_1x2") or {}).get("X") for e, m in DB.senaste_modell(con, ids).items()}
-    fair = D.rattvisa(D.klassa_marknader(rows), oavgjort=oavgjort)
+    fair = D.rattvisa(D.farska(D.klassa_marknader(rows)), oavgjort=oavgjort)   # samma färskhetskrav som analysen
     if fair.empty:
         return 0, 0
 

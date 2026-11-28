@@ -26,7 +26,7 @@ from backtest_nhl import load_games  # noqa: E402
 from felodds import dashboard, report  # noqa: E402
 from felodds.avgorande import load_results  # noqa: E402
 from felodds.clv import register_flags  # noqa: E402
-from felodds.dailyfaceoff import ar_farsk, malvakts_indata, offensiv_roll, read_files, rollregel, spelar_ej  # noqa: E402
+from felodds.dailyfaceoff import galler_match, malvakts_indata, offensiv_roll, read_files, rollregel, spelar_ej  # noqa: E402
 from felodds.flagging import classify, find_combos  # noqa: E402
 from felodds.ingest import read_kambi, save_snapshot  # noqa: E402
 from felodds.live import GameInput, evaluate_game  # noqa: E402
@@ -77,7 +77,7 @@ def main(argv=None):
                     help="sparade sidor från DailyFaceoff: starting-goalies och/eller lagens line-combinations")
     ap.add_argument("--skador")
     ap.add_argument("--farska-malvakter", action="store_true",
-                    help="använd bara målvaktsbesked för matcher de senaste 12 timmarna (automatiskt hämtade sidor)")
+                    help="använd bara målvaktsbesked som gäller just den här matchen (automatiskt hämtade sidor)")
     ap.add_argument("--rollregel", action="store_true",
                     help="granska spelarspel bara enligt rollregeln (DailyFaceoff: PP/kedja), plan avsnitt 18")
     ap.add_argument("--ingen-registrering", action="store_true", help="registrera inte flaggor (t.ex. efter nedsläpp)")
@@ -113,7 +113,7 @@ def main(argv=None):
             if full in goalies or dfo is None:
                 continue
             st = dfo.starter(ab)
-            if a.farska_malvakter and not ar_farsk(st):   # sidan kan visa gårdagens matcher
+            if a.farska_malvakter and not galler_match(st, offers["start"].iloc[0]):   # gårdagens besked gäller inte
                 st = None
             if st and st["status"] in ("Confirmed", "Likely"):
                 ind = malvakts_indata(goalie_rows, ab, st["namn"])
