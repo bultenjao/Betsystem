@@ -26,6 +26,7 @@ INTERVALL_SINGEL = (1.75, 2.50)   # avsnitt 15 (användarens beslut)
 INTERVALL_DUBBEL = (2.25, 3.00)
 MAX_OVERROUND_BORS = 1.05   # en börs används bara om summan av 1/odds är högst så här (avsnitt 15)
 MAX_SPRIDNING = 0.03        # referenserna får skilja sig högst så mycket åt
+OFULLSTANDIG_SUMMA = 0.95   # h2h med summa 1/odds under detta saknar ett utfall (t.ex. oavgjort) och är ingen vinnarmarknad
 MAX_SPEL = 3
 MAX_ALDER_REF = 60      # minuter: Pinnacles pris får vara högst så gammalt vid hämtningen (avsnitt 12)
 MAX_ALDER_BOLAG = 120   # minuter: det spelbara bolagets pris
@@ -49,9 +50,12 @@ def klassa_marknader(rows: pd.DataFrame) -> pd.DataFrame:
     if not h2h.any():
         return rows
     med_draw = rows[h2h & (rows["outcome"] == "Draw")][["event_id", "bookmaker"]].drop_duplicates()
-    if med_draw.empty:
-        return rows
     nyckel = set(zip(med_draw["event_id"], med_draw["bookmaker"]))
+    # En 1X2 där oavgjort tillfälligt saknas har två utfall vars summa av 1/odds ligger långt under 1.
+    impl = (1 / rows.loc[h2h, "price"]).groupby([rows.loc[h2h, "event_id"], rows.loc[h2h, "bookmaker"]]).sum()
+    nyckel |= set(impl[impl < OFULLSTANDIG_SUMMA].index)
+    if not nyckel:
+        return rows
     tre = h2h & pd.Series([(e, b) in nyckel for e, b in zip(rows["event_id"], rows["bookmaker"])], index=rows.index)
     out = rows.copy()
     out.loc[tre, "market"] = "h2h_3_way"
@@ -162,17 +166,21 @@ def _farsk(rows: pd.DataFrame, max_min: float) -> pd.Series:
     return alder.isna() | (alder <= max_min)
 
 
+def farska(rows: pd.DataFrame) -> pd.DataFrame:
+    """Färskhetskravet (avsnitt 12): skarpa referenser högst 60 min gamla, övriga bolag högst 120 min."""
+    if rows is None or rows.empty or "hamtad" not in rows.columns or "last_update" not in rows.columns:
+        return rows
+    ref = rows["bookmaker"].isin(SKARPA)
+    return rows[(ref & _farsk(rows, MAX_ALDER_REF)) | (~ref & _farsk(rows, MAX_ALDER_BOLAG))]
+
+
 def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA) -> pd.DataFrame:
     """Alla jämförda utfall: bästa odds hos spelbara bolag mot Pinnacles rättvisa sannolikhet.
 
     model: {event_id: {"ml": {lag: p}, "reg_1x2": {lag/Draw: p}}} från vår egen modell.
     Kolumnen godkand följer reglerna i avsnitt 11.
     """
-    rows = klassa_marknader(rows)
-    if "hamtad" in rows.columns and "last_update" in rows.columns:   # färskhetskrav (avsnitt 12)
-        ref = rows["bookmaker"].isin(SKARPA)
-        ok = (ref & _farsk(rows, MAX_ALDER_REF)) | (~ref & _farsk(rows, MAX_ALDER_BOLAG))
-        rows = rows[ok]
+    rows = farska(klassa_marknader(rows))
     oavgjort = {e: (v.get("reg_1x2") or {}).get("Draw") for e, v in (model or {}).items()}
     fair = rattvisa(rows, oavgjort=oavgjort)
     b = rows[rows["bookmaker"].isin(bettable)]
@@ -233,7 +241,7 @@ def _spel(ben: list[dict], typ: str) -> dict:
     return dict(typ=typ, ben=ben, odds=odds, p=p, ev=p * odds - 1, ev_lag=max(0.0, p - Z80 * se) * odds - 1)
 
 
-def pick(comparisons: pd.DataFrame) -> list[dict]:
+def pick(comparisons: pd.DataFrame, max_spel: int = MAX_SPEL, upptagna=()) -> list[dict]:
     """Högst 3 spel av godkända ben (avsnitt 15): singel 1,75–2,50 eller dubbel 2,25–3,00."""
     if comparisons is None or comparisons.empty:
         return []
@@ -248,15 +256,15 @@ def pick(comparisons: pd.DataFrame) -> list[dict]:
             if lo <= odds <= hi:
                 cands.append(_spel(list(combo), "singel" if k == 1 else "dubbel"))
     cands.sort(key=lambda s: (-round(s["ev_lag"], 6), len(s["ben"])))   # vid lika: singeln (lägre varians)
-    chosen, used = [], set()
+    chosen, used = [], set(upptagna)   # en match används i högst ett spel per dag (inte heller motsatta utfall)
     for s in cands:
-        ids = {(b["event_id"], b["market"], b["outcome"], b["point"]) for b in s["ben"]}
+        if len(chosen) >= max_spel:
+            break
+        ids = {b["event_id"] for b in s["ben"]}
         if ids & used:
             continue
         chosen.append(s)
         used |= ids
-        if len(chosen) == MAX_SPEL:
-            break
     return chosen
 
 

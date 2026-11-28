@@ -1,0 +1,203 @@
+"""Inkorgen: Unibet-filer som DU har öppnat, sparat och laddat upp i mappen inkorg/ (plan avsnitt 18).
+
+Verktyget hämtar aldrig något från Unibet. Två sorters filer känns igen:
+- översikten (alla kvällens matcher): ger match-id, så att dashboarden kan visa en länk per match
+- en matchfil (hela marknaden för en match): analyseras av scripts/matchdag.py
+
+Filer för matcher som redan har startat, som inte är NHL eller som inte går att läsa analyseras aldrig.
+
+    python3 scripts/inkorg.py inkorg/ --utdata .      # lokalt
+I molnet körs detta av scripts/moln.py när du laddar upp filer i inkorg/ på GitHub.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from felodds.livemodel import FULLNAME_TO_ABBR  # noqa: E402
+
+HOPPA = {"LÄS MIG.md", "README.md", ".gitkeep"}
+MAX_BYTES = 20_000_000
+DFO_MAX_ALDER_H = 3          # DailyFaceoff-sidor äldre än så hämtas om när nya matchfiler kommer in
+BEHALL_ODDS_DAGAR = 7
+TEXT = {"startad": "matchen har redan startat", "ej_nhl": "inte en NHL-match", "okand": "gick inte att läsa"}
+
+
+def speldag(now: datetime | None = None) -> str:
+    """NHL-speldagen i UTC: dygnet räknas från 10:00 UTC, så att nattens matcher hör till kvällen före."""
+    return ((now or datetime.now(timezone.utc)) - timedelta(hours=10)).strftime("%Y-%m-%d")
+
+
+def _tid(x) -> datetime:
+    d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def las(path: Path, now: datetime | None = None) -> tuple[str, dict | None]:
+    """('lista' | 'match' | 'startad' | 'ej_nhl' | 'okand', innehåll). Kastar aldrig fel."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        if path.stat().st_size > MAX_BYTES:
+            return "okand", None
+        d = json.loads(path.read_text(encoding="utf-8-sig", errors="ignore"))
+        ev = d.get("events") if isinstance(d, dict) else None
+        if not isinstance(ev, list) or not ev or not isinstance(ev[0], dict):
+            return "okand", None
+        if "event" in ev[0]:
+            return "lista", d
+        e = ev[0]
+        if not isinstance(d.get("betOffers"), list) or "id" not in e:
+            return "okand", None
+        int(e["id"])
+        if e.get("homeName") not in FULLNAME_TO_ABBR or e.get("awayName") not in FULLNAME_TO_ABBR:
+            return "ej_nhl", None
+        if str(e.get("state", "NOT_STARTED")).upper() != "NOT_STARTED" or _tid(e["start"]) <= now:
+            return "startad", None     # liveodds får aldrig bli spel
+        for o in d["betOffers"]:        # det läsaren behöver ska finnas
+            if not isinstance(o, dict) or "eventId" not in o or "criterion" not in o:
+                return "okand", None
+        return "match", d
+    except Exception:   # en trasig fil får aldrig stoppa inkorgen
+        return "okand", None
+
+
+def matcher_fran_lista(d: dict, now: datetime | None = None) -> list[dict]:
+    """Kommande NHL-matcher (inom 36 timmar) ur översikten."""
+    now = now or datetime.now(timezone.utc)
+    ut = []
+    for e in d.get("events", []):
+        try:
+            ev = e.get("event") or {}
+            start = _tid(ev["start"])
+            if ev.get("homeName") not in FULLNAME_TO_ABBR or ev.get("awayName") not in FULLNAME_TO_ABBR:
+                continue   # t.ex. vinnarspel på hela säsongen eller en annan liga
+            if now < start <= now + timedelta(hours=36):
+                ut.append(dict(id=int(ev["id"]), home=ev["homeName"], away=ev["awayName"], start=ev["start"]))
+        except Exception:
+            continue
+    return sorted(ut, key=lambda m: m["start"])
+
+
+def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
+    """Sorterar in filerna i lage/data. Returnerar vad som hittades. Kastar aldrig fel för en enskild fil."""
+    now = now or datetime.now(timezone.utc)
+    dag = speldag(now)
+    data = lage / "data"
+    res = dict(listor=0, matchfiler=[], avvisade=[], behandlade=[], datum=dag)
+    filer = sorted(p for p in inkorg.iterdir() if p.is_file() and p.name not in HOPPA) if inkorg.exists() else []
+    for p in filer:
+        typ, d = las(p, now)
+        try:
+            if typ == "lista":
+                data.mkdir(parents=True, exist_ok=True)
+                (data / "unibet_matcher.json").write_text(json.dumps(
+                    dict(datum=dag, matcher=matcher_fran_lista(d, now)), ensure_ascii=False, indent=1), encoding="utf-8")
+                res["listor"] += 1
+            elif typ == "match":
+                mal = data / "odds" / dag
+                mal.mkdir(parents=True, exist_ok=True)
+                ut = mal / f"{int(d['events'][0]['id'])}.json"
+                shutil.copyfile(p, ut)
+                res["matchfiler"].append(ut)
+            else:
+                res["avvisade"].append(f"{p.name}: {TEXT.get(typ, typ)}")
+        except Exception as e:
+            res["avvisade"].append(f"{p.name}: {type(e).__name__}")
+        res["behandlade"].append(p)
+    if filer:   # visas på dashboarden
+        data.mkdir(parents=True, exist_ok=True)
+        (data / "inkorg_status.json").write_text(json.dumps(
+            dict(datum=dag, tid=now.isoformat(timespec="minutes"), listor=res["listor"],
+                 matchfiler=len(res["matchfiler"]), avvisade=res["avvisade"]), ensure_ascii=False), encoding="utf-8")
+    grans = (now - timedelta(days=BEHALL_ODDS_DAGAR)).strftime("%Y-%m-%d")
+    for kat in (data / "odds").glob("20*") if (data / "odds").exists() else []:
+        if kat.is_dir() and kat.name < grans:
+            shutil.rmtree(kat)
+    return res
+
+
+def dagens_matchfiler(lage: Path, dag: str, now: datetime | None = None) -> list[Path]:
+    """Dagens uppladdade matchfiler vars match ännu inte har startat."""
+    return [f for f in sorted((lage / "data" / "odds" / dag).glob("*.json")) if las(f, now)[0] == "match"]
+
+
+def lag_i_filer(filer: list[Path]) -> set[str]:
+    lag = set()
+    for f in filer:
+        try:
+            e = json.loads(f.read_text(encoding="utf-8-sig", errors="ignore"))["events"][0]
+            lag |= {e.get("homeName"), e.get("awayName")}
+        except Exception:
+            continue
+    return {x for x in lag if x}
+
+
+def dfo_sidor(lage: Path, dag: str, lag: set[str], now: datetime | None = None) -> list[str]:
+    """DailyFaceoff-sidor för lagen: hämtas om de saknas eller är äldre än DFO_MAX_ALDER_H."""
+    from felodds import dfo_hamta
+    now = now or datetime.now(timezone.utc)
+    kat = lage / "data" / "dailyfaceoff" / dag
+    tider = {}
+    try:
+        tider = json.loads((kat / "hamtad.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    behov = []
+    for namn, url in dfo_hamta.urls(lag):
+        try:
+            farsk = (kat / namn).exists() and now - _tid(tider[namn]) <= timedelta(hours=DFO_MAX_ALDER_H)
+        except (KeyError, ValueError):
+            farsk = False
+        if not farsk:
+            behov.append((namn, url))
+    for p in dfo_hamta.hamta_urls(behov, kat) if behov else []:
+        tider[p.name] = now.isoformat(timespec="seconds")
+    if behov and kat.exists():
+        (kat / "hamtad.json").write_text(json.dumps(tider), encoding="utf-8")
+    return [str(p) for p in sorted(kat.glob("*.html"))] if kat.exists() else []
+
+
+def analysera(lage: Path, res: dict, utan_dfo: bool = False) -> bool:
+    """Kör matchdagen på dagens ännu inte startade matchfiler. True om något analyserades."""
+    filer = dagens_matchfiler(lage, res["datum"])
+    if not filer:
+        return False
+    dfo = [] if utan_dfo else dfo_sidor(lage, res["datum"], lag_i_filer(filer))
+    import matchdag
+    nya = {str(f) for f in res["matchfiler"]}
+    argv = [str(f) for f in filer] + ["--utdata", str(lage), "--rollregel", "--ovningsinsats", "100", "--ersatt-oppna",
+                                      "--speldag", res["datum"]]
+    if nya:
+        argv += ["--snapshot-bara"] + sorted(nya)
+    else:
+        argv += ["--utan-snapshot"]
+    if dfo:
+        argv += ["--farska-malvakter", "--dailyfaceoff"] + dfo
+    matchdag.main(argv)
+    return True
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("inkorg")
+    ap.add_argument("--utdata", default=str(ROOT))
+    ap.add_argument("--utan-dfo", action="store_true", help="hämta inte DailyFaceoff (då granskas inga spelarspel)")
+    a = ap.parse_args(argv)
+    lage = Path(a.utdata)
+    res = behandla(Path(a.inkorg), lage)
+    print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, {len(res['avvisade'])} avvisade"
+          + (f" ({'; '.join(res['avvisade'])})" if res["avvisade"] else "") + ".")
+    analysera(lage, res, a.utan_dfo)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

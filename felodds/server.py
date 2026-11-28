@@ -124,8 +124,9 @@ class Hanterare(BaseHTTPRequestHandler):
         pass
 
     def _ip(self) -> str:
+        # sista posten läggs till av Renders egen proxy; den första kan besökaren själv hitta på
         fwd = self.headers.get("X-Forwarded-For", "")
-        return fwd.split(",")[0].strip() if fwd else self.client_address[0]
+        return fwd.split(",")[-1].strip() if fwd else self.client_address[0]
 
     def _svara(self, kod: int, kropp: bytes, typ: str = "text/html; charset=utf-8", csp: str = CSP_LOGIN,
                extra: dict | None = None):

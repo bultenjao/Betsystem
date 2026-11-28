@@ -74,12 +74,19 @@ def alla_spel(con) -> list[dict]:
 
 def spara_spel(con, datum: str, spel: list[dict], skapad: str) -> list[int]:
     ids = []
-    for i, s in enumerate(spel, 1):
-        cur = con.execute("INSERT INTO dagens_spel (datum, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index, "
-                          "skapad) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                          (datum, i, s["typ"], s["odds"], s["p"], s["ev"], s["ev_lag"], s.get("insats"),
-                           json.dumps(s["ben"], ensure_ascii=False, default=float), s.get("spelbok_index"), skapad))
-        ids.append(cur.lastrowid)
+    forsta = con.execute("SELECT COALESCE(MAX(nr), 0) FROM dagens_spel WHERE datum = ?", (datum,)).fetchone()[0] + 1
+    # Ett id får aldrig återanvändas (sidans papperskassa pekar på id): räknaren överlever borttagna spel.
+    con.execute("CREATE TABLE IF NOT EXISTS raknare (namn TEXT PRIMARY KEY, varde INTEGER)")
+    r = con.execute("SELECT varde FROM raknare WHERE namn = 'dagens_spel'").fetchone()
+    nasta = max(r[0] if r else 0, con.execute("SELECT COALESCE(MAX(id), 0) FROM dagens_spel").fetchone()[0]) + 1
+    for i, s in enumerate(spel, forsta):
+        con.execute("INSERT INTO dagens_spel (id, datum, nr, typ, odds, p, ev, ev_lag, insats, ben, spelbok_index, "
+                    "skapad) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (nasta, datum, i, s["typ"], s["odds"], s["p"], s["ev"], s["ev_lag"], s.get("insats"),
+                     json.dumps(s["ben"], ensure_ascii=False, default=float), s.get("spelbok_index"), skapad))
+        ids.append(nasta)
+        nasta += 1
+    con.execute("INSERT OR REPLACE INTO raknare VALUES ('dagens_spel', ?)", (nasta - 1,))
     con.commit()
     return ids
 
@@ -115,6 +122,13 @@ CREATE TABLE IF NOT EXISTS ben_clv_alla (
     datum TEXT, event_id TEXT, market TEXT, outcome TEXT, point REAL, odds REAL, p_stangning REAL, clv REAL,
     PRIMARY KEY (datum, event_id, market, outcome, point));
 """
+
+
+def _rensa_clv_dubbletter(con):
+    """Äldre versioner kunde spara flera rader per ben i ben_clv_alla; behåll den senaste."""
+    con.execute("DELETE FROM ben_clv_alla WHERE rowid NOT IN (SELECT MAX(rowid) FROM ben_clv_alla "
+                "GROUP BY datum, event_id, market, outcome, COALESCE(point, -999))")
+    con.commit()
 
 
 def _detaljer(con):
@@ -162,23 +176,35 @@ def godkanda_ben(con, fran_datum: str) -> pd.DataFrame:
 
 def spara_clv_alla(con, datum, event_id, market, outcome, point, odds, p, clv):
     _detaljer(con)
-    con.execute("INSERT OR REPLACE INTO ben_clv_alla VALUES (?,?,?,?,?,?,?,?)",
+    # point är NULL för 1X2/vinnare, och NULL räknas inte som lika i en primärnyckel: ta bort först
+    con.execute("DELETE FROM ben_clv_alla WHERE datum = ? AND event_id = ? AND market = ? AND outcome = ? "
+                "AND point IS ?", (datum, event_id, market, outcome, point))
+    con.execute("INSERT INTO ben_clv_alla VALUES (?,?,?,?,?,?,?,?)",
                 (datum, event_id, market, outcome, point, odds, p, clv))
     con.commit()
 
 
 def alla_clv_alla(con) -> pd.DataFrame:
     _detaljer(con)
+    _rensa_clv_dubbletter(con)
     return pd.read_sql_query("SELECT * FROM ben_clv_alla", con)
 
 
-def ta_bort_spel(con, datum: str) -> list[dict]:
-    """Tar bort dagens spel (vid ny analys med --om) och returnerar de borttagna."""
-    gamla = spel_for_datum(con, datum)
-    con.execute("DELETE FROM ben_clv WHERE spel_id IN (SELECT id FROM dagens_spel WHERE datum = ?)", (datum,))
-    con.execute("DELETE FROM dagens_spel WHERE datum = ?", (datum,))
+def ta_bort_spel(con, datum: str, nu: str | None = None) -> list[dict]:
+    """Tar bort dagens spel vid ny analys och returnerar de borttagna.
+
+    nu (ISO-tid): spel där någon match redan har startat behålls; de får inte ersättas i efterhand.
+    """
+    bort = []
+    for s in spel_for_datum(con, datum):
+        if nu is not None and any(pd.Timestamp(b["start"]) <= pd.Timestamp(nu) for b in s["ben"]):
+            continue
+        bort.append(s)
+    for s in bort:
+        con.execute("DELETE FROM ben_clv WHERE spel_id = ?", (s["id"],))
+        con.execute("DELETE FROM dagens_spel WHERE id = ?", (s["id"],))
     con.commit()
-    return gamla
+    return bort
 
 
 def spara_skanning(con, hamtad: str, syfte: str, comp: pd.DataFrame):
@@ -222,3 +248,16 @@ def rensa(con, fran: str):
     con.execute("DELETE FROM odds WHERE hamtning_id IN (SELECT id FROM hamtningar WHERE hamtad < ?)", (fran,))
     con.commit()
     con.execute("VACUUM")
+
+
+def slapp_clv_for_ej_godkanda(con, datum: str):
+    """Efter en ny analys: ta bort CLV-rader för ben som jämförs igen men inte längre är godkända.
+
+    Annars skulle ett ben som godkändes på morgonen men inte vid uppdateringen ligga kvar med ett gammalt pris
+    som "stängning". Ben vars match redan har startat finns inte i den nya jämförelsen och rörs inte.
+    """
+    _detaljer(con)
+    con.execute("DELETE FROM ben_clv_alla WHERE datum = ? AND EXISTS (SELECT 1 FROM jamforelser j WHERE j.datum = "
+                "ben_clv_alla.datum AND j.event_id = ben_clv_alla.event_id AND j.market = ben_clv_alla.market AND "
+                "j.outcome = ben_clv_alla.outcome AND j.godkand = 0)", (datum,))
+    con.commit()

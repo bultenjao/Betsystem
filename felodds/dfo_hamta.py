@@ -37,12 +37,15 @@ def urls(lag_namn) -> list[tuple[str, str]]:
     return ut + [(f"kedjor_{a}.html", f"{BAS}/teams/{SLUG[a]}/line-combinations") for a in abbr]
 
 
-def hamta(lag_namn, katalog: str | Path, paus: float = PAUS, oppna=urllib.request.urlopen) -> list[Path]:
-    """Hämtar sidorna till katalog/. Returnerar sparade filer; fel på en sida stoppar inte resten."""
+def hamta_urls(par: list[tuple[str, str]], katalog: str | Path, paus: float = PAUS,
+               oppna=urllib.request.urlopen) -> list[Path]:
+    """Hämtar (filnamn, url)-paren till katalog/. Fel på en sida stoppar inte resten."""
     k = Path(katalog)
     k.mkdir(parents=True, exist_ok=True)
     sparade = []
-    for i, (namn, url) in enumerate(urls(lag_namn)):
+    for i, (namn, url) in enumerate(par):
+        if not url.startswith(BAS + "/") or "/api/" in url or "/cms/" in url:   # bara tillåtna sidor
+            continue
         if i:
             time.sleep(paus)
         try:
@@ -52,3 +55,8 @@ def hamta(lag_namn, katalog: str | Path, paus: float = PAUS, oppna=urllib.reques
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             print(f"DailyFaceoff: {namn} kunde inte hämtas ({getattr(e, 'reason', e)}).")
     return sparade
+
+
+def hamta(lag_namn, katalog: str | Path, paus: float = PAUS, oppna=urllib.request.urlopen) -> list[Path]:
+    """Hämtar startmålvakter och kedjor för lagen till katalog/. Returnerar sparade filer."""
+    return hamta_urls(urls(lag_namn), katalog, paus, oppna)

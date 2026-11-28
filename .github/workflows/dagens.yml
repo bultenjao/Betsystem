@@ -11,14 +11,17 @@ on:
     - cron: "0 16,18,21,22,23 * * *"   # skanning
     - cron: "30 19 * * *"    # skanning
     - cron: "45 23,0,1 * * *"   # skanning nära nedsläpp
+  push:
+    branches: [main]
+    paths: ["inkorg/**"]     # Unibet-filer du laddat upp: analyseras direkt (inga anrop)
   workflow_dispatch:
     inputs:
       lage:
-        description: "analys, uppdatering, skanning eller spelartest (engångstest, 3 anrop)"
+        description: "analys, uppdatering, skanning, inkorg eller spelartest"
         required: true
         default: "analys"
         type: choice
-        options: [analys, uppdatering, skanning, spelartest]
+        options: [analys, uppdatering, skanning, inkorg, spelartest]
 
 permissions:
   contents: write
@@ -47,5 +50,5 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: felodds-bot
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          LAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || 'skanning' }}
+          LAGE: ${{ github.event_name == 'push' && 'inkorg' || github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || 'skanning' }}
         run: python3 scripts/moln.py "$LAGE"

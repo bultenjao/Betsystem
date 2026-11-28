@@ -48,45 +48,134 @@ def sasong(now: datetime) -> tuple[str, str]:
     return f"{y}{y + 1}", str(y)
 
 
+def spara_repo(lage: Path):
+    """Repots namn (för uppladdningslänken till inkorgen på dashboarden)."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if repo:
+        (lage / "data").mkdir(parents=True, exist_ok=True)
+        (lage / "data" / "repo.txt").write_text(repo, encoding="utf-8")
+
+
+def publicera_lage(root: Path, lage: Path):
+    # läget först: ett fel när dashboarden laddas upp får aldrig kosta körningens data
+    if commit_katalog(root, lage, "data", historik=False):
+        push(root, "data")
+        print("Läget sparat på grenen data.")
+    html = lage / "rapporter" / "dashboard.html"
+    if html.exists():   # grenarna sparas utan historik så att repot inte växer
+        server = root / "felodds" / "server.py"
+        try:
+            c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
+            if c:
+                push(root, "dashboard")
+                print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}).")
+        except (RuntimeError, subprocess.CalledProcessError) as e:
+            print(f"Dashboarden kunde inte laddas upp ({str(e)[:120]}); läget är sparat och nästa körning försöker igen.")
+
+
+def forfallet_lage(lage: Path, now: datetime) -> str | None:
+    """Analys (06:30 UTC) eller uppdatering (17:00 UTC) som borde ha körts i dag men inte har gjort det.
+
+    GitHub behåller bara en väntande körning åt gången, så en schemalagd körning kan trängas undan av en
+    uppladdning till inkorgen. Nästa körning, vilken den än är, tar då över.
+    """
+    import sqlite3
+    senaste = None
+    db = lage / "data" / "felodds.db"
+    if db.exists():
+        con = sqlite3.connect(db)
+        try:
+            r = con.execute("SELECT hamtad FROM hamtningar WHERE syfte = 'analys' ORDER BY id DESC LIMIT 1").fetchone()
+        except sqlite3.Error:
+            r = None
+        finally:
+            con.close()
+        if r and r[0]:
+            try:
+                senaste = datetime.fromisoformat(r[0])
+            except ValueError:
+                senaste = None
+    for h, m, namn in ((17, 0, "uppdatering"), (6, 30, "analys")):
+        t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        if now >= t and (senaste is None or senaste < t):
+            return namn
+    return None
+
+
+def tom_inkorg(root: Path, res: dict):
+    """Tar bort de lästa filerna från inkorg/ på main, så att de inte behandlas igen."""
+    if not res.get("behandlade"):
+        return
+    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("GITHUB_REF") != "refs/heads/main":
+        print("Inkorgen töms bara när körningen gäller main.")   # en annan gren får aldrig skickas till main
+        return
+    namn = [str(p.relative_to(root)) for p in res["behandlade"]]
+    r = subprocess.run(["git", "rm", "-q", "--"] + namn, cwd=root, capture_output=True, text=True)
+    if r.returncode == 0:
+        subprocess.run(["git", "commit", "-q", "-m", "inkorg: behandlad"], cwd=root, capture_output=True)
+        p = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=root, capture_output=True, text=True)
+        print("Inkorgen tömd." if p.returncode == 0 else "Inkorgen kunde inte tömmas (töms vid nästa körning).")
+
+
+def hamta_nhl_data():
+    import hamta_nhl
+    s, y = sasong(datetime.now(timezone.utc))
+    a0 = int(s[:4])
+    hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
+
+
 def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     lage_namn = argv[0] if argv else "analys"
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
-    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest"):
-        print("Ange analys, uppdatering, skanning eller spelartest.")
+    if lage_namn not in ("analys", "uppdatering", "skanning", "spelartest", "inkorg"):
+        print("Ange analys, uppdatering, skanning, inkorg eller spelartest.")
         return 2
-    if not os.environ.get("ODDS_API_KEY"):
+    har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
+    if lage_namn != "inkorg" and not har_nyckel:
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
-    import dagens
+    spara_repo(lage)
     if lage_namn == "spelartest":   # engångstest (3 anrop): sparas i läget men ändrar inte dashboarden
         import spelartest
         kod = spelartest.main(["--utdata", str(lage)])
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
         return kod
-    if lage_namn in ("analys", "uppdatering"):
-        import hamta_nhl
-        s, y = sasong(datetime.now(timezone.utc))
-        a0 = int(s[:4])
-        tidigare = [f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}"]   # modellen tränas på tre säsonger
-        hamta_nhl.main(tidigare + [s, "--moneypuck-ar", y, "--forny"])
-        # båda ersätter tidigare spel samma dag (t.ex. en manuell körning efter midnatt), innan något avgörs
-        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om", "--dfo-auto"])
-    else:
-        kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--skanning"])
-    html = lage / "rapporter" / "dashboard.html"
-    if html.exists():   # grenarna sparas utan historik så att repot inte växer med 14 körningar per dag
-        server = root / "felodds" / "server.py"
-        c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
-        if c:
-            push(root, "dashboard")
-            print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}); Render publicerar den.")
-    if commit_katalog(root, lage, "data", historik=False):
-        push(root, "data")
-        print("Läget sparat på grenen data.")
+    import inkorg
+    res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen
+    if res["behandlade"]:
+        print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
+              f"{len(res['avvisade'])} avvisade.")
+    try:
+        eff = lage_namn
+        if lage_namn in ("skanning", "inkorg") and har_nyckel:
+            f = forfallet_lage(lage, datetime.now(timezone.utc))
+            if f:
+                print(f"Dagens {f} har inte körts än; den körs nu.")
+                eff = f
+        if eff in ("analys", "uppdatering") or res["matchfiler"]:
+            hamta_nhl_data()
+        if res["matchfiler"]:
+            try:   # Unibet-filerna: hela marknaden (inga anrop)
+                inkorg.analysera(lage, res)
+            except Exception as e:   # får aldrig stoppa dagens spel
+                print(f"Analysen av Unibet-filerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
+        import dagens
+        if eff in ("analys", "uppdatering"):
+            # båda ersätter tidigare spel samma dag, men aldrig spel vars match har startat
+            kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--om", "--dfo-auto"])
+        elif eff == "skanning":
+            kod = dagens.main(["--utdata", str(lage), "--utan-resultat", "--skanning"])
+        else:   # bara inkorgen: inga odds hämtas, dashboarden byggs om
+            from felodds import dashboard
+            dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
+            kod = 0
+        publicera_lage(root, lage)
+    finally:
+        tom_inkorg(root, res)   # även efter ett fel, så att en trasig fil aldrig blockerar nästa uppladdning
     return kod
 
 
