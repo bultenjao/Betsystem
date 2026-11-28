@@ -127,7 +127,7 @@ def hamta_nhl_data():
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning",
-         "apitest")
+         "hockeyligor", "apitest")
 
 
 def lage_fran_push(root: Path) -> str:
@@ -177,10 +177,11 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
         return kod
-    if lage_namn in ("fotboll", "fotbollsskanning"):   # fotbollen har egen databas och egna regler (plan avsnitt 20)
+    if lage_namn in ("fotboll", "fotbollsskanning", "hockeyligor"):   # egna databaser och regler (plan avsnitt 20, 23)
         import fotboll
         from felodds import dashboard
-        kod = fotboll.main(["--utdata", str(lage)] + (["--skanning"] if lage_namn == "fotbollsskanning" else []))
+        extra = {"fotbollsskanning": ["--skanning"], "hockeyligor": ["--hockeyligor"]}.get(lage_namn, [])
+        kod = fotboll.main(["--utdata", str(lage)] + extra)
         dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
         publicera_lage(root, lage)
         return kod

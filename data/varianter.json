@@ -1530,5 +1530,20 @@
     }
    ]
   }
+ },
+ {
+  "namn": "bevakning_shl_liiga_och_fynd",
+  "parametrar": {
+   "avsnitt": "23",
+   "ligor": [
+    "icehockey_sweden_hockey_league",
+    "icehockey_liiga"
+   ],
+   "spel": false,
+   "notis": "NTFY_TOPIC"
+  },
+  "matt": {
+   "anmarkning": "fynd mäts med CLV ur skanningarna"
+  }
  }
 ]

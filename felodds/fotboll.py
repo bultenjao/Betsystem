@@ -16,6 +16,12 @@ LIGOR = {
     "ligue1": ("soccer_france_ligue_one", "Ligue 1"),
     "laliga": ("soccer_spain_la_liga", "La Liga"),
 }
+# SHL och Liiga: bevakning utan egna spel (plan avsnitt 23)
+HOCKEYLIGOR = {
+    "shl": ("icehockey_sweden_hockey_league", "SHL"),
+    "liiga": ("icehockey_liiga", "Liiga"),
+}
+HOCKEY_DB = "hockeyligor.db"
 HORISONT_SPEL_H = 24      # dagens spel: matcher som startar inom så många timmar
 HORISONT_HAMTA_H = 36     # en liga hämtas bara om den har match inom så många timmar
 ANALYS_UTC = (8, 0)

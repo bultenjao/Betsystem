@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from felodds import dagens as D  # noqa: E402
 from felodds import databas as DB  # noqa: E402
 from felodds import fotboll as F  # noqa: E402
+from felodds import fynd  # noqa: E402
 from felodds import oddsapi  # noqa: E402
 
 
@@ -31,11 +32,11 @@ def _start(e) -> datetime:
     return datetime.fromisoformat(str(e["commence_time"]).replace("Z", "+00:00"))
 
 
-def hamta_ligor(con, udata: Path, syfte: str, now: datetime) -> tuple[pd.DataFrame, int | None, str | None]:
+def hamta_ligor(con, udata: Path, syfte: str, now: datetime, ligor=None) -> tuple[pd.DataFrame, int | None, str | None]:
     """Hämtar odds för de ligor som har match inom 36 timmar. Returnerar (rader, senaste hämtnings-id, tid)."""
     key = oddsapi.load_key(ROOT)
     delar, hid, hamtad = [], None, None
-    for liga, (sport, namn) in F.LIGOR.items():
+    for liga, (sport, namn) in (ligor or F.LIGOR).items():
         try:
             kommande = [e for e in oddsapi.events(key, sport)
                         if now < _start(e) <= now + timedelta(hours=F.HORISONT_HAMTA_H)]
@@ -124,6 +125,7 @@ def analys(con, udata: Path, today: str, now: datetime, insats: float) -> bool:
         return False
     comp = jamfor(rows, hamtad, modell_for(con, udata, rows, now))
     DB.spara_skanning(con, hamtad, "analys", comp)
+    fynd.avisera_nya(con, comp, "fotboll")
     befintliga = DB.spel_for_datum(con, today)
     bort = DB.ta_bort_spel(con, today, nu=hamtad) if befintliga else []   # aldrig spel vars match har startat
     kvar_fran_forr = len(befintliga) - len(bort)
@@ -157,9 +159,35 @@ def skanning(con, udata: Path, now: datetime):
         return
     comp = jamfor(rows, hamtad, modell_fran_db(con, set(rows["event_id"])))
     DB.spara_skanning(con, hamtad, "skanning", comp)
+    fynd.avisera_nya(con, comp, "fotboll")
     n, k = uppdatera_clv(con, rows, hid, pd.Timestamp(hamtad).to_pydatetime())
     godk = int(comp["godkand"].sum()) if not comp.empty else 0
     print(f"Fotboll, skanning: {len(comp)} utfall jämförda, {godk} godkända just nu. CLV uppdaterad för {n} + {k} ben.")
+
+
+def bevakning(con, udata: Path, today: str, now: datetime, ligor: dict, namn: str) -> bool:
+    """Ligor utan egen modell (SHL, Liiga): jämför och logga fynd, men skapa inga spel (plan avsnitt 23)."""
+    rows, hid, hamtad = hamta_ligor(con, udata, "bevakning", now, ligor)
+    if hid is None:
+        print(f"{namn}: inget hämtat (inga matcher eller inga anrop över).")
+        return False
+    t0 = pd.Timestamp(hamtad)
+    start = pd.to_datetime(rows["start"], utc=True)
+    idag = rows[(start > t0) & (start <= t0 + pd.Timedelta(hours=F.HORISONT_SPEL_H))]
+    comp = D.compare(idag, None, modellkontroll=False)   # utan modell går bara direkta jämförelser (ingen härledning)
+    if not comp.empty:
+        comp["val"] = [F.val_text(o) + (" (ord. tid)" if m == "h2h_3_way" else "") for o, m in zip(comp["outcome"], comp["market"])]
+        alla = {}
+        for r in D.klassa_marknader(idag).itertuples():
+            pt = None if pd.isna(r.point) else float(r.point)
+            alla.setdefault((r.event_id, r.market, r.outcome, pt), {})[r.bookmaker] = float(r.price)
+        DB.spara_jamforelser(con, today, comp, alla)
+    DB.spara_skanning(con, hamtad, "bevakning", comp)
+    godk = int(comp["godkand"].sum()) if not comp.empty else 0
+    DB.spara_analys(con, today, hid, len(comp), godk, 0)
+    fynd.avisera_nya(con, comp, namn)
+    print(f"{namn}: {len(comp)} utfall jämförda i {idag['event_id'].nunique()} matcher, {godk} fynd (inga spel skapas).")
+    return True
 
 
 def analys_saknas(con, today: str, now: datetime) -> bool:
@@ -173,12 +201,23 @@ def main(argv=None) -> int:
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--skanning", action="store_true", help="logga jämförelser och uppdatera CLV, inga nya spel")
+    ap.add_argument("--hockeyligor", action="store_true", help="SHL och Liiga: bevakning utan spel (egen databas)")
     ap.add_argument("--insats", type=float, default=100.0)
     ap.add_argument("--utdata", help="mapp för data/ (standard: repot)")
     a = ap.parse_args(argv)
     udata = (Path(a.utdata) if a.utdata else ROOT) / "data"
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
+    if a.hockeyligor:
+        con = DB.connect(udata / F.HOCKEY_DB)
+        con.executescript(F.SCHEMA)
+        try:
+            bevakning(con, udata, today, now, F.HOCKEYLIGOR, "SHL och Liiga")
+        except oddsapi.OddsApiFel as e:
+            print(f"Avbröts: {e}")
+            return 1
+        DB.rensa(con, (now - timedelta(days=21)).isoformat())
+        return 0
     con = DB.connect(udata / F.DB_NAMN)
     con.executescript(F.SCHEMA)
     try:

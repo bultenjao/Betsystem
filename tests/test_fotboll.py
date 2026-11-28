@@ -204,3 +204,68 @@ def test_fotbollsspel_rattas_mot_resultaten(api, tmp_path, monkeypatch):
     assert status == "vann" and abs(vinst - 100 * (spel[0]["odds"] - 1)) < 1e-9
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "Systemets fotbollsspel" in html and '"status": "vann"' in html
+
+
+def test_fynd_just_nu_clv_och_notis(tmp_path):
+    import pandas as pd
+    from felodds import fynd
+    def rad(t, godk, odds, p, eid="e1", utfall="A", start="2026-12-01T19:00:00Z"):
+        return dict(hamtad=t, syfte="skanning", event_id=eid, match="A - B", start=start, market="h2h_3_way", outcome=utfall,
+                    val=f"{utfall} vinner", bolag="unibet_se", odds=odds, p_fair=p, ev=odds * p - 1, godkand=godk,
+                    harledd=0, n_ref=1)
+    sk = pd.DataFrame([
+        rad("2026-12-01T12:00:00+00:00", 0, 2.10, 0.47),
+        rad("2026-12-01T15:00:00+00:00", 1, 2.30, 0.48),          # fyndet: 2,30
+        rad("2026-12-01T18:30:00+00:00", 0, 2.10, 0.50),          # sista priset före start: 50 %
+        rad("2026-12-01T20:00:00+00:00", 0, 2.00, 0.60),          # efter matchstart: räknas inte
+        rad("2026-12-01T18:30:00+00:00", 1, 3.00, 0.36, eid="e2"),   # fynd utan senare hämtning: mäts inte än
+    ])
+    f = fynd.clv_fynd(sk)
+    assert len(f) == 1 and abs(f["clv"].iloc[0] - (2.30 * 0.50 - 1)) < 1e-9 and f["odds"].iloc[0] == 2.30
+    assert fynd.just_nu(sk, "2026-12-01T18:45:00Z").empty                       # senaste hämtningen (20:00) har inga fynd
+    nu = fynd.just_nu(sk[sk.hamtad <= "2026-12-01T18:30:00+00:00"], "2026-12-01T18:45:00Z")
+    assert list(nu["event_id"]) == ["e2"]
+    assert fynd.just_nu(sk[sk.hamtad <= "2026-12-01T18:30:00+00:00"], "2026-12-01T19:30:00Z").empty   # matchen har startat
+    # notis: skickas en gång per fynd, aldrig utan giltigt ämne
+    con = DB.connect(tmp_path / "x.db")
+    comp = pd.DataFrame([dict(event_id="e1", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=2.3,
+                              bookmaker="unibet_se", ev=0.1, godkand=True)])
+    skickat = []
+    class Svar:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    def oppna(req, timeout=0):
+        skickat.append((req.full_url, req.data.decode()))
+        return Svar()
+    import os
+    os.environ["NTFY_TOPIC"] = "hemligt-amne-123"
+    try:
+        assert fynd.avisera_nya(con, comp, "NHL", oppna) == 1 and fynd.avisera_nya(con, comp, "NHL", oppna) == 0
+    finally:
+        del os.environ["NTFY_TOPIC"]
+    assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-123" and "A vinner 2.30" in skickat[0][1]
+    assert not fynd.skicka("../x", "t", "text", oppna) and not fynd.skicka("", "t", "text", oppna)
+
+
+def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
+    import fotboll as skript
+    from felodds import dashboard
+    nu = datetime.now(timezone.utc)
+    snart = (nu + timedelta(hours=5)).isoformat().replace("+00:00", "Z")
+    data = {"icehockey_sweden_hockey_league": [_ev("h1", "Frölunda HC", "Luleå HF", snart, {
+                "pinnacle": (2.20, 3.00, 4.10), "unibet_se": (2.60, 2.90, 4.00), "atg_se": (2.15, 2.95, 4.00)})],
+            "icehockey_liiga": []}
+    hamtat = []
+    monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
+    monkeypatch.setattr(oddsapi, "events", lambda key, sport=None: data[sport])
+    monkeypatch.setattr(oddsapi, "fetch", lambda key, markets=None, sport=None, **kw: (
+        hamtat.append(sport) or data[sport], {"kvar": 400, "anvant": 100, "kostnad": 1}))
+    assert skript.main(["--utdata", str(tmp_path), "--hockeyligor"]) == 0
+    assert hamtat == ["icehockey_sweden_hockey_league"]                      # Liiga hade ingen match: inget anrop
+    con = DB.connect(tmp_path / "data" / F.HOCKEY_DB)
+    assert con.execute("SELECT COUNT(*) FROM dagens_spel").fetchone()[0] == 0   # bevakning: aldrig egna spel
+    sk = DB.skanningar(con)
+    assert len(sk) == 3 and sk["godkand"].sum() == 1                          # Frölunda 2,60 är ett fynd
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert "<h2>SHL</h2>" in html and "bevakning, inga spel skapas" in html and "Just nu" in html
+    assert "data-grupp='hockey'" in html and "Höll fynden?" in html

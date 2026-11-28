@@ -273,6 +273,11 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
+.justnu .panel{border-color:var(--good);box-shadow:0 0 0 1px var(--good),0 10px 40px rgba(34,197,94,.12)}
+.puls{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--good);margin-right:10px;
+ box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:puls 1.8s infinite}
+@keyframes puls{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@media (prefers-reduced-motion:reduce){.puls{animation:none}}
 .sp-fotboll nav a[href='#matcher'],.sp-fotboll nav a[href='#system']{display:none}
 .ligaval{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .lv{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--axis);background:var(--surface-2);
@@ -919,12 +924,13 @@ function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','k
   m.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('betsystem-sport',b.dataset.sport);}catch(e){}
    stang();visaFlik();window.scrollTo(0,0);}));
   document.addEventListener('click',stang);document.addEventListener('keydown',e=>{if(e.key==='Escape')stang();});}}
-function visaLiga(){let v='alla';try{v=localStorage.getItem('betsystem-liga')||'alla';}catch(e){}
- const knappar=[...document.querySelectorAll('.lv')];if(!knappar.some(b=>b.dataset.liga===v))v='alla';
+function visaLiga(){document.querySelectorAll('.ligaval').forEach(lv=>{const nyckel='betsystem-liga-'+(lv.dataset.grupp||'x');
+ let v='alla';try{v=localStorage.getItem(nyckel)||'alla';}catch(e){}
+ const knappar=[...lv.querySelectorAll('.lv')];if(!knappar.some(b=>b.dataset.liga===v))v='alla';
  knappar.forEach(b=>b.classList.toggle('vald',b.dataset.liga===v));
- document.querySelectorAll('.ligadel').forEach(x=>x.hidden=v!=='alla'&&x.dataset.liga!==v);}
-document.querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('betsystem-liga',b.dataset.liga);}catch(e){}
- visaLiga();}));
+ lv.parentElement.querySelectorAll('.ligadel').forEach(x=>x.hidden=v!=='alla'&&x.dataset.liga!==v);});}
+document.querySelectorAll('.ligaval .lv').forEach(b=>b.addEventListener('click',()=>{
+ try{localStorage.setItem('betsystem-liga-'+(b.closest('.ligaval').dataset.grupp||'x'),b.dataset.liga);}catch(e){}visaLiga();}));
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();ritaKort();ritaKassa();
 }</script>"""
 
@@ -1122,18 +1128,94 @@ X12_FORKLARING = ("<p class='sub fforkl'><span class='fl h'></span>1 hemma <span
                   "bästa odds hos Unibet/ATG och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
 
 
+def _las_skanningar(dbp: Path, dagar: int = 21) -> pd.DataFrame:
+    if not dbp.exists():
+        return pd.DataFrame()
+    from datetime import timedelta
+    from . import databas as DB
+    con = DB.connect(dbp)
+    try:
+        return DB.skanningar(con, (datetime.now(timezone.utc) - timedelta(days=dagar)).isoformat())
+    finally:
+        con.close()
+
+
+def _just_nu_html(sk: pd.DataFrame) -> str:
+    """Utfall som klarar kraven vid den senaste hämtningen (plan avsnitt 23). Tomt om inget finns."""
+    from zoneinfo import ZoneInfo
+    from .fynd import just_nu
+    d = just_nu(sk)
+    if d.empty:
+        return ""
+    rader = []
+    for r in d.head(8).itertuples():
+        try:
+            t = pd.Timestamp(r.hamtad).tz_convert(ZoneInfo("Europe/Stockholm")).strftime("%H:%M")
+        except (ValueError, TypeError):
+            t = ""
+        rader.append(f"<div class='ufel'><div><b>{E(str(r.val))}</b><div class='sub'>{E(str(r.match))} · "
+                     f"{E(_bolag(r.bolag))} · hittat {E(t)}</div></div><div class='uodds'>{float(r.odds):.2f}</div>"
+                     f"<div class='pvalue'>{float(r.ev):+.0%}</div></div>")
+    return ("<section class='sektion justnu'><div class='sekhuvud'><h2><span class='puls'></span>Just nu</h2>"
+            "<p class='sub'>Klarar kraven vid senaste hämtningen. Kolla oddset hos bolaget innan du spelar.</p></div>"
+            f"<div class='panel'>{''.join(rader)}</div></section>")
+
+
+def _fynd_sektion(sk: pd.DataFrame, titel: str = "Höll fynden?") -> str:
+    """Mätning av fynden: oddset när utfallet först klarade kraven mot priset vid sista hämtningen före start."""
+    from .fynd import clv_fynd
+    f = clv_fynd(sk)
+    return _slar_vi_marknaden(f[["clv"]] if not f.empty else f).replace("Slår vi marknaden?", titel, 1).replace(
+        "Mätta ben", "Mätta fynd", 1).replace("Första spelen mäts mot slutpriset före matchstart.",
+                                             "Fynd mäts mot priset vid sista hämtningen före matchstart.", 1)
+
+
+def _hockeyligor_html(udata: Path) -> tuple[str, pd.DataFrame]:
+    """SHL och Liiga på hockeysidan: bevakning utan spel (plan avsnitt 23). Returnerar (html, skanningar)."""
+    from . import databas as DB
+    from .fotboll import HOCKEY_DB, HOCKEYLIGOR
+    dbp = udata / HOCKEY_DB
+    if not dbp.exists():
+        return "".join(f"<section class='sektion ligadel' data-liga='{E(k)}'><div class='sekhuvud'><h2>{E(n)}</h2></div>"
+                       "<div class='panel'><div class='sub'>Första hämtningen görs vid nästa körning.</div></div></section>"
+                       for k, (_, n) in HOCKEYLIGOR.items()), pd.DataFrame()
+    con = DB.connect(dbp)
+    try:
+        an = con.execute("SELECT datum FROM dagens_analys ORDER BY datum DESC LIMIT 1").fetchone()
+        jf = DB.jamforelser_for(con, an[0]) if an else pd.DataFrame()
+        try:
+            liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
+        except Exception:
+            liga_for = {}
+    finally:
+        con.close()
+    if not jf.empty:   # bara matcher som inte har startat
+        jf = jf[pd.to_datetime(jf["start"], utc=True, errors="coerce") > pd.Timestamp.now(tz="UTC")]
+    ut = []
+    for liga, (_, namn) in HOCKEYLIGOR.items():
+        d = jf[jf["event_id"].map(liga_for) == liga] if not jf.empty else jf
+        if d.empty:
+            ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2></div>"
+                      "<div class='panel'><div class='sub'>Inga jämförbara matcher just nu.</div></div></section>")
+            continue
+        ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2>"
+                  f"<p class='sub'>{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} fynd · bevakning, inga "
+                  f"spel skapas</p></div><div class='panel fliga'>{_x12_rader(d)}</div></section>")
+    return "".join(ut), _las_skanningar(dbp)
+
+
 def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
     """NHL på samma sätt som fotbollen: 1X2 i ordinarie tid för kvällens matcher."""
     d = jf[jf["market"] == "h2h_3_way"] if not jf.empty else jf
     if d.empty:
-        return ("<section class='sektion'><div class='sekhuvud'><h2>NHL</h2></div><div class='panel'><div class='sub'>"
-                "Inga jämförpriser för kvällens matcher än.</div></div></section>") if ma else ""
+        return ("<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2></div><div class='panel'>"
+                "<div class='sub'>Inga jämförpriser för kvällens matcher än.</div></div></section>")
     utan = len({m["event_id"] for m in ma} - set(d["event_id"]))
     under = f"{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben · 1X2 i ordinarie tid"
     if utan:
         under += f" · {utan} matcher saknar jämförpris än"
-    return (f"<section class='sektion'><div class='sekhuvud'><h2>NHL</h2><p class='sub'>{E(under)}</p></div>"
-            f"<div class='panel fliga'>{_x12_rader(d)}</div>{X12_FORKLARING}</section>")
+    return (f"<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2><p class='sub'>{E(under)}</p>"
+            f"</div><div class='panel fliga'>{_x12_rader(d)}</div></section>")
 
 
 FOTBOLL_TOM = ("<div class='tomt stort'><div class='tomikon'>⚽</div><b>Här kommer fotbollen</b>"
@@ -1207,7 +1289,9 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                   "Systemet kollar igen vid nästa körning.</div>")
     # ligaväljare: en del per liga
     kommande = ("Premier League", "Serie A", "Bundesliga", "Allsvenskan")
-    ut.append("<div class='ligaval'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
+    sk_fot = _las_skanningar(dbp)
+    ut.insert(2, _just_nu_html(sk_fot))
+    ut.append("<div class='ligaval' data-grupp='fotboll'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
               + "".join(f"<button type='button' class='lv' data-liga='{E(k)}'>{E(n)}</button>" for k, (_, n) in LIGOR.items())
               + "".join(f"<span class='chip2' title='Inte igång än'>{E(n)}</span>" for n in kommande) + "</div>")
     for liga, (_, namn) in LIGOR.items():
@@ -1221,6 +1305,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                   f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
     ut.append(X12_FORKLARING)
     ut.append(_slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1))
+    ut.append(_fynd_sektion(sk_fot))
     if alla_spel:
         vinst = sum(v for _, v in resultat.values())
         vunna = sum(1 for st, _ in resultat.values() if st == "vann")
@@ -1320,7 +1405,17 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                     f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
     else:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
+    sk_nhl = _las_skanningar(udata / "felodds.db")
+    hl_html, sk_hl = _hockeyligor_html(udata)
+    sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
+    idag.insert(1, _just_nu_html(sk_hockey))
+    idag.append("<div class='ligaval' data-grupp='hockey'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
+                "<button type='button' class='lv' data-liga='nhl'>NHL</button>"
+                "<button type='button' class='lv' data-liga='shl'>SHL</button>"
+                "<button type='button' class='lv' data-liga='liiga'>Liiga</button></div>")
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
+    idag.append(hl_html)
+    idag.append(X12_FORKLARING)
     from datetime import timedelta   # NHL-speldagen byter 10:00 UTC, så nattens matcher hör till kvällen före
     idag.append(_unibet_sektion(udata, (datetime.now(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d")))
     system.append(f"<div class='hero'><h1>Statistik</h1>{_korlogg(udata)}</div>")
@@ -1337,6 +1432,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
     system.append(_slar_vi_marknaden(alla_clv))
+    system.append(_fynd_sektion(sk_hockey))
     system.append(_varde_under_dygnet(udata))
 
     # ---- dagens spel

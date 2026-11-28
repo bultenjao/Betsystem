@@ -28,6 +28,7 @@ from felodds import dagens as D  # noqa: E402
 from felodds import dashboard  # noqa: E402
 from felodds.dashboard import _bolag  # noqa: E402
 from felodds import databas as DB  # noqa: E402
+from felodds import fynd  # noqa: E402
 from felodds import oddsapi  # noqa: E402
 from felodds.budget import far_hamta  # noqa: E402
 from felodds.goals import MatchProbs  # noqa: E402
@@ -158,6 +159,7 @@ def analys(a, con, udata: Path, sb: Spelbok, today: str, now: datetime):
             idag = pd.concat([idag[~idag["event_id"].isin(direkt)], extra], ignore_index=True)
             comp = D.compare(idag, probs)
     DB.spara_skanning(con, hamtad, "analys", comp)
+    fynd.avisera_nya(con, comp, "NHL")
     upptagna = {b["event_id"] for s in DB.spel_for_datum(con, today) for b in s["ben"]}   # behållna spel
     spel = D.pick(comp, max_spel=max(0, D.MAX_SPEL - kvar_fran_forr), upptagna=upptagna)
     DB.spara_match_analys(con, today, list(detaljer.values()))
@@ -275,6 +277,7 @@ def skanning(a, con, udata: Path, now: datetime):
     kommande = dagens_rader(rows, pd.Timestamp(hamtad).to_pydatetime())
     comp = D.compare(kommande, modell_fran_db(con, set(kommande["event_id"])))
     DB.spara_skanning(con, hamtad, "skanning", comp)
+    fynd.avisera_nya(con, comp, "NHL")
     godk = int(comp["godkand"].sum()) if not comp.empty else 0
     print(f"Skanning: {len(comp)} utfall jämförda, {godk} godkända ben just nu (skapar inga spel).")
     if not a.fran_fil:   # avsnitt 17: direkt 1X2 nära nedsläpp för matcher med 1X2-ben i dagens spel

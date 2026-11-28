@@ -471,3 +471,25 @@ KI tas fram med bootstrap över matchdagar. Räknas som variant 27 (plus en per 
 - Blandning marknad + modell: bästa vikt för modellen blev 0 varje säsong. Modellen tillför inget utöver marknaden.
 
 **Följd:** modellen används bara som kontroll i fotbollens Dagens spel: ett ben godkänns inte om modellens sannolikhet ligger mer än 3 procentenheter under det rättvisa priset, och inte heller om modellen saknas för matchen. Det ersätter "ingen modellkontroll" i avsnitt 20. Lagnamn paras ihop mellan källorna med en fast lista och en strikt normalisering; går ett lag inte att avgöra entydigt får matchen ingen prognos.
+
+---
+
+## 23. SHL och Liiga som bevakning, fynd i realtid och notiser (2026-11-28, innan något hämtats)
+
+**Användarens beslut:** lägg till SHL och Liiga på hockeysidan på samma sätt som fotbollsligorna, och visa fynd så snabbt som möjligt.
+
+**SHL och Liiga (bevakning, inga spel):**
+- Odds från The Odds API, marknaden `h2h`, samma 8 bolag. En liga hämtas bara om den har match inom 36 timmar. Två hämtningar per dag (12:30 och 16:30 UTC). NHL går före i anropsbudgeten.
+- Bara direkta jämförelser: Unibet/ATG:s 1X2 jämförs med de skarpa referensernas 1X2 om de har samma marknad. Ingen härledning ur vinnarmarknaden, eftersom vi saknar modell för andelen oavgjorda i de ligorna.
+- Vi har ingen egen modell för SHL och Liiga. Därför skapas inga spel där. Utfall som klarar +3 %, Benjamini–Hochberg, färskhet och referensernas spridning visas som "fynd" och mäts, men räknas inte som Dagens spel.
+
+**Fynd vid skanningar ("Just nu"), alla sporter:**
+- Varje hämtning (analys, uppdatering, skanning) sparar alla jämförelser. Utfall som klarar kraven vid den senaste hämtningen och vars match inte har startat visas överst på sidan som "Just nu".
+- Mätning: för varje utfall som någon gång klarat kraven räknas CLV = oddset första gången det klarade kraven × det rättvisa priset vid sista hämtningen före matchstart − 1. Bara fynd med minst en senare hämtning före start räknas. Samma kriterium som tidigare: positiv CLV med 95 % KI över noll på minst 300 fynd.
+- Fynd är information. Systemets egna spel väljs fortfarande bara vid analys och uppdatering (avsnitt 15 och 20). Om fynden visar positiv CLV efter minst 30 dagar får reglerna för när spel väljs ändras, som en ny variant.
+
+**Notiser:** om hemligheten `NTFY_TOPIC` finns skickas en pushnotis (via ntfy.sh) första gången ett utfall klarar kraven. Notisen innehåller match, spel, bolag, odds och värde, inga personuppgifter.
+
+**Fotbollens hämtningar** minskas till två per dag (08:00 analys, 17:30 skanning) för att rymma SHL och Liiga.
+
+Räknas som variant 28.
