@@ -41,13 +41,13 @@ Kräver en gratis nyckel från the-odds-api.com i filen `.env` i repots rot: `OD
 
 ```bash
 python3 scripts/spelbok.py granser --forlustgrans 3000     # en gång: gräns för papperspengarna
-python3 scripts/dagens.py                                    # eftermiddag: analys, högst 3 spel, 100 kr var (3 anrop)
-python3 scripts/dagens.py --stangning                        # nära första nedsläpp: stängningsodds och CLV (3 anrop)
+python3 scripts/dagens.py                                    # eftermiddag: analys, högst 3 spel, 100 kr var (2 anrop)
+python3 scripts/dagens.py --stangning                        # nära första nedsläpp: stängningsodds och CLV (2 anrop)
 ```
 
 Så går det till: Pinnacles odds utan marginal används som marknadens rättvisa pris. Ett utfall blir ett godkänt ben om Unibet SE eller ATG SE ger minst +3 % mot det, om det klarar korrigeringen för multipla tester och om vår egen modell inte säger emot (för vinnare och 1X2). Av godkända ben bildas högst 3 spel: singel eller dubbel med odds 2,25–3,00 och högst ett volatilt spel med odds 5–6. Många dagar blir det 0 spel, och det är avsiktligt. Spelen läggs med papperspengar i övningsspelboken och avgörs automatiskt. Dashboarden (`rapporter/dashboard.html`) visar dagens spel, resultat och CLV mot Pinnacles stängning. Reglerna är förregistrerade i `docs/utveckling-plan.md`, avsnitt 11.
 
-Kostnad: 3 anrop per hämtning av gratisnivåns 500 per månad (cirka 180 i månaden med två hämtningar per dag). Hämtningen stoppas om färre än 10 anrop återstår. Bet365 och spelarmarknader från Unibet och ATG finns inte i tjänsten.
+Kostnad: 2 anrop per hämtning av gratisnivåns 500 per månad (cirka 180 i månaden med tre körningar per dag). Hämtningen stoppas om färre än 10 anrop återstår. Bet365 och spelarmarknader från Unibet och ATG finns inte i tjänsten.
 
 ## Dashboarden
 Starta den som en webbsida med `python3 scripts/webb.py` och gå till **http://localhost:8765** (bokmärk adressen). Sidan byggs om från dina data varje gång du laddar den. Med `--lan` når du den från mobilen på samma wifi. Du kan också dubbelklicka på `rapporter/dashboard.html`, eller köra `python3 scripts/dagens.py --visa`. Den fungerar utan nät och följer datorns ljusa eller mörka läge. Innehåll:
