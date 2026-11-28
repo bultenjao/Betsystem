@@ -181,7 +181,45 @@ def analysera(lage: Path, res: dict, utan_dfo: bool = False) -> bool:
     if dfo:
         argv += ["--farska-malvakter", "--dailyfaceoff"] + dfo
     matchdag.main(argv)
+    try:   # vinnare, totalmål och handikapp marknad mot marknad (plan avsnitt 24)
+        mot_pinnacle(lage, filer, res["datum"])
+    except Exception as e:
+        print(f"Jämförelsen mot Pinnacle kunde inte göras ({type(e).__name__}: {str(e)[:150]}).")
     return True
+
+
+def mot_pinnacle(lage: Path, filer: list[Path], dag: str, now: datetime | None = None) -> dict | None:
+    """Jämför Unibets vinnare, totalmål och handikapp i filerna med de skarpa referenserna (3 anrop)."""
+    from felodds import databas as DB
+    from felodds import oddsapi
+    from felodds import unibetjamforelse as U
+    from felodds.budget import direkt_tillatet
+    now = now or datetime.now(timezone.utc)
+    try:
+        key = oddsapi.load_key(ROOT)
+    except oddsapi.OddsApiFel:
+        print("Ingen jämförelse mot Pinnacle: ODDS_API_KEY saknas.")
+        return None
+    data = lage / "data"
+    con = DB.connect(data / "felodds.db")
+    kvar, _ = DB.senaste_hamtning(con)
+    if direkt_tillatet(kvar, now, len(U.MARKNADER)) < len(U.MARKNADER):
+        print("Ingen jämförelse mot Pinnacle: anropen sparas till dagens analyser.")
+        return None
+    svar, kvot = oddsapi.fetch(key, bookmakers=oddsapi.SKARPA, markets=U.MARKNADER)
+    f = oddsapi.save_raw(svar, kvot, data / "odds_api", "unibetfil")
+    hamtad = json.loads(f.read_text(encoding="utf-8"))["hamtad"]
+    rows = oddsapi.to_rows(svar, hamtad)
+    DB.save_fetch(con, hamtad, "unibetfil", kvot, str(f), rows)
+    import dagens
+    comp = U.jamfor(filer, rows, dagens.modell_fran_db(con, set(rows["event_id"])), hamtad)
+    ut = dict(datum=dag, tid=hamtad, jamforda=int(len(comp)), fynd=int(comp["godkand"].sum()) if not comp.empty else 0,
+              rader=[dict(match=r.match, val=r.val, odds=float(r.price), rattvist=round(1 / float(r.p_fair), 2),
+                          ev=float(r.ev), godkand=bool(r.godkand), skal=str(r.skal))
+                     for r in comp.head(12).itertuples()] if not comp.empty else [])
+    (data / "unibet_marknad.json").write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Mot Pinnacle: {ut['jamforda']} utfall jämförda (vinnare, totalmål, handikapp), {ut['fynd']} fynd.")
+    return ut
 
 
 def main(argv=None) -> int:

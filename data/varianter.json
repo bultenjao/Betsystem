@@ -1545,5 +1545,20 @@
   "matt": {
    "anmarkning": "fynd mäts med CLV ur skanningarna"
   }
+ },
+ {
+  "namn": "unibetfil_mot_pinnacle",
+  "parametrar": {
+   "avsnitt": "24",
+   "marknader": [
+    "h2h",
+    "totals",
+    "spreads"
+   ],
+   "min_ev": 0.03
+  },
+  "matt": {
+   "anmarkning": "inte provad mot riktiga Pinnacle-priser för totalmål/handikapp än"
+  }
  }
 ]

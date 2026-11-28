@@ -498,3 +498,20 @@ Räknas som variant 28.
 - Kandidater tas fram med härledningen i avsnitt 14 och en antagen andel oavgjorda på 24 % (ett antagande; vi har ingen egen data för de ligorna).
 - För högst två matcher per hämtning där ett utfall visar minst +1,5 % mot det härledda priset hämtas Pinnacles 1X2 direkt (1 anrop per match), om budgeten tillåter.
 - Ett utfall räknas som fynd bara om det klarar kraven mot Pinnacles direkta pris. Härledda priser visas men godkänns aldrig i de här ligorna.
+
+---
+
+## 24. Unibet-filerna mot Pinnacle: vinnare, totalmål och handikapp (2026-11-28, innan något jämförts)
+
+**Bakgrund:** Unibets matchfiler innehåller vinnare inklusive förlängning, totalmål inklusive förlängning och handikapp (puck line) inklusive förlängning. Det är samma marknader som Pinnacle har i The Odds API (`h2h`, `totals`, `spreads`). De kan alltså jämföras marknad mot marknad, utan vår egen modell. Målmarknadsmodellen klarade inte kraven (avsnitt 19), så det här är den väg som återstår för de marknaderna.
+
+**Regel:**
+- När matchfiler laddas upp hämtas Pinnacle, Betfair och Matchbook för NHL med marknaderna `h2h`, `totals` och `spreads` (3 anrop), om budgeten tillåter.
+- Rättvist pris = medel av de skarpa referenserna utan marginal (Shin), enligt avsnitt 15. Bara linjer som finns hos både Unibet och Pinnacle jämförs (samma totalmålslinje, samma handikapp).
+- Ett utfall är ett fynd om Unibets odds ger minst +3 % och det klarar Benjamini–Hochberg (FDR 0,20) över alla utfall som jämförs i uppladdningen, och referenserna inte är oense (avsnitt 15).
+- Vinnare: vår NHL-modell får inte säga emot (som i avsnitt 11). Totalmål och handikapp: ingen modellkontroll, eftersom våra modeller för dem inte är godkända.
+- Fynden visas under "Hela marknaden från Unibet". De läggs inte i systemets pappersbok i den här versionen och mäts inte mot slutpriset än; det byggs om jämförelsen visar sig ge fynd.
+
+**Förbehåll:** Unibets odds är från ögonblicket filen sparades, Pinnacles från uppladdningen. Ligger det lång tid emellan kan ett fynd bero på att marknaden har rört sig. Ladda upp direkt efter att filerna sparats.
+
+Räknas som variant 29.

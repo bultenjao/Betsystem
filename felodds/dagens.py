@@ -31,6 +31,7 @@ MAX_SPEL = 3
 MAX_ALDER_REF = 60      # minuter: Pinnacles pris får vara högst så gammalt vid hämtningen (avsnitt 12)
 MAX_ALDER_BOLAG = 120   # minuter: det spelbara bolagets pris
 FAMILJ = {"h2h": "ml", "h2h_3_way": "reg_1x2", "totals": "total_ot"}
+UTAN_MODELLKONTROLL = ("totals", "spreads")   # våra modeller för totalmål och handikapp är inte godkända (avsnitt 19)
 
 
 def _key(r) -> tuple:
@@ -200,11 +201,11 @@ def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA,
     m["bh_ok"] = benjamini_hochberg(m["p_varde"].to_numpy(), q=FDR_Q)
     pm = []
     for r in m.itertuples():
-        mm = (model or {}).get(r.event_id, {}).get(FAMILJ[r.market], {})
-        pm.append(mm.get(r.outcome, np.nan) if r.market != "totals" else np.nan)
+        mm = (model or {}).get(r.event_id, {}).get(FAMILJ.get(r.market, ""), {})
+        pm.append(mm.get(r.outcome, np.nan) if r.market not in UTAN_MODELLKONTROLL else np.nan)
     m["p_modell"] = pm
     # modellkontroll=False: sporten har ingen egen modell (fotboll, plan avsnitt 20)
-    model_ok = np.where((m["market"] == "totals") | (not modellkontroll), True,
+    model_ok = np.where(m["market"].isin(UTAN_MODELLKONTROLL) | (not modellkontroll), True,
                         m["p_modell"] >= m["p_fair"] - MODELL_TOL)
     m["modell_ok"] = model_ok
     m["ref_ok"] = m["spridning"].fillna(0) <= MAX_SPRIDNING

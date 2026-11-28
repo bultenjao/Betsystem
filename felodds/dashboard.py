@@ -338,6 +338,8 @@ a.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(-
 .urad{grid-template-columns:52px minmax(0,1fr) auto}.urad .um{font-weight:700}
 .ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
+.umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
+.pvalue.noll{background:var(--surface-2);color:var(--text-secondary)}
 .uvarn{margin-top:10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;font-size:.85rem;
  background:color-mix(in srgb,var(--warning) 10%,transparent)}
 .uodds{font-family:"Inter Tight","Inter",sans-serif;font-weight:800;font-size:1.3rem}
@@ -1012,6 +1014,17 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
                     f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
         if not fel:
             res += "<div class='sub' style='margin-top:8px'>Inget felodds i filerna. Det är ett giltigt svar.</div>"
+    mp = _read_json(udata / "unibet_marknad.json") or {}
+    if mp.get("datum") == idag:   # vinnare, totalmål och handikapp mot Pinnacle (plan avsnitt 24)
+        res += (f"<div class='umot'><div class='dtitel'>Mot Pinnacle: vinnare, totalmål och handikapp</div>"
+                f"<div class='ures'><span class='pill'><i></i><b>{int(mp.get('jamforda', 0))}</b> utfall jämförda</span>"
+                f"<span class='pill {'gron' if mp.get('fynd') else ''}'><i></i><b>{int(mp.get('fynd', 0))}</b> fynd</span></div>")
+        for x in (mp.get("rader") or [])[:6]:
+            klass = "pvalue" if x.get("godkand") else "pvalue svag" if float(x.get("ev", 0)) >= 0 else "pvalue noll"
+            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))}"
+                    f" · rättvist {float(x.get('rattvist', 0)):.2f}</div></div><div class='uodds'>"
+                    f"{float(x.get('odds', 0)):.2f}</div><div class='{klass}'>{float(x.get('ev', 0)):+.1%}</div></div>")
+        res += "</div>"
     return ("<section class='sektion' id='unibet'><div class='sekhuvud'><h2>Hela marknaden från Unibet</h2>"
             "<p class='sub'>Spelarspel och alla andra marknader. Du sparar filerna, systemet läser dem.</p></div>"
             f"<div class='panel'>{steg}{''.join(rader)}{res}</div></section>")

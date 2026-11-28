@@ -255,3 +255,43 @@ def test_push_till_kor_filen_startar_valt_lage(tmp_path):
     (repo / "kor" / "lage.txt").write_text("rm -rf / \n")
     g("add", "-A"); g("commit", "-q", "-m", "ogiltigt")
     assert moln.lage_fran_push(repo) == "inkorg"                       # okänt ord körs aldrig
+
+
+def test_unibetfil_mot_pinnacle_vinnare_totalmal_och_handikapp(tmp_path):
+    import json
+    import pandas as pd
+    from felodds import dagens as D
+    from felodds import oddsapi
+    from felodds import unibetjamforelse as U
+    fil = tmp_path / "match.json"
+    start = "2026-12-01T00:00:00Z"
+    def erbjudande(oid, etikett, utfall):
+        return dict(id=oid, eventId=9, criterion=dict(label=etikett, englishLabel=etikett), betOfferType=dict(id=1),
+                    outcomes=[dict(label=l, englishLabel=l, type=t, odds=int(o * 1000), status="OPEN",
+                                   **({"line": int(li * 1000)} if li is not None else {}),
+                                   **({"participant": p} if p else {})) for l, t, o, li, p in utfall])
+    wsh, fla = "Washington Capitals", "Florida Panthers"
+    fil.write_text(json.dumps({"events": [dict(id=9, homeName=wsh, awayName=fla, start=start, state="NOT_STARTED")], "betOffers": [
+        erbjudande(1, "Moneyline - Including Overtime and penalty shootout", [(wsh, "OT_ONE", 2.40, None, wsh), (fla, "OT_TWO", 1.62, None, fla)]),
+        erbjudande(2, "Total Goals - Including Overtime and Penalty Shootout", [("Over", "OT_OVER", 2.25, 6.5, None), ("Under", "OT_UNDER", 1.66, 6.5, None),
+                                                                              ("Over", "OT_OVER", 1.60, 5.5, None), ("Under", "OT_UNDER", 2.35, 5.5, None)]),
+        erbjudande(3, "Puck Line - Including Overtime and Penalty Shootout", [(wsh, "OT_ONE", 1.55, 1.5, wsh), (fla, "OT_TWO", 2.45, -1.5, fla),
+                                                                            (wsh, "OT_ONE", 3.90, -1.5, wsh), (fla, "OT_TWO", 1.25, 1.5, fla)])]}))
+    def bok(marknader):
+        return dict(key="pinnacle", title="p", last_update=start, markets=marknader)
+    api = [dict(id="e9", commence_time=start, home_team=wsh, away_team=fla, bookmakers=[bok([
+        dict(key="h2h", outcomes=[dict(name=wsh, price=2.30), dict(name=fla, price=1.68)]),
+        dict(key="totals", outcomes=[dict(name="Over", price=1.95, point=6.5), dict(name="Under", price=1.93, point=6.5)]),
+        dict(key="spreads", outcomes=[dict(name=wsh, price=1.57, point=1.5), dict(name=fla, price=2.50, point=-1.5)])])])]
+    rows = oddsapi.to_rows(api, "2026-11-30T23:30:00+00:00")
+    modell = {"e9": {"ml": {wsh: 0.44, fla: 0.56}}}
+    c = U.jamfor([fil], rows, modell, "2026-11-30T23:30:00+00:00")
+    assert set(c["market"]) == {"h2h", "totals", "spreads"} and len(c) == 6       # bara linjer som finns hos båda
+    over = c[(c.market == "totals") & (c.outcome == "Over")].iloc[0]
+    assert over.point == 6.5 and over.price == 2.25 and over.ev > 0.10 and over.godkand   # 2,25 mot rättvist ca 1,98
+    assert "Över 6.5 mål" in over.val
+    sp = c[c.market == "spreads"]
+    assert set(sp["outcome"]) == {f"{wsh} +1.5", f"{fla} -1.5"} and not sp["godkand"].any()
+    assert not c[c.market == "h2h"]["godkand"].any()                             # 2,40 mot 2,30: under +3 % efter marginal
+    assert U.jamfor([fil], rows.assign(home="Boston Bruins"), modell, "x").empty   # matchen finns inte hos Pinnacle
+    assert D.FAMILJ.get("spreads") is None and "spreads" in D.UTAN_MODELLKONTROLL
