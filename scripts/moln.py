@@ -126,7 +126,8 @@ def hamta_nhl_data():
     hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
 
 
-LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning")
+LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning",
+         "apitest")
 
 
 def lage_fran_push(root: Path) -> str:
@@ -157,6 +158,13 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if lage_namn not in LAGEN:
         print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning eller spelartest.")
         return 2
+    if lage_namn == "apitest":   # engångstest av API-Football (högst 5 anrop mot den tjänsten, inga mot The Odds API)
+        import apifotboll_test
+        aterstall(lage, root=root)
+        kod = apifotboll_test.main(["--utdata", str(lage)])
+        if commit_katalog(root, lage, "data", historik=False):
+            push(root, "data")
+        return kod
     har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
     if lage_namn != "inkorg" and not har_nyckel:
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
