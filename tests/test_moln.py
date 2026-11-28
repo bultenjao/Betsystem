@@ -26,7 +26,9 @@ def test_molnflode_sparar_och_aterstaller_lage(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     _git(tmp_path, "clone", "-q", str(remote), str(repo))
     (repo / "kod.py").write_text("x = 1\n")
-    _git(repo, "add", "kod.py")
+    (repo / "felodds").mkdir()
+    (repo / "felodds" / "server.py").write_text("# LOSENORD\n")
+    _git(repo, "add", "kod.py", "felodds/server.py")
     _git(repo, "-c", "user.email=t@e", "-c", "user.name=T", "commit", "-q", "-m", "kod")
     _git(repo, "push", "-q", "origin", "HEAD:main")
     monkeypatch.setenv("ODDS_API_KEY", "test")
@@ -49,11 +51,13 @@ def test_molnflode_sparar_och_aterstaller_lage(tmp_path, monkeypatch):
     assert "--om" in korningar[-1]                                  # morgonens analys ersätter nattens manuella
     assert _git(remote, "show", "dashboard:index.html") == "<!DOCTYPE html>felodds 1"
     assert _git(remote, "show", "data:data/spelbok.json") == "1"
+    assert "LOSENORD" in _git(remote, "show", "dashboard:server.py")              # servern följer med till Render
     # ny körning i en helt ny kopia (som en ny GitHub Actions-körning): läget ska återställas
     repo2 = tmp_path / "repo2"
     _git(tmp_path, "clone", "-q", str(remote), str(repo2))
     assert moln.main(["stangning"], root=repo2, lage=tmp_path / "lage2") == 0
     assert _git(remote, "show", "data:data/spelbok.json") == "2"
+    assert _git(remote, "rev-list", "--count", "data") == "1"                       # ingen historik på data-grenen
     assert "--skanning" in korningar[-1]
     assert moln.main(["uppdatering"], root=repo2, lage=tmp_path / "lage3") == 0
     assert "--om" in korningar[-1] and "--skanning" not in korningar[-1]
