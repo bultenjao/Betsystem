@@ -1396,5 +1396,40 @@
   "matt": {
    "anmarkning": "inga hämtningar än; utvärderas med CLV"
   }
+ },
+ {
+  "namn": "fotboll_princip_historik",
+  "parametrar": {
+   "avsnitt": "21",
+   "bolag": [
+    "Bet365",
+    "Bwin"
+   ],
+   "referens": "Pinnacle före match",
+   "min_ev": 0.03
+  },
+  "matt": {
+   "matcher": 8214,
+   "utfall": 24639,
+   "bara_ev_krav": {
+    "n": 150,
+    "matchdagar": 128,
+    "snittodds": 5.841333333333334,
+    "traff": 0.23333333333333334,
+    "clv": 0.0003661959557459412,
+    "clv_ki": [
+     -0.020981651590539496,
+     0.02215271660770401
+    ],
+    "roi": 0.012133333333333347,
+    "roi_ki": [
+     -0.3038766233766234,
+     0.35304068596742444
+    ]
+   },
+   "godkanda": {
+    "n": 0
+   }
+  }
  }
 ]

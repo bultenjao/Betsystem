@@ -106,3 +106,24 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     assert "Ingen match inom 24 timmar" in fot                            # La Liga hade ingen match
     kort = fot[fot.index("fpick"):fot.index("</article>")]
     assert "pickfot" not in kort and "Leeds vinner" in kort              # inga papperspengar på fotboll än
+
+
+def test_principprovningen_raknar_clv_och_roi_ratt(tmp_path):
+    import numpy as np
+    import pandas as pd
+    import fotboll_princip as P
+    rader = []
+    for i in range(40):   # Pinnacle 2,00/3,60/3,80 före match; Bet365 ger 2,30 på hemmalaget i var fjärde match
+        rader.append(dict(Date=f"{1 + i % 28:02d}/09/2024", FTR="H" if i % 2 == 0 else "A",
+                          PSH=2.00, PSD=3.60, PSA=3.80, PSCH=1.90, PSCD=3.70, PSCA=4.20,
+                          B365H=2.60 if i % 4 == 0 else 1.95, B365D=3.50, B365A=3.70, BWH=1.95, BWD=3.50, BWA=3.60))
+    pd.DataFrame(rader).to_csv(tmp_path / "E1_2425.csv", index=False)
+    d = P.las(tmp_path)
+    k = P.kandidater(d)
+    assert len(d) == 40 and len(k) == 120
+    hemma = k[(k.utfall == "H") & (k.odds == 2.60)]
+    assert len(hemma) == 10 and (hemma["ev"] > 0.2).all() and hemma["godkand"].all()   # stort värde klarar även BH
+    assert (hemma["clv"] > hemma["ev"]).all()                                          # slutpriset gick åt rätt håll
+    m = P.matt(hemma, np.random.default_rng(1))
+    assert m["n"] == 10 and m["clv_ki"][0] > 0 and abs(m["roi"] - 1.6) < 1e-9          # alla tio vinner till 2,60
+    assert not k[k.odds < 2.0]["godkand"].any()

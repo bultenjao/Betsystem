@@ -183,3 +183,14 @@ Förregistrerat i `docs/utveckling-plan.md` avsnitt 19. Körs med `python3 scrip
 - Största felet: bortaseger med minst två mål, prognos 21,9 % mot faktiskt 29,1 %.
 
 Slutsats: målmarknaderna får fortsatt bara bevakas. Antal provade varianter: 24.
+
+## Version 6: prövning av principen på historiska fotbollsodds (2026-11-28)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 21. Körs med `python3 scripts/fotboll_princip.py <mapp>`; siffrorna sparas i `data/fotboll_princip.json`. Data: football-data.co.uk.
+
+- 8 214 matcher (Championship, Ligue 1, La Liga, säsongerna 2019/20–2025/26), 24 639 utfall.
+- Att spela alla utfall till bästa odds av Bet365 och Bwin ger CLV −4,9 % och ROI −5,3 %. Det är bolagens marginal.
+- Bara 150 utfall (0,6 %) hade minst +3 % mot Pinnacles rättvisa pris före match. De slog inte slutpriset: CLV +0,04 % (95 % KI −2,1 % till +2,2 %). ROI +1,2 % med KI −30 % till +35 %, alltså ingen slutsats.
+- Med hela regeln (minst +3 % och Benjamini–Hochberg per matchdag) godkändes inget utfall på sju säsonger.
+
+Slutsats enligt förregistreringen: principen får inget stöd i den här datan. Förbehåll: datan har en enda ögonblicksbild per match och fångar inte korta stunder då ett bolag hänger efter; Bet365 och Bwin är inte Unibet och ATG. Regeln med BH kräver i praktiken ett värde på runt 8–10 % och ger därför mycket sällan ett spel.

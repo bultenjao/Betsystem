@@ -412,3 +412,29 @@ Rättningarna gör reglerna striktare och räknas inte som en ny variant.
 **Uppföljning:** CLV mot det rättvisa priset vid sista hämtningen före avspark, samma kriterium som hockeyn (positiv CLV med 95 % KI över noll på minst 300 ben, räknat per sport). Automatisk rättning av spelen (vinst/förlust) byggs i nästa steg.
 
 Räknas som variant 25.
+
+---
+
+## 21. Förregistrering: prövning av principen på historiska fotbollsodds (2026-11-28, innan datan analyserats)
+
+**Fråga:** håller principen bakom Dagens spel? Alltså: när ett vanligt spelbolag ger minst 3 % mer än Pinnacles rättvisa pris, slår spelet då slutpriset och ger det plus över tid?
+
+**Data:** football-data.co.uk (fritt för privat bruk, anges som källa). Championship (E1), Ligue 1 (F1) och La Liga (SP1), säsongerna 2019/20–2025/26. Filerna har matchresultat och odds insamlade vid samma tidpunkt före matchen för flera bolag, samt slutodds. Unibet och ATG finns inte i datan. Som vanliga bolag används Bet365 och Bwin, som är stora bolag av samma typ. Resultatet säger alltså något om principen, inte om just Unibet och ATG.
+
+**Regel som prövas (samma som avsnitt 20):**
+- Rättvist pris = Pinnacles odds före match (PSH/PSD/PSA) utan marginal (Shin).
+- Spelbart pris = bästa odds av Bet365 och Bwin före match.
+- Ett utfall godkänns om väntevärdet är minst +3 % och det klarar Benjamini–Hochberg (FDR 0,20, osäkerhet 1,5 procentenheter) över den matchdagens alla utfall i de tre ligorna.
+- Varje godkänt utfall spelas med en enhet.
+
+**Det som mäts:**
+1. CLV: spelat odds × Pinnacles rättvisa slutsannolikhet − 1 (PSCH/PSCD/PSCA, Shin). Medel med 95 % KI (bootstrap över matchdagar).
+2. Avkastning (ROI) med samma KI.
+3. Samma två mått för utfall med odds 1,75–2,50 (det intervall singlarna i Dagens spel använder), och per liga. De räknas som sekundära och korrigeras inte var för sig.
+
+**Tolkning, bestämd i förväg:**
+- Principen får stöd om CLV är positiv med nedre KI-gräns över 0.
+- Den får starkt stöd om även ROI har nedre KI-gräns över 0.
+- Är CLV inte skild från 0 håller principen inte i den här datan.
+
+Räknas som variant 26. Samma data används senare för att bygga och testa en egen fotbollsmodell, med egen förregistrering.
