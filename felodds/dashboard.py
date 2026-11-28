@@ -273,6 +273,19 @@ ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
 .bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
 .bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
 footer{text-align:center}
+.sport{position:relative;margin-left:auto}
+.sportknapp{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;
+ background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
+.sportknapp .pil{color:var(--text-secondary);font-size:.8rem}
+.sportmeny{position:absolute;right:0;top:calc(100% + 8px);min-width:170px;background:var(--surface-1);border:1px solid var(--axis);
+ border-radius:14px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:40;display:grid;gap:2px}
+.sportmeny[hidden]{display:none}
+.sportmeny button{min-height:42px;text-align:left;border:none;background:transparent;border-radius:10px;padding:8px 12px;
+ font-weight:600}
+.sportmeny button:hover{background:var(--surface-2)}.sportmeny button.vald{background:var(--good);color:#04140a}
+.ligor{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip2{padding:6px 14px;border-radius:999px;border:1px dashed var(--axis);color:var(--text-secondary);font-size:.85rem}
+@media (max-width:640px){.toppin{justify-content:space-between}.sport{margin-left:0}}
 /* stapeln går över hela kortets bredd, så att mittlinjen (50/50) hamnar rakt under starttiden */
 .mrad{display:block;position:relative}.mrad .mstatus{position:absolute;right:0;bottom:-3px}
 .sannrad{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline}.sannrad > span:last-child{text-align:right}
@@ -863,9 +876,23 @@ if(k){const nb=k.querySelector('.nollstall');nb.addEventListener('click',()=>{if
  k.querySelector('.importera').addEventListener('click',()=>{try{const s=JSON.parse(k.querySelector('.flytt').value);
   if(!s||typeof s.val!=='object')throw 0;S={val:s.val};spara(S);ritaKassa();ritaKort();
   k.querySelector('.flyttinfo').textContent='Importerat.';}catch(e){k.querySelector('.flyttinfo').textContent='Texten kunde inte läsas.';}});}
+const SPORTER={hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll']};
+function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[v])return v;}catch(e){}return 'hockey';}
 function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','kassa','matcher','system'].includes(h)?h:
- (document.getElementById(h)?.closest('.flik')?.id||'idag');document.querySelectorAll('.flik').forEach(x=>x.hidden=x.id!==f);
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('aktiv',a.getAttribute('href')==='#'+f));}
+ (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll');
+ document.querySelectorAll('.flik').forEach(x=>x.hidden=sp!=='hockey'||x.id!==f);
+ document.querySelectorAll('nav a').forEach(a=>{const pa=a.getAttribute('href')==='#'+f;a.classList.toggle('aktiv',pa);
+  if(pa&&fot)fot.querySelector('[data-f=titel]').textContent=a.textContent;});
+ if(fot)fot.hidden=sp!=='fotboll';
+ const k=document.querySelector('.sportknapp');if(k){k.querySelector('.sportikon').textContent=SPORTER[sp][0];
+  k.querySelector('.sportnamn').textContent=SPORTER[sp][1];}
+ document.querySelectorAll('.sportmeny button').forEach(b=>b.classList.toggle('vald',b.dataset.sport===sp));}
+{const k=document.querySelector('.sportknapp'),m=document.querySelector('.sportmeny');
+ if(k&&m){const stang=()=>{m.hidden=true;k.setAttribute('aria-expanded','false');};
+  k.addEventListener('click',e=>{e.stopPropagation();m.hidden=!m.hidden;k.setAttribute('aria-expanded',String(!m.hidden));});
+  m.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('betsystem-sport',b.dataset.sport);}catch(e){}
+   stang();visaFlik();window.scrollTo(0,0);}));
+  document.addEventListener('click',stang);document.addEventListener('keydown',e=>{if(e.key==='Escape')stang();});}}
 window.addEventListener('hashchange',visaFlik);visaFlik();ritaKort();ritaKassa();
 }</script>"""
 
@@ -1009,6 +1036,18 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
                     "<span></span><span>Bästa EV</span></div>" + "".join(rader) + "</div>")
 
 
+SPORTVALJARE = ("<div class='sport'><button type='button' class='sportknapp' aria-haspopup='true' aria-expanded='false'>"
+                "<span class='sportikon'>🏒</span><span class='sportnamn'>Hockey</span><span class='pil'>▾</span></button>"
+                "<div class='sportmeny' hidden><button type='button' data-sport='hockey'>🏒 Hockey</button>"
+                "<button type='button' data-sport='fotboll'>⚽ Fotboll</button></div></div>")
+
+FOTBOLL_HTML = """<div id='fotboll' hidden><div class='hero'><h1 data-f='titel'>Dagens spel</h1>
+<div class='status-rad'><span class='pill gul'><i></i><b>Fotboll</b> är inte igång än</span></div></div>
+<div class='tomt stort'><div class='tomikon'>⚽</div><b>Här kommer fotbollen</b>Samma system som för hockeyn, när det är byggt och testat.</div>
+<div class='ligor'><span class='chip2'>La Liga</span><span class='chip2'>Ligue 1</span><span class='chip2'>Premier League</span>
+<span class='chip2'>Serie A</span><span class='chip2'>Bundesliga</span><span class='chip2'>Allsvenskan</span></div></div>"""
+
+
 def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats: dict | None = None,
           antal_granskade: int | None = None, antal_bevakning: int | None = None,
           user_dir: str | Path | None = None) -> str:
@@ -1057,7 +1096,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
          f"<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&"
          f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}</style></head>"
          f"<body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>Betsystem dashboard"
-         f"</div><nav>{nav}</nav></div></header><main class='wrap'>"]
+         f"</div><nav>{nav}</nav>{SPORTVALJARE}</div></header><main class='wrap'>"]
     system = []
 
     # ---- nyckeltal
@@ -1241,6 +1280,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
     system.append("<details class='mer'><summary>Mer detaljer</summary>" + "".join(system_mer) + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
+    p.append(FOTBOLL_HTML)
     p.append("<footer>Papperspengar · ingen fördel mot marknaden är bevisad än · 18+ · Spelpaus.se · "
              "Stödlinjen 020-81 91 00<br><small>Data: MoneyPuck.com, NHL.com, The Odds API</small> · "
              "<a href='/logout'>Logga ut</a></footer>")
