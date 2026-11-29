@@ -71,3 +71,20 @@ def test_stanger_utan_installningar(server, monkeypatch):
     monkeypatch.delenv("SESSION_SECRET")
     st, _, body = _req(server, "GET", "/")
     assert st == 503 and "HEMLIG" not in body
+
+
+def test_sidan_gar_att_installera_pa_hemskarmen(tmp_path):
+    """Manifest, ikoner och hjälpskriptet följer med sidan och visas utan inloggning; själva sidan kräver den fortfarande."""
+    import json
+    from pathlib import Path
+    from felodds import dashboard, publicera, server
+    ROOT = Path(__file__).resolve().parents[1]
+    filer = publicera.webbfiler(ROOT)
+    assert {"manifest.webmanifest", "sw.js", "ikon-180.png", "ikon-192.png", "ikon-512.png", "server.py"} <= set(filer)
+    m = json.loads(filer["manifest.webmanifest"].read_text(encoding="utf-8"))
+    assert m["display"] == "standalone" and {i["src"] for i in m["icons"]} <= set(filer)
+    assert set(server.OPPNA_FILER) == {"/" + n for n in filer if n != "server.py"}
+    assert "worker-src 'self'" in server.CSP_DASHBOARD and "manifest-src 'self'" in server.CSP_DASHBOARD
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert "rel='manifest'" in html and "apple-touch-icon" in html and "serviceWorker" in html
+    assert "class='egetform'" in html and "S.egna" in html                       # egna spel i Min kassa

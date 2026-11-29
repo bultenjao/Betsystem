@@ -189,6 +189,15 @@ a.krad:hover{background:var(--page);text-decoration:none}.krad .kt{color:var(--t
 .krad .kb i{position:absolute;top:-5px;width:3px;height:18px;margin-left:-1.5px;background:var(--text-primary);border-radius:2px;
  box-shadow:0 0 0 2px var(--surface-1)}.krad .kp{text-align:right;font-weight:600;font-size:.9rem}
 ul.minalista{list-style:none;padding:0;margin:0}
+form.egetform{display:grid;grid-template-columns:minmax(0,1fr) 90px 100px auto;gap:10px;align-items:center}
+form.egetform input{min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
+form.egetform button{padding:10px 16px;border:0;border-radius:10px;background:var(--good);color:#04140a;font-weight:700;cursor:pointer}
+form.egetform .egetinfo{grid-column:1/-1}.ekn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button.ek{padding:4px 10px;border-radius:8px;border:1px solid var(--axis);background:var(--surface-2);color:var(--text-primary);font:inherit;font-size:.8rem;cursor:pointer}
+button.ek.pos{border-color:var(--good);color:var(--good)}button.ek.neg{border-color:var(--neg);color:var(--neg)}
+ul.minalista li.eget{grid-template-columns:70px minmax(0,1fr) 52px 70px auto 76px}
+@media (max-width:640px){form.egetform{grid-template-columns:1fr 1fr}form.egetform input[name=text]{grid-column:1/-1}
+ ul.minalista li.eget{grid-template-columns:1fr auto}}
 ul.minalista li{display:grid;grid-template-columns:90px minmax(0,1fr) 52px 76px 96px 80px;gap:10px;align-items:center;
  padding:9px 0;border-top:1px solid var(--grid);font-size:.85rem}
 .md{color:var(--text-secondary)}.mo,.mi,.mu{text-align:right;white-space:nowrap}.mu{font-weight:700}
@@ -833,17 +842,22 @@ const P0=Object.fromEntries(D.picks.map(p=>[String(p.id),p]));
 function pk(id,v){const p=P0[id];if(!p)return null;if(v&&v.odds!=null&&(Math.abs(v.odds-p.odds)>0.001||(v.datum&&v.datum!==p.datum)))return null;return p;}
 const P=new Proxy({},{get:(_,id)=>pk(String(id),S&&S.val?S.val[String(id)]:null)});
 function ladda(){for(const k of [KEY,'felodds-kassa-v1']){try{const s=JSON.parse(localStorage.getItem(k));
- if(s&&s.val)return{val:s.val};}catch(e){}}return{val:{}};}
+ if(s&&s.val)return{val:s.val,egna:Array.isArray(s.egna)?s.egna:[]};}catch(e){}}return{val:{},egna:[]};}
 function spara(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true;}catch(e){return false;}}
 let S=ladda();
 const kr=v=>Math.round(v).toLocaleString('sv-SE')+' kr';
 const pm=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('sv-SE')+' kr';
 function utfall(id,v){const p=pk(id,v);if(!p)return 0;if(!p.status)return null;if(p.status==='vann')return v.insats*(p.odds_eff-1);
  if(p.status==='forlorade')return -v.insats;return 0;}
-function lage(){let res=0,oppet=0,ins=0,n=0,vunna=0,forl=0;const kurva=[['start',0]];
+function egetUtfall(e){return e.status==='vann'?e.insats*(e.odds-1):e.status==='forlorade'?-e.insats:null;}
+function lage(){let res=0,oppet=0,ins=0,n=0,vunna=0,forl=0;const kurva=[['start',0]],klara=[];
  const lista=Object.entries(S.val).sort((a,b)=>(P[a[0]]?.datum||'').localeCompare(P[b[0]]?.datum||''));
  for(const [id,v] of lista){const p=pk(id,v);if(!p)continue;const u=utfall(id,v);if(u===null){oppet+=v.insats;continue;}
-  res+=u;n++;if(u>0)vunna++;else if(u<0)forl++;if(p.status!=='ogiltigt')ins+=v.insats;kurva.push([p.datum||'',res]);}
+  klara.push([p.datum||'',u,p.status!=='ogiltigt'?v.insats:0]);}
+ for(const e of S.egna){const u=egetUtfall(e);if(u===null){oppet+=e.insats;continue;}
+  klara.push([(e.avgjord||e.tid||'').slice(0,10),u,e.insats]);}
+ klara.sort((a,b)=>a[0].localeCompare(b[0]));
+ for(const [d,u,i] of klara){res+=u;n++;if(u>0)vunna++;else if(u<0)forl++;ins+=i;kurva.push([d,res]);}
  return{res,oppet,ins,n,vunna,forl,kurva,lista};}
 function startat(p){return p&&p.start&&new Date(p.start)<=new Date();}
 function ritaKort(){document.querySelectorAll('article.pick').forEach(el=>{const id=el.dataset.id,p=P0[id];
@@ -887,7 +901,7 @@ function ritaKurva(box,kurva){box.replaceChildren();if(kurva.length<2){box.appen
 function ritaKassa(){const L=lage(),k=document.getElementById('minkassa');if(!k)return;
  const r=k.querySelector('[data-k=res]');r.textContent=pm(L.res);r.className='storsiffra '+(L.res>0?'pos':L.res<0?'neg':'');
  k.querySelector('[data-k=roi]').textContent=L.ins?('ROI '+(L.res/L.ins*100).toFixed(1).replace('.',',')+' %'):'Inga avgjorda spel än';
- k.querySelector('[data-k=spel]').textContent=String(Object.keys(S.val).length);
+ k.querySelector('[data-k=spel]').textContent=String(Object.keys(S.val).length+S.egna.length);
  k.querySelector('[data-k=vunna]').textContent=L.vunna+' / '+L.forl;
  k.querySelector('[data-k=insatt]').textContent=kr(L.ins+L.oppet);
  k.querySelector('[data-k=oppet]').textContent=kr(L.oppet);
@@ -895,21 +909,37 @@ function ritaKassa(){const L=lage(),k=document.getElementById('minkassa');if(!k)
  vb.querySelector('.f').style.width=(tot?L.forl/tot*100:0)+'%';
  ritaKurva(k.querySelector('.minkurva'),L.kurva);
  const ul=k.querySelector('.minalista');ul.replaceChildren();
- const lista=L.lista.slice().reverse();if(!lista.length)ul.append(el('li','tomt','Inga spel än. Välj ett spel under Idag.'));
+ const lista=L.lista.slice().reverse();if(!lista.length&&!S.egna.length)ul.append(el('li','tomt','Inga spel än.'));
+ S.egna.slice().sort((a,b)=>(b.tid||'').localeCompare(a.tid||'')).forEach(e=>{const li=el('li','eget');const u=egetUtfall(e);
+  const kn=(txt,fn,kl)=>{const b=el('button','ek '+(kl||''),txt);b.type='button';b.addEventListener('click',()=>{fn();spara(S);ritaKassa();});return b;};
+  const kv=el('span','ekn');
+  if(u===null){kv.append(kn('Vann',()=>{e.status='vann';e.avgjord=new Date().toISOString();},'pos'),
+    kn('Förlorade',()=>{e.status='forlorade';e.avgjord=new Date().toISOString();},'neg'),
+    kn('✕',()=>{S.egna=S.egna.filter(x=>x!==e);}));}
+  else{kv.append(el('span','bricka '+(u>0?'vann':'förlorade'),u>0?'vann':'förlorade'),kn('Ångra',()=>{delete e.status;delete e.avgjord;}));}
+  li.append(el('span','md',(e.tid||'').slice(5,10)),el('span','mb',e.text),el('span','mo',Number(e.odds).toFixed(2)),
+   el('span','mi',kr(e.insats)),kv,el('span','mu '+(u>0?'pos':u<0?'neg':''),u===null?'':pm(u)));ul.append(li);});
  for(const [id,v] of lista){const p=P[id];const li=el('li');const u=utfall(id,v);
   const st=!p?'struket':(!p.status?'öppet':({vann:'vann',forlorade:'förlorade',ogiltigt:'ogiltigt'}[p.status]));
   const mu=el('span','mu '+(u>0?'pos':u<0?'neg':''),u===null?'':pm(u));
   li.append(el('span','md',p?p.datum.slice(5):''),el('span','mb',p?p.ben.map(b=>b.match+' '+b.val).join(' + '):'Spelet ersattes av en ny analys'),
    el('span','mo',p?p.odds.toFixed(2):''),el('span','mi',kr(v.insats)),el('span','bricka '+st,st),mu);ul.append(li);}}
 const k=document.getElementById('minkassa');
-if(k){const nb=k.querySelector('.nollstall');nb.addEventListener('click',()=>{if(nb.dataset.steg!=='1'){nb.dataset.steg='1';
-  nb.textContent='Säker? Tryck igen';return;}S={val:{}};spara(S);nb.dataset.steg='';nb.textContent='Nollställ';
+if(k){const ef=k.querySelector('.egetform');ef.addEventListener('submit',ev=>{ev.preventDefault();
+  const t=ef.querySelector('[name=text]').value.trim(),o=parseFloat(String(ef.querySelector('[name=odds]').value).replace(',','.')),
+   i=Math.round(parseFloat(ef.querySelector('[name=insats]').value)),info=ef.querySelector('.egetinfo');
+  if(!t||!(o>1)||!(i>0)){info.textContent='Fyll i spel, odds över 1 och insats.';return;}
+  S.egna.push({id:'e'+Date.now(),tid:new Date().toISOString(),text:t.slice(0,120),odds:o,insats:i});
+  info.textContent=spara(S)?'':'Webbläsaren tillåter inte sparande här.';ef.querySelector('[name=text]').value='';
+  ef.querySelector('[name=odds]').value='';ritaKassa();});
+ const nb=k.querySelector('.nollstall');nb.addEventListener('click',()=>{if(nb.dataset.steg!=='1'){nb.dataset.steg='1';
+  nb.textContent='Säker? Tryck igen';return;}S={val:{},egna:[]};spara(S);nb.dataset.steg='';nb.textContent='Nollställ';
   ritaKassa();ritaKort();});
  k.querySelector('.exportera').addEventListener('click',async()=>{const t=k.querySelector('.flytt');t.value=JSON.stringify(S);
   try{await navigator.clipboard.writeText(t.value);k.querySelector('.flyttinfo').textContent='Kopierat.';}
   catch(e){t.select();k.querySelector('.flyttinfo').textContent='Markera och kopiera texten.';}});
  k.querySelector('.importera').addEventListener('click',()=>{try{const s=JSON.parse(k.querySelector('.flytt').value);
-  if(!s||typeof s.val!=='object')throw 0;S={val:s.val};spara(S);ritaKassa();ritaKort();
+  if(!s||typeof s.val!=='object')throw 0;S={val:s.val,egna:Array.isArray(s.egna)?s.egna:[]};spara(S);ritaKassa();ritaKort();
   k.querySelector('.flyttinfo').textContent='Importerat.';}catch(e){k.querySelector('.flyttinfo').textContent='Texten kunde inte läsas.';}});}
 const SPORTER={hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll']};
 function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[v])return v;}catch(e){}return 'hockey';}
@@ -947,6 +977,11 @@ MIN_KASSA_HTML = """<section class='sektion' id='minkassa'><div class='resultat'
 <div class='mini'><div class='e'>Insatt totalt</div><div class='v' data-k='insatt'>0 kr</div></div>
 <div class='mini'><div class='e'>I öppna spel</div><div class='v' data-k='oppet'>0 kr</div></div></div></div>
 <div class='panel diagram'><div class='dtitel'>Resultat över tid</div><div class='minkurva'></div></div></div>
+<div class='panel' style='margin-top:14px'><div class='dtitel' style='font-weight:600;margin-bottom:6px'>Eget spel</div>
+<form class='egetform'><input name='text' type='text' maxlength='120' placeholder='Spel, t.ex. Frölunda vinner' aria-label='Spel'>
+<input name='odds' type='text' inputmode='decimal' placeholder='Odds' aria-label='Odds'>
+<input name='insats' type='number' min='1' step='1' value='100' aria-label='Insats i kronor'>
+<button type='submit'>Lägg till</button><span class='sub egetinfo'></span></form></div>
 <div class='panel' style='margin-top:14px'><div class='dtitel' style='font-weight:600;margin-bottom:6px'>Mina spel</div>
 <ul class='minalista'></ul></div>
 <details class='installningar'><summary>Flytta eller nollställ</summary><div class='panel'>
@@ -1464,7 +1499,14 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     nu = datetime.now(ZoneInfo("Europe/Stockholm"))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'>"
-         f"<title>Betsystem dashboard</title><meta name='theme-color' content='#0a0e13'><link rel='preconnect' href='https://fonts.googleapis.com'>"
+         f"<title>Betsystem dashboard</title><meta name='theme-color' content='#0a0e13'><link rel='manifest' href='manifest.webmanifest'>"
+         f"<meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-capable' content='yes'>"
+         f"<meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'>"
+         f"<meta name='apple-mobile-web-app-title' content='Betsystem'><link rel='apple-touch-icon' href='ikon-180.png'>"
+         f"<link rel='icon' type='image/png' href='ikon-192.png'>"
+         f"<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)"
+         f"navigator.serviceWorker.register('sw.js').catch(function(){{}});</script>"
+         f"<link rel='preconnect' href='https://fonts.googleapis.com'>"
          f"<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&"
          f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}</style></head>"
          f"<body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>Betsystem dashboard"

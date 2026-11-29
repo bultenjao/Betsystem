@@ -65,9 +65,9 @@ def publicera_lage(root: Path, lage: Path):
         print("Läget sparat på grenen data.")
     html = lage / "rapporter" / "dashboard.html"
     if html.exists():   # grenarna sparas utan historik så att repot inte växer
-        server = root / "felodds" / "server.py"
+        from felodds.publicera import webbfiler
         try:
-            c = commit_dashboard(root, html, extra={"server.py": server} if server.exists() else None, historik=False)
+            c = commit_dashboard(root, html, extra=webbfiler(root) or None, historik=False)
             if c:
                 push(root, "dashboard")
                 print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}).")

@@ -51,6 +51,15 @@ def _commit_tree(root: Path, tree: str, gren: str, msg: str, historik: bool = Tr
     return commit
 
 
+def webbfiler(root: str | Path) -> dict:
+    """Filerna som följer med sidan: lösenordsservern och det som gör sidan installerbar (felodds/webb/)."""
+    root = Path(root)
+    ut = {f.name: f for f in sorted((root / "felodds" / "webb").glob("*")) if f.is_file()}
+    if (root / "felodds" / "server.py").exists():
+        ut["server.py"] = root / "felodds" / "server.py"
+    return ut
+
+
 def commit_dashboard(root: str | Path, html_path: str | Path, gren: str = GREN, extra: dict | None = None,
                      historik: bool = True) -> str | None:
     """Lägger html_path som index.html och dashboard.html (plus extra filer {namn: sökväg}) i en ny commit.

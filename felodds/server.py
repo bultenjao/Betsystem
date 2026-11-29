@@ -42,7 +42,10 @@ SAKERHET = {
 }
 CSP_DASHBOARD = ("default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
                  "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; "
-                 "frame-ancestors 'none'; base-uri 'none'")
+                 "worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+# Filer som gör sidan installerbar på hemskärmen. De innehåller inga uppgifter och visas utan inloggning.
+OPPNA_FILER = {"/manifest.webmanifest": "application/manifest+json", "/sw.js": "text/javascript; charset=utf-8",
+               "/ikon-180.png": "image/png", "/ikon-192.png": "image/png", "/ikon-512.png": "image/png"}
 CSP_LOGIN = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 
 
@@ -152,6 +155,11 @@ class Hanterare(BaseHTTPRequestHandler):
         vag = urllib.parse.urlsplit(self.path).path
         if vag == "/healthz":
             return self._svara(200, b"ok", "text/plain; charset=utf-8")
+        if vag in OPPNA_FILER:
+            fil = KATALOG / vag.lstrip("/")
+            if not fil.is_file():
+                return self._svara(404, b"Finns inte", "text/plain; charset=utf-8")
+            return self._svara(200, fil.read_bytes(), OPPNA_FILER[vag])
         inst = _installningar()
         if inst is None:
             return self._svara(503, "Servern saknar LOSENORD eller SESSION_SECRET.".encode(), "text/plain; charset=utf-8")

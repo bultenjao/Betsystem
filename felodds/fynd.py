@@ -108,8 +108,11 @@ def skicka(amne: str, titel: str, text: str, oppna=urllib.request.urlopen) -> bo
     """Pushnotis via ntfy.sh till ämnet (hemligheten NTFY_TOPIC). Innehåller aldrig personuppgifter."""
     if not _giltigt_amne(amne):
         return False
-    req = urllib.request.Request(f"https://ntfy.sh/{amne}", data=text.encode("utf-8"), method="POST",
-                                 headers={"Title": titel.encode("ascii", "ignore").decode() or "Betsystem", "Tags": "hockey"})
+    rubriker = {"Title": titel.encode("ascii", "ignore").decode() or "Betsystem", "Tags": "hockey"}
+    sida = os.environ.get("DASHBOARD_URL", "").strip()          # tryck på notisen öppnar sidan (valfritt)
+    if re.fullmatch(r"https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/#-]*)?", sida):
+        rubriker["Click"] = sida
+    req = urllib.request.Request(f"https://ntfy.sh/{amne}", data=text.encode("utf-8"), method="POST", headers=rubriker)
     try:
         with oppna(req, timeout=15):
             return True
