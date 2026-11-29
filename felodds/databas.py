@@ -245,6 +245,46 @@ def skanningar(con, fran: str | None = None) -> pd.DataFrame:
     return pd.read_sql_query(q + " ORDER BY hamtad", con, params=par)
 
 
+def marknadspar_1x2(con, dagar: int = 45, nu: str | None = None, max_minuter: int = 20) -> pd.DataFrame:
+    """Par av Pinnacles vinnarmarknad och direkta 1X2 för samma match (avsnitt 36): ph, p1, px, p2. En rad per match.
+
+    Vinnarmarknaden tas från hämtningen närmast i tid, högst max_minuter ifrån. Den senaste paret per match behålls.
+    """
+    from .odds import devig
+    kol = ["event_id", "hamtad", "ph", "p1", "px", "p2"]
+    grans = (pd.Timestamp(nu) if nu else pd.Timestamp.now(tz="UTC")) - pd.Timedelta(days=dagar)
+    o = pd.read_sql_query("SELECT o.event_id, o.hamtning_id, o.home, o.away, o.market, o.outcome, o.price, h.hamtad FROM odds o "
+                          "JOIN hamtningar h ON h.id = o.hamtning_id WHERE o.bookmaker = 'pinnacle' AND o.market IN ('h2h', 'h2h_3_way') "
+                          "AND h.hamtad >= ?", con, params=(grans.isoformat(),))
+    if o.empty:
+        return pd.DataFrame(columns=kol)
+    o["t"] = pd.to_datetime(o["hamtad"], utc=True, errors="coerce")
+    rader = []
+    for (eid, hid), g in o[o["market"] == "h2h_3_way"].groupby(["event_id", "hamtning_id"]):
+        g = g.drop_duplicates("outcome")
+        home, away = g["home"].iloc[0], g["away"].iloc[0]
+        if len(g) != 3 or set(g["outcome"]) != {home, away, "Draw"}:
+            continue
+        ml = o[(o["event_id"] == eid) & (o["market"] == "h2h")]
+        ml = ml[ml.groupby("hamtning_id")["outcome"].transform("nunique") == 2]
+        if ml.empty:
+            continue
+        avst = (ml["t"] - g["t"].iloc[0]).abs()
+        narmast = ml[ml["hamtning_id"] == ml.loc[avst.idxmin(), "hamtning_id"]].drop_duplicates("outcome")
+        if avst.min() > pd.Timedelta(minutes=max_minuter) or set(narmast["outcome"]) != {home, away}:
+            continue
+        try:
+            p3 = dict(zip(g["outcome"], devig(g["price"].to_numpy(float), "shin")))
+            p2 = dict(zip(narmast["outcome"], devig(narmast["price"].to_numpy(float), "shin")))
+        except ValueError:
+            continue
+        rader.append(dict(event_id=eid, hamtad=g["hamtad"].iloc[0], ph=float(p2[home]), p1=float(p3[home]),
+                          px=float(p3["Draw"]), p2=float(p3[away])))
+    if not rader:
+        return pd.DataFrame(columns=kol)
+    return pd.DataFrame(rader).sort_values("hamtad").drop_duplicates("event_id", keep="last").reset_index(drop=True)[kol]
+
+
 def senaste_modell(con, event_ids) -> dict:
     """Senaste sparade modellanalys per match (från analys/uppdatering), för skanningarnas modellkontroll."""
     _detaljer(con)

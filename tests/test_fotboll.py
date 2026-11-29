@@ -422,7 +422,9 @@ def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path, monkeypatch):
     assert pappersbok.sammanfatta(pd.DataFrame())["roi"] is None
     pp = pappersbok.provperiod("2026-12-01T12:00:00Z")
     assert pp["pagar"] and pp["dag"] == 2 and pp["slut"] == "2026-12-17"
-    assert not pappersbok.provperiod("2026-12-18T00:30:00Z")["pagar"] and not pappersbok.provperiod("2026-11-29T23:00:00Z")["pagar"]
+    assert not pappersbok.provperiod("2026-12-18T00:30:00Z")["pagar"] and not pappersbok.provperiod("2026-11-29T16:00:00Z")["pagar"]
+    assert pappersbok.provperiod("2026-11-29T17:30:00Z") == dict(start="2026-11-29", slut="2026-12-17", pagar=True, dag=1, dagar=18)
+    assert len(pappersbok.las(con, "2026-12-01T19:00:00+00:00")) == 0 and len(pappersbok.las(con, till="2026-12-01T19:00:00Z")) == 2
     monkeypatch.setattr(pappersbok, "PROVPERIOD_START", "2026-11-30")
     html = dashboard._provperiod_html(tmp_path)
     assert "id='ulista'" in dashboard._unibet_sektion(tmp_path, "2026-12-01") and "FileReader" in dashboard.ULADDA_JS

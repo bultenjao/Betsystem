@@ -2718,5 +2718,27 @@
    "avvikelse": 0.007491968959195627,
    "godkand": true
   }
+ },
+ {
+  "namn": "harledd_1x2_kalibrerad_mot_pinnacle",
+  "parametrar": {
+   "avsnitt": "36",
+   "min_par": 6,
+   "grans_d1": [
+    0.0,
+    0.2
+   ],
+   "grans_k": [
+    0.2,
+    0.9
+   ]
+  },
+  "matt": {
+   "par": 6,
+   "d0": 0.221,
+   "d1": 0.115,
+   "k": 0.627,
+   "storsta_fel_mot_direkt": 0.0054
+  }
  }
 ]

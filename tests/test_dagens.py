@@ -566,3 +566,44 @@ def test_skottmodellen_och_dess_marknader():
     assert settle(spel, resultat, logg)[0] == "forlorade"                                # 26 skott, över 27,5 förlorar
     assert settle({**spel, "familj": "shots_total", "utfallstyp": "OT_OVER", "marknadslinje": 55.5,
                    "marknad": "Antal skott på mål - Inklusive förlängning"}, resultat, logg)[0] == "vann"   # 57 skott
+
+
+def test_harledd_1x2_kalibreras_mot_pinnacles_direkta_pris(tmp_path):
+    """Plan avsnitt 36: med minst sex par används marknadens oavgjort och lutning i stället för modellens."""
+    from felodds import dashboard
+    from felodds import databas as DB
+    from felodds.odds import devig
+    par = pd.DataFrame([dict(ph=p, px=0.222 - 0.12 * abs(p - 0.5)) for p in (0.45, 0.55, 0.54, 0.53, 0.40, 0.67, 0.49)])
+    par["p1"] = par["ph"] - par["px"] * (0.5 + 0.6 * (par["ph"] - 0.5))
+    kal = D.kalibrera_1x2(par)
+    assert kal["n"] == 7 and abs(kal["d0"] - 0.222) < 1e-6 and abs(kal["d1"] - 0.12) < 1e-6 and abs(kal["k"] - 0.6) < 1e-6
+    assert D.kalibrera_1x2(par.head(5)) is None                                # för få par: avsnitt 14 gäller
+    gammal = D.harled_1x2(0.60, 0.40, 0.24)
+    ny = D.harled_1x2(0.60, 0.40, 0.24, kal)
+    assert ny[2] == pytest.approx(0.21) and ny[0] > gammal[0] and ny[1] > gammal[1]   # lägre oavgjort: båda lagen upp
+    assert abs(sum(ny) - 1) < 1e-12 and abs(sum(gammal) - 1) < 1e-12
+    extrem = D.kalibrera_1x2(par.assign(px=0.30))                               # gränserna håller även med konstiga par
+    assert D.harled_1x2(0.6, 0.4, 0.24, extrem)[2] == D.OAVGJORT_GRANS[1] and D.GRANS_K[0] <= extrem["k"] <= D.GRANS_K[1]
+    # paren läses ur databasen: Pinnacles vinnarmarknad och direkta 1X2 för samma match, nära i tid
+    con = DB.connect(tmp_path / "x.db")
+    def spara(tid, eid, marknad, priser, home="Boston Bruins", away="Toronto Maple Leafs"):
+        rows = pd.DataFrame([dict(event_id=eid, start="2026-12-02T00:00:00Z", home=home, away=away, bookmaker="pinnacle",
+                                  market=marknad, outcome=u, point=np.nan, price=o, last_update=tid) for u, o in priser.items()])
+        DB.save_fetch(con, tid, "analys", {"kvar": 400}, "x.json", rows)
+    for i in range(7):
+        spara(f"2026-12-01T18:0{i}:00+00:00", f"e{i}", "h2h", {"Boston Bruins": 1.80 + i * 0.03, "Toronto Maple Leafs": 2.10 - i * 0.03})
+        spara(f"2026-12-01T18:1{i}:00+00:00", f"e{i}", "h2h_3_way", {"Boston Bruins": 2.25 + i * 0.04, "Toronto Maple Leafs": 2.75 - i * 0.04,
+                                                                       "Draw": 4.30})
+    spara("2026-12-01T10:00:00+00:00", "sen", "h2h", {"Boston Bruins": 1.9, "Toronto Maple Leafs": 1.95})
+    spara("2026-12-01T18:00:00+00:00", "sen", "h2h_3_way", {"Boston Bruins": 2.4, "Toronto Maple Leafs": 2.5, "Draw": 4.3})   # 8 h isär
+    mp = DB.marknadspar_1x2(con, nu="2026-12-02T00:00:00+00:00")
+    assert len(mp) == 7 and "sen" not in set(mp["event_id"]) and mp["px"].between(0.19, 0.24).all()
+    p2 = devig(np.array([1.80, 2.10]), "shin")
+    assert abs(mp.loc[mp.event_id == "e0", "ph"].iloc[0] - p2[0]) < 1e-9
+    assert D.kalibrera_1x2(mp) is not None and D.MARKNAD_1X2 is None            # inget globalt läge sätts av sig självt
+    # 1X2-raderna markerar bara fynd och möjliga fynd inom användarens odds; plusvärde hos en underdog markeras inte
+    rad = lambda utfall, odds, ev, godk, skal: dict(event_id="e", match="A - B", start="2026-12-02T00:00:00Z", outcome=utfall,
+                                                    odds=odds, p_fair=(1 + ev) / odds, ev=ev, godkand=godk, skal=skal, p_modell=np.nan)
+    html = dashboard._x12_rader(pd.DataFrame([rad("A", 1.90, 0.05, 0, dashboard.BARA_BH), rad("Draw", 4.3, -0.05, 0, "EV under 3%"),
+                                              rad("B", 3.60, 0.06, 0, dashboard.BARA_BH)]))
+    assert html.count("fo nara") == 1 and "fo nara'><i>1</i>" in html and "fo bra" not in html

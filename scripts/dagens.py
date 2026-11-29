@@ -329,6 +329,16 @@ def main(argv=None) -> int:
     today = datetime.now().strftime("%Y-%m-%d")
     print(VARNING, "\n")
     con = DB.connect(udata / "felodds.db")
+    # härledd 1X2 kalibreras mot Pinnacles egna 1X2-priser när det finns tillräckligt många par (avsnitt 36)
+    try:
+        D.MARKNAD_1X2 = D.kalibrera_1x2(DB.marknadspar_1x2(con))
+    except Exception as e:   # får aldrig stoppa körningen; då gäller avsnitt 14
+        D.MARKNAD_1X2 = None
+        print(f"Kalibreringen av härledd 1X2 kunde inte göras ({type(e).__name__}).")
+    if D.MARKNAD_1X2:
+        k = D.MARKNAD_1X2
+        print(f"Härledd 1X2 kalibrerad mot Pinnacle: oavgjort {k['d0']:.3f} − {k['d1']:.2f}·|p − 0,5|, lutning {k['k']:.2f} "
+              f"({k['n']} matcher).")
     sb = Spelbok.load(udata / "spelbok.json")
     if sb.forlustgrans is None and sb.budget is None and not sb.spel:
         print("Tips: sätt en gräns för papperspengarna, t.ex. python3 scripts/spelbok.py granser --forlustgrans 3000\n")

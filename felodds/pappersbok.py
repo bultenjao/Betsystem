@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 
 INSATS = 100.0
-PROVPERIOD_START = "2026-11-30"      # dagen efter att delarna i avsnitt 29 blev klara (2026-11-29)
-PROVPERIOD_DAGAR = 18                # 2,5 veckor
+PROVPERIOD_START = "2026-11-29T17:00:00+00:00"   # kl. 18:00 svensk tid, när användaren börjar ladda upp (avsnitt 36)
+PROVPERIOD_DAGAR = 18                            # 2,5 veckor, till 2026-12-17 kl. 18:00
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pappersfynd (
     id INTEGER PRIMARY KEY, hittad TEXT, niva TEXT, event_id TEXT, match TEXT, home TEXT, away TEXT, start TEXT,
@@ -22,11 +22,13 @@ CREATE TABLE IF NOT EXISTS pappersfynd (
 def provperiod(nu=None) -> dict:
     """Start, slut och om provperioden pågår."""
     start = pd.Timestamp(PROVPERIOD_START)
+    start = start.tz_localize("UTC") if start.tzinfo is None else start.tz_convert("UTC")
     slut = start + pd.Timedelta(days=PROVPERIOD_DAGAR)
     t = (pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC"))
-    t = t.tz_convert(None) if t.tzinfo is not None else t
-    return dict(start=start.strftime("%Y-%m-%d"), slut=(slut - pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
-                pagar=bool(start <= t < slut), dag=int((t.normalize() - start).days) + 1, dagar=PROVPERIOD_DAGAR)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    dag = int((t - start) // pd.Timedelta(days=1)) + 1 if t >= start else 0
+    return dict(start=start.strftime("%Y-%m-%d"), slut=slut.strftime("%Y-%m-%d"), pagar=bool(start <= t < slut), dag=dag,
+                dagar=PROVPERIOD_DAGAR)
 
 
 def registrera(con, comp: pd.DataFrame, hamtad: str) -> int:
@@ -110,10 +112,25 @@ def avgor_fotboll(con, historik: pd.DataFrame, nu: str) -> int:
     return n
 
 
-def las(con, fran: str | None = None) -> pd.DataFrame:
+def las(con, fran: str | None = None, till: str | None = None) -> pd.DataFrame:
+    """Bokens rader, valfritt bara de som hittades från och med `fran` och före `till`."""
     con.executescript(SCHEMA)
     d = pd.read_sql_query("SELECT * FROM pappersfynd ORDER BY hittad", con)
-    return d[d["hittad"] >= fran] if fran and not d.empty else d
+    if d.empty or not (fran or till):
+        return d
+    t = pd.to_datetime(d["hittad"], utc=True, errors="coerce")
+    utc = lambda x: (lambda v: v.tz_localize("UTC") if v.tzinfo is None else v.tz_convert("UTC"))(pd.Timestamp(x))
+    urval = pd.Series(True, index=d.index)
+    if fran:
+        urval &= t >= utc(fran)
+    if till:
+        urval &= t < utc(till)
+    return d[urval]
+
+
+def provperiodens_rader(con) -> pd.DataFrame:
+    start = pd.Timestamp(PROVPERIOD_START)
+    return las(con, PROVPERIOD_START, (start + pd.Timedelta(days=PROVPERIOD_DAGAR)).isoformat())
 
 
 def sammanfatta(d: pd.DataFrame, n_boot: int = 2000, seed: int = 1) -> dict:

@@ -1174,12 +1174,16 @@ SPORTVALJARE = ("<div class='sport'><button type='button' class='sportknapp' ari
                 "<div class='sportmeny' hidden><button type='button' data-sport='hockey'>🏒 Hockey</button>"
                 "<button type='button' data-sport='fotboll'>⚽ Fotboll</button></div></div>")
 
+BARA_BH = "klarar inte korrigeringen för multipla tester"     # skälet när allt utom BH är uppfyllt (dagens.compare)
+
+
 def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
     """En rad per match: marknadens chans för 1, X och 2 som stapel, och bästa odds hos de svenska bolagen med värdet.
 
     d: jämförelser (kolumner event_id, match, start, outcome, odds, p_fair, ev, godkand).
     """
     from .dashboard_matcher import _tid
+    from .fynd import inom_odds
     rader = []
     for eid, g in sorted(d.groupby("event_id"), key=lambda kv: str(kv[1]["start"].iloc[0])):
         match = str(g["match"].iloc[0])
@@ -1207,7 +1211,9 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
                 celler.append(f"<span class='fo tom'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
                 continue
             r = r.iloc[0]
-            farg = "bra" if r.godkand else "nara" if r.ev >= 0 else ""
+            # markeras bara inom användarens odds (avsnitt 36): grönt = fynd, gult = möjligt fynd (allt utom BH)
+            mojlig = bool(r.godkand) or str(getattr(r, "skal", "") or "") == BARA_BH
+            farg = ("bra" if r.godkand else "nara" if mojlig else "") if inom_odds(float(r.odds)) else ""
             celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{r.ev:+.1%}</small></span>")
         visa = forkorta or (lambda x: x)
         rader.append(f"<div class='frad'><div class='ft'><small>{E(dag[:3])}</small> {E(kl)}</div>"
@@ -1220,7 +1226,8 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
 
 X12_FORKLARING = ("<p class='sub fforkl'><span class='fl h'></span>1 hemma <span class='fl x'></span>X oavgjort "
                   "<span class='fl a'></span>2 borta · övre stapeln = marknaden · tunna stapeln = vår modell · rutorna = "
-                  "bästa odds hos de svenska bolagen och värdet · <b class='pos'>grönt</b> klarar kraven</p>")
+                  "bästa odds hos de svenska bolagen och värdet · <b class='pos'>grönt</b> fynd · "
+                  "<b style='color:var(--warning)'>gult</b> möjligt fynd</p>")
 
 
 def _las_skanningar(dbp: Path, dagar: int = 21) -> pd.DataFrame:
@@ -1265,8 +1272,12 @@ def _fynd_sektion(sk: pd.DataFrame, titel: str = "Höll fynden?") -> str:
     """Mätning av fynden: oddset när utfallet först klarade kraven mot priset vid sista hämtningen före start."""
     from .fynd import clv_fynd
 
+    from .fynd import inom_odds
+
     def panel(kolumn, rubrik):
         f = clv_fynd(sk, kolumn)
+        if not f.empty:   # bara användarens odds (avsnitt 36); höga odds ger mest brus och spelas inte
+            f = f[[inom_odds(float(o)) is not None for o in f["odds"]]]
         return _slar_vi_marknaden(f[["clv"]] if not f.empty else f).replace("Slår vi marknaden?", rubrik, 1).replace(
             "Mätta ben", "Mätta", 1).replace("Första spelen mäts mot slutpriset före matchstart.",
                                             "Mäts mot priset vid sista hämtningen före matchstart.", 1)
@@ -1283,13 +1294,13 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
         if (udata / namn).exists():
             con = DB.connect(udata / namn)
             try:
-                delar.append(pappersbok.las(con, pappersbok.PROVPERIOD_START))
+                delar.append(pappersbok.provperiodens_rader(con))
             finally:
                 con.close()
     d = pd.concat([x for x in delar if not x.empty], ignore_index=True) if any(not x.empty for x in delar) else pd.DataFrame()
     pp, s = pappersbok.provperiod(), pappersbok.sammanfatta(d)
     lage = (f"dag {min(max(pp['dag'], 1), pp['dagar'])} av {pp['dagar']}" if pp["pagar"]
-            else "börjar " + pp["start"] if pp["dag"] < 1 else "avslutad " + pp["slut"])
+            else "börjar " + pp["start"] + " kl. 18" if pp["dag"] < 1 else "avslutad " + pp["slut"])
     res, roi = s["resultat"], s["roi"]
     farg = "pos" if res > 0 else "neg" if res < 0 else ""
     kort = (_kort("Fyndboken", f"<span class='{farg}'>{_fmt_kr(res)} kr</span>",

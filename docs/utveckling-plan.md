@@ -777,3 +777,26 @@ Användaren bad om en kontroll av om det finns mer statistik, uppställningar oc
 - Även om en faktor klarar kravet byts modellen inte under provperioden (till och med 2026-12-17). Efteråt krävs att startelvan faktiskt går att hämta i tid före avspark, vilket inte är visat.
 
 Räknas som varianterna 83–87.
+
+---
+
+## 36. Härledd 1X2 kalibreras mot Pinnacles egna 1X2-priser (2026-11-29, före provperiodens start; variant 88)
+
+**Bakgrund:** användaren påpekade att underdogen ofta markeras i 1X2. Kontrollen av insamlad data (2026-11-28 till 2026-11-29, 684 NHL-utfall) visade:
+- Andelen utfall med plusvärde stiger brant med oddset: 0,8 % vid odds 1,5–2,0, 17 % vid 2,3–3,0 och 34 % vid 3,0–4,5. Det är brus som förstärks av höga odds: samma osäkerhet i sannolikheten ger nästan dubbelt så stort utslag i värdet vid odds 3,3 som vid 1,8, och bästa odds av sju bolag drar uppåt. Benjamini–Hochberg har stoppat alla sådana utfall; inget har blivit spel.
+- Härledningen (avsnitt 14) använder vår modells chans för oavgjort efter ordinarie tid, i snitt 23,9 %. Pinnacles direkta 1X2 (9 par av vinnarmarknad och 1X2 för 6 matcher) ger 21,5 % (spann 20,1–22,4 %). Härledda priser har därför legat cirka 1,2 procentenheter för lågt för båda lagens vinst i ordinarie tid, vilket underskattar värdet hos favoriter med cirka 2,5 %. Favoriter har alltså sällan nått gränsen +1,5 % som utlöser hämtning av det direkta priset.
+- Marknadens lutning (hur mycket oftare favoriten vinner efter oavgjort) är 0,62 i de nio paren, mot antagna 0,4.
+- Mot faktiska resultat (1 711 matcher) är härledningen med modellens egna tal välkalibrerad. Felet är alltså inte att den räknar fel mot utfallen utan att den inte efterliknar det pris den ska ersätta.
+
+**Ändring i härledningen:** när det finns direkta par från minst 6 olika matcher de senaste 45 dagarna skattas två samband ur dem och används i stället för modellens tal:
+- oavgjort D = d0 − d1 × |p − 0,5|, där p är hemmalagets chans i vinnarmarknaden (minsta kvadrat; d1 begränsas till 0–0,2);
+- favoritens chans efter oavgjort q = 0,5 + k × (p − 0,5) (genom origo; k begränsas till 0,2–0,9).
+D begränsas som förut till 18–26 %. Finns färre par gäller avsnitt 14 oförändrat. Paren fylls på av de direkta hämtningar som ändå görs för kandidater.
+
+**Oförändrat:** kraven för fynd och möjliga fynd, osäkerheten för härledda priser (2,0 procentenheter) och att kandidater kontrolleras mot Pinnacles direkta pris.
+
+**Visning och mätning (ingen regeländring):**
+- I 1X2-raderna markeras bara fynd (grönt) och möjliga fynd (gult) inom användarens odds 1,20–2,29. Markeringen "plusvärde" för alla utfall med värde över noll tas bort; det var den som ringade in underdogar.
+- Rutorna "Höll fynden?", "Höll de möjliga fynden?" och "Stoppade av modellen" mäter utfall inom användarens odds. Utfall utanför sparas som förut och redovisas för sig vid uppföljningen.
+
+**Provperioden** börjar när användaren laddar upp första filerna, 2026-11-29 kl. 18:00 svensk tid, och pågår i 18 dygn till 2026-12-17 kl. 18:00. Det ersätter datumen i avsnitt 30.

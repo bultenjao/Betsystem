@@ -63,10 +63,42 @@ def klassa_marknader(rows: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def harled_1x2(p_hemma: float, p_borta: float, oavgjort: float) -> tuple[float, float, float]:
-    """Rättvis 1X2 (hemma, borta, D) ur vinnarmarknaden och en chans för oavgjort (avsnitt 14)."""
-    d = float(np.clip(oavgjort, *OAVGJORT_GRANS))
-    q = 0.5 + OT_LUTNING * (p_hemma - 0.5)
+# Kalibrering mot Pinnacles egna 1X2-priser (avsnitt 36): {"d0", "d1", "k", "n"} eller None (då gäller avsnitt 14).
+MARKNAD_1X2: dict | None = None
+MIN_PAR = 6                 # så många olika matcher med både vinnarmarknad och direkt 1X2 krävs
+GRANS_D1, GRANS_K = (0.0, 0.2), (0.2, 0.9)
+
+
+def kalibrera_1x2(par: pd.DataFrame) -> dict | None:
+    """Skattar D = d0 − d1·|p − 0,5| och q = 0,5 + k·(p − 0,5) ur par med kolumnerna ph (vinnarmarknaden), p1 och px.
+
+    None om paren är för få. En rad per match (den senaste).
+    """
+    if par is None or len(par) < MIN_PAR:
+        return None
+    x, px = (par["ph"] - 0.5).abs().to_numpy(float), par["px"].to_numpy(float)
+    sxx = float(((x - x.mean()) ** 2).sum())
+    d1 = float(np.clip(-((x - x.mean()) * (px - px.mean())).sum() / sxx, *GRANS_D1)) if sxx > 1e-9 else 0.0
+    d0 = float((px + d1 * x).mean())
+    u = (par["ph"] - 0.5).to_numpy(float)
+    q = ((par["ph"] - par["p1"]) / par["px"]).to_numpy(float) - 0.5
+    k = float(np.clip((u * q).sum() / (u * u).sum(), *GRANS_K)) if float((u * u).sum()) > 1e-6 else OT_LUTNING
+    return dict(d0=d0, d1=d1, k=k, n=int(len(par)))
+
+
+def harled_1x2(p_hemma: float, p_borta: float, oavgjort: float, kal: dict | None = None) -> tuple[float, float, float]:
+    """Rättvis 1X2 (hemma, borta, D) ur vinnarmarknaden (avsnitt 14).
+
+    Med en kalibrering mot Pinnacles egna 1X2-priser (avsnitt 36) används marknadens samband; annars modellens
+    chans för oavgjort och den antagna lutningen.
+    """
+    kal = kal if kal is not None else MARKNAD_1X2
+    if kal:
+        d = float(np.clip(kal["d0"] - kal["d1"] * abs(p_hemma - 0.5), *OAVGJORT_GRANS))
+        q = 0.5 + kal["k"] * (p_hemma - 0.5)
+    else:
+        d = float(np.clip(oavgjort, *OAVGJORT_GRANS))
+        q = 0.5 + OT_LUTNING * (p_hemma - 0.5)
     return p_hemma - d * q, p_borta - d * (1 - q), d
 
 
