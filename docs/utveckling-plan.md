@@ -751,3 +751,29 @@ Användaren bad om en kontroll av om det finns mer statistik, uppställningar oc
 - Understat och ClubElos API svarade inte vid kontrollen.
 
 **Slutsats:** för NHL har vi i praktiken allt som finns öppet. För fotboll finns ingen gratiskälla som täcker alla tre ligorna med startelvor och skador. Det närmaste är apifootball.com för Championship, om användaren skaffar en gratis nyckel och ett prov visar att säsongen ingår.
+
+**Resultat av provet mot apifootball.com (2026-11-29, hemligheten `APIFOOTBALL_KEY`, 8 anrop):** gratisplanen ger den pågående säsongen 2026/27 för **alla tre ligorna**, inte bara Championship. Startelva (22 spelare) och matchstatistik fanns för varje spelad match den senaste veckan: Championship 35 av 35, La Liga 14 av 14, Ligue 1 14 av 14. Med följer formation, målskyttar, kort, byten, domare, bollinnehav, skott på och utanför mål, hörnor och farliga anfall. Historik: startelvor finns för 2021, 2023 och 2025 men inte för 2019. Kommande matcher hade ingen startelva vid provet (36 timmar till 8 timmar före avspark); när den läggs in är inte känt. Ett anrop med datumintervall ger alla matcher i intervallet, så en hel säsong ryms i ett tiotal anrop (gräns: 180 per timme).
+
+---
+
+## 35. Startelvor i fotbollsmodellen (2026-11-29; skrivet innan historiken hämtats eller något beräknats)
+
+**Bakgrund:** avsnitt 27 visade att fri lagstatistik inte gör fotbollsmodellen bättre, och att det marknaden vet och vi saknat främst är uppställningar. Nu finns startelvor från säsongen 2021/22 och framåt.
+
+**Data:** apifootball.com, de tre ligorna, säsongerna 2021/22–2026/27: startelva, byten, formation och matchstatistik per match. Matcherna paras ihop med football-datas matcher på datum och lag.
+
+**Faktorer som prövas (var och en som tillägg till dagens modell, Elo + skott på mål + skott).** Allt om en spelare räknas bara från lagets tidigare matcher. Faktorerna beskriver matchens startelva, som är känd ungefär en timme före avspark; testet mäter alltså vad modellen kan veta då, inte dagen innan.
+1. `ordinarie`: andel av lagets ordinarie startspelare som startar. Ordinarie = startat minst 6 av lagets 10 senaste matcher. Hemma minus borta.
+2. `rutin`: startelvans genomsnittliga antal starter under lagets 10 senaste matcher. Hemma minus borta.
+3. `kontinuitet`: antal spelare i startelvan som också startade förra matchen. Hemma minus borta.
+4. `malvakt`: startar lagets ordinarie målvakt (flest starter de 10 senaste)? Hemma minus borta.
+5. `malskyttar`: andel av lagets mål de 10 senaste matcherna som gjorts av spelare i startelvan. Hemma minus borta.
+
+**Krav:** samma som avsnitt 22 och 27: förbättring i log loss mot dagens modell med nedre KI-gräns över 0 (bootstrap över matchdagar) och Benjamini–Hochberg (FDR 0,20) över de fem. Test på säsongerna 2022/23–2025/26; 2021/22 används bara för att bygga upp spelarnas historik. Klarar någon faktor sig redovisas den nya modellen också mot Pinnacle (före match och vid stängning) och i blandningstestet.
+
+**Förbehåll som ska stå med:**
+- Pinnacles odds före match i football-data är tagna innan startelvan är känd, medan faktorerna förutsätter att den är känd. Jämförelsen mot priset före match gynnar därför modellen; jämförelsen mot slutpriset är den rättvisa.
+- Testsäsongerna har använts förut (avsnitt 22 och 27).
+- Även om en faktor klarar kravet byts modellen inte under provperioden (till och med 2026-12-17). Efteråt krävs att startelvan faktiskt går att hämta i tid före avspark, vilket inte är visat.
+
+Räknas som varianterna 83–87.
