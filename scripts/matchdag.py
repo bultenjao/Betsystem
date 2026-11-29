@@ -152,19 +152,22 @@ def main(argv=None):
         players, offensiv = {}, {}
         if logs is not None:
             odds_names = offers["deltagare"].dropna().unique()
-            for team, opp in ((h_ab, a_ab), (a_ab, h_ab)):
-                mp_players = matchday_players(logs, team, opp, today, opp_latest)
-                for o, mp in match_names(odds_names, mp_players).items():
-                    pins, roll = mp_players[mp]
-                    if dfo is not None and dfo.har_lag(team):
-                        df_name = match_names([o], list(dfo.spelare(team))).get(o, o)
-                        why = spelar_ej(dfo, team, df_name)
-                        if why:
-                            uppst["uteslutna"].append(f"{o} ({team}): {why}")
-                            continue
-                        roll = f"{dfo.roll(team, df_name)}; {roll}" if dfo.roll(team, df_name) else roll
-                        offensiv[o] = offensiv_roll(dfo, team, df_name)
-                    players[o] = (pins, roll)
+            from felodds.spelarlogg import match_names_tva_lag
+            lagen = (h_ab, a_ab)
+            per_lag = [matchday_players(logs, team, opp, today, opp_latest) for team, opp in ((h_ab, a_ab), (a_ab, h_ab))]
+            # båda lagen matchas på en gång: en spelare får aldrig en liknande namnes sannolikheter från motståndarlaget
+            for o, (i, mp) in match_names_tva_lag(odds_names, per_lag[0], per_lag[1]).items():
+                team = lagen[i]
+                pins, roll = per_lag[i][mp]
+                if dfo is not None and dfo.har_lag(team):
+                    df_name = match_names([o], list(dfo.spelare(team))).get(o, o)
+                    why = spelar_ej(dfo, team, df_name)
+                    if why:
+                        uppst["uteslutna"].append(f"{o} ({team}): {why}")
+                        continue
+                    roll = f"{dfo.roll(team, df_name)}; {roll}" if dfo.roll(team, df_name) else roll
+                    offensiv[o] = offensiv_roll(dfo, team, df_name)
+                players[o] = (pins, roll)
         g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False,
                       players=players, player_params=player_params)
         if skott_T is not None and skott_T.n >= skottmodell.MIN_MATCHER:

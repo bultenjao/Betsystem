@@ -189,3 +189,14 @@ def test_oddsklienten_ger_kontrollerat_fel_vid_tidsgrans_och_trasigt_svar(monkey
 def test_notisamnet_maste_vara_langt():
     from felodds import fynd
     assert not fynd._giltigt_amne("kort-amne-123") and fynd._giltigt_amne("a" * 20) and not fynd._giltigt_amne("a" * 19 + "/")
+
+
+def test_spelare_far_aldrig_en_liknande_namnes_data_fran_motstandarlaget():
+    """Leo Carlsson (hemma) får inte Linus Karlssons (borta) sannolikheter: en exakt träff skrivs aldrig över."""
+    from felodds.spelarlogg import match_names_tva_lag
+    hemma, borta = ["Leo Carlsson", "Troy Terry"], ["Linus Karlsson", "Elias Pettersson"]
+    ut = match_names_tva_lag(["Leo Carlsson", "Linus Karlsson", "Troy Terry", "Okänd Spelare"], hemma, borta)
+    assert ut == {"Leo Carlsson": (0, "Leo Carlsson"), "Linus Karlsson": (1, "Linus Karlsson"), "Troy Terry": (0, "Troy Terry")}
+    assert match_names_tva_lag(["L. Carlson"], hemma, borta) == {"L. Carlson": (0, "Leo Carlsson")}   # bara en rimlig kandidat
+    assert match_names_tva_lag(["Josh Anderson"], ["Josh Anderson"], ["Jake Sanderson"]) == {"Josh Anderson": (0, "Josh Anderson")}
+    assert match_names_tva_lag(["Sam Reinhart"], ["Sam Reinhart"], ["Sam Reinhart"]) == {}   # samma namn i båda lagen: tvetydigt

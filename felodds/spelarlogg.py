@@ -312,3 +312,14 @@ def match_names(odds_names, mp_names) -> dict:
         if len(cands) == 1:
             out[o] = next(iter(cands))
     return out
+
+
+def match_names_tva_lag(odds_names, hemma, borta) -> dict:
+    """{namn i oddsfilen: (0 för hemmalaget eller 1 för bortalaget, namn i MoneyPuck)}.
+
+    Båda lagens spelare matchas på en gång. En exakt träff i det ena laget kan då aldrig skrivas över av en
+    ungefärlig träff i det andra (Leo Carlsson och Linus Karlsson), och finns två ungefärliga kandidater blir det ingen träff.
+    """
+    hemma, borta = list(hemma), list(borta)
+    hs = set(hemma)
+    return {o: (0 if mp in hs else 1, mp) for o, mp in match_names(odds_names, hemma + borta).items()}
