@@ -30,7 +30,7 @@ def anropa(key: str, oppna=urllib.request.urlopen, **par):
             d = json.loads(r.read())
     except urllib.error.HTTPError as e:
         return {"fel": f"HTTP {e.code}"}
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:   # även avbruten läsning
         return {"fel": type(e).__name__}
     if isinstance(d, dict) and ("error" in d or "message" in d):
         return {"fel": str(d.get("message") or d.get("error")).replace(key, "***")[:200]}

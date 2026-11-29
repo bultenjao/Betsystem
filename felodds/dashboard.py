@@ -1242,13 +1242,17 @@ def _las_skanningar(dbp: Path, dagar: int = 21) -> pd.DataFrame:
         con.close()
 
 
-def _just_nu_html(sk: pd.DataFrame) -> str:
-    """Utfall som klarar kraven vid den senaste hämtningen (plan avsnitt 23). Tomt om inget finns."""
+def _just_nu_html(*skanningar: pd.DataFrame) -> str:
+    """Utfall som klarar kraven vid den senaste hämtningen (plan avsnitt 23). Tomt om inget finns.
+
+    Varje databas (NHL, SHL/Liiga, fotboll) har sina egna hämtningar: "senaste hämtningen" räknas per databas.
+    """
     from zoneinfo import ZoneInfo
     from .fynd import inom_odds, just_nu, lagsta_odds, pappersinsats
-    d = just_nu(sk)
-    if d.empty:
+    delar = [x for x in (just_nu(sk) for sk in skanningar if sk is not None and not sk.empty) if not x.empty]
+    if not delar:
         return ""
+    d = pd.concat(delar, ignore_index=True).sort_values(["godkand", "ev"], ascending=False)
     rader = []
     for r in d.head(10).itertuples():
         try:
@@ -1313,6 +1317,14 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
             x = pappersbok.sammanfatta(d[d["niva"] == niva])
             kort += _kort(rubrik, f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel"
                           + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
+    try:   # filboken: Unibet-filernas marknader mot våra modeller (plan avsnitt 30)
+        fb = Spelbok.load(udata / "spelbok_mojliga.json").sammanfattning() if (udata / "spelbok_mojliga.json").exists() else None
+    except Exception:
+        fb = None
+    if fb:
+        fr = fb["resultat"]
+        kort += _kort("Unibet-filerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
+                      f"{fb['antal']} spel · {fb['avgjorda']} avgjorda" + (f" · {fb['roi']:+.1%}" if fb["avgjorda"] else ""))
     return (f"<section class='sektion'><div class='sekhuvud'><h2>Provperioden</h2><p class='sub'>{E(lage)} · "
             f"{E(pp['start'])} till {E(pp['slut'])} · 100 kr papperspengar per spel</p></div><div class='kpi'>{kort}</div></section>")
 
@@ -1562,7 +1574,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     sk_nhl = _las_skanningar(udata / "felodds.db")
     hl_html, sk_hl = _hockeyligor_html(udata)
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
-    idag.insert(1, _just_nu_html(sk_hockey))
+    idag.insert(1, _just_nu_html(sk_nhl, sk_hl))
     idag.append("<div class='ligaval' data-grupp='hockey'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
                 "<button type='button' class='lv' data-liga='nhl'>NHL</button>"
                 "<button type='button' class='lv' data-liga='shl'>SHL</button>"

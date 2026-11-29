@@ -198,6 +198,16 @@ def main(argv=None):
     settled = settle_open(sb)
     if settled:
         print(f"Övningsspelbok: {len(settled)} öppna spel avgjorda.")
+    if a.ovningsinsats:   # filboken (plan avsnitt 30): felodds och möjliga felodds inom användarens odds, en gång per utfall
+        from felodds.fynd import inom_odds
+        fb = Spelbok.load(udata / FILBOK)
+        frows = [dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, p=b.p, se=b.se, ev=b.ev, niva=niva, **b.meta)
+                 for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl.get("mojliga", []))) for b in lista
+                 if inom_odds(float(b.odds))]
+        nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats) if frows else []
+        klara = settle_open(fb)
+        if nya or klara:
+            print(f"Filboken: {len(nya)} spel tillagda, {len(klara)} avgjorda (papperspengar).")
     ft = pd.DataFrame([dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, modell=b.p, ev=b.ev,
                             ev_nedre=b.ev_lag, spelare=b.meta.get("deltagare") or "", start=b.meta.get("start"))
                        for b in cl["felodds"]])
@@ -215,6 +225,9 @@ def main(argv=None):
     print(f"Granskade {cl['antal_granskade']} marknader; felodds {len(cl['felodds'])}, bevakning {len(cl['bevakning'])}, "
           f"kombos {len(combos)} (av {combo_stats.get('antal_mojliga', 0)} möjliga, efter BH). Rapport: {out}. "
           f"Dashboard: {dash}")
+
+
+FILBOK = "spelbok_mojliga.json"
 
 
 def settle_open(sb: Spelbok) -> list:

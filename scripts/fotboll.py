@@ -207,7 +207,9 @@ def bevakning(con, udata: Path, today: str, now: datetime, ligor: dict, namn: st
     if not comp.empty:
         harledd = comp["harledd"].astype(bool)
         comp.loc[harledd & comp["godkand"], "skal"] = "kräver Pinnacles direkta pris"
-        comp.loc[harledd, "godkand"] = False          # härledda priser godkänns aldrig i ligor utan egen modell
+        for kol in ("godkand", "mojlig", "stoppad"):   # härledda priser godkänns aldrig i ligor utan egen modell,
+            if kol in comp.columns:                    # inte heller som möjligt fynd (fyndboken, notiser, Just nu)
+                comp.loc[harledd, kol] = False
         comp["val"] = [F.val_text(o) + (" (ord. tid)" if m == "h2h_3_way" else "") for o, m in zip(comp["outcome"], comp["market"])]
         alla = {}
         for r in D.klassa_marknader(idag).itertuples():
@@ -236,6 +238,7 @@ def main(argv=None) -> int:
     ap.add_argument("--hockeyligor", action="store_true", help="SHL och Liiga: bevakning utan spel (egen databas)")
     ap.add_argument("--insats", type=float, default=100.0)
     ap.add_argument("--horisont", type=float, help="hämta bara ligor med match inom så många timmar (tät skanning)")
+    ap.add_argument("--utan-ikapp", action="store_true", help="kör aldrig en missad analys i stället för skanningen")
     ap.add_argument("--utdata", help="mapp för data/ (standard: repot)")
     a = ap.parse_args(argv)
     udata = (Path(a.utdata) if a.utdata else ROOT) / "data"
@@ -254,7 +257,7 @@ def main(argv=None) -> int:
     con = DB.connect(udata / F.DB_NAMN)
     con.executescript(F.SCHEMA)
     try:
-        if a.skanning and not analys_saknas(con, today, now):
+        if a.skanning and (a.utan_ikapp or not analys_saknas(con, today, now)):
             skanning(con, udata, now, horisont=a.horisont)
         else:
             if a.skanning:

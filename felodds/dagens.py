@@ -245,7 +245,7 @@ def compare(rows: pd.DataFrame, model: dict | None = None, bettable=SPELBARA,
     m["mojlig"] = (m["ev"] >= MIN_EV) & m["modell_ok"] & m["ref_ok"]
     m["godkand"] = m["mojlig"] & m["bh_ok"]
     # stoppade av modellen (avsnitt 29): allt klarat utom modellkontrollen; sparas och mäts för sig
-    m["stoppad"] = (m["ev"] >= MIN_EV) & m["ref_ok"] & m["bh_ok"] & ~m["modell_ok"]
+    m["stoppad"] = (m["ev"] >= MIN_EV) & m["ref_ok"] & m["bh_ok"] & ~m["modell_ok"] & m["p_modell"].notna()
     skal = []
     for r in m.itertuples():
         s_ = []

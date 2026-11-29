@@ -62,7 +62,8 @@ def direkt_tillatet(kvar: int | None, now: datetime, onskat: int) -> int:
 PLANERAT_PER_DAG = 30        # allt som redan är planerat per dag: NHL, fotboll, SHL och Liiga
 TAT_FONSTER_UTC = (12, 4)    # från 12:00 till 04:00 UTC
 TAT_MIN_INTERVALL = 15       # minuter
-TAT_KOSTNAD = 4              # uppskattad kostnad per runda
+TAT_KOSTNAD = 4              # vanlig kostnad per runda (styr takten)
+TAT_TAK = 12                 # högsta kostnad för en runda: NHL 1 + direkt 1X2 upp till 4, fotboll 3, SHL/Liiga 2 + 2 direkta
 TAT_HORISONT_H = 8           # en sport eller liga hämtas bara om den har match inom så många timmar
 
 
@@ -94,7 +95,7 @@ def tat_tillaten(kvar: int | None, senaste: str | None, now: datetime) -> tuple[
     if not _i_fonstret(now):
         return False, "utanför fönstret 12:00–04:00 UTC"
     o = overskott(kvar, now)
-    if o < TAT_KOSTNAD:
+    if o < TAT_TAK:           # en runda får aldrig kunna kosta mer än överskottet
         return False, f"inget överskott ({kvar} kvar, {o} över)"
     intervall = max(TAT_MIN_INTERVALL, fonsterminuter_kvar(now) * TAT_KOSTNAD / o)
     sedan = (now - datetime.fromisoformat(senaste.replace("Z", "+00:00"))).total_seconds() / 60

@@ -607,3 +607,27 @@ def test_harledd_1x2_kalibreras_mot_pinnacles_direkta_pris(tmp_path):
     html = dashboard._x12_rader(pd.DataFrame([rad("A", 1.90, 0.05, 0, dashboard.BARA_BH), rad("Draw", 4.3, -0.05, 0, "EV under 3%"),
                                               rad("B", 3.60, 0.06, 0, dashboard.BARA_BH)]))
     assert html.count("fo nara") == 1 and "fo nara'><i>1</i>" in html and "fo bra" not in html
+
+
+def test_filboken_tar_mojliga_felodds_utan_att_rora_systemets_spel(tmp_path):
+    """Plan avsnitt 30 (tillägget): allt utom BH läggs i en egen bok; den ordinarie boken får bara felodds."""
+    from felodds.flagging import Bet, classify
+    from felodds.spelbok import Spelbok
+    def bet(i, odds, p, familj="shots_team", linje=27.5):
+        return Bet("A - B", "Antal skott på mål av A", f"Över {linje}", odds, p, 0.05, [],
+                   meta=dict(offer_id=i, utfallstyp="OT_OVER", deltagare="", linje=linje, event_id=1, start="2099-01-01T00:00:00Z",
+                             familj=familj, marknadslinje=linje))
+    # ett tydligt värde bland många marknader utan värde klarar inte BH, men uppfyller allt annat
+    bets = [bet(0, 1.90, 0.62)] + [bet(i, 1.90, 0.50) for i in range(1, 400)]
+    cl = classify(bets)
+    assert cl["felodds"] == [] and [b.meta["offer_id"] for b in cl["mojliga"]] == [0]
+    assert classify([bet(0, 1.90, 0.62, linje=54.5), bet(1, 1.9, 0.5)])["mojliga"] == []      # ej validerad linje: aldrig
+    assert classify([bet(0, 1.90, 0.56)])["mojliga"] == [] and classify([])["mojliga"] == []  # nedre gränsen under noll
+    ensam = classify([bet(0, 1.90, 0.66)])
+    assert len(ensam["felodds"]) == 1 and ensam["mojliga"] == []                              # klarar BH: felodds, inte möjligt
+    fb = Spelbok.load(tmp_path / "spelbok_mojliga.json")
+    rad = lambda b, niva: dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, p=b.p, se=b.se, ev=b.ev, niva=niva, **b.meta)
+    df = pd.DataFrame([rad(cl["mojliga"][0], "mojligt")]).assign(registrerad="2026-11-29")
+    assert len(fb.lagg_till_fran_flaggor(df, 100)) == 1 and len(fb.lagg_till_fran_flaggor(df, 100)) == 0   # en gång per utfall
+    s = Spelbok.load(tmp_path / "spelbok_mojliga.json")
+    assert len(s.spel) == 1 and s.spel[0]["insats"] == 100 and s.spel[0]["niva"] == "mojligt" and s.spel[0]["familj"] == "shots_team"

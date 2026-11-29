@@ -109,6 +109,7 @@ def main(argv=None, oppna=None, nu: datetime | None = None, paus: float = PAUS) 
             _skriv(fil, matcher)
             klara[nyckel] = len(ev)
             nya += len(ev)
+            idx_fil.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")   # efter varje månad
         print(f"{liga}: {nya} matcher hämtade i den här körningen, {sum(klara.values())} totalt i {len(klara)} månader.")
     idx_fil.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
     kvar = sum(1 for liga in LIGOR for y, m in alla_man if f"{y}-{m:02d}" not in idx.get(liga, {}))

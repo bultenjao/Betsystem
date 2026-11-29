@@ -159,7 +159,9 @@ class Hanterare(BaseHTTPRequestHandler):
             fil = KATALOG / vag.lstrip("/")
             if not fil.is_file():
                 return self._svara(404, b"Finns inte", "text/plain; charset=utf-8")
-            return self._svara(200, fil.read_bytes(), OPPNA_FILER[vag])
+            # rubriken på /sw.js styr skriptets egna hämtningar: de måste få gå till den egna sidan
+            csp = "default-src 'none'; connect-src 'self'" if vag == "/sw.js" else CSP_LOGIN
+            return self._svara(200, fil.read_bytes(), OPPNA_FILER[vag], csp=csp)
         inst = _installningar()
         if inst is None:
             return self._svara(503, "Servern saknar LOSENORD eller SESSION_SECRET.".encode(), "text/plain; charset=utf-8")

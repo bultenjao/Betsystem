@@ -74,11 +74,13 @@ class Bet:
 def classify(bets: list[Bet]) -> dict:
     """Delar in dagens granskade marknader. Antalet granskade ingår i korrigeringen."""
     if not bets:
-        return {"felodds": [], "bevakning": [], "antal_granskade": 0}
+        return {"felodds": [], "mojliga": [], "bevakning": [], "antal_granskade": 0}
     passed_bh = benjamini_hochberg([b.p_value for b in bets], q=FDR_Q)
-    fel, bev = [], []
+    fel, bev, moj = [], [], []
     for b, ok in zip(bets, passed_bh):
         validerad = is_validated(b.meta)
+        if b.ev >= FELODDS_EV and b.ev_lag > 0 and validerad and not ok:
+            moj.append(b)     # möjligt felodds: allt utom Benjamini–Hochberg (plan avsnitt 30, filboken)
         if b.ev >= FELODDS_EV and b.ev_lag > 0 and ok and validerad:
             fel.append(b)
         elif b.ev >= BEVAKNING_EV:
@@ -86,7 +88,8 @@ def classify(bets: list[Bet]) -> dict:
                 b.skal.append("ej validerad marknadstyp: flaggas inte")
             bev.append(b)
     key = lambda b: -b.ev
-    return {"felodds": sorted(fel, key=key), "bevakning": sorted(bev, key=key), "antal_granskade": len(bets)}
+    return {"felodds": sorted(fel, key=key), "mojliga": sorted(moj, key=key), "bevakning": sorted(bev, key=key),
+            "antal_granskade": len(bets)}
 
 
 @dataclass

@@ -346,6 +346,9 @@ def test_shl_kandidat_kontrolleras_mot_pinnacles_direkta_pris(tmp_path, monkeypa
     monkeypatch.setattr(oddsapi, "fetch_event", lambda key, eid, markets, sport=None, **kw: (match(tvavag), {"kvar": 399, "kostnad": 1}))
     assert skript.main(["--utdata", str(tmp_path / "b"), "--hockeyligor"]) == 0
     sk2 = DB.skanningar(DB.connect(tmp_path / "b" / "data" / F.HOCKEY_DB))
+    assert sk2["harledd"].sum() > 0 and sk2.loc[sk2["harledd"] == 1, "mojlig"].sum() == 0   # inte heller som möjligt fynd
+    from felodds import pappersbok
+    assert pappersbok.las(DB.connect(tmp_path / "b" / "data" / F.HOCKEY_DB)).empty            # och aldrig i fyndboken
     assert len(sk2) >= 1 and sk2["godkand"].sum() == 0 and sk2["harledd"].all()
 
 

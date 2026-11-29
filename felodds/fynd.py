@@ -156,8 +156,14 @@ def avisera_nya(con, comp: pd.DataFrame, sport: str, oppna=urllib.request.urlope
             nya.append((nyckel, r))
     if not nya:
         return 0
-    rader = [notisrad(r) for _, r in nya[:6]]
-    skicka(os.environ.get("NTFY_TOPIC", "").strip(), f"Betsystem: {len(nya)} fynd ({sport})", "\n".join(rader), oppna)
-    con.executemany("INSERT OR IGNORE INTO aviserat VALUES (?, datetime('now'))", [(k,) for k, _ in nya])
+    amne = os.environ.get("NTFY_TOPIC", "").strip()
+    if _giltigt_amne(amne):      # bokför bara det som faktiskt skickades, så att resten kommer vid nästa hämtning
+        bokfor = nya[:6]
+        rader = [notisrad(r) for _, r in bokfor]
+        if not skicka(amne, f"Betsystem: {len(nya)} fynd ({sport})", "\n".join(rader), oppna):
+            return 0
+    else:                        # ingen notis inkopplad: bokför allt, så att en senare inkoppling inte skickar gamla fynd
+        bokfor = nya
+    con.executemany("INSERT OR IGNORE INTO aviserat VALUES (?, datetime('now'))", [(k,) for k, _ in bokfor])
     con.commit()
-    return len(nya)
+    return len(bokfor)

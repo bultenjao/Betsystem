@@ -93,8 +93,14 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
             return None, "skott saknas för något av lagen"
         hs, as_ = float(per_lag[g["home"]]), float(per_lag[g["away"]])
         marknad = str(spel.get("marknad") or "")          # laget står i marknadens namn ("... av <lag> - ...")
-        lag = ("home" if spel.get("home") and str(spel["home"]) in marknad
-               else "away" if spel.get("away") and str(spel["away"]) in marknad else spel.get("lag"))
+        lag = spel.get("lag") if spel.get("lag") in ("home", "away") else None
+        if lag is None:                                    # äldre spel: hitta laget i marknadens namn, även förkortat
+            kod = lambda x: FULLNAME_TO_ABBR.get(str(x), str(x))
+            for sida in ("home", "away"):
+                namn = str(spel.get(sida) or "")
+                if namn and (namn in marknad or any(k in marknad for k, v in FULLNAME_TO_ABBR.items() if v == kod(namn))):
+                    lag = sida
+                    break
         val = hs + as_ if fam == "shots_total" else (hs if lag == "home" else as_ if lag == "away" else None)
         if val is None:
             return None, "laget kunde inte identifieras"

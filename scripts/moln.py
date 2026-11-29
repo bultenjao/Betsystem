@@ -130,6 +130,40 @@ LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn"
          "hockeyligor", "apitest", "lineuptest", "lineuphistorik")
 
 
+ORDINARIE = {   # läge -> (databas, schemalagda tider i UTC) för körningar som kan trängas undan av en tät körning
+    "skanning": ("felodds.db", ("16:00", "18:00", "19:30", "21:00", "22:00", "23:00", "23:45", "00:45", "01:45")),
+    "hockeyligor": ("hockeyligor.db", ("12:30", "16:30")),
+    "fotbollsskanning": ("fotboll.db", ("17:30",)),
+}
+MISSAT_FONSTER_MIN = 40
+
+
+def missat_ordinarie(lage: Path, now: datetime) -> str | None:
+    """Ett ordinarie läge vars tid passerat de senaste 40 minuterna utan att någon hämtning gjorts sedan dess."""
+    import sqlite3
+    from datetime import timedelta
+    for namn, (db, tider) in ORDINARIE.items():
+        for t in tider:
+            h, m = map(int, t.split(":"))
+            plan = now.replace(hour=h, minute=m, second=0, microsecond=0)
+            if plan > now:
+                plan -= timedelta(days=1)
+            if now - plan > timedelta(minutes=MISSAT_FONSTER_MIN):
+                continue
+            senast, fil = None, lage / "data" / db
+            if fil.exists():
+                con = sqlite3.connect(fil)
+                try:
+                    senast = con.execute("SELECT MAX(hamtad) FROM hamtningar").fetchone()[0]
+                except sqlite3.Error:
+                    senast = None
+                finally:
+                    con.close()
+            if not senast or datetime.fromisoformat(senast.replace("Z", "+00:00")) < plan:
+                return namn
+    return None
+
+
 def tat_runda(lage: Path, now: datetime) -> tuple[bool, bool]:
     """(får en tät runda köras nu, har NHL en match inom några timmar). Plan avsnitt 26."""
     from datetime import timedelta
@@ -206,6 +240,16 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
         return kod
+    tat = nhl_nara = False
+    if lage_namn == "tat":   # tät skanning med månadens överskott (plan avsnitt 26)
+        nu = datetime.now(timezone.utc)
+        tat, nhl_nara = tat_runda(lage, nu)
+        if tat:
+            lage_namn = "skanning" if nhl_nara else "eftersyn"
+        else:   # GitHub behåller bara en väntande körning: har en ordinarie körning trängts undan körs den nu
+            lage_namn = missat_ordinarie(lage, nu) or "eftersyn"
+            if lage_namn != "eftersyn":
+                print(f"Ordinarie {lage_namn} har inte körts som planerat; den körs nu.")
     if lage_namn in ("fotboll", "fotbollsskanning", "hockeyligor"):   # egna databaser och regler (plan avsnitt 20, 23)
         import fotboll
         from felodds import dashboard
@@ -214,10 +258,6 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
         publicera_lage(root, lage)
         return kod
-    tat = False
-    if lage_namn == "tat":   # tät skanning med månadens överskott (plan avsnitt 26)
-        tat, nhl = tat_runda(lage, datetime.now(timezone.utc))
-        lage_namn = "skanning" if tat and nhl else "eftersyn"
     import inkorg
     res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen
     if res["behandlade"]:
@@ -245,7 +285,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             from felodds.budget import TAT_HORISONT_H
             for extra in (["--skanning"], ["--hockeyligor"]):
                 try:
-                    fotboll.main(["--utdata", str(lage), "--horisont", str(TAT_HORISONT_H)] + extra)
+                    fotboll.main(["--utdata", str(lage), "--horisont", str(TAT_HORISONT_H), "--utan-ikapp"] + extra)
                 except Exception as e:   # en sport får aldrig stoppa de andra
                     print(f"Tät skanning, {extra[0]}: {type(e).__name__}: {str(e)[:200]}")
         import dagens

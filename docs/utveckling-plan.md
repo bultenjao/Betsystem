@@ -800,3 +800,8 @@ D begränsas som förut till 18–26 %. Finns färre par gäller avsnitt 14 ofö
 - Rutorna "Höll fynden?", "Höll de möjliga fynden?" och "Stoppade av modellen" mäter utfall inom användarens odds. Utfall utanför sparas som förut och redovisas för sig vid uppföljningen.
 
 **Provperioden** börjar när användaren laddar upp första filerna, 2026-11-29 kl. 18:00 svensk tid, och pågår i 18 dygn till 2026-12-17 kl. 18:00. Det ersätter datumen i avsnitt 30.
+
+**Tillägg till avsnitt 30 (2026-11-29, före provperiodens start): filboken.** Marknaderna i Unibets uppladdade filer (spelarspel, skott på mål, vinnare och 1X2 mot vår modell) hade bara den strikta nivån. En genomkörning av tolv riktiga filer gav 1 044 granskade marknader och 0 felodds; inget av de 15 skottspel som visade minst +3 % klarade Benjamini–Hochberg över alla marknader. Då ger provperioden inget svar på om skottmodellen och spelarmodellen håller mot Unibets linjer. Därför förs en tredje pappersbok:
+- **Filboken** (`spelbok_mojliga.json`): varje utfall i en uppladdad fil läggs som singel på 100 kr första gången det uppfyller allt utom Benjamini–Hochberg, alltså validerad marknad och linje, minst +5 % mot vår modell och nedre gränsen för värdet över noll, inom oddsen 1,20–2,29. Nivån vid första tillfället sparas (felodds eller möjligt). Rättas automatiskt som övriga spel.
+- Systemets spel ändras inte: bara felodds (med Benjamini–Hochberg) läggs i den ordinarie spelboken.
+- Filboken mäter modellerna mot Unibets odds. Ett plus där visar inte en bevisad kant; det säger om modellerna är värda att pröva vidare mot ett skarpt pris.

@@ -354,3 +354,81 @@ def test_tat_lage_kor_alla_sporter_eller_ingenting(tmp_path, monkeypatch):
     monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (True, False))            # NHL har ingen match snart
     assert moln.main(["tat"], root=repo, lage=tmp_path / "l3") == 0
     assert hockey == [] and len(fot) == 2
+
+
+def test_granskningens_rattningar_2026_11_29(tmp_path, monkeypatch):
+    """Tredje oberoende granskningen: undanträngda körningar, Just nu per databas, notiser och stoppade spel."""
+    import os
+    import sqlite3
+    from datetime import datetime, timezone
+    import numpy as np
+    import pandas as pd
+    import moln
+    from felodds import budget, dashboard, fynd
+    from felodds import dagens as D
+    from felodds import databas as DB
+    # 1. en ordinarie körning som trängts undan av en tät körning upptäcks och körs
+    data = tmp_path / "lage" / "data"
+    data.mkdir(parents=True)
+    def hamtning(db, tid):
+        con = sqlite3.connect(data / db)
+        con.execute("CREATE TABLE IF NOT EXISTS hamtningar (id INTEGER PRIMARY KEY, hamtad TEXT)")
+        con.execute("INSERT INTO hamtningar (hamtad) VALUES (?)", (tid,))
+        con.commit()
+        con.close()
+    hamtning("felodds.db", "2026-11-29T23:00:10+00:00")
+    hamtning("hockeyligor.db", "2026-11-29T16:31:00+00:00")
+    hamtning("fotboll.db", "2026-11-29T17:31:00+00:00")
+    nu = lambda h, m: datetime(2026, 11, 29, h, m, tzinfo=timezone.utc)
+    assert moln.missat_ordinarie(tmp_path / "lage", nu(23, 47)) == "skanning"          # 23:45 har inte gått: senaste 23:00
+    hamtning("felodds.db", "2026-11-29T23:45:30+00:00")
+    assert moln.missat_ordinarie(tmp_path / "lage", nu(23, 47)) is None                # nu har den gått
+    assert moln.missat_ordinarie(tmp_path / "lage", nu(17, 47)) is None                # fotbollsskanningen 17:30 gjordes 17:31
+    assert moln.missat_ordinarie(tmp_path / "tomt", nu(12, 47)) == "hockeyligor"       # inget hämtat alls sedan 12:30
+    assert moln.missat_ordinarie(tmp_path / "lage", nu(14, 27)) is None                # ingen ordinarie tid inom 40 minuter
+    # 2. spärren för en tät runda räknar med rundans högsta kostnad
+    sen = datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc)
+    assert budget.overskott(51, sen) == 11 and not budget.tat_tillaten(51, "2026-11-30T10:00:00+00:00", sen)[0]
+    assert budget.tat_tillaten(52, "2026-11-30T10:00:00+00:00", sen)[0]
+    # 3. Just nu räknas per databas: en senare hämtning i en annan liga döljer inte fyndet
+    start = (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=5)).isoformat()
+    rad = lambda tid, eid, godk: dict(hamtad=tid, syfte="skanning", event_id=eid, match="A - B", start=start, market="h2h",
+                                      outcome="A", val="A vinner", bolag="unibet_se", odds=1.9, p_fair=0.56, ev=0.064,
+                                      godkand=godk, mojlig=1, harledd=0, n_ref=3)
+    nhl = pd.DataFrame([rad("2026-11-29T16:00:00+00:00", "n1", 1)])
+    shl = pd.DataFrame([rad("2026-11-29T16:30:00+00:00", "s1", 0)]).assign(mojlig=0)
+    html = dashboard._just_nu_html(nhl, shl)
+    assert "Just nu" in html and "A vinner" in html and dashboard._just_nu_html(shl) == ""
+    assert fynd.just_nu(pd.concat([nhl, shl])).empty                                   # det gamla sättet tappade fyndet
+    # 4. en notis som inte gick fram bokförs inte; utan ämne bokförs allt
+    con = DB.connect(tmp_path / "n.db")
+    comp = pd.DataFrame([dict(event_id="e1", market="h2h", outcome="A", match="A - B", val="A vinner", price=1.9, bookmaker="unibet_se",
+                              ev=0.06, godkand=True, mojlig=True, p_fair=0.56)])
+    kvall = "2026-12-01T18:00:00Z"
+    def trasig(req, timeout=0):
+        raise OSError("nätet nere")
+    class Svar:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    monkeypatch.setenv("NTFY_TOPIC", "hemligt-amne-123")
+    assert fynd.avisera_nya(con, comp, "NHL", trasig, nu=kvall) == 0
+    assert fynd.avisera_nya(con, comp, "NHL", lambda req, timeout=0: Svar(), nu=kvall) == 1   # skickas vid nästa hämtning
+    monkeypatch.delenv("NTFY_TOPIC")
+    assert fynd.avisera_nya(con, comp.assign(event_id="e2"), "NHL", trasig, nu=kvall) == 1     # inget ämne: bara bokfört
+    # 5. "stoppad av modellen" kräver att modellen finns och säger emot
+    c = D.compare(_rader_for_stopp(), {"e1": {"ml": {"Bortalaget": 0.30}}})
+    r = c[c.outcome == "Bortalaget"].iloc[0]
+    assert r.stoppad and not r.mojlig
+    c0 = D.compare(_rader_for_stopp(), None)
+    assert not c0["stoppad"].any()                                                     # modellen saknas: inte "stoppad"
+
+
+def _rader_for_stopp():
+    import pandas as pd
+    from datetime import datetime, timedelta, timezone
+    nu = datetime.now(timezone.utc)
+    start, tid = (nu + timedelta(hours=5)).isoformat(), nu.isoformat()
+    rad = lambda bok, utfall, pris: dict(event_id="e1", start=start, home="Hemmalaget", away="Bortalaget", bookmaker=bok, market="h2h",
+                                         outcome=utfall, point=float("nan"), price=pris, last_update=tid, hamtad=tid)
+    return pd.DataFrame([rad("pinnacle", "Hemmalaget", 1.80), rad("pinnacle", "Bortalaget", 2.10),
+                         rad("unibet_se", "Hemmalaget", 1.75), rad("unibet_se", "Bortalaget", 2.60)])
