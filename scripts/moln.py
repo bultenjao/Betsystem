@@ -127,7 +127,7 @@ def hamta_nhl_data():
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
-         "hockeyligor", "apitest")
+         "hockeyligor", "apitest", "lineuptest")
 
 
 def tat_runda(lage: Path, now: datetime) -> tuple[bool, bool]:
@@ -179,6 +179,13 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if lage_namn not in LAGEN:
         print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat eller spelartest.")
         return 2
+    if lage_namn == "lineuptest":   # engångstest av apifootball.com (plan avsnitt 34): högst 3 anrop, inga mot The Odds API
+        import apifootball_com_test
+        aterstall(lage, root=root)
+        kod = apifootball_com_test.main(["--utdata", str(lage)])
+        if commit_katalog(root, lage, "data", historik=False):
+            push(root, "data")
+        return kod
     if lage_namn == "apitest":   # engångstest av API-Football (högst 5 anrop mot den tjänsten, inga mot The Odds API)
         import apifotboll_test
         aterstall(lage, root=root)

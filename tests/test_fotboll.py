@@ -427,3 +427,37 @@ def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path, monkeypatch):
     html = dashboard._provperiod_html(tmp_path)
     assert "id='ulista'" in dashboard._unibet_sektion(tmp_path, "2026-12-01") and "FileReader" in dashboard.ULADDA_JS
     assert "Provperioden" in html and "Fyndboken" in html and "+210 kr" in html
+
+
+def test_apifootball_com_testet_sparar_aldrig_nyckeln(tmp_path, monkeypatch):
+    import io
+    import apifootball_com_test as T
+    nyckel = "hemlig-nyckel-1234567890"
+    monkeypatch.setenv("APIFOOTBALL_KEY", nyckel)
+    spelare = [dict(lineup_player=f"S{i}") for i in range(11)]
+    svar = {"get_leagues": [dict(country_name="England", league_name="Championship", league_id="153", league_season="2026/2027"),
+                            dict(country_name="France", league_name="Ligue 2", league_id="164", league_season="2026/2027")],
+            "get_events": [dict(match_date="2026-11-28", match_status="Finished", match_hometeam_name="Leeds", match_awayteam_name="Hull",
+                                lineup=dict(home=dict(starting_lineups=spelare), away=dict(starting_lineups=spelare)),
+                                statistics=[dict(type="Shots Total", home="12", away="7")]),
+                           dict(match_date="2099-01-01", match_status="", match_hometeam_name="A", match_awayteam_name="B", lineup={})]}
+    adresser = []
+
+    class Svar(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def oppna(req, timeout=0):
+        adresser.append(req.full_url)
+        return Svar(json.dumps(svar["get_leagues" if "get_leagues" in req.full_url else "get_events"]).encode())
+    assert T.main(["--utdata", str(tmp_path)], oppna=oppna) == 0
+    text = (tmp_path / "data" / "apifootball_com_test.json").read_text(encoding="utf-8")
+    assert nyckel not in text and len(adresser) == 2 and "league_id=153" in adresser[1]
+    ut = json.loads(text)
+    m = ut["steg"][1]
+    assert m["spelade"] == 1 and m["med_startelva"] == 1 and m["med_statistik"] == 1 and m["kommande"] == 1
+    # tjänstens felmeddelande sparas utan nyckeln
+    fel = T.anropa(nyckel, lambda req, timeout=0: Svar(json.dumps({"error": 404, "message": f"bad key {nyckel}"}).encode()), action="x")
+    assert nyckel not in fel["fel"]
+    monkeypatch.delenv("APIFOOTBALL_KEY")
+    assert T.main(["--utdata", str(tmp_path)]) == 1

@@ -30,7 +30,7 @@ on:
         required: true
         default: "analys"
         type: choice
-        options: [analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat, spelartest]
+        options: [analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat, spelartest, lineuptest]
 
 permissions:
   contents: write
@@ -56,6 +56,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
           GIT_AUTHOR_NAME: felodds-bot
