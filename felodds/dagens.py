@@ -24,6 +24,9 @@ FDR_Q = 0.20
 MODELL_TOL = 0.03       # modellen får vara högst så mycket lägre än Pinnacle
 INTERVALL_SINGEL = (1.20, 2.00)   # avsnitt 25 (användarens beslut 2026-11-28)
 INTERVALL_DUBBEL = (2.00, 2.75)
+FYLLNAD_ODDS = (1.20, 1.45)       # avsnitt 37: klar favorit som andra ben i en dubbel
+FYLLNAD_MIN_EV = -0.01            # fyllnadsbenet får ligga högst 1,0 % under det rättvisa priset
+STARKT_EV = 0.05                  # märkning "starkt" (ändrar inte vad som blir spel)
 MAX_OVERROUND_BORS = 1.05   # en börs används bara om summan av 1/odds är högst så här (avsnitt 15)
 MAX_SPRIDNING = 0.03        # referenserna får skilja sig högst så mycket åt
 OFULLSTANDIG_SUMMA = 0.95   # h2h med summa 1/odds under detta saknar ett utfall (t.ex. oavgjort) och är ingen vinnarmarknad
@@ -287,6 +290,20 @@ def pick(comparisons: pd.DataFrame, max_spel: int = MAX_SPEL, upptagna=()) -> li
         return []
     legs = [_ben(r) for r in comparisons[comparisons["godkand"]].itertuples()]
     cands = []
+    # avsnitt 37: ett fynd plus en klar favorit nära rättvist pris i en annan match. Fyllnadsbenet tillför inget
+    # värde; dubbelns sammanlagda värde måste ändå vara minst +3 %.
+    if legs and {"modell_ok", "ref_ok"} <= set(comparisons.columns):
+        c = comparisons
+        fyll = c[(~c["godkand"].astype(bool)) & c["price"].between(*FYLLNAD_ODDS) & (c["ev"] >= FYLLNAD_MIN_EV)
+                 & c["modell_ok"].astype(bool) & c["ref_ok"].astype(bool)]
+        for f in fyll.itertuples():
+            fb = dict(_ben(f), fyllnad=True)
+            for b in legs:
+                if b["event_id"] == fb["event_id"]:
+                    continue
+                s = _spel([b, fb], "dubbel")
+                if INTERVALL_DUBBEL[0] <= s["odds"] <= INTERVALL_DUBBEL[1] and s["ev"] >= MIN_EV:
+                    cands.append(dict(s, fyllnad=True))
     for k in (1, 2):
         for combo in itertools.combinations(legs, k):
             if len({b["event_id"] for b in combo}) < k:

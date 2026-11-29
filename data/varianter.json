@@ -2875,5 +2875,20 @@
    "p_varde": 0.97025,
    "behalls": false
   }
+ },
+ {
+  "namn": "dubbel_fynd_plus_favorit",
+  "parametrar": {
+   "avsnitt": "37",
+   "fyllnad_odds": [
+    1.2,
+    1.45
+   ],
+   "fyllnad_min_ev": -0.01,
+   "min_ev_dubbel": 0.03,
+   "starkt_ev": 0.05
+  },
+  "matt": null,
+  "kommentar": "Förregistrerad före provperiodens start. Mäts framåt; dubblar med fyllnadsben redovisas för sig."
  }
 ]

@@ -789,7 +789,8 @@ def _picks_data(db: dict, sb: Spelbok) -> list[dict]:
 
 
 def _spelkort(p: dict, nr: int) -> str:
-    ben = "".join(f"<li><span class='bm'>{E(b['match'])}</span><span class='bv'>{E(b['val'])}</span>"
+    ben = "".join(f"<li><span class='bm'>{E(b['match'])}</span><span class='bv'>{E(b['val'])}"
+                  f"{' · favorit utan eget värde' if b.get('fyllnad') else ''}</span>"
                   f"<span class='bo'>{E(b['bolag'])} <b>{b['odds']:.2f}</b></span></li>" for b in p["ben"])
     impl, chans = 1 / p["odds"], p["p"]
     ev = p["ev"]
@@ -1253,6 +1254,7 @@ def _just_nu_html(*skanningar: pd.DataFrame) -> str:
     Varje databas (NHL, SHL/Liiga, fotboll) har sina egna hämtningar: "senaste hämtningen" räknas per databas.
     """
     from zoneinfo import ZoneInfo
+    from .dagens import STARKT_EV
     from .fynd import inom_odds, just_nu, lagsta_odds, pappersinsats
     delar = [x for x in (just_nu(sk) for sk in skanningar if sk is not None and not sk.empty) if not x.empty]
     if not delar:
@@ -1265,8 +1267,9 @@ def _just_nu_html(*skanningar: pd.DataFrame) -> str:
         except (ValueError, TypeError):
             t = ""
         strikt = bool(r.godkand)
+        stark = " · starkt" if float(r.ev) >= STARKT_EV else ""
         rader.append(f"<div class='ufel'><div><b>{E(str(r.val))}</b><div class='sub'>{E(str(r.match))} · "
-                     f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}"
+                     f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}{stark}"
                      f"{' · bara i dubbel' if inom_odds(float(r.odds)) == 'dubbel' else ''} · värde ned till "
                      f"{lagsta_odds(float(r.p_fair)):.2f} · pappersinsats {pappersinsats(strikt, float(r.ev))} kr</div></div>"
                      f"<div class='uodds'>{float(r.odds):.2f}</div>"

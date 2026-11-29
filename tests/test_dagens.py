@@ -631,3 +631,31 @@ def test_filboken_tar_mojliga_felodds_utan_att_rora_systemets_spel(tmp_path):
     assert len(fb.lagg_till_fran_flaggor(df, 100)) == 1 and len(fb.lagg_till_fran_flaggor(df, 100)) == 0   # en gång per utfall
     s = Spelbok.load(tmp_path / "spelbok_mojliga.json")
     assert len(s.spel) == 1 and s.spel[0]["insats"] == 100 and s.spel[0]["niva"] == "mojligt" and s.spel[0]["familj"] == "shots_team"
+
+
+def test_dubbel_med_ett_fynd_och_en_klar_favorit():
+    """Plan avsnitt 37: fyllnadsbenet ska ligga nära rättvist pris, i en annan match, och dubbeln ska ha minst +3 %."""
+    def rad(eid, utfall, odds, ev, godk, modell_ok=True, ref_ok=True):
+        return dict(event_id=eid, match=eid, home="H" + eid, away="B" + eid, start="2026-12-01T00:00:00Z", familj="reg_1x2",
+                    market="h2h_3_way", outcome=utfall, point=np.nan, val=utfall, bookmaker="unibet_se", price=odds,
+                    p_fair=(1 + ev) / odds, pinnacle_odds=odds, ev=ev, harledd=False, se=0.015, p_modell=np.nan, godkand=godk,
+                    modell_ok=modell_ok, ref_ok=ref_ok)
+    fynd_ = rad("a", "Ha", 2.10, 0.07, True)                       # fynd över 2,00: ryms inte som singel
+    comp = pd.DataFrame([fynd_, rad("b", "Hb", 1.25, -0.005, False),   # klar favorit nära rättvist pris
+                         rad("c", "Hc", 1.30, -0.03, False),            # för långt under rättvist pris
+                         rad("d", "Hd", 1.28, 0.0, False, modell_ok=False),   # modellen säger emot
+                         rad("a", "Ba", 1.30, 0.0, False)])             # samma match som fyndet
+    spel = D.pick(comp)
+    assert len(spel) == 1 and spel[0]["typ"] == "dubbel" and spel[0].get("fyllnad")
+    ben = spel[0]["ben"]
+    assert [b["event_id"] for b in ben] == ["a", "b"] and ben[1]["fyllnad"] and "fyllnad" not in ben[0]
+    assert D.INTERVALL_DUBBEL[0] <= spel[0]["odds"] <= D.INTERVALL_DUBBEL[1] and spel[0]["ev"] >= D.MIN_EV
+    assert abs(spel[0]["ev"] - (1.07 * 0.995 - 1)) < 1e-9          # dubbelns värde = fyndets gånger fyllnadsbenets
+    # ryms fyndet som singel väljs singeln: den har högre värde än dubbeln med ett ben under rättvist pris
+    comp2 = pd.DataFrame([rad("a", "Ha", 1.90, 0.07, True), rad("b", "Hb", 1.25, -0.005, False)])
+    s2 = D.pick(comp2)
+    assert len(s2) == 1 and s2[0]["typ"] == "singel"
+    # utan fynd blir det ingen dubbel, hur många favoriter som än finns
+    assert D.pick(pd.DataFrame([rad("b", "Hb", 1.25, 0.0, False), rad("c", "Hc", 1.30, 0.0, False)])) == []
+    # ett svagt fynd plus en favorit under rättvist pris når inte +3 % tillsammans
+    assert D.pick(pd.DataFrame([rad("a", "Ha", 2.10, 0.035, True), rad("b", "Hb", 1.25, -0.01, False)])) == []

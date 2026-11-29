@@ -807,3 +807,24 @@ D begränsas som förut till 18–26 %. Finns färre par gäller avsnitt 14 ofö
 - Filboken mäter modellerna mot Unibets odds. Ett plus där visar inte en bevisad kant; det säger om modellerna är värda att pröva vidare mot ett skarpt pris.
 
 **Resultat avsnitt 35 (2026-11-29, 4 898 testmatcher med startelva, säsongerna 2022/23–2025/26):** ingen av de fem faktorerna klarade kravet. Andel ordinarie −0,0003, rutin +0,00004, kontinuitet −0,0005, ordinarie målvakt −0,0004 och målskyttar i startelvan −0,0004 i log loss; alla intervall täcker noll eller ligger under. Fotbollsmodellen är oförändrad. Tabell i `docs/backtest-resultat.md`, version 12. Startelvorna (6 853 matcher) ligger kvar på grenen `data` under `data/fotboll_lineups/` och kan användas för en spelarviktad faktor senare; den kräver ny förregistrering.
+
+---
+
+## 37. Dubbel med ett fynd och en klar favorit; märkning av starka fynd (2026-11-29, före provperiodens start; användarens beslut)
+
+**Användarens svar (2026-11-29):** spelarspel mot Pinnacle väntar. En dubbel får bestå av ett fynd och en klar favorit till rättvist pris. Bland spel med värde väljs det med högst värde först. Spel visas från +3 % och de med minst +5 % märks som starka.
+
+**Dubbelregeln (tillägg till avsnitt 25):** utöver dubblar av två fynd får en dubbel bestå av
+- ett **fynd** (alla krav, som förut), och
+- ett **fyllnadsben**: ett utfall i en annan match med odds 1,20–1,45 hos ett spelbart bolag, där oddset ligger högst 1,0 % under det rättvisa priset (värde minst −1,0 %), referenserna är överens och vår modell inte säger emot.
+Dubbelns sammanlagda odds ska ligga i 2,00–2,75 och dess sammanlagda värde vara minst +3 %. Fyllnadsbenet behöver inte klara Benjamini–Hochberg, eftersom det inte påstås ha värde.
+
+**Det som ska stå med:** fyllnadsbenet tillför inget värde, bara risk. Dubbelns värde kommer helt från fyndet och blir något lägre än fyndets eget när fyllnadsbenet ligger under rättvist pris. Dubbeln har lägre träffchans än fyndet som singel. Den väljs därför i praktiken bara när fyndet inte ryms som singel (odds över 2,00) eller när ingen singel finns, eftersom valet går efter högst värde.
+
+**Val bland kandidater (oförändrat):** högst nedre gräns för värdet först; vid lika går singeln före. En match används i högst ett spel per dag.
+
+**Märkning:** fynd och möjliga fynd med minst +5 % mot det rättvisa priset märks "starkt" under "Just nu" och i notiserna. Märkningen ändrar inget i vad som blir spel; provperioden visar om nivån +5 % håller bättre än +3 %.
+
+**Mätning:** dubblar med fyllnadsben redovisas för sig efter provperioden (antal, resultat och CLV per ben), så att det går att se vad fyllnadsbenet kostade.
+
+Räknas som variant 89.
