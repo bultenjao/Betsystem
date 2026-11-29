@@ -67,7 +67,8 @@ def las_fil(path: Path) -> dict | None:
             return None
         eng = str(e.get("englishName") or "")          # engelska namn stämmer bäst med marknadernas engelska namn
         home, away = eng.split(" - ", 1) if eng.count(" - ") == 1 else (e["homeName"], e["awayName"])
-        return dict(id=int(e["id"]), home=home, away=away, hemma=e["homeName"], borta=e["awayName"], start=e["start"],
+        return dict(id=int(e["id"]), home=home.strip(), away=away.strip(), hemma=str(e["homeName"]).strip(),
+                    borta=str(e["awayName"]).strip(), start=e["start"],
                     state=str(e.get("state", "NOT_STARTED")).upper(), offers=d["betOffers"])
     except Exception:
         return None
@@ -126,7 +127,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
             typer = {x.get("type") for x in ut}
             t = tolka_marknad(krit, fil["home"], fil["away"]) or tolka_marknad(krit, fil["hemma"], fil["borta"])
             if t is None:
-                if okanda is not None and typer == {"OT_OVER", "OT_UNDER"}:
+                if okanda is not None and typer and typer <= {"OT_OVER", "OT_UNDER"}:
                     namn = str(krit.get("englishLabel") or krit.get("label"))
                     okanda[namn] = okanda.get(namn, 0) + 1
                 continue
@@ -141,7 +142,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                 linje, po = 0.5, A.p_bada_gor_mal(mu_h, mu_a, k)
                 skal = [f"väntade mål {mu_h:.2f}–{mu_a:.2f}"]
             else:
-                if typer != {"OT_OVER", "OT_UNDER"} or len(ut) != 2:
+                # Unibet erbjuder skott och skott på mål bara som "över" (ett utfall per linje); då granskas bara det
+                if not typer or not typer <= {"OT_OVER", "OT_UNDER"} or len(ut) != len(typer):
                     continue
                 linje = ut[0]["line"] / 1000
                 if abs(linje % 1 - 0.5) > 1e-9 or any(x.get("line") != ut[0]["line"] for x in ut):

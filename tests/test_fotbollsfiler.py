@@ -53,7 +53,14 @@ def matchfil(start: datetime, home="Leeds", away="Hull", state="NOT_STARTED") ->
                                                                                         ("Nej", "OT_NO", 1.95, None)]),
                            erbjudande(6, "Asian Total", "Asiatisk total", ou(1.90, 1.90, 2.25)),
                            erbjudande(7, "Total Offsides", "Antal offside", ou(1.90, 1.90, 3.5)),
-                           erbjudande(8, f"Total Cards - {away}", f"Antal kort - {away}", ou(1.70, 2.05, 1.5))])
+                           erbjudande(8, f"Total Cards - {away}", f"Antal kort - {away}", ou(1.70, 2.05, 1.5)),
+                           # som i Unibets riktiga filer: skott finns bara som "över", ett utfall per linje
+                           erbjudande(9, f"Total Shots by {home} (Settled using Opta data)", f"Antal skott av {home}",
+                                      [("Över", "OT_OVER", 1.85, 12.5)]),
+                           erbjudande(10, "Total Shots on Target (Settled using Opta data)", "Antal skott på mål",
+                                      [("Över", "OT_OVER", 1.90, 7.5)]),
+                           erbjudande(11, "Total Fouls conceded (Settled using Opta data)", "Antal fouls",
+                                      [("Över", "OT_OVER", 1.90, 33.5)])])
 
 
 def test_modellen_lar_sig_lagens_niva_och_anvander_bara_tidigare_matcher():
@@ -105,8 +112,9 @@ def test_fil_granskas_laggs_i_boken_en_gang_och_rattas(tmp_path):
     fil.write_text(json.dumps(matchfil(NU + timedelta(hours=6))), encoding="utf-8")
     ut = FF.analysera(ROOT, tmp_path, [fil], h, NU)
     assert len(ut["matcher"]) == 1 and ut["avvisade"] == []
-    assert set(ut["okanda"]) == {"Total Offsides", "Asian Total", "Total Corners - 1st Half"}   # sparas för felsökning
-    assert set(ut["per_statistik"]) == {"hornor", "mal", "kort"}                            # halvlek och asiatisk linje räknas inte
+    assert set(ut["okanda"]) == {"Total Offsides", "Asian Total", "Total Corners - 1st Half",
+                                 "Total Fouls conceded (Settled using Opta data)"}             # sparas för felsökning
+    assert ut["per_statistik"] == {"hornor": 4, "mal": 4, "kort": 2, "skott": 1, "sot": 1}   # ensidiga skottmarknader läses; halvlek inte
     spel = ut["felodds"] + ut["mojliga"]
     leeds = [x for x in spel if x["familj"] == "fb_hornor_lag" and x["utfallstyp"] == "OT_OVER"]
     assert len(leeds) == 1 and leeds[0]["p"] > 0.75 and leeds[0]["ev"] > 0.3 and leeds[0]["tips"] is True

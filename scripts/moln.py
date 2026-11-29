@@ -280,7 +280,9 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                 inkorg.analysera(lage, res)
             except Exception as e:   # får aldrig stoppa dagens spel
                 print(f"Analysen av Unibet-filerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
-        if res.get("fotbollsfiler"):
+        idag_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")      # dagens fotbollsfiler körs om när sidan byggs om
+        om_fotboll = lage_namn == "inkorg" and any(f.parent.name == idag_utc for f in inkorg.fotbollsfiler(lage))
+        if res.get("fotbollsfiler") or om_fotboll:
             try:   # fotbollsfilerna: hörnor, kort, skott och skott på mål mot modellerna (inga anrop)
                 inkorg.analysera_fotboll(lage)
             except Exception as e:
