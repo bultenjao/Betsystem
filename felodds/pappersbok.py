@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 
 INSATS = 100.0
-PROVPERIOD_START = "2026-11-29T23:00:00+00:00"   # 2026-11-30 kl. 00:00 svensk tid (användarens beslut, plan avsnitt 38 G)
-PROVPERIOD_DAGAR = 20                            # till och med 2026-12-19 (kl. 24:00 svensk tid)
+PROVPERIOD_START = "2026-11-30T11:00:00+00:00"   # 2026-11-30 kl. 12:00 svensk tid (användarens beslut 2026-11-29, plan avsnitt 38 G)
+PROVPERIOD_DAGAR = 19.5                          # till och med 2026-12-19 (kl. 24:00 svensk tid)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pappersfynd (
     id INTEGER PRIMARY KEY, hittad TEXT, niva TEXT, event_id TEXT, match TEXT, home TEXT, away TEXT, start TEXT,
@@ -29,7 +29,7 @@ def provperiod(nu=None) -> dict:
     dag = int((t - start) // pd.Timedelta(days=1)) + 1 if t >= start else 0
     lokal = lambda x: x.tz_convert("Europe/Stockholm").strftime("%Y-%m-%d")       # datumen visas i svensk tid
     return dict(start=lokal(start), slut=lokal(slut - pd.Timedelta(seconds=1)), pagar=bool(start <= t < slut), dag=dag,
-                dagar=PROVPERIOD_DAGAR)
+                dagar=int(-(-PROVPERIOD_DAGAR // 1)))       # påbörjade dygn
 
 
 def _schema(con):

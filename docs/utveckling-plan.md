@@ -892,3 +892,5 @@ Användaren vill ha fler ligor (inte Allsvenskan, som har uppehåll). Två delar
 **B. Automatiska matchodds (1X2 mot Pinnacle) läggs inte till nu.** Varje liga kostar ett anrop per hämtning och gratiskvoten räcker inte; fotbollsmodellen som används som kontroll är dessutom bara prövad för de tre första ligorna. Beslutet tas vid uppföljningen tillsammans med betalnivån (avsnitt 32: Serie A och Bundesliga står först i tur).
 
 **Resultat (2026-11-29, version 14 i `docs/backtest-resultat.md`).** 5649 testmatcher. 52 av 62 linjer godkända i de nya ligorna, bland dem matchens hörnor 7,5–12,5 (som inte klarade kraven i de tre första ligorna). Del A är inkopplad: inkorgen tar emot matchfiler för sex ligor, och varje liga använder sina egna godkända linjer (`flagging.VALIDATED_FOTBOLL_EXTRA`).
+
+**Ändrad starttid (2026-11-29 kl. 23:15 svensk tid, användarens beslut, före start).** Provperioden börjar 2026-11-30 kl. 12:00 svensk tid i stället för kl. 00:00, så att dubbelkontrollen hinner bli klar. Slutet är oförändrat: 2026-12-19 kl. 24:00. Spel som registrerats före kl. 12:00 räknas inte.

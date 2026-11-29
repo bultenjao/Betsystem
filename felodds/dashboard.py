@@ -1477,7 +1477,7 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
     d = pd.concat([x for x in delar if not x.empty], ignore_index=True) if any(not x.empty for x in delar) else pd.DataFrame()
     pp, s = pappersbok.provperiod(), pappersbok.sammanfatta(d)
     lage = (f"dag {min(max(pp['dag'], 1), pp['dagar'])} av {pp['dagar']}" if pp["pagar"]
-            else "börjar " + pp["start"] if pp["dag"] < 1 else "avslutad " + pp["slut"])
+            else "börjar " + pp["start"] + " kl. 12" if pp["dag"] < 1 else "avslutad " + pp["slut"])
     res, roi = s["resultat"], s["roi"]
     farg = "pos" if res > 0 else "neg" if res < 0 else ""
     kort = (_kort("Fyndboken", f"<span class='{farg}'>{_fmt_kr(res)} kr</span>",
