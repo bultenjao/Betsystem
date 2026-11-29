@@ -461,3 +461,42 @@ def test_apifootball_com_testet_sparar_aldrig_nyckeln(tmp_path, monkeypatch):
     assert nyckel not in fel["fel"]
     monkeypatch.delenv("APIFOOTBALL_KEY")
     assert T.main(["--utdata", str(tmp_path)]) == 1
+
+
+def test_startelvornas_historik_hamtas_manad_for_manad_och_gar_att_ateruppta(tmp_path, monkeypatch):
+    import gzip
+    import io
+    import apifootball_historik as H
+    nyckel = "hemlig-nyckel-1234567890"
+    monkeypatch.setenv("APIFOOTBALL_KEY", nyckel)
+    anrop = []
+
+    class Svar(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def oppna(req, timeout=0):
+        u = req.full_url
+        anrop.append(u)
+        if "get_leagues" in u:
+            return Svar(json.dumps([dict(country_name="England", league_name="Championship", league_id="153"),
+                                    dict(country_name="Spain", league_name="La Liga", league_id="302"),
+                                    dict(country_name="France", league_name="Ligue 1", league_id="168")]).encode())
+        if "from=2021-07" in u:
+            return Svar(json.dumps({"error": 404, "message": "No event found (please check your plan)!"}).encode())
+        manad = u.split("from=")[1][:7]
+        return Svar(json.dumps([dict(match_id=f"{manad}-{u.split('league_id=')[1][:3]}", match_date=manad + "-15",
+                                     team_home_badge="x", league_logo="y", statistics_1half=[1], lineup={"home": {}})]).encode())
+    nu = datetime(2021, 10, 20, tzinfo=timezone.utc)
+    assert H.main(["--utdata", str(tmp_path)], oppna=oppna, nu=nu, paus=0) == 0
+    assert len(anrop) == 1 + 3 * 4                                              # ligor + juli–oktober för tre ligor
+    idx = json.loads((tmp_path / "data" / "fotboll_lineups" / "index.json").read_text())
+    assert idx["championship"] == {"2021-07": 0, "2021-08": 1, "2021-09": 1, "2021-10": 1}
+    with gzip.open(tmp_path / "data" / "fotboll_lineups" / "laliga_2021.json.gz", "rt") as f:
+        matcher = json.load(f)
+    assert len(matcher) == 3 and "team_home_badge" not in matcher[0] and "lineup" in matcher[0]   # onödiga fält tas bort
+    assert all(nyckel not in p.read_text(errors="ignore") for p in (tmp_path / "data" / "fotboll_lineups").glob("*.json"))
+    anrop.clear()
+    assert H.main(["--utdata", str(tmp_path)], oppna=oppna, nu=nu, paus=0) == 0
+    assert len(anrop) == 1 + 3 * 2                                              # bara de två färskaste månaderna hämtas om
+    assert H.sasongsar(2022, 3) == 2021 and H.sasongsar(2022, 8) == 2022

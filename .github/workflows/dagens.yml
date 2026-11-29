@@ -30,7 +30,7 @@ on:
         required: true
         default: "analys"
         type: choice
-        options: [analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat, spelartest, lineuptest]
+        options: [analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat, spelartest, lineuptest, lineuphistorik]
 
 permissions:
   contents: write
