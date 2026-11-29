@@ -66,6 +66,7 @@ class GameInput:
     shots_a: float | None = None
     shots_k: float = 60.0
     shots_rho: float = 0.0
+    shots_senaste: dict = field(default_factory=dict)   # {"home": [...], "away": [...]}: lagens skott, nyast först
     rho: float = 0.0
     tie_boost: float = 1.35
     lam_rel_se: float = 0.08          # relativ osäkerhet i väntade mål (från kalibrering/ensemble när den finns)
@@ -139,6 +140,13 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
                 continue
             meta["marknadslinje"], meta["lag"] = float(line), lag
             p = po if r.utfallstyp == "OT_OVER" else 1 - po
+            from .tips import traff as _traff                 # stöd i statistiken (plan avsnitt 39)
+            sen = g.shots_senaste or {}
+            if lag:
+                meta["traff"] = _traff(sen.get(lag, []), line, r.utfallstyp == "OT_OVER")
+            elif sen.get("home_tot") and sen.get("away_tot"):
+                a_, b_ = (_traff(sen[k], line, r.utfallstyp == "OT_OVER") for k in ("home_tot", "away_tot"))
+                meta["traff"] = [a_[0] + b_[0], a_[1] + b_[1]]
             bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, SM.SE,
                             [f"väntade skott på mål {mu:.1f} (modellen för skott, avsnitt 33)"], meta=meta))
             continue
@@ -158,6 +166,7 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
                 yes = r.utfallstyp == "OT_OVER"
                 p = po if yes else 1 - po
                 hits, n = hit_rate(pin.recent_counts, line, over=yes)
+                meta["traff"] = list(hit_rate(pin.recent_counts, line, over=yes, n=10))
                 txt = f"{r.deltagare} skott {r.val_sv} {line}"
             else:
                 k = int(who) if who else 1
@@ -166,6 +175,8 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
                 yes = r.utfallstyp in ("OT_YES",) or r.val in ("Yes",)
                 p = pk if yes else 1 - pk
                 hits, n = 0, 0
+                h10, n10 = hit_rate(pin.recent_counts, k - 0.5, over=True, n=10)       # minst k = över k − 0,5
+                meta["traff"] = [h10 if yes else n10 - h10, n10]
                 txt = f"{r.deltagare} {r.kriterium} {r.val_sv}"
             _, mean = count_distribution(pin, stat, params=pp)
             se = float(np.clip(0.25 * np.sqrt(p * (1 - p)), 0.02, 0.12))

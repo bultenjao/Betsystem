@@ -26,7 +26,7 @@ KELLY_VARNING = ("Simulering: Kelly förutsätter exakt rätt sannolikhet. Model
                  "ingen edge är bevisad; använd inte detta för riktiga spel.")
 MIN_FOR_KI = 10  # konfidensintervall för ROI visas först från så många avgjorda spel
 META_KEYS = ("match", "home", "away", "start", "familj", "marknad", "val", "utfallstyp", "deltagare", "linje",
-             "marknadslinje", "offer_id", "event_id", "niva", "ev", "kalla", "ben", "bolag", "dagens_spel_id", "lag")
+             "marknadslinje", "offer_id", "event_id", "niva", "ev", "kalla", "ben", "bolag", "dagens_spel_id", "lag", "tips")
 
 
 def _key(d: dict) -> tuple:

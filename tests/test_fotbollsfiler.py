@@ -189,3 +189,48 @@ def test_fotbollssidans_uppladdning_visar_lankar_resultat_och_forbehall(tmp_path
     assert "säkra" not in html.lower() and "garant" not in html.lower()
     tom = dashboard._fotbollsfiler_sektion(tmp_path / "saknas")
     assert "id='ulistaf'" in tom and "matcher lästa" not in tom
+
+
+def test_speltips_kraver_stod_i_statistiken_och_hogst_ett_per_match():
+    """Plan avsnitt 39: värde, minst 60 %, odds 1,20–2,00 och minst 60 % träff i de senaste matcherna."""
+    from felodds import tips as T
+    from felodds.flagging import Bet
+
+    def bet(match, odds, p, traff, val="x"):
+        return Bet(match, "m", val, odds, p, 0.05, meta=dict(traff=traff))
+    assert T.traff([3, 1, 4, 5, 2, 6, 0, 7, 8, 9, 99, 99], 2.5, True) == [7, 10]          # bara de tio senaste räknas
+    assert T.traff([3, 1, float("nan"), 2], 2.5, False) == [2, 3]
+    assert T.har_stod([6, 10]) and not T.har_stod([5, 10]) and not T.har_stod([7, 7]) and not T.har_stod(None)
+    bra = bet("A - B", 1.70, 0.70, [8, 10], "bra")
+    kandidater = [bra, bet("A - B", 1.80, 0.66, [7, 10], "samma match"),               # samma match: bara det bästa
+                  bet("C - D", 1.60, 0.72, [4, 10], "utan stöd"),                        # modellen säger ja, matcherna nej
+                  bet("E - F", 1.90, 0.58, [9, 10], "låg chans"),                        # under 60 %
+                  bet("G - H", 2.20, 0.62, [9, 10], "för högt odds"),
+                  bet("I - J", 1.50, 0.75, None, "ingen statistik")]
+    assert [b.val for b in T.valj(kandidater)] == ["bra"]
+    manga = [bet(f"M{i} - N{i}", 1.70, 0.65 + i / 100, [8, 10], str(i)) for i in range(8)]
+    assert len(T.valj(manga)) == T.MAX_TOTALT == 5 and T.valj(manga)[0].val == "7"      # högst fem, bäst först
+    r = T.rad(bra)
+    assert r["traff"] == 8 and r["matcher"] == 10 and abs(r["oddschans"] - 1 / 1.70) < 1e-9
+    assert T.motivering(r) == "8 av 10 senaste · modellen 70% · oddset 59%"
+
+
+def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
+    """Plan avsnitt 39 A: utfall som inte klarar kraven får aldrig se ut som spel."""
+    from felodds import dashboard
+    idag = "2026-12-01"
+    (tmp_path / "unibet_marknad.json").write_text(json.dumps(dict(datum=idag, jamforda=12, fynd=1, rader=[
+        dict(match="A - B", val="Fyndet", odds=1.80, rattvist=1.70, ev=0.06, godkand=True, skal=""),
+        dict(match="A - B", val="Nästan", odds=2.12, rattvist=2.08, ev=0.017, godkand=False, skal="EV under 3%"),
+        dict(match="C - D", val="Minus", odds=1.42, rattvist=1.47, ev=-0.031, godkand=False, skal="EV under 3%")])),
+        encoding="utf-8")
+    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[],
+        tips=[dict(match="A - B", marknad="Skott", val="Pastrnak över 2.5 skott", odds=1.65, p=0.68, ev=0.12, traff=8,
+                   matcher=10, oddschans=1 / 1.65)])), encoding="utf-8")
+    html = dashboard._unibet_sektion(tmp_path, idag)
+    assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
+    assert "Pastrnak över 2.5 skott" in html and "8 av 10 senaste · modellen 68% · oddset 61%" in html
+    assert "<b>1</b> speltips" in html and "Inget speltips i filerna" not in html
+    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[])),
+                                                    encoding="utf-8")
+    assert "Inget speltips i filerna" in dashboard._unibet_sektion(tmp_path, idag)

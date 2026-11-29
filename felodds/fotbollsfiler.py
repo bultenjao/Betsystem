@@ -16,12 +16,12 @@ import pandas as pd
 from . import antalsmodell as A
 from . import fotbollsmodell as M
 from .flagging import Bet, classify
-from .fynd import ODDS_SINGEL, inom_odds
+from .fynd import inom_odds
+from .tips import ar_tips, motivering, rad as tipsrad, traff, valj  # noqa: F401
 
 BOK = "spelbok_fotboll.json"
 RESULTAT = "fotboll_marknad.json"
 INSATS = 100.0
-MIN_CHANS = 0.60            # speltips: värde och minst så hög chans (plan avsnitt 38 E)
 MIN_LAGMATCHER = 5          # båda lagen ska ha så många matcher i datan
 LIGANAMN = {"E1": "Championship", "F1": "Ligue 1", "SP1": "La Liga"}
 _STAT = {"goals": "mal", "corners": "hornor", "cards": "kort", "shots on target": "sot", "shots": "skott"}
@@ -85,6 +85,16 @@ class Modeller:
             self.T[stat] = A.tillstand_efter(d.dropna(subset=list(A.STATISTIK[stat])), stat,
                                              float(par.get("halvering", 15.0)), float(par.get("prior", 10.0)))
         self.lag = {liga: set(d.loc[d["liga"] == liga, "home"]) | set(d.loc[d["liga"] == liga, "away"]) for liga in M.LIGOR}
+        self.d = d.sort_values("datum", ascending=False)
+
+    def senaste(self, stat: str, liga: str, lag: str) -> tuple[list, list]:
+        """(lagets antal, matchens antal) i lagets senaste matcher, nyast först (stöd i statistiken, plan avsnitt 39)."""
+        from .tips import SENASTE
+        kh, ka = A.STATISTIK[stat]
+        d = self.d[(self.d["liga"] == liga) & ((self.d["home"] == lag) | (self.d["away"] == lag))].dropna(subset=[kh, ka])
+        d = d.head(SENASTE)
+        egna = [getattr(r, kh) if r.home == lag else getattr(r, ka) for r in d.itertuples()]
+        return egna, [getattr(r, kh) + getattr(r, ka) for r in d.itertuples()]
 
     def liga_och_lag(self, home: str, away: str) -> tuple[str, str, str] | None:
         """(liga, hemmalag, bortalag) med football-datas namn; None om lagen inte hittas entydigt i någon av ligorna."""
@@ -155,19 +165,26 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     val = val[0].upper() + val[1:]
                 meta = dict(familj=familj, marknadslinje=float(linje), stat=stat, sida=sida, liga=liga, home=h, away=a,
                             event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"))
+                if familj != "fb_mal_btts":
+                    if sida is None:      # matchens total: båda lagens senaste matcher räknas ihop
+                        t1, t2 = (traff(mod.senaste(stat, liga, lag_)[1], linje, ja) for lag_ in (h, a))
+                        meta["traff"] = [t1[0] + t2[0], t1[1] + t2[1]]
+                    else:
+                        meta["traff"] = traff(mod.senaste(stat, liga, h if sida == "home" else a)[0], linje, ja)
                 bets.append(Bet(match, str(krit.get("label")), val, x["odds"] / 1000, float(p), A.SE, list(skal), meta=meta))
         except Exception:      # en trasig marknad får aldrig stoppa resten
             continue
     return bets, None
 
 
-def _rad(b: Bet, niva: str) -> dict:
+def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
     m = b.meta
+    t = m.get("traff") or [0, 0]
     return dict(id=f"{m['event_id']}|{m['familj']}|{m['marknadslinje']:g}|{m['sida'] or ''}|{m['utfallstyp']}", niva=niva,
-                tips=bool(b.p >= MIN_CHANS and ODDS_SINGEL[0] <= b.odds <= ODDS_SINGEL[1]), match=b.match, liga=m["liga"],
+                tips=bool(tips), match=b.match, liga=m["liga"],
                 home=m["home"], away=m["away"], start=m["start"], familj=m["familj"], stat=m["stat"], sida=m["sida"],
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
-                p=float(b.p), ev=float(b.ev), skal=b.skal)
+                p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal)
 
 
 def las_bok(udata: Path) -> list[dict]:
@@ -240,7 +257,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         matcher.append(dict(match=f"{fil['hemma']} - {fil['borta']}", start=fil["start"], marknader=len(b)))
         bets += b
     cl = classify(bets)
-    nya_rader = [_rad(b, niva) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"])) for b in lista]
+    valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"])}     # högst ett tips per match och fem per uppladdning
+    nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))
+                 for b in lista]
     spel = las_bok(udata)
     finns = {s["id"] for s in spel}
     nya = 0
@@ -258,6 +277,7 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     ut = dict(datum=now.strftime("%Y-%m-%d"), tid=now.isoformat(timespec="minutes"), matcher=matcher, granskade=len(bets),
               per_statistik=per_stat, felodds=[r for r in nya_rader if r["niva"] == "felodds"],
               mojliga=[r for r in nya_rader if r["niva"] == "mojligt"], nya_i_boken=nya,
+              tips=sorted((r for r in nya_rader if r["tips"]), key=lambda r: -r["ev"]),
               bevakning=[dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev))
                          for b in cl["bevakning"][:8]],
               avvisade=avvisade, okanda=sorted(okanda, key=lambda k: -okanda[k])[:25])

@@ -864,3 +864,5 @@ Bakgrund: användaren laddade upp två NHL-matcher och uppfattade listan "Mot Pi
 **D. Visning.** Varje tips visar tre tal: hur ofta utfallet gått in i de senaste matcherna, modellens chans och den chans oddset motsvarar (1 ÷ odds).
 
 **E. Mätning.** Pappersböckerna samlar som förut allt med värde inom oddsen 1,20–2,29. Speltipsen märks i böckerna och redovisas för sig. Förbehåll som ska sägas: spelbolaget ser samma senaste matcher, så kravet i B4 bevisar inget värde. Det gör tipsen färre och begripligare; om de håller visar provperioden.
+
+**Genomkörning på riktiga filer (2026-11-29, före start).** Gårdagens 13 NHL-filer: 2 359 marknader, 0 felodds, 9 med värde, **2 speltips** (ett spelarskott under 1,5 till odds 1,53: 10 av 10 senaste, modellen 88 %, oddset 65 %; ett lags skott under 27,5 till odds 1,73: 7 av 10, modellen 68 %, oddset 58 %). Kvällens 2 filer: 386 marknader, 0 med värde, 0 speltips. Antalet ligger inom det användaren väntar sig. När modellen ligger 20 procentenheter över oddset är den troligaste förklaringen att modellen saknar något, inte att spelbolaget har fel; det avgör provperioden.

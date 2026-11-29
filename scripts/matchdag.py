@@ -105,7 +105,13 @@ def main(argv=None):
     skott_T = None   # modellen för lagens skott på mål (plan avsnitt 33); kräver spelarloggarna
     if logs is not None and not logs.empty:
         from felodds import skottmodell
-        skott_T = skottmodell.tillstand_efter(skottmodell.skottmatcher(games, logs))
+        skott_m = skottmodell.skottmatcher(games, logs).sort_values("date", ascending=False)
+        skott_T = skottmodell.tillstand_efter(skott_m)
+
+        def skott_senaste(lag):     # (lagets skott, matchens skott) i lagets senaste matcher, nyast först
+            d = skott_m[(skott_m["home"] == lag) | (skott_m["away"] == lag)].head(10)
+            egna = [r.hsog if r.home == lag else r.asog for r in d.itertuples()]
+            return egna, [r.hsog + r.asog for r in d.itertuples()]
     dfo = read_files(a.dailyfaceoff) if a.dailyfaceoff else None
     goalie_rows = load_goalie_rows() if dfo else []
     uppst = dict(filer=len(a.dailyfaceoff), malvakter={}, uteslutna=[], rollregel=[])
@@ -159,6 +165,8 @@ def main(argv=None):
         if skott_T is not None and skott_T.n >= skottmodell.MIN_MATCHER:
             g.shots_h, g.shots_a = skott_T.vantat(h_ab, a_ab)
             g.shots_k, g.shots_rho = skott_T.spridning()
+            (eh, th), (ea, ta) = skott_senaste(h_ab), skott_senaste(a_ab)
+            g.shots_senaste = dict(home=eh, away=ea, home_tot=th, away_tot=ta)
         bets = evaluate_game(g, offers)
         if a.rollregel:   # avsnitt 18: tillämpas innan något flaggas
             kvar = []
@@ -198,10 +206,14 @@ def main(argv=None):
     settled = settle_open(sb)
     if settled:
         print(f"Övningsspelbok: {len(settled)} öppna spel avgjorda.")
+    from felodds import tips as TIPS      # speltips: värde, hög chans och stöd i statistiken (plan avsnitt 39)
+    valda = TIPS.valj(cl["felodds"] + cl.get("mojliga", []))
+    tips_id = {id(b) for b in valda}
     if a.ovningsinsats:   # filboken (plan avsnitt 30): felodds och möjliga felodds inom användarens odds, en gång per utfall
         from felodds.fynd import inom_odds
         fb = Spelbok.load(udata / FILBOK)
-        frows = [dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, p=b.p, se=b.se, ev=b.ev, niva=niva, **b.meta)
+        frows = [dict(match=b.match, marknad=b.marknad, val=b.val, odds=b.odds, p=b.p, se=b.se, ev=b.ev, niva=niva,
+                      tips=id(b) in tips_id, **b.meta)
                  for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl.get("mojliga", []))) for b in lista
                  if inom_odds(float(b.odds))]
         nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats) if frows else []
@@ -212,7 +224,8 @@ def main(argv=None):
                             ev_nedre=b.ev_lag, spelare=b.meta.get("deltagare") or "", start=b.meta.get("start"))
                        for b in cl["felodds"]])
     last = dict(datum=a.speldag or today, antal_granskade=cl["antal_granskade"], antal_bevakning=len(cl["bevakning"]),
-                combo_stats=combo_stats, felodds=ft.to_dict("records"), uppstallning=uppst,
+                combo_stats=combo_stats, felodds=ft.to_dict("records"), tips=[TIPS.rad(b) for b in valda],
+                antal_med_varde=len(cl["felodds"]) + len(cl.get("mojliga", [])), uppstallning=uppst,
                 matcher=sorted({b.match for b in all_bets}), antal_filer=len(a.oddsfiler),
                 kombos=[dict(odds=c.odds, ev=c.ev, ben=[dict(match=b.match, val=b.val, marknad=b.marknad, odds=b.odds)
                                                        for b in c.ben]) for c in combos[:3]])

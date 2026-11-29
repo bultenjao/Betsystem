@@ -2975,5 +2975,19 @@
    "medelfel_ligasnitt": 0.933
   },
   "kommentar": "Antalsmodell för mål, förregistrerad. Prövad mot basnivån, inte mot spelbolaget. Mål stoppas av provet mot riktiga odds (över/under 2,5: avkastning -11.3% på 197 spel med minst 60 %)."
+ },
+ {
+  "namn": "speltips_stod_i_statistiken",
+  "parametrar": {
+   "avsnitt": "39",
+   "min_chans": 0.6,
+   "min_traff": 0.6,
+   "senaste": 10,
+   "min_matcher": 8,
+   "max_per_match": 1,
+   "max_totalt": 5
+  },
+  "matt": null,
+  "kommentar": "Förregistrerad före provperiodens start. Genomkörning av riktiga NHL-filer: 2 speltips på 13 matcher (2 359 marknader, 9 med värde) och 0 på 2 matcher. Mäts framåt; speltipsen redovisas för sig."
  }
 ]
