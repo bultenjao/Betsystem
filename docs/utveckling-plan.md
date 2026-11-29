@@ -866,3 +866,15 @@ Bakgrund: användaren laddade upp två NHL-matcher och uppfattade listan "Mot Pi
 **E. Mätning.** Pappersböckerna samlar som förut allt med värde inom oddsen 1,20–2,29. Speltipsen märks i böckerna och redovisas för sig. Förbehåll som ska sägas: spelbolaget ser samma senaste matcher, så kravet i B4 bevisar inget värde. Det gör tipsen färre och begripligare; om de håller visar provperioden.
 
 **Genomkörning på riktiga filer (2026-11-29, före start).** Gårdagens 13 NHL-filer: 2 359 marknader, 0 felodds, 9 med värde, **2 speltips** (ett spelarskott under 1,5 till odds 1,53: 10 av 10 senaste, modellen 88 %, oddset 65 %; ett lags skott under 27,5 till odds 1,73: 7 av 10, modellen 68 %, oddset 58 %). Kvällens 2 filer: 386 marknader, 0 med värde, 0 speltips. Antalet ligger inom det användaren väntar sig. När modellen ligger 20 procentenheter över oddset är den troligaste förklaringen att modellen saknar något, inte att spelbolaget har fel; det avgör provperioden.
+
+## 40. Dagens singlar och dagens kombos ur filerna (2026-11-29, före provperiodens start; användarens beslut; variant 96)
+
+Användarens önskemål: efter en uppladdning ska sidan lista de bästa singlarna och kombosarna ur hela den uppladdade marknaden (lagens och spelarnas skott, hörnor, kort m.m.; inte spelarmål), och användaren väljer själv. Svar på fyra frågor: bara spel som klarar kraven visas (listan får vara tom), rankning med krav först och sedan värde, kombos med två ben från olika matcher och sammanlagt odds 2,00–2,75, en lista per sport.
+
+**A. Dagens singlar: högst 3 per sport och uppladdning** (ersätter taket fem i avsnitt 39 C). Kraven är de i avsnitt 39 B, oförändrade: godkänd linje, värde minst +5 % med nedre gräns över noll, modellen minst 60 %, odds 1,20–2,00 och minst 60 % träff i de senaste 10 matcherna. Högst ett spel per match, bäst nedre gräns först. Spelarmål ("gör mål") ingår aldrig i listorna.
+
+**B. Dagens kombos: högst 2 per sport och uppladdning.** Två ben från olika matcher. Varje ben ska självt klara kraven i A (kandidaterna är det bästa spelet per match, även utanför de tre singlarna). Sammanlagt odds 2,00–2,75. Sannolikheten är produkten av benens (olika matcher antas oberoende). Bäst nedre gräns först; en match ingår i högst en kombo. Ben från samma match tillåts inte.
+
+**C. Mätning.** Singlarna märks som förut i filböckerna. Varje listad kombo läggs med 100 kr papperspengar i samma bok som sportens filspel (nivå "kombo") och rättas när båda benen är avgjorda. Kombos redovisas för sig vid uppföljningen.
+
+**D. Förbehåll som ska sägas.** En kombo av två ben med 60–70 % chans går in ungefär fyra gånger av tio. Är modellens sannolikheter för höga förstärks felet i en kombo: två ben som i verkligheten har 55 % ger 30 %, inte 42 %.
