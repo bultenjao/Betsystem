@@ -850,3 +850,17 @@ Användarens svar 2026-11-29: (1) ett speltips ska ha både värde och hög chan
 **H. Uppföljning.** Fotbollsfilernas bok redovisas för sig, per statistik och nivå, med kronor, avkastning och intervall. Speltipsen (minst 60 %) redovisas för sig i alla böcker.
 
 **Resultat (2026-11-29, version 13 i `docs/backtest-resultat.md`).** 43 av 57 linjer godkända: lagens hörnor, lagens och matchens kort, lagens och matchens skott och skott på mål. Matchens hörnor klarade inte kraven. Mål klarade kraven mot basnivån men föll i provet mot riktiga odds (avkastning -11,3 % på 197 spel med minst 60 %, intervall -24,1 % till +0,9 %; träff 48,7 % där modellen trodde på minst 60 %), så mål får bara bevakas. Följd av E som upptäcktes vid bygget: ett fynd med minst 60 % chans har odds under ungefär 1,75 och ryms alltid som singel, så dubbeln med fyllnadsben (avsnitt 37) väljs i praktiken inte längre. Regeln finns kvar men är overksam så länge E gäller.
+
+## 39. Speltips ur filerna: stöd i statistiken, högst ett per match och fem per uppladdning (2026-11-29, före provperiodens start; användarens beslut; variant 95)
+
+Bakgrund: användaren laddade upp två NHL-matcher och uppfattade listan "Mot Pinnacle" (de sex närmaste utfallen, fem med minusvärde) som fyra–fem spel. Systemet gav 0 spel. Användarens krav: 0–2 spel på två matcher, 3–5 på fjorton, och varje tips ska gå att förstå som "oddset säger så här, men laget eller spelaren har gjort så här i så här många matcher".
+
+**A. Rättning av visningen (ingen regeländring).** Listan "Mot Pinnacle" visar bara fynd. Utfall som inte klarar kraven listas inte.
+
+**B. Speltips ur uppladdade filer (hockey och fotboll)** kräver allt detta: (1) felodds eller möjligt felodds som förut (godkänd linje, värde minst +5 % mot modellen, nedre gräns över noll); (2) modellens sannolikhet minst 60 %; (3) odds 1,20–2,00; (4) **stöd i statistiken**: utfallet har inträffat i minst 60 % av de senaste 10 matcherna för laget eller spelaren (minst 8 matcher ska finnas; för matchens total räknas båda lagens senaste 10 matcher ihop). Marknader utan sådan statistik (vinnare, 1X2) kan inte bli speltips ur filerna; de hanteras av Dagens spel.
+
+**C. Urval.** Tipsen sorteras efter värdets nedre gräns. Högst ett tips per match och högst fem per uppladdning (`felodds/tips.py`).
+
+**D. Visning.** Varje tips visar tre tal: hur ofta utfallet gått in i de senaste matcherna, modellens chans och den chans oddset motsvarar (1 ÷ odds).
+
+**E. Mätning.** Pappersböckerna samlar som förut allt med värde inom oddsen 1,20–2,29. Speltipsen märks i böckerna och redovisas för sig. Förbehåll som ska sägas: spelbolaget ser samma senaste matcher, så kravet i B4 bevisar inget värde. Det gör tipsen färre och begripligare; om de håller visar provperioden.
