@@ -309,3 +309,23 @@ Utfall där marknadens högsta odds gav minst +3 % mot Pinnacles rättvisa pris 
 - ROI går inte att läsa i någon enskild liga; intervallen är tiotals procentenheter breda.
 
 Slutsats: Serie A och Bundesliga är de starkaste kandidaterna (flest utfall och tydligt positiv CLV), följda av Eredivisie och Turkiet. Inget läggs till nu: gratiskvoten räcker inte till fler ligor utan att dagens blir lidande, och vår fotbollsmodell är bara validerad för dagens tre. Antal provade varianter: 82.
+
+## Version 12: startelvor i fotbollsmodellen (2026-11-29)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 35. Körs med `python3 scripts/fotboll_startelvor.py <football-data-mapp> <startelvemapp>`; siffrorna sparas i `data/fotboll_startelvor.json`. Data: apifootball.com (startelvor, 6 853 matcher från 2021/22 och framåt) och football-data.co.uk.
+
+4 898 testmatcher med startelva (säsongerna 2022/23–2025/26, tre ligor). Varje faktor prövades som tillägg till dagens modell (Elo + skott på mål + skott). Förbättring i log loss (positivt = bättre), 95 % KI:
+
+| Faktor | Förbättring | KI | p |
+|---|---|---|---|
+| Andel ordinarie som startar | −0,00033 | −0,00089 till +0,00022 | 0,870 |
+| Startelvans rutin | +0,00004 | −0,00059 till +0,00069 | 0,450 |
+| Samma spelare som förra matchen | −0,00050 | −0,00122 till +0,00022 | 0,913 |
+| Ordinarie målvakt startar | −0,00036 | −0,00112 till +0,00043 | 0,817 |
+| Lagets målskyttar i startelvan | −0,00038 | −0,00079 till +0,00002 | 0,970 |
+
+- Ingen av de fem faktorerna klarade kravet. Fyra gjorde modellen marginellt sämre och den femte gjorde ingen skillnad.
+- Testet var generöst mot modellen: det förutsätter att startelvan är känd, vilket den är först ungefär en timme före avspark.
+- Faktorerna är enkla (hur många ordinarie som startar, inte hur bra de är). Att en enskild nyckelspelare saknas fångas inte av dem.
+
+Slutsats: startelvan mätt på det här sättet gör inte fotbollsmodellen bättre. Modellen är oförändrad. Antal provade varianter: 88.
