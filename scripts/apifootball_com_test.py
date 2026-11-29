@@ -2,7 +2,7 @@
 
     python3 scripts/apifootball_com_test.py --utdata moln
 
-Högst 3 anrop. Nyckeln läses från miljövariabeln APIFOOTBALL_KEY (hemlighet i GitHub). Den skrivs aldrig ut och
+Högst 4 anrop. Nyckeln läses från miljövariabeln APIFOOTBALL_KEY (hemlighet i GitHub). Den skrivs aldrig ut och
 sparas aldrig. Resultatet (utan nyckel) sparas i data/apifootball_com_test.json. Obs: en annan tjänst än
 API-Football (api-sports.io), som testas av scripts/apifotboll_test.py.
 """
@@ -74,11 +74,18 @@ def main(argv=None, oppna=urllib.request.urlopen) -> int:
         ch = [x for x in ligor if x.get("country_name") == "England" and "championship" in str(x.get("league_name", "")).lower()]
         ut["steg"].append(dict(steg="ligor", antal=len(ligor), ligor=namn[:40],
                                championship=[dict(id=x.get("league_id"), namn=x.get("league_name"), sasong=x.get("league_season")) for x in ch]))
-        if ch:
-            ev = anropa(key, oppna, action="get_events", league_id=ch[0]["league_id"],
+        # Championship ska ingå i gratisplanen; La Liga och Ligue 1 prövas för att se om de också släpps igenom
+        andra = {"La Liga": ("Spain", "la liga"), "Ligue 1": ("France", "ligue 1")}
+        valda = [("Championship", ch[0]["league_id"])] if ch else []
+        for namn_, (land, ord_) in andra.items():
+            traff = [x for x in ligor if x.get("country_name") == land and str(x.get("league_name", "")).lower() == ord_]
+            if traff:
+                valda.append((namn_, traff[0]["league_id"]))
+        for namn_, lid in valda:
+            ev = anropa(key, oppna, action="get_events", league_id=lid,
                         **{"from": (nu - timedelta(days=8)).strftime("%Y-%m-%d"), "to": (nu + timedelta(days=3)).strftime("%Y-%m-%d")})
-            ut["steg"].append(dict(steg="matcher", fel=ev.get("fel")) if isinstance(ev, dict)
-                              else dict(steg="matcher", **sammanfatta_matcher(ev, nu)))
+            ut["steg"].append(dict(steg="matcher", liga=namn_, fel=ev.get("fel")) if isinstance(ev, dict)
+                              else dict(steg="matcher", liga=namn_, **sammanfatta_matcher(ev, nu)))
     mapp = Path(a.utdata) / "data"
     mapp.mkdir(parents=True, exist_ok=True)
     text = json.dumps(ut, ensure_ascii=False, indent=1)
