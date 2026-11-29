@@ -209,6 +209,7 @@ def main(argv=None):
     from felodds import tips as TIPS      # speltips: värde, hög chans och stöd i statistiken (plan avsnitt 39)
     valda = TIPS.valj(cl["felodds"] + cl.get("mojliga", []))
     tips_id = {id(b) for b in valda}
+    tipskombos = TIPS.kombos(cl["felodds"] + cl.get("mojliga", []))      # dagens kombos (plan avsnitt 40 B)
     if a.ovningsinsats:   # filboken (plan avsnitt 30): felodds och möjliga felodds inom användarens odds, en gång per utfall
         from felodds.fynd import inom_odds
         fb = Spelbok.load(udata / FILBOK)
@@ -217,6 +218,17 @@ def main(argv=None):
                  for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl.get("mojliga", []))) for b in lista
                  if inom_odds(float(b.odds))]
         nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats) if frows else []
+        finns = {x.get("beskrivning") for x in fb.spel}
+        for c in tipskombos:      # varje listad kombo läggs en gång med papperspengar och rättas när benen är avgjorda
+            namn = "Kombo: " + " + ".join(f"{b.match}: {b.val}" for b in c.ben)
+            if namn in finns:
+                continue
+            ben = [dict(match=b.match, home=b.match.partition(" - ")[0], away=b.match.partition(" - ")[2], marknad=b.marknad,
+                        val=b.val, odds=float(b.odds), p=float(b.p), **b.meta) for b in c.ben]
+            try:
+                nya.append(fb.lagg_till(namn, c.odds, a.ovningsinsats, c.p, ben=ben, kalla="filkombo", niva="kombo"))
+            except ValueError as e:      # t.ex. förlustgränsen
+                print(f"Filboken tog inte emot kombon: {e}")
         klara = settle_open(fb)
         if nya or klara:
             print(f"Filboken: {len(nya)} spel tillagda, {len(klara)} avgjorda (papperspengar).")
@@ -225,6 +237,7 @@ def main(argv=None):
                        for b in cl["felodds"]])
     last = dict(datum=a.speldag or today, antal_granskade=cl["antal_granskade"], antal_bevakning=len(cl["bevakning"]),
                 combo_stats=combo_stats, felodds=ft.to_dict("records"), tips=[TIPS.rad(b) for b in valda],
+                tipskombos=[TIPS.komborad(c) for c in tipskombos],
                 antal_med_varde=len(cl["felodds"]) + len(cl.get("mojliga", [])), uppstallning=uppst,
                 matcher=sorted({b.match for b in all_bets}), antal_filer=len(a.oddsfiler),
                 kombos=[dict(odds=c.odds, ev=c.ev, ben=[dict(match=b.match, val=b.val, marknad=b.marknad, odds=b.odds)

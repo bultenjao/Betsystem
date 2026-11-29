@@ -17,7 +17,7 @@ from . import antalsmodell as A
 from . import fotbollsmodell as M
 from .flagging import Bet, classify
 from .fynd import inom_odds
-from .tips import ar_tips, motivering, rad as tipsrad, traff, valj  # noqa: F401
+from .tips import kombos as tipskombos, traff, valj
 
 BOK = "spelbok_fotboll.json"
 RESULTAT = "fotboll_marknad.json"
@@ -229,7 +229,11 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None) -> in
     for s in spel:
         if s.get("status", "oppen") != "oppen":
             continue
-        res = utfall(s, h)
+        if s.get("ben"):           # kombo: ett förlorat ben avgör direkt, annars väntar den på alla ben
+            delar = [utfall(b, h) for b in s["ben"]]
+            res = False if any(x is False for x in delar) else None if any(x is None for x in delar) else True
+        else:
+            res = utfall(s, h)
         if res is None:
             continue
         s["status"] = "vann" if res else "forlorade"
@@ -260,11 +264,17 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"])}     # högst ett tips per match och fem per uppladdning
     nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))
                  for b in lista]
+    komborader = []
+    for c in tipskombos(cl["felodds"] + cl["mojliga"]):      # dagens kombos (plan avsnitt 40 B)
+        ben = [_rad(b, "ben") for b in c.ben]
+        komborader.append(dict(id="kombo|" + "|".join(sorted(x["id"] for x in ben)), niva="kombo", tips=False,
+                               match=" + ".join(x["match"] for x in ben), val=" + ".join(x["val"] for x in ben),
+                               start=min(x["start"] for x in ben), odds=float(c.odds), p=float(c.p), ev=float(c.ev), ben=ben))
     spel = las_bok(udata)
     finns = {s["id"] for s in spel}
     nya = 0
-    for r in nya_rader:
-        if r["id"] in finns or inom_odds(r["odds"]) is None:
+    for r in nya_rader + komborader:
+        if r["id"] in finns or (r["niva"] != "kombo" and inom_odds(r["odds"]) is None):
             continue
         spel.append(dict(r, registrerad=now.isoformat(timespec="seconds"), insats=INSATS, status="oppen", vinst=None))
         finns.add(r["id"])
@@ -277,7 +287,7 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     ut = dict(datum=now.strftime("%Y-%m-%d"), tid=now.isoformat(timespec="minutes"), matcher=matcher, granskade=len(bets),
               per_statistik=per_stat, felodds=[r for r in nya_rader if r["niva"] == "felodds"],
               mojliga=[r for r in nya_rader if r["niva"] == "mojligt"], nya_i_boken=nya,
-              tips=sorted((r for r in nya_rader if r["tips"]), key=lambda r: -r["ev"]),
+              tips=sorted((r for r in nya_rader if r["tips"]), key=lambda r: -r["ev"]), kombos=komborader,
               bevakning=[dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev))
                          for b in cl["bevakning"][:8]],
               avvisade=avvisade, okanda=sorted(okanda, key=lambda k: -okanda[k])[:25])
@@ -298,9 +308,11 @@ def sammanfatta(spel: list[dict], fran: str | None = None, till: str | None = No
         res = sum(float(x["vinst"]) for x in klara)
         return dict(spel=len(rader), avgjorda=len(klara), vunna=sum(x["status"] == "vann" for x in klara), resultat=res,
                     insatt=insatt, roi=res / insatt if insatt else None)
-    urval = [x for x in spel if inom(x)]
+    alla = [x for x in spel if inom(x)]
+    urval = [x for x in alla if x.get("niva") != "kombo"]      # kombos redovisas för sig
     ut = del_(urval)
     ut["tips"] = del_([x for x in urval if x.get("tips")])
+    ut["kombos"] = del_([x for x in alla if x.get("niva") == "kombo"])
     ut["per_statistik"] = {st: del_([x for x in urval if x.get("stat") == st]) for st in A.STATISTIK
                            if any(x.get("stat") == st for x in urval)}
     return ut

@@ -878,3 +878,5 @@ Användarens önskemål: efter en uppladdning ska sidan lista de bästa singlarn
 **C. Mätning.** Singlarna märks som förut i filböckerna. Varje listad kombo läggs med 100 kr papperspengar i samma bok som sportens filspel (nivå "kombo") och rättas när båda benen är avgjorda. Kombos redovisas för sig vid uppföljningen.
 
 **D. Förbehåll som ska sägas.** En kombo av två ben med 60–70 % chans går in ungefär fyra gånger av tio. Är modellens sannolikheter för höga förstärks felet i en kombo: två ben som i verkligheten har 55 % ger 30 %, inte 42 %.
+
+**Genomkörning på riktiga filer (2026-11-29, före start).** Gårdagens 13 NHL-filer (2 359 marknader): 2 singlar och 1 kombo (de två singlarna ihop, odds 2,65, modellen 60 %). Kvällens 8 filer (1 014 marknader): 0 singlar och 0 kombos. Listorna är alltså ofta tomma eller korta, vilket är avsikten.

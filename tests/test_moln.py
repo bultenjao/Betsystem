@@ -343,6 +343,7 @@ def test_tat_lage_kor_alla_sporter_eller_ingenting(tmp_path, monkeypatch):
     monkeypatch.setattr(dagens, "main", fake_dagens)
     monkeypatch.setattr(fotboll, "main", lambda argv: fot.append(argv) or 0)
     monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (False, False))
+    monkeypatch.setattr(moln, "missat_ordinarie", lambda lage, now: None)   # annars beror testet på klockan (har eget test)
     assert moln.main(["tat"], root=repo, lage=tmp_path / "l1") == 0
     assert hockey == [] and fot == [] and "dashboard" not in _git(remote, "branch", "--list")   # inget överskott: inga anrop
     monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (True, True))

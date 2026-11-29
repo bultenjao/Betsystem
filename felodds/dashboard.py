@@ -350,6 +350,7 @@ a.knapp.liten,label.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85re
 .urad.dagens{grid-template-columns:84px minmax(0,1fr) auto}.urad[hidden]{display:none}
 .ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
+.urub{margin-top:16px;font-weight:700;font-size:1.02rem}
 .ulankar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
 .pvalue.noll{background:var(--surface-2);color:var(--text-secondary)}
@@ -1101,6 +1102,30 @@ ULADDA_FOTBOLL_JS = """<script>
 </script>"""
 
 
+def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
+    """Dagens singlar (högst 3) och dagens kombos (högst 2) ur uppladdade filer (plan avsnitt 39–40)."""
+    from .tips import motivering
+    ut = ""
+    if tips:
+        ut += "<div class='urub'>Dagens singlar</div>"
+    for x in tips[:3]:
+        marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
+        ut += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))}"
+               f"{' · ' + E(marknad) if marknad else ''} · {E(motivering(x))}</div></div>"
+               f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
+               f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+    if kombos:
+        ut += "<div class='urub'>Dagens kombos</div>"
+    for c in kombos[:2]:
+        ben = "<br>".join(f"<b>{E(str(b.get('val', '')))}</b> {float(b.get('odds', 0)):.2f} · {E(str(b.get('match', '')))} · "
+                          f"{E(motivering(b))}" for b in c.get("ben", []))
+        ut += (f"<div class='ufel'><div><div class='sub'>{ben}</div><div class='sub'>går in ungefär "
+               f"{float(c.get('p', 0)):.0%} av gångerna enligt modellen</div></div>"
+               f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
+               f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
+    return ut
+
+
 def _fotbollsfiler_sektion(udata: Path) -> str:
     """Hörnor, kort, skott och skott på mål ur Unibet-filer som användaren själv laddar upp (plan avsnitt 38 F)."""
     from . import fotbollsfiler as FF
@@ -1144,16 +1169,12 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
     except (ValueError, TypeError):
         farsk = False
     if farsk:
-        from .tips import motivering
-        tips = last.get("tips") or []
+        tips, fkombos = last.get("tips") or [], last.get("kombos") or []
         res = (f"<div class='ures'><span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
                f"<span class='pill'><i></i><b>{int(last.get('granskade', 0))}</b> spel granskade</span>"
-               f"<span class='pill {'gron' if tips else ''}'><i></i><b>{len(tips)}</b> speltips</span></div>")
-        for x in tips[:5]:        # värde, hög chans och stöd i statistiken; högst ett per match (plan avsnitt 39)
-            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))} · "
-                    f"<b class='pos'>speltips</b> · {E(motivering(x))}</div></div>"
-                    f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
-                    f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+               f"<span class='pill {'gron' if tips else ''}'><i></i><b>{len(tips)}</b> singlar</span>"
+               f"<span class='pill {'gron' if fkombos else ''}'><i></i><b>{len(fkombos)}</b> kombos</span></div>")
+        res += _listor_html(tips, fkombos)
         if not tips:
             res += "<div class='sub' style='margin-top:8px'>Inget speltips i filerna. Det är ett giltigt svar.</div>"
         varn = [str(x) for x in (last.get("avvisade") or [])[:6]]
@@ -1222,7 +1243,8 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
         res = (f"<div class='ures'><span class='pill gron'><i></i><b>{last.get('antal_filer')}</b> matcher lästa</span>"
                f"<span class='pill'><i></i><b>{last.get('antal_granskade', 0)}</b> spel granskade</span>"
                f"<span class='pill {'gron' if fel else ''}'><i></i><b>{len(fel)}</b> felodds</span>"
-               f"<span class='pill {'gron' if last.get('tips') else ''}'><i></i><b>{len(last.get('tips') or [])}</b> speltips</span></div>")
+               f"<span class='pill {'gron' if last.get('tips') else ''}'><i></i><b>{len(last.get('tips') or [])}</b> singlar</span>"
+               f"<span class='pill {'gron' if last.get('tipskombos') else ''}'><i></i><b>{len(last.get('tipskombos') or [])}</b> kombos</span></div>")
         for x in fel[:6]:
             res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
                     f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
@@ -1233,15 +1255,8 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
             res += (f"<div class='ufel'><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
                     f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
                     f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
-        from .tips import motivering
-        visade = {(str(x.get("match")), str(x.get("val"))) for x in fel[:6]}
-        tipsen = [x for x in (last.get("tips") or []) if (str(x.get("match")), str(x.get("val"))) not in visade]
-        for x in tipsen[:5]:      # värde, hög chans och stöd i statistiken; högst ett per match (plan avsnitt 39)
-            marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I)
-            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))} · "
-                    f"{E(marknad)} · <b class='pos'>speltips</b> · {E(motivering(x))}</div></div>"
-                    f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
-                    f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+        tipsen, tkombos = last.get("tips") or [], last.get("tipskombos") or []
+        res += _listor_html(tipsen, tkombos, med_marknad=True)
         if not fel and not tipsen:
             res += "<div class='sub' style='margin-top:8px'>Inget speltips i filerna. Det är ett giltigt svar.</div>"
     mp = _read_json(udata / "unibet_marknad.json") or {}

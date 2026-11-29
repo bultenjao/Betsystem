@@ -2989,5 +2989,24 @@
   },
   "matt": null,
   "kommentar": "Förregistrerad före provperiodens start. Genomkörning av riktiga NHL-filer: 2 speltips på 13 matcher (2 359 marknader, 9 med värde) och 0 på 2 matcher. Mäts framåt; speltipsen redovisas för sig."
+ },
+ {
+  "namn": "dagens_singlar_och_kombos",
+  "parametrar": {
+   "avsnitt": "40",
+   "max_singlar": 3,
+   "max_kombos": 2,
+   "kombo_odds": [
+    2.0,
+    2.75
+   ],
+   "ben": 2,
+   "olika_matcher": true,
+   "utan": [
+    "player_goal"
+   ]
+  },
+  "matt": null,
+  "kommentar": "Förregistrerad före provperiodens start. Genomkörning av riktiga NHL-filer: 13 matcher gav 2 singlar och 1 kombo (odds 2,65, modellen 60 %); 8 matcher gav 0 och 0. Kombos redovisas för sig."
  }
 ]

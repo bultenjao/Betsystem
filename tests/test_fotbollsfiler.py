@@ -185,7 +185,8 @@ def test_fotbollssidans_uppladdning_visar_lankar_resultat_och_forbehall(tmp_path
     html = dashboard._fotbollsfiler_sektion(tmp_path)
     assert "the_championship" in html and "ligue_1" in html and "la_liga" in html and "id='ulistaf'" in html
     assert "betoffer/event/5.json" in html and "betoffer/event/6.json" not in html          # startade matcher visas aldrig
-    assert "speltips" in html and "inte mot spelbolaget" in html and "Inga marknader kändes igen" not in html
+    assert "Dagens singlar" in html and "inte mot spelbolaget" in html and "Inga marknader kändes igen" not in html
+    assert "senaste · modellen" in html and "<b>1</b> singlar" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
     tom = dashboard._fotbollsfiler_sektion(tmp_path / "saknas")
     assert "id='ulistaf'" in tom and "matcher lästa" not in tom
@@ -209,7 +210,19 @@ def test_speltips_kraver_stod_i_statistiken_och_hogst_ett_per_match():
                   bet("I - J", 1.50, 0.75, None, "ingen statistik")]
     assert [b.val for b in T.valj(kandidater)] == ["bra"]
     manga = [bet(f"M{i} - N{i}", 1.70, 0.65 + i / 100, [8, 10], str(i)) for i in range(8)]
-    assert len(T.valj(manga)) == T.MAX_TOTALT == 5 and T.valj(manga)[0].val == "7"      # högst fem, bäst först
+    assert len(T.valj(manga)) == T.MAX_TOTALT == 3 and T.valj(manga)[0].val == "7"      # högst tre singlar, bäst först
+    # dagens kombos (avsnitt 40): två ben från olika matcher, odds 2,00–2,75, en match i högst en kombo, högst två
+    assert T.kombos(manga) == []                                                          # 1,70 × 1,70 = 2,89: över 2,75
+    k = T.kombos([bet(f"M{i} - N{i}", 1.55, 0.70 + i / 100, [8, 10], str(i)) for i in range(8)])
+    assert len(k) == T.MAX_KOMBOS == 2 and all(len(c.ben) == 2 and 2.0 <= c.odds <= 2.75 for c in k)
+    matcher = [b.match for c in k for b in c.ben]
+    assert len(set(matcher)) == 4 and k[0].ben[0].val == "7"
+    assert abs(k[0].p - k[0].ben[0].p * k[0].ben[1].p) < 1e-12 and T.komborad(k[0])["ben"][0]["traff"] == 8
+    assert T.kombos([bra, bet("A - B", 1.60, 0.72, [9, 10])]) == []                       # samma match: ingen kombo
+    assert T.kombos([bet("A - B", 1.30, 0.85, [9, 10]), bet("C - D", 1.25, 0.90, [9, 10])]) == []   # 1,63: under 2,00
+    mal = Bet("K - L", "m", "gör mål", 1.70, 0.70, 0.05, meta=dict(traff=[8, 10], familj="player_goal"))
+    assert T.valj([mal]) == [] and T.kombos([mal, bra]) == []                             # spelarmål ingår aldrig
+
     r = T.rad(bra)
     assert r["traff"] == 8 and r["matcher"] == 10 and abs(r["oddschans"] - 1 / 1.70) < 1e-9
     assert T.motivering(r) == "8 av 10 senaste · modellen 70% · oddset 59%"
@@ -230,7 +243,15 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     html = dashboard._unibet_sektion(tmp_path, idag)
     assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
     assert "Pastrnak över 2.5 skott" in html and "8 av 10 senaste · modellen 68% · oddset 61%" in html
-    assert "<b>1</b> speltips" in html and "Inget speltips i filerna" not in html
+    assert "<b>1</b> singlar" in html and "<b>0</b> kombos" in html and "Dagens singlar" in html
+    assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
+    d = json.loads((tmp_path / "senaste_matchdag.json").read_text(encoding="utf-8"))
+    ben = [dict(match="A - B", val="Pastrnak över 2.5 skott", odds=1.50, p=0.72, traff=8, matcher=10, oddschans=1 / 1.5),
+           dict(match="C - D", val="Under 27.5", odds=1.55, p=0.70, traff=7, matcher=10, oddschans=1 / 1.55)]
+    d["tipskombos"] = [dict(odds=2.325, p=0.504, ev=0.172, ben=ben)]
+    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(d), encoding="utf-8")
+    html = dashboard._unibet_sektion(tmp_path, idag)
+    assert "Dagens kombos" in html and "2.33" in html and "går in ungefär 50% av gångerna" in html and "<b>1</b> kombos" in html
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[])),
                                                     encoding="utf-8")
     assert "Inget speltips i filerna" in dashboard._unibet_sektion(tmp_path, idag)
