@@ -152,24 +152,45 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
         for kat in (data / mapp).glob("20*") if (data / mapp).exists() else []:
             if kat.is_dir() and kat.name < grans:
                 shutil.rmtree(kat)
+    if filer:
+        rensa_snapshots(data, now)
     return res
 
 
-def fotbollsfiler(lage: Path) -> list[Path]:
-    """Uppladdade fotbollsfiler, den senaste per match."""
-    senaste: dict[str, Path] = {}
-    for f in sorted((lage / "data" / FOTBOLLSMAPP).glob("20*/*.json")):     # sorterat på datum: senare ersätter tidigare
-        senaste[f.stem] = f
-    return sorted(senaste.values())
+def fotbollsfiler(lage: Path, now: datetime | None = None) -> list[Path]:
+    """Fotbollsfiler uppladdade idag (UTC). Äldre filer har gamla odds och granskas inte på nytt."""
+    idag = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+    return sorted((lage / "data" / FOTBOLLSMAPP / idag).glob("*.json"))
 
 
-def analysera_fotboll(lage: Path, now: datetime | None = None) -> dict | None:
+BEHALL_SNAPSHOTS_DAGAR = 10
+
+
+def rensa_snapshots(data: Path, now: datetime | None = None) -> int:
+    """Tar bort rader äldre än BEHALL_SNAPSHOTS_DAGAR ur odds_snapshots.csv (annars växer filen utan gräns)."""
+    import pandas as pd
+    f = data / "odds_snapshots.csv"
+    if not f.exists():
+        return 0
+    grans = ((now or datetime.now(timezone.utc)) - timedelta(days=BEHALL_SNAPSHOTS_DAGAR)).isoformat(timespec="seconds")
+    try:
+        d = pd.read_csv(f, low_memory=False)
+        kvar = d[d["hamtad"].astype(str) >= grans]
+        if len(kvar) < len(d):
+            kvar.to_csv(f, index=False)
+        return len(d) - len(kvar)
+    except Exception as e:      # en trasig fil får inte stoppa körningen
+        print(f"odds_snapshots.csv kunde inte rensas ({type(e).__name__}).")
+        return 0
+
+
+def analysera_fotboll(lage: Path, now: datetime | None = None, lagg_i_bok: bool = True) -> dict | None:
     """Fotbollsfilerna mot antalsmodellerna (plan avsnitt 38 F). Inga anrop mot The Odds API och inget hämtas från Unibet."""
     from felodds import fotbollsfiler as FF
     from felodds import fotbollsmodell as M
     now = now or datetime.now(timezone.utc)
     data = lage / "data"
-    filer = fotbollsfiler(lage)
+    filer = fotbollsfiler(lage, now)
     if not filer:
         return None
     mapp = data / "fotboll_historik"
@@ -177,7 +198,7 @@ def analysera_fotboll(lage: Path, now: datetime | None = None) -> dict | None:
         M.hamta_historik(mapp, now)
     historik = M.las_historik(mapp, ligor=FF.ALLA_LIGOR)
     FF.avgor(data, historik, now)
-    ut = FF.analysera(ROOT, data, filer, historik, now)
+    ut = FF.analysera(ROOT, data, filer, historik, now, lagg_i_bok=lagg_i_bok)
     print(f"Fotbollsfiler: {len(ut['matcher'])} matcher, {ut['granskade']} spel granskade, {len(ut['felodds'])} felodds, "
           f"{len(ut['mojliga'])} möjliga, {ut['nya_i_boken']} nya i pappersboken"
           + (f", {len(ut['okanda'])} okända marknadsnamn" if ut["okanda"] else "")

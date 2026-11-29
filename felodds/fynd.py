@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import re
 import urllib.error
+import http.client
 import urllib.request
 
 import pandas as pd
@@ -101,7 +102,8 @@ def clv_fynd(sk: pd.DataFrame, kolumn: str = "godkand") -> pd.DataFrame:
 
 
 def _giltigt_amne(amne: str) -> bool:
-    return bool(re.fullmatch(r"[A-Za-z0-9_-]{6,64}", amne or ""))
+    # ämnen på ntfy.sh är öppna: den som gissar ämnet kan läsa notiserna, så det ska vara långt och slumpat
+    return bool(re.fullmatch(r"[A-Za-z0-9_-]{20,64}", amne or ""))
 
 
 def skicka(amne: str, titel: str, text: str, oppna=urllib.request.urlopen) -> bool:
@@ -116,7 +118,7 @@ def skicka(amne: str, titel: str, text: str, oppna=urllib.request.urlopen) -> bo
     try:
         with oppna(req, timeout=15):
             return True
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
         return False
 
 

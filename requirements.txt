@@ -1,5 +1,6 @@
-pandas>=2.0
-numpy>=1.24
-scipy>=1.10
-scikit-learn>=1.3
-pytest>=7
+# Låsta versioner (kontrollerade med pip-audit 2026-11-29: inga kända sårbarheter). Höj medvetet, inte automatiskt.
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+pytest==9.1.1

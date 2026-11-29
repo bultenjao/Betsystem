@@ -250,7 +250,7 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
         skickat.append((req.full_url, req.data.decode()))
         return Svar()
     import os
-    os.environ["NTFY_TOPIC"] = "hemligt-amne-123"
+    os.environ["NTFY_TOPIC"] = "hemligt-amne-1234567890abc"
     try:
         assert fynd.avisera_nya(con, comp, "NHL", oppna, nu="2026-12-02T02:00:00Z") == 0   # natt: ingen notis, inget bokfört
         assert fynd.avisera_nya(con, comp, "NHL", oppna, nu=kvall) == 1 and fynd.avisera_nya(con, comp, "NHL", oppna, nu=kvall) == 0
@@ -258,7 +258,7 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
         assert fynd.avisera_nya(con, skrall, "NHL", oppna, nu=kvall) == 0
     finally:
         del os.environ["NTFY_TOPIC"]
-    assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-123" and "A vinner 1.90 hos Unibet" in skickat[0][1]
+    assert len(skickat) == 1 and skickat[0][0] == "https://ntfy.sh/hemligt-amne-1234567890abc" and "A vinner 1.90 hos Unibet" in skickat[0][1]
     assert "värde ned till 1.78" in skickat[0][1] and "modellen 60%" in skickat[0][1] and "pappersinsats 100 kr" in skickat[0][1]
     assert not fynd.skicka("../x", "t", "text", oppna) and not fynd.skicka("", "t", "text", oppna)
     # två nivåer (avsnitt 25): möjliga fynd visas och mäts för sig, och aviseras med nivån angiven
@@ -275,7 +275,7 @@ def test_fynd_just_nu_clv_och_notis(tmp_path):
     assert len(fynd.clv_fynd(sk, "mojlig")) == 1                                 # gammal data utan kolumnen: som godkänd
     comp2 = pd.DataFrame([dict(event_id="e9", market="h2h_3_way", outcome="A", match="A - B", val="A vinner", price=2.1,
                                bookmaker="betsson", ev=0.05, godkand=False, mojlig=True)])
-    os.environ["NTFY_TOPIC"] = "hemligt-amne-123"
+    os.environ["NTFY_TOPIC"] = "hemligt-amne-1234567890abc"
     try:
         assert fynd.avisera_nya(con, comp2, "NHL", oppna, nu=kvall) == 1 and fynd.avisera_nya(con, comp2, "NHL", oppna, nu=kvall) == 0
         assert fynd.avisera_nya(con, comp2.assign(godkand=True), "NHL", oppna, nu=kvall) == 1   # blir det ett fynd sägs det till igen

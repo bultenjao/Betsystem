@@ -13,3 +13,4 @@ data/senaste_matchdag.json
 data/felodds.db
 data/odds_api/
 moln/
+\n.env.*\ndata/fotboll.db\ndata/hockeyligor.db\ndata/spelbok_*.json\ndata/fotboll_marknad.json\ndata/odds/\ndata/odds_fotboll/\n

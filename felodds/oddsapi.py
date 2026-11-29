@@ -70,6 +70,8 @@ def _get(url: str, params: dict, key: str, timeout: int = 30):
                          + (f" Tjänsten säger: {detalj}" if detalj else "")) from None
     except urllib.error.URLError as e:
         raise OddsApiFel(f"Kunde inte nå The Odds API ({e.reason}).") from None
+    except (TimeoutError, OSError, ValueError) as e:      # tidsgräns, avbruten anslutning eller svar som inte är JSON
+        raise OddsApiFel(f"Svaret från The Odds API gick inte att läsa ({type(e).__name__}).") from None
     kvot = dict(kvar=_int(h.get("x-requests-remaining")), anvant=_int(h.get("x-requests-used")),
                 kostnad=_int(h.get("x-requests-last")))
     return data, kvot

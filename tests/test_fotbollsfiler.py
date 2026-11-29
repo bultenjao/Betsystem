@@ -168,7 +168,8 @@ def test_inkorgen_tar_emot_fotbollsfiler_och_oversikter(tmp_path, monkeypatch):
     lista = json.loads((lage / "data" / inkorg.FOTBOLLSLISTA).read_text(encoding="utf-8"))["matcher"]
     assert [m["id"] for m in lista] == [1, 3]                                 # båda ligornas kommande matcher, inga startade
     assert json.loads((lage / "data" / "inkorg_status.json").read_text(encoding="utf-8"))["fotbollsfiler"] == 1
-    assert [f.name for f in inkorg.fotbollsfiler(lage)] == ["77.json"]
+    assert [f.name for f in inkorg.fotbollsfiler(lage, NU)] == ["77.json"]
+    assert inkorg.fotbollsfiler(lage, NU + timedelta(days=1)) == []            # gårdagens filer har gamla odds: granskas inte om
     mapp = lage / "data" / "fotboll_historik"
     mapp.mkdir(parents=True)
     for kod in ("E1_2627", "E0_2627"):                                        # finns redan, även de nya ligorna: inget hämtas

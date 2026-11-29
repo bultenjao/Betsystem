@@ -17,23 +17,34 @@ import pandas as pd
 
 
 # ------------------------------------------------------------------ Kambi
+MAX_ODDS = 1000.0     # odds utanför (1, MAX_ODDS] är inte spelbara och räknas som fel i filen
+
+
 def read_kambi(path: str | Path) -> pd.DataFrame:
-    d = json.loads(Path(path).read_text())
-    ev = {e["id"]: e for e in d.get("events", [])}
+    """Läser en Kambi-fil. Trasiga erbjudanden och utfall med orimliga odds eller linjer hoppas över."""
+    d = json.loads(Path(path).read_text(encoding="utf-8-sig", errors="ignore"))
+    ev = {e["id"]: e for e in d.get("events", []) if isinstance(e, dict) and "id" in e}
     rows = []
     for o in d.get("betOffers", []):
-        e = ev.get(o["eventId"], {})
-        crit = o["criterion"]
-        for x in o["outcomes"]:
-            if x.get("status", "OPEN") != "OPEN" or "odds" not in x:
-                continue
-            rows.append(dict(
-                event_id=o["eventId"], home=e.get("homeName"), away=e.get("awayName"), start=e.get("start"),
-                kriterium=crit.get("label"), kriterium_en=crit.get("englishLabel", crit.get("label")),
-                typ=o["betOfferType"]["id"], deltagare=x.get("participant", ""), val=x.get("englishLabel", x.get("label")),
-                val_sv=x.get("label"), utfallstyp=x.get("type"), linje=x["line"] / 1000 if "line" in x else np.nan,
-                odds=x["odds"] / 1000, andrad=x.get("changedDate"), offer_id=o["id"],
-            ))
+        try:
+            e = ev.get(o["eventId"], {})
+            crit = o["criterion"]
+            for x in o["outcomes"]:
+                if x.get("status", "OPEN") != "OPEN" or "odds" not in x:
+                    continue
+                odds = float(x["odds"]) / 1000
+                linje = float(x["line"]) / 1000 if "line" in x else np.nan
+                if not (1.0 < odds <= MAX_ODDS) or (linje == linje and abs(linje) > 1000):
+                    continue
+                rows.append(dict(
+                    event_id=o["eventId"], home=e.get("homeName"), away=e.get("awayName"), start=e.get("start"),
+                    kriterium=crit.get("label"), kriterium_en=crit.get("englishLabel", crit.get("label")),
+                    typ=o["betOfferType"]["id"], deltagare=x.get("participant", ""), val=x.get("englishLabel", x.get("label")),
+                    val_sv=x.get("label"), utfallstyp=x.get("type"), linje=linje,
+                    odds=odds, andrad=x.get("changedDate"), offer_id=o["id"],
+                ))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue      # ett trasigt erbjudande får inte stoppa resten av filen
     return pd.DataFrame(rows)
 
 

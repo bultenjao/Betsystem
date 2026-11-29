@@ -36,8 +36,8 @@ from felodds.livemodel import FULLNAME_TO_ABBR, LiveModel  # noqa: E402
 from felodds.spelbok import VARNING, Spelbok  # noqa: E402
 
 HORISONT_TIMMAR = 24   # "dagens matcher" = matcher som startar inom så många timmar
-BEHALL_RADATA_DAGAR = 14
-BEHALL_ODDSRADER_DAGAR = 21
+BEHALL_RADATA_DAGAR = 35     # hela provperioden ska finnas kvar vid uppföljningen
+BEHALL_ODDSRADER_DAGAR = 35
 
 
 class BudgetStopp(Exception):
@@ -369,8 +369,15 @@ def main(argv=None) -> int:
             print(f"Fyndboken: {n_fynd} spel rättade.")
     except Exception as e:
         print(f"Fyndboken kunde inte rättas nu ({type(e).__name__}: {str(e)[:120]}).")
-    from matchdag import settle_open
+    from matchdag import FILBOK, settle_open
     done = settle_open(sb)
+    try:      # filboken rättas här också, inte bara när nya filer laddas upp
+        if (udata / FILBOK).exists():
+            klara = settle_open(Spelbok.load(udata / FILBOK))
+            if klara:
+                print(f"Filboken: {len(klara)} spel avgjorda.")
+    except Exception as e:
+        print(f"Filboken kunde inte rättas nu ({type(e).__name__}: {str(e)[:120]}).")
     if done:
         print(f"\nÖvningsspelbok: {len(done)} spel avgjorda.")
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))

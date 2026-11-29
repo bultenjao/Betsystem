@@ -253,7 +253,7 @@ def main(argv=None) -> int:
         except oddsapi.OddsApiFel as e:
             print(f"Avbröts: {e}")
             return 1
-        DB.rensa(con, (now - timedelta(days=21)).isoformat())
+        DB.rensa(con, (now - timedelta(days=35)).isoformat())
         return 0
     con = DB.connect(udata / F.DB_NAMN)
     con.executescript(F.SCHEMA)
@@ -284,7 +284,7 @@ def main(argv=None) -> int:
                 print(f"Fotbollsfilerna: {n_fil} spel rättade mot matchstatistiken.")
     except Exception as e:
         print(f"Fotbollsspelen kunde inte rättas nu ({type(e).__name__}).")
-    DB.rensa(con, (now - timedelta(days=21)).isoformat())
+    DB.rensa(con, (now - timedelta(days=35)).isoformat())
     return 0
 
 

@@ -72,10 +72,10 @@ GitHub Actions kör 14 gånger per dygn à 1 anrop: **07:30** analys (dagens spe
    Under Environment, lägg till `LOSENORD` (ditt lösenord) och `SESSION_SECRET` (tryck "Generate"). Health Check Path: `/healthz`. Render startar om automatiskt när dashboarden uppdateras.
 5. Gratisnivån somnar efter 15 minuter utan besök. Första sidvisningen tar då 30–60 sekunder.
 
-Utan `LOSENORD` och `SESSION_SECRET` visar servern ingenting. Nycklar finns aldrig på sidan. DailyFaceoff ingår inte i molnkörningen (de sidorna sparas för hand).
+Utan `LOSENORD` och `SESSION_SECRET` visar servern ingenting. Nycklar finns aldrig på sidan. DailyFaceoff hämtas automatiskt och varsamt vid analys, uppdatering och uppladdning (`felodds/dfo_hamta.py`, plan avsnitt 16).
 
 ## Uppställningar från DailyFaceoff (sparade sidor)
-Verktyget hämtar inget från DailyFaceoff självt. Gör så här på matchdagen, nära nedsläpp:
+I molnet hämtas sidorna automatiskt (`--dfo-auto`). Vid lokal körning går det också att spara dem för hand, nära nedsläpp:
 1. Öppna dailyfaceoff.com/starting-goalies och spara sidan (Ctrl+S eller Cmd+S, "Webbsida, endast HTML").
 2. För lag vars spelarmarknader du vill granska: öppna lagets "Line Combinations" och spara på samma sätt.
 3. Lägg filerna i en mapp och kör matchdagen med `--dailyfaceoff mappen/*.html`.

@@ -658,7 +658,7 @@ def _matning(udata: Path) -> str:
                      _mater(len(d) / 300))
     return ("<h2 id='matning'>Mätning: slår vi marknaden?</h2><p class='sub'>CLV = vårt odds × Pinnacles rättvisa "
             "sannolikhet vid stängning − 1. Positivt betyder att vi fick bättre pris än marknadens slutbud, oavsett "
-            "hur matchen gick. Det är det säkraste tecknet på en verklig fördel och syns mycket snabbare än "
+            "hur matchen gick. Det är det tydligaste tecknet på en verklig fördel och syns mycket snabbare än "
             "vinst och förlust.</p><div class='rad'>" +
             kort("CLV, benen i dagens spel", a, "Det förregistrerade kriteriet (avsnitt 11).") +
             kort("CLV, alla godkända ben", b, "Fler mätpunkter med samma regler; redovisas separat.") + "</div>")
@@ -1006,12 +1006,24 @@ ULADDA_JS = """<script>
   // listan över matchlänkar: visa det närmaste dygnets matcher utifrån klockan nu, inte när sidan byggdes
   function dagens() {
     var nu = Date.now();
-    document.querySelectorAll('.urad.dagens').forEach(function(r) {
+    document.querySelectorAll('.urad.dagens[data-start]:not(.fdagens)').forEach(function(r) {
       var t = Date.parse(r.getAttribute('data-start'));
       r.hidden = !(t > nu && t <= nu + __TIMMAR__ * 3600e3);
     });
   }
   dagens(); setInterval(dagens, 60000);
+  // varning när sidan inte uppdaterats på länge: pillret blir gult efter 6 timmar och rött efter ett dygn
+  function farskhet() {
+    document.querySelectorAll('.pill[data-uppd]').forEach(function(p) {
+      var t = Date.parse(p.getAttribute('data-uppd')), h = (Date.now() - t) / 3600e3, b = p.querySelector('b');
+      if (!t || h <= 6 || !b) return;
+      p.classList.remove('gron'); p.classList.add(h > 24 ? 'rod' : 'gul');
+      var d = new Date(t);
+      b.textContent = d.toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'}) + ' ' +
+                      d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+    });
+  }
+  farskhet(); setInterval(farskhet, 600000);
   var lag = new Set(__LAG__), mall = __LANK__, falt = document.getElementById('ulista'), ut = document.getElementById('ulokal');
   if (!falt || !ut) return;
   function hitta(x, fynd) {            // tål att formatet skiljer sig: letar upp alla matcher var de än ligger
@@ -1106,6 +1118,17 @@ ULADDA_FOTBOLL_JS = """<script>
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     """Dagens singlar (högst 3) och dagens kombos (högst 2) ur uppladdade filer (plan avsnitt 39–40)."""
     from .tips import motivering
+
+    def kommande(x) -> bool:      # en match som har startat ska inte se ut som ett spel
+        try:
+            t = pd.Timestamp(x.get("start"))
+            if pd.isna(t):                # starttid saknas (äldre filer): visa raden
+                return True
+            return (t.tz_localize("UTC") if t.tzinfo is None else t) > pd.Timestamp.now(tz="UTC")
+        except (ValueError, TypeError):
+            return True
+    tips = [x for x in tips if kommande(x)]
+    kombos = [c for c in kombos if all(kommande(b) for b in c.get("ben", []))]
     ut = ""
     if tips:
         ut += "<div class='urub'>Dagens singlar</div>"
@@ -1494,14 +1517,21 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
         x = pappersbok.sammanfatta(d[(d["p_fair"] >= MIN_CHANS) & (d["odds"] <= 2.0)])
         kort += _kort("Varav speltips", f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel med minst {MIN_CHANS:.0%} chans"
                       + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
-    try:   # filboken: Unibet-filernas marknader mot våra modeller (plan avsnitt 30)
-        fb = Spelbok.load(udata / "spelbok_mojliga.json").sammanfattning() if (udata / "spelbok_mojliga.json").exists() else None
+    try:   # filboken: Unibet-filernas marknader mot våra modeller (plan avsnitt 30). Bara provperiodens spel räknas.
+        alla = Spelbok.load(udata / "spelbok_mojliga.json").spel if (udata / "spelbok_mojliga.json").exists() else []
+        t0 = pd.Timestamp(pappersbok.PROVPERIOD_START).tz_convert(None)
+        t1 = t0 + pd.Timedelta(days=pappersbok.PROVPERIOD_DAGAR)
+        alla = [x for x in alla if t0 <= pd.Timestamp(x.get("tid")) < t1]     # tid sparas i UTC utan zon
     except Exception:
-        fb = None
-    if fb:
-        fr = fb["resultat"]
-        kort += _kort("Unibet-filerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
-                      f"{fb['antal']} spel · {fb['avgjorda']} avgjorda" + (f" · {fb['roi']:+.1%}" if fb["avgjorda"] else ""))
+        alla = []
+    for rubrik, rader in (("Unibet-filerna", [x for x in alla if x.get("niva") != "kombo"]),
+                          ("Hockeykombos", [x for x in alla if x.get("niva") == "kombo"])):
+        if not rader:
+            continue
+        klara = [x for x in rader if x.get("utfall") is not None and x.get("status") != "ogiltigt"]
+        fr, ins = sum(float(x["utfall"]) for x in klara), sum(float(x["insats"]) for x in klara)
+        kort += _kort(rubrik, f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
+                      f"{len(rader)} spel · {len(klara)} avgjorda" + (f" · {fr / ins:+.1%}" if ins else ""))
     from . import fotbollsfiler as FF      # fotbollsfilerna: hörnor, kort, skott och skott på mål (plan avsnitt 38)
     spel = FF.las_bok(udata)
     if spel:
@@ -1605,7 +1635,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     if senast:
         try:
             t = pd.Timestamp(senast[0]).tz_convert(ZoneInfo("Europe/Stockholm")).strftime("%H:%M")
-            pills.append(f"<span class='pill gron'><i></i>Uppdaterad <b>{E(t)}</b></span>")
+            pills.append(f"<span class='pill gron' data-uppd='{E(str(senast[0]))}'><i></i>Uppdaterad <b>{E(t)}</b></span>")
         except (ValueError, TypeError):
             pass
     if an:
@@ -1740,7 +1770,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     dagar = sb.per_dag()
     igar = f" · senaste dagen {_fmt_kr(dagar[-1]['resultat'])} kr" if dagar else ""
     idag_spel = [x for x in _picks_data(db, sb) if an and x["datum"] == an[0]]
-    pills = [f"<span class='pill gron'><i></i>Uppdaterad <b>{now[11:]}</b></span>",
+    pills = [f"<span class='pill gron' data-uppd='{E(datetime.now(timezone.utc).isoformat(timespec='seconds'))}'><i></i>"
+             f"Uppdaterad <b>{now[11:]}</b></span>",
              f"<span class='pill'><i></i>Nästa <b>{E(_nasta_korning(nu))}</b></span>"]
     if an:
         pills.append(f"<span class='pill info'><i></i><b>{len(db['matcher'])}</b> matcher · <b>{an[1]}</b> utfall "
@@ -1919,7 +1950,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
     p.append(fotboll_html)
     p.append("<footer>Papperspengar · ingen fördel mot marknaden är bevisad än · 18+ · Spelpaus.se · "
-             "Stödlinjen 020-81 91 00<br><small>Data: MoneyPuck.com, NHL.com, The Odds API</small> · "
+             "Stödlinjen 020-81 91 00<br><small>Data: MoneyPuck.com, NHL.com, The Odds API, football-data.co.uk, DailyFaceoff</small> · "
              "<a href='/logout'>Logga ut</a></footer>")
     p.append(f"</main></div><script type='application/json' id='fdata'>{data_js}</script>{G.JS}{KASSA_JS}"
              "</body></html>")

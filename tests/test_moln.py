@@ -411,7 +411,7 @@ def test_granskningens_rattningar_2026_11_29(tmp_path, monkeypatch):
     class Svar:
         def __enter__(self): return self
         def __exit__(self, *a): return False
-    monkeypatch.setenv("NTFY_TOPIC", "hemligt-amne-123")
+    monkeypatch.setenv("NTFY_TOPIC", "hemligt-amne-1234567890abc")
     assert fynd.avisera_nya(con, comp, "NHL", trasig, nu=kvall) == 0
     assert fynd.avisera_nya(con, comp, "NHL", lambda req, timeout=0: Svar(), nu=kvall) == 1   # skickas vid nästa hämtning
     monkeypatch.delenv("NTFY_TOPIC")

@@ -36,8 +36,19 @@ def _tid(x) -> datetime:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def _enkelt(namn: str) -> str:
+    """Namn utan accenter, skiljetecken och extra blanksteg. Inga ord stryks: "Manchester City" är inte "Manchester United"."""
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(namn)).encode("ascii", "ignore").decode().lower()
+    return " ".join("".join(c if c.isalnum() else " " for c in s).split())
+
+
 def _lika(a: str, b: str) -> bool:
-    return M._norm(a) == M._norm(b) or a.strip().lower() == b.strip().lower()
+    return _enkelt(a) == _enkelt(b)
+
+
+CUPORD = ("cup", "copa", "coupe", "pokal", "coppa", "trophy", "trophee", "shield", "supercopa", "champions", "europa",
+          "conference", "friendl", "play-off", "playoff")
 
 
 def tolka_marknad(kriterium: dict, home: str, away: str) -> tuple[str, str, str | None] | None:
@@ -55,7 +66,8 @@ def tolka_marknad(kriterium: dict, home: str, away: str) -> tuple[str, str, str 
         return f"fb_{stat}_total", stat, None
     if _DELTID.search(lag):
         return None
-    sida = "home" if _lika(lag, home) else "away" if _lika(lag, away) else None
+    h, a = _lika(lag, home), _lika(lag, away)
+    sida = "home" if h and not a else "away" if a and not h else None       # tvetydigt namn granskas inte
     return (f"fb_{stat}_lag", stat, sida) if sida else None
 
 
@@ -68,8 +80,10 @@ def las_fil(path: Path) -> dict | None:
             return None
         eng = str(e.get("englishName") or "")          # engelska namn stämmer bäst med marknadernas engelska namn
         home, away = eng.split(" - ", 1) if eng.count(" - ") == 1 else (e["homeName"], e["awayName"])
+        turnering = " ".join([str(e.get("group") or "")] + [str(x.get("englishName") or x.get("name") or "")
+                                                             for x in (e.get("path") or []) if isinstance(x, dict)]).lower()
         return dict(id=int(e["id"]), home=home.strip(), away=away.strip(), hemma=str(e["homeName"]).strip(),
-                    borta=str(e["awayName"]).strip(), start=e["start"],
+                    borta=str(e["awayName"]).strip(), start=e["start"], cup=any(o in turnering for o in CUPORD),
                     state=str(e.get("state", "NOT_STARTED")).upper(), offers=d["betOffers"])
     except Exception:
         return None
@@ -249,8 +263,12 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None) -> in
     return n
 
 
-def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame, now: datetime | None = None) -> dict:
-    """Granskar filerna, lägger nya spel i pappersboken och skriver resultatet för dashboarden."""
+def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame, now: datetime | None = None,
+              lagg_i_bok: bool = True) -> dict:
+    """Granskar filerna, lägger nya spel i pappersboken och skriver resultatet för dashboarden.
+
+    lagg_i_bok=False: sidan byggs om utan ny uppladdning. Då läggs inget i boken, eftersom oddsen i filerna kan vara gamla.
+    """
     now = now or datetime.now(timezone.utc)
     mod = Modeller(root, historik)
     bets, avvisade, okanda, matcher = [], [], {}, []
@@ -258,6 +276,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         fil = las_fil(f)
         if fil is None or fil["state"] != "NOT_STARTED" or _tid(fil["start"]) <= now:
             continue                       # liveodds får aldrig bli spel
+        if fil.get("cup"):                 # ligan avgörs av lagnamnen; en cupmatch mellan två ligalag kan inte rättas
+            avvisade.append(f"{fil['hemma']} - {fil['borta']}: cupmatch eller annan turnering, granskas inte")
+            continue
         b, skal = granska(fil, mod, okanda)
         if skal:
             avvisade.append(skal)
@@ -276,10 +297,18 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
                                start=min(x["start"] for x in ben), odds=float(c.odds), p=float(c.p), ev=float(c.ev), ben=ben))
     spel = las_bok(udata)
     finns = {s["id"] for s in spel}
+    # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B)
+    i_kombo = {b["id"].split("|")[0] for s in spel if s.get("niva") == "kombo" and s.get("status", "oppen") == "oppen"
+               for b in s.get("ben", [])}
     nya = 0
-    for r in nya_rader + komborader:
+    for r in (nya_rader + komborader) if lagg_i_bok else []:
         if r["id"] in finns or (r["niva"] != "kombo" and inom_odds(r["odds"]) is None):
             continue
+        if r["niva"] == "kombo":
+            matcher_i = {b["id"].split("|")[0] for b in r["ben"]}
+            if matcher_i & i_kombo:
+                continue
+            i_kombo |= matcher_i
         spel.append(dict(r, registrerad=now.isoformat(timespec="seconds"), insats=INSATS, status="oppen", vinst=None))
         finns.add(r["id"])
         nya += 1

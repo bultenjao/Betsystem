@@ -118,7 +118,12 @@ def main(argv=None):
 
     all_bets = []
     for f in a.oddsfiler:
-        offers = read_kambi(f)
+        try:
+            offers = read_kambi(f)
+        except Exception as e:      # en trasig fil får aldrig stoppa de andra matcherna
+            print(f"Filen {Path(f).name} gick inte att läsa ({type(e).__name__}); den hoppas över.")
+            uppst.setdefault("olasta", []).append(Path(f).name)
+            continue
         if offers.empty:
             continue
         if not a.utan_snapshot and (a.snapshot_bara is None or str(f) in set(a.snapshot_bara)):
@@ -218,11 +223,14 @@ def main(argv=None):
                  for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl.get("mojliga", []))) for b in lista
                  if inom_odds(float(b.odds))]
         nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats) if frows else []
-        finns = {x.get("beskrivning") for x in fb.spel}
+        # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B)
+        i_kombo = {b.get("match") for x in fb.spel if x.get("niva") == "kombo" and x.get("utfall") is None
+                   for b in x.get("ben", [])}
         for c in tipskombos:      # varje listad kombo läggs en gång med papperspengar och rättas när benen är avgjorda
             namn = "Kombo: " + " + ".join(f"{b.match}: {b.val}" for b in c.ben)
-            if namn in finns:
+            if {b.match for b in c.ben} & i_kombo:
                 continue
+            i_kombo |= {b.match for b in c.ben}
             ben = [dict(match=b.match, home=b.match.partition(" - ")[0], away=b.match.partition(" - ")[2], marknad=b.marknad,
                         val=b.val, odds=float(b.odds), p=float(b.p), **b.meta) for b in c.ben]
             try:

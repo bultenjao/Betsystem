@@ -20,7 +20,7 @@ import os
 import subprocess
 import sys
 import tarfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,11 +58,61 @@ def spara_repo(lage: Path):
         (lage / "data" / "repo.txt").write_text(repo, encoding="utf-8")
 
 
+BACKUP_DAGAR = 10
+
+
+def sakerhetskopia(root: Path, now: datetime | None = None):
+    """En kopia per dygn av grenen data som backup/ÅÅÅÅ-MM-DD (data saknar historik). Äldre kopior tas bort.
+
+    Återställning: git fetch origin backup/<datum> && git push --force-with-lease origin FETCH_HEAD:refs/heads/data
+    """
+    now = now or datetime.now(timezone.utc)
+    idag = now.strftime("%Y-%m-%d")
+    r = subprocess.run(["git", "ls-remote", "--heads", "origin", "backup/*"], cwd=root, capture_output=True, text=True)
+    if r.returncode != 0:
+        return
+    finns = sorted(rad.split("refs/heads/")[-1] for rad in r.stdout.splitlines() if "refs/heads/backup/" in rad)
+    if f"backup/{idag}" not in finns:
+        p = subprocess.run(["git", "push", "-q", "origin", f"refs/heads/data:refs/heads/backup/{idag}"], cwd=root,
+                           capture_output=True, text=True)
+        print(f"Säkerhetskopia backup/{idag} " + ("sparad." if p.returncode == 0 else "kunde inte sparas."))
+    grans = (now - timedelta(days=BACKUP_DAGAR)).strftime("%Y-%m-%d")
+    for g in finns:
+        if g.split("/")[-1] < grans:
+            subprocess.run(["git", "push", "-q", "origin", "--delete", g], cwd=root, capture_output=True, text=True)
+
+
+def databaser_hela(lage: Path) -> bool:
+    """Kontrollerar databaserna innan läget sparas, så att en trasig fil aldrig skriver över en hel."""
+    import sqlite3
+    for f in sorted((lage / "data").glob("*.db")):
+        try:
+            con = sqlite3.connect(f)
+            ok = con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            con.close()
+        except sqlite3.Error:
+            ok = False
+        if not ok:
+            print(f"Databasen {f.name} är skadad. Läget sparas inte; förra läget ligger kvar på grenen data.")
+            return False
+    return True
+
+
 def publicera_lage(root: Path, lage: Path):
     # läget först: ett fel när dashboarden laddas upp får aldrig kosta körningens data
+    if not databaser_hela(lage):
+        raise RuntimeError("skadad databas")
     if commit_katalog(root, lage, "data", historik=False):
-        push(root, "data")
+        try:
+            push(root, "data")
+        except Exception:      # grenen har ändrats av en annan körning: hämta läget och försök en gång till
+            subprocess.run(["git", "fetch", "-q", "origin", "data"], cwd=root, capture_output=True)
+            push(root, "data")
         print("Läget sparat på grenen data.")
+        try:
+            sakerhetskopia(root)
+        except Exception as e:
+            print(f"Säkerhetskopian misslyckades ({type(e).__name__}).")
     html = lage / "rapporter" / "dashboard.html"
     if html.exists():   # grenarna sparas utan historik så att repot inte växer
         from felodds.publicera import webbfiler
@@ -116,7 +166,29 @@ def tom_inkorg(root: Path, res: dict):
     if r.returncode == 0:
         subprocess.run(["git", "commit", "-q", "-m", "inkorg: behandlad"], cwd=root, capture_output=True)
         p = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=root, capture_output=True, text=True)
-        print("Inkorgen tömd." if p.returncode == 0 else "Inkorgen kunde inte tömmas (töms vid nästa körning).")
+        ok = p.returncode == 0 or _tom_ovanpa_main(root, namn)     # main har rört sig: ta bort filerna ovanpå det nya main
+        print("Inkorgen tömd." if ok else "Inkorgen kunde inte tömmas (töms vid nästa körning).")
+
+
+def _tom_ovanpa_main(root: Path, namn: list[str]) -> bool:
+    """Tar bort filerna i en ny commit ovanpå det aktuella main, utan att röra arbetskatalogen. Tre försök."""
+    import tempfile
+    for _ in range(3):
+        if subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=root, capture_output=True).returncode != 0:
+            continue
+        with tempfile.TemporaryDirectory() as td:
+            env = {**os.environ, "GIT_INDEX_FILE": str(Path(td) / "index")}
+            g = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, env=env)   # noqa: E731
+            if g("read-tree", "FETCH_HEAD").returncode != 0:
+                continue
+            g("rm", "--cached", "-q", "--ignore-unmatch", "--", *namn)
+            tree, bas = g("write-tree").stdout.strip(), g("rev-parse", "FETCH_HEAD").stdout.strip()
+            if tree and tree == g("rev-parse", "FETCH_HEAD^{tree}").stdout.strip():
+                return True                                  # filerna är redan borta
+            c = g("commit-tree", tree, "-p", bas, "-m", "inkorg: behandlad").stdout.strip()
+            if c and g("push", "-q", "origin", f"{c}:refs/heads/main").returncode == 0:
+                return True
+    return False
 
 
 def hamta_nhl_data():
@@ -259,7 +331,11 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         publicera_lage(root, lage)
         return kod
     import inkorg
-    res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen
+    try:
+        res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen
+    except Exception as e:      # en fil som inte går att sortera in får aldrig stoppa hockeykörningarna
+        print(f"Inkorgen kunde inte läsas ({type(e).__name__}: {str(e)[:150]}). Körningen fortsätter utan den.")
+        res = dict(listor=0, matchfiler=[], fotbollsfiler=[], avvisade=[], behandlade=[], datum=inkorg.speldag())
     if res["behandlade"]:
         print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
               f"{len(res.get('fotbollsfiler', []))} fotbollsfiler, {len(res['avvisade'])} avvisade.")
@@ -273,9 +349,21 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if eff == "eftersyn" and not res["behandlade"] and not tat:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
+        nhl_ok = True
         if eff in ("analys", "uppdatering") or res["matchfiler"]:
-            hamta_nhl_data()
-        if res["matchfiler"]:
+            try:
+                hamta_nhl_data()
+            except BaseException as e:      # NHL eller MoneyPuck svarar inte: oddsen ska ändå loggas
+                if isinstance(e, KeyboardInterrupt):
+                    raise
+                nhl_ok = False
+                print(f"NHL-data kunde inte hämtas ({type(e).__name__}: {str(e)[:150]}).")
+                if eff in ("analys", "uppdatering"):
+                    print(f"Dagens {eff} görs vid nästa körning; nu loggas bara oddsen.")
+                    eff = "skanning" if har_nyckel else "inkorg"
+        if res["matchfiler"] and not nhl_ok:
+            print("Unibet-filerna är sparade men analyseras först när NHL-data går att hämta (ladda upp igen senare).")
+        if res["matchfiler"] and nhl_ok:
             try:   # Unibet-filerna: hela marknaden (inga anrop)
                 inkorg.analysera(lage, res)
             except Exception as e:   # får aldrig stoppa dagens spel
@@ -284,7 +372,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         om_fotboll = lage_namn == "inkorg" and any(f.parent.name == idag_utc for f in inkorg.fotbollsfiler(lage))
         if res.get("fotbollsfiler") or om_fotboll:
             try:   # fotbollsfilerna: hörnor, kort, skott och skott på mål mot modellerna (inga anrop)
-                inkorg.analysera_fotboll(lage)
+                inkorg.analysera_fotboll(lage, lagg_i_bok=bool(res.get("fotbollsfiler")))   # ombyggnad lägger inget i boken
             except Exception as e:
                 print(f"Analysen av fotbollsfilerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
         if tat:   # fotboll, SHL och Liiga i samma runda; bara ligor med match inom några timmar
