@@ -68,8 +68,11 @@ def las(path: Path, now: datetime | None = None) -> tuple[str, dict | None]:
         return "okand", None
 
 
+LISTA_DAGAR = 10   # översikten innehåller flera dagars matcher; alla sparas så att länkarna finns varje dag
+
+
 def matcher_fran_lista(d: dict, now: datetime | None = None) -> list[dict]:
-    """Kommande NHL-matcher (inom 36 timmar) ur översikten."""
+    """Kommande NHL-matcher (inom LISTA_DAGAR dagar) ur översikten. Sidan visar det närmaste dygnets matcher."""
     now = now or datetime.now(timezone.utc)
     ut = []
     for e in d.get("events", []):
@@ -78,7 +81,7 @@ def matcher_fran_lista(d: dict, now: datetime | None = None) -> list[dict]:
             start = _tid(ev["start"])
             if ev.get("homeName") not in FULLNAME_TO_ABBR or ev.get("awayName") not in FULLNAME_TO_ABBR:
                 continue   # t.ex. vinnarspel på hela säsongen eller en annan liga
-            if now < start <= now + timedelta(hours=36):
+            if now < start <= now + timedelta(days=LISTA_DAGAR):
                 ut.append(dict(id=int(ev["id"]), home=ev["homeName"], away=ev["awayName"], start=ev["start"]))
         except Exception:
             continue

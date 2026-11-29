@@ -347,6 +347,7 @@ a.knapp.liten,label.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85re
 .usteg b{width:26px;height:26px;border-radius:50%;background:var(--good);color:#04140a;display:inline-flex;align-items:center;
  justify-content:center;font-size:.8rem}
 .urad{grid-template-columns:52px minmax(0,1fr) auto}.urad .um{font-weight:700}
+.urad.dagens{grid-template-columns:84px minmax(0,1fr) auto}.urad[hidden]{display:none}
 .ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
 .umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
@@ -996,8 +997,19 @@ MATCHLANK = ("https://eu-offering-api.kambicdn.com/offering/v2018/ubse/betoffer/
              "?lang=sv_SE&market=SE&includeParticipants=false")
 
 
+VISA_MATCHER_H = 24   # det närmaste dygnets matcher visas i listan över matchlänkar
+
 ULADDA_JS = """<script>
 (function(){
+  // listan över matchlänkar: visa det närmaste dygnets matcher utifrån klockan nu, inte när sidan byggdes
+  function dagens() {
+    var nu = Date.now();
+    document.querySelectorAll('.urad.dagens').forEach(function(r) {
+      var t = Date.parse(r.getAttribute('data-start'));
+      r.hidden = !(t > nu && t <= nu + __TIMMAR__ * 3600e3);
+    });
+  }
+  dagens(); setInterval(dagens, 60000);
   var lag = new Set(__LAG__), mall = __LANK__, falt = document.getElementById('ulista'), ut = document.getElementById('ulokal');
   if (!falt || !ut) return;
   function hitta(x, fynd) {            // tål att formatet skiljer sig: letar upp alla matcher var de än ligger
@@ -1044,26 +1056,31 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
         pass
     ladda = (f"<a class='knapp' target='_blank' rel='noopener' href='https://github.com/{E(repo)}/upload/main/inkorg'>"
              "Ladda upp</a>") if repo and re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "<span class='sub'>ladda upp i mappen inkorg</span>"
+    # Översikten innehåller flera dagars matcher. Alla kommande sparas, och sidan visar det närmaste dygnets:
+    # länkarna finns då varje dag utan att översikten behöver laddas upp på nytt. Startade matcher visas aldrig.
     lista = _read_json(udata / "unibet_matcher.json") or {}
-    matcher = lista.get("matcher", []) if lista.get("datum") == idag else []
-    klara = {f.stem for f in (udata / "odds" / idag).glob("*.json")} if (udata / "odds" / idag).exists() else set()
+    oddsmapp = udata / "odds"
+    klara = {f.stem for f in oddsmapp.glob("20*/*.json")} if oddsmapp.exists() else set()
     rader = []
     nu = pd.Timestamp.now(tz="UTC")
-    for m in matcher:
-        kl, _ = _tid(m.get("start", ""))
+    for m in sorted(lista.get("matcher", []), key=lambda x: str(x.get("start", ""))):
         try:
-            startad = pd.Timestamp(m.get("start")) <= nu
-        except (ValueError, TypeError):
-            startad = True
-        if str(m["id"]) in klara:
+            start = pd.Timestamp(m.get("start"))
+            start = start.tz_localize("UTC") if start.tzinfo is None else start
+            mid = int(m["id"])
+        except (ValueError, TypeError, KeyError):
+            continue
+        if start <= nu:
+            continue
+        kl, dag = _tid(m.get("start", ""))
+        if str(mid) in klara:
             hoger = "<span class='bricka vann'>analyserad</span>"
-        elif startad:   # liveodds analyseras aldrig
-            hoger = "<span class='bricka'>har startat</span>"
         else:
             hoger = (f"<a class='knapp liten' target='_blank' rel='noopener' "
-                     f"href='{E(MATCHLANK.format(id=int(m['id'])))}'>Öppna</a>")
-        rader.append(f"<div class='urad'><span class='kt'>{E(kl)}</span><span class='um'>"
-                     f"{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
+                     f"href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
+        dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_MATCHER_H) else ""
+        rader.append(f"<div class='urad dagens' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
+                     f"</span><span class='um'>{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
     status = _read_json(udata / "inkorg_status.json") or {}
     if status.get("datum") == idag and status.get("avvisade"):
         rader.append("<div class='uvarn'>" + "<br>".join(E(str(x)) for x in status["avvisade"][:6]) + "</div>")
@@ -1077,7 +1094,7 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
             f"<div id='ulokal'></div>"
             f"<div class='usteg'><b>3</b><span>Spara varje match och ladda upp alla filer på en gång</span>{ladda}</div>"
             + ULADDA_JS.replace("__LAG__", json.dumps(sorted(FULLNAME_TO_ABBR), ensure_ascii=False))
-                       .replace("__LANK__", json.dumps(MATCHLANK)))
+                       .replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_MATCHER_H)))
     last = _read_json(udata / "senaste_matchdag.json") or {}
     res = ""
     if last.get("datum") == idag and last.get("antal_filer"):

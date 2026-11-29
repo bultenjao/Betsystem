@@ -432,3 +432,30 @@ def _rader_for_stopp():
                                          outcome=utfall, point=float("nan"), price=pris, last_update=tid, hamtad=tid)
     return pd.DataFrame([rad("pinnacle", "Hemmalaget", 1.80), rad("pinnacle", "Bortalaget", 2.10),
                          rad("unibet_se", "Hemmalaget", 1.75), rad("unibet_se", "Bortalaget", 2.60)])
+
+
+def test_matchlankarna_visar_det_narmaste_dygnet_varje_dag(tmp_path):
+    """Översikten sparas med flera dagars matcher; sidan visar bara de som startar inom ett dygn och aldrig startade."""
+    import json
+    from datetime import datetime, timedelta, timezone
+    import inkorg
+    from felodds import dashboard
+    nu = datetime.now(timezone.utc)
+    tid = lambda h: (nu + timedelta(hours=h)).isoformat().replace("+00:00", "Z")
+    ev = lambda i, h, a, t: {"event": {"id": i, "homeName": h, "awayName": a, "start": tid(t)}}
+    ink, lage = tmp_path / "inkorg", tmp_path / "lage"
+    ink.mkdir()
+    (ink / "oversikt.json").write_text(json.dumps({"events": [
+        ev(1, "Boston Bruins", "Toronto Maple Leafs", 5), ev(2, "Seattle Kraken", "Edmonton Oilers", 50),
+        ev(3, "Dallas Stars", "Utah Mammoth", 24 * 9), ev(4, "Calgary Flames", "Vancouver Canucks", 24 * 12),
+        ev(5, "Colorado Avalanche", "Vegas Golden Knights", -2)]}))
+    inkorg.behandla(ink, lage)
+    m = json.loads((lage / "data" / "unibet_matcher.json").read_text())
+    assert [x["id"] for x in m["matcher"]] == [1, 2, 3]                       # alla kommande inom tio dagar sparas
+    m["datum"] = "2020-01-01"                                                  # listan är från en tidigare dag
+    (lage / "data" / "unibet_matcher.json").write_text(json.dumps(m))
+    html = dashboard._unibet_sektion(lage / "data", "2026-11-29")
+    assert "betoffer/event/1.json" in html and "betoffer/event/2.json" in html and "event/5.json" not in html
+    rad = lambda i: html[:html.index(f"betoffer/event/{i}.json")].rsplit("<div class='urad dagens'", 1)[1]
+    assert " hidden" not in rad(1) and " hidden" in rad(2)                      # i dag syns, om två dagar är dold
+    assert "har startat" not in html and "setInterval(dagens" in html
