@@ -452,7 +452,7 @@ def test_apifootball_com_testet_sparar_aldrig_nyckeln(tmp_path, monkeypatch):
         return Svar(json.dumps(svar["get_leagues" if "get_leagues" in req.full_url else "get_events"]).encode())
     assert T.main(["--utdata", str(tmp_path)], oppna=oppna) == 0
     text = (tmp_path / "data" / "apifootball_com_test.json").read_text(encoding="utf-8")
-    assert nyckel not in text and len(adresser) == 2 and "league_id=153" in adresser[1]
+    assert nyckel not in text and len(adresser) == 6 and "league_id=153" in adresser[1]   # ligor, matcher och fyra äldre säsonger
     ut = json.loads(text)
     m = ut["steg"][1]
     assert m["spelade"] == 1 and m["med_startelva"] == 1 and m["med_statistik"] == 1 and m["kommande"] == 1

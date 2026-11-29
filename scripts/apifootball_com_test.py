@@ -2,7 +2,7 @@
 
     python3 scripts/apifootball_com_test.py --utdata moln
 
-Högst 4 anrop. Nyckeln läses från miljövariabeln APIFOOTBALL_KEY (hemlighet i GitHub). Den skrivs aldrig ut och
+Högst 8 anrop. Nyckeln läses från miljövariabeln APIFOOTBALL_KEY (hemlighet i GitHub). Den skrivs aldrig ut och
 sparas aldrig. Resultatet (utan nyckel) sparas i data/apifootball_com_test.json. Obs: en annan tjänst än
 API-Football (api-sports.io), som testas av scripts/apifotboll_test.py.
 """
@@ -86,6 +86,14 @@ def main(argv=None, oppna=urllib.request.urlopen) -> int:
                         **{"from": (nu - timedelta(days=8)).strftime("%Y-%m-%d"), "to": (nu + timedelta(days=3)).strftime("%Y-%m-%d")})
             ut["steg"].append(dict(steg="matcher", liga=namn_, fel=ev.get("fel")) if isinstance(ev, dict)
                               else dict(steg="matcher", liga=namn_, **sammanfatta_matcher(ev, nu)))
+        # hur långt bakåt finns startelvor? En vecka i september för några äldre säsonger (Championship)
+        if ch:
+            for ar in (2019, 2021, 2023, 2025):
+                ev = anropa(key, oppna, action="get_events", league_id=ch[0]["league_id"],
+                            **{"from": f"{ar}-09-10", "to": f"{ar}-09-24"})
+                ut["steg"].append(dict(steg="historik", ar=ar, fel=ev.get("fel")) if isinstance(ev, dict)
+                                  else dict(steg="historik", ar=ar, **{k: v for k, v in sammanfatta_matcher(ev, nu).items()
+                                                                       if k != "exempel"}))
     mapp = Path(a.utdata) / "data"
     mapp.mkdir(parents=True, exist_ok=True)
     text = json.dumps(ut, ensure_ascii=False, indent=1)
