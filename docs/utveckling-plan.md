@@ -730,3 +730,24 @@ Räknas som variant 60 (plus en per linje).
 **Följd:** inget läggs till nu, enligt förbehållet om anropsbudgeten: varje liga kostar ett anrop per hämtning, och gratiskvoten räcker inte till fler utan att dagens ligor blir lidande. Dessutom är fotbollsmodellen bara validerad för dagens tre ligor, så nya ligor skulle bara kunna bevakas (som SHL och Liiga) tills modellen prövats även där. Serie A och Bundesliga står först i tur om användaren går över till betalnivån.
 
 **Provperioden (avsnitt 30)** börjar 2026-11-30 och pågår till och med 2026-12-17. Klart: fyndboken med rättning (a), skott på mål (b), spelartestet (c), snabbflödet för uppladdning (d) och ligaprövningen (e). Inte verifierat mot riktig data än: översiktsfilens format (snabbflödet tål avvikelser, men det är inte provat mot en riktig fil) och skottmarknadernas flaggor mot verkliga utfall. Inte byggt: jämförelsen av Unibets spelarodds mot Pinnacles (möjlig enligt spelartestet, kräver 3 anrop per match).
+
+---
+
+## 34. Andra kartläggningen av gratiskällor (2026-11-29)
+
+Användaren bad om en kontroll av om det finns mer statistik, uppställningar och startelvor att få gratis. Prövat genom att läsa källornas egna sidor och, där en öppen nyckel finns, med några få anrop.
+
+**Går att använda:**
+- **NHL:s öppna API** (har vi redan): `gamecenter/{id}/right-rail` ger strukna spelare och domare per match, `landing` ger målvakts- och spelarjämförelser inför matchen, och `boxscore` ger istid, skott, tacklingar och byten per spelare. Strukna spelare fylls i först nära nedsläpp (tom lista 16 timmar före, ifylld efter matchen). Inte inkopplat än.
+- **apifootball.com, gratisplanen:** gäller Championship (och Ligue 2), med uppställningar, matchstatistik och spelare, 180 anrop per timme. Kräver en gratis nyckel som användaren registrerar. Inte provat: om den pågående säsongen ingår.
+- **BALLDONTLIE, gratisnivån:** en liga, 5 anrop per minut. Ligue 1 och La Liga finns, inte Championship. Vad gratisnivån innehåller för fotboll står inte på sidorna. Kräver nyckel. Inte provat.
+
+**Går inte att använda:**
+- TheSportsDB (öppen nyckel, provad): visar en match per liga, inga uppställningar och högst fem statistikrader. För tunt.
+- Sportmonks gratis: bara danska Superligaen och skotska Premiership.
+- football-data.org gratis: bara spelschema och tabeller (avsnitt 27). API-Football gratis: inte den pågående säsongen.
+- ESPN: Disneys villkor förbjuder automatisk hämtning. Natural Stat Trick: robots.txt stänger ute automatiska verktyg. FBref: hård begränsning av robotar. Flashscore: förbjudet.
+- SHL och Liiga: ingen dokumenterad öppen källa hittad, och villkoren gick inte att läsa. Används inte.
+- Understat och ClubElos API svarade inte vid kontrollen.
+
+**Slutsats:** för NHL har vi i praktiken allt som finns öppet. För fotboll finns ingen gratiskälla som täcker alla tre ligorna med startelvor och skador. Det närmaste är apifootball.com för Championship, om användaren skaffar en gratis nyckel och ett prov visar att säsongen ingår.
