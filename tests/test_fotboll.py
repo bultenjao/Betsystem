@@ -500,3 +500,47 @@ def test_startelvornas_historik_hamtas_manad_for_manad_och_gar_att_ateruppta(tmp
     assert H.main(["--utdata", str(tmp_path)], oppna=oppna, nu=nu, paus=0) == 0
     assert len(anrop) == 1 + 3 * 2                                              # bara de två färskaste månaderna hämtas om
     assert H.sasongsar(2022, 3) == 2021 and H.sasongsar(2022, 8) == 2022
+
+
+def test_startelvornas_faktorer_ser_bara_tidigare_matcher(tmp_path):
+    """Plan avsnitt 35: en spelares historik får aldrig innehålla matchen själv."""
+    import gzip
+    import numpy as np
+    import pandas as pd
+    from felodds import startelvor as SE
+
+    def match(i, dag, hem, bor, elva_h, elva_a, hg=1, ag=0, steg="Current", skytt=None):
+        sp = lambda lag, elva: [dict(lineup_player=f"{lag}{n}", lineup_position=str(j + 1), player_key=f"{lag}{n}")
+                                for j, n in enumerate(elva)]
+        return dict(match_id=str(i), match_date=dag, stage_name=steg, match_hometeam_id=hem, match_awayteam_id=bor,
+                    match_hometeam_name=hem, match_awayteam_name=bor, match_hometeam_ft_score=str(hg), match_awayteam_ft_score=str(ag),
+                    lineup=dict(home=dict(starting_lineups=sp(hem, elva_h)), away=dict(starting_lineups=sp(bor, elva_a))),
+                    goalscorer=[dict(home_scorer_id=skytt or f"{hem}{elva_h[-1]}", away_scorer_id="")] * hg)
+    fast, matcher, dag = list(range(11)), [], pd.Timestamp("2022-08-01")
+    for i in range(12):                                        # A och B möts varannan gång hemma, alltid samma elva
+        h, a = ("A", "B") if i % 2 == 0 else ("B", "A")
+        matcher.append(match(i, (dag + pd.Timedelta(days=7 * i)).strftime("%Y-%m-%d"), h, a, fast, fast))
+    roterad = [20, 21, 22, 23, 24, 25, 6, 7, 8, 9, 10]         # A byter målvakt och fem utespelare; målskytten (10) startar
+    matcher.append(match(12, "2022-11-01", "A", "B", roterad, fast))
+    matcher.append(match(13, "2022-11-08", "A", "B", fast, fast, steg="Promotion Play-offs - Final"))   # kval räknas inte
+    with gzip.open(tmp_path / "championship_2022.json.gz", "wt", encoding="utf-8") as f:
+        json.dump(matcher, f)
+    lu = SE.faktorer(SE.las(tmp_path))
+    assert len(lu) == 13 and not lu["har_elva"].iloc[:5].any() and lu["har_elva"].iloc[5:].all()   # fem matcher krävs först
+    sist = lu.iloc[-1]
+    assert sist.f_ordinarie == pytest.approx(5 / 11 - 1.0) and sist.f_kontinuitet == -6.0 and sist.f_malvakt == -1.0
+    assert sist.f_rutin < 0 and lu.iloc[10][[f"f_{k}" for k in SE.FAKTORER]].abs().sum() == 0      # samma elva: ingen skillnad
+    # sista matchens egen elva och egna mål påverkar inte dess faktorer
+    matcher[12] = match(12, "2022-11-01", "A", "B", roterad, fast, hg=5, skytt="A20")
+    with gzip.open(tmp_path / "championship_2022.json.gz", "wt", encoding="utf-8") as f:
+        json.dump(matcher, f)
+    lu2 = SE.faktorer(SE.las(tmp_path))
+    kol = [f"f_{k}" for k in SE.FAKTORER]
+    assert np.allclose(lu[kol].to_numpy(), lu2[kol].to_numpy())
+    # kopplingen till football-datas matcher går på datum och resultat, inte på lagnamn
+    fd = pd.DataFrame([dict(liga="E1", sasong="2223", datum=pd.Timestamp(m["match_date"]),
+                            home={"A": "Alfa", "B": "Beta"}[m["match_hometeam_id"]], away={"A": "Alfa", "B": "Beta"}[m["match_awayteam_id"]],
+                            hg=float(m["match_hometeam_ft_score"]), ag=float(m["match_awayteam_ft_score"])) for m in matcher[:13]])
+    assert SE.lagnamn(lu2, fd) == {("E1", "A"): "Alfa", ("E1", "B"): "Beta"}
+    d = SE.koppla(fd, lu2)
+    assert len(d) == len(fd) and d["har_elva"].sum() >= 1 and (d.loc[~d["har_elva"], kol] == 0).all().all()
