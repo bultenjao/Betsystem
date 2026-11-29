@@ -359,3 +359,18 @@ Spelen där modellen såg värde gick alltså sämre än att spela på måfå. D
 **Vad det betyder för hörnor, kort och skott.** För dem finns inga historiska odds, så de är bara prövade mot basnivån (ligans andel över linjen). Att slå basnivån visar att modellen vet något om lagen, inte att den vet mer än spelbolaget. Målprovet talar för att samma sak kan gälla här: det modellen ser som värde kan vara modellens eget fel. Pappersboken för fotbollsfilerna är det första riktiga provet, och det ska läsas med den förväntan.
 
 **Kända brister.** Unibets marknadsnamn för fotboll är inte kontrollerade mot en riktig fil. football-data räknar i England inte det första gula kortet när en spelare får två gula, medan spelbolagen räknar båda korten; kortspel kan därför rättas fel i enstaka matcher. Skott och skott på mål kan skilja mellan statistikleverantörer. Osäkerheten per spel (0,05) är en tumregel.
+
+## Version 14: antalsmodellerna på Premier League, Serie A och Bundesliga (2026-11-29)
+
+Förregistrerat i plan avsnitt 41 (varianterna 97–101). Körs med `python3 scripts/fotboll_antal.py --extra`; resultatet ligger i `data/fotboll_antal_extra.json`. Samma parametrar som för de tre första ligorna (inget nytt val), 5649 testmatcher från 2021/22 till och med november 2026.
+
+| Statistik | Linjer per lag som klarar kraven | Linjer för matchen som klarar kraven |
+|---|---|---|
+| Hörnor | 6 av 6 | 6 av 7 |
+| Kort | 2 av 2 | 4 av 4 |
+| Skott | 11 av 11 | 11 av 12 |
+| Skott på mål | 5 av 5 | 7 av 7 |
+
+52 av 62 linjer får ge spel i de nya ligorna (mål räknas inte: de får aldrig ge spel). Till skillnad från de tre första ligorna klarar matchens hörnor kraven här (7,5–12,5). Inte godkända: matchens hörnor över 13,5 och matchens skott över 28,5. Modellen ligger 1–2 procentenheter för högt på matchens skott vid höga linjer.
+
+Förbehållet är detsamma som i version 13: linjerna är prövade mot en enkel basnivå, inte mot spelbolaget. Första riktiga filen (Espanyol–Getafe, La Liga) visade att modellen ligger inom en procentenhet från Unibets pris på hörnor och att inget utfall hade plusvärde; det talar för att spelbolaget redan har samma information.

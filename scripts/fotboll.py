@@ -279,7 +279,7 @@ def main(argv=None) -> int:
             if n or n_fynd:
                 print(f"Fotboll: {n} spel och {n_fynd} rader i fyndboken rättade.")
             from felodds import fotbollsfiler as FF
-            n_fil = FF.avgor(udata, historik, now)
+            n_fil = FF.avgor(udata, M.las_historik(mapp, ligor=FF.ALLA_LIGOR), now) if FF.las_bok(udata) else 0
             if n_fil:
                 print(f"Fotbollsfilerna: {n_fil} spel rättade mot matchstatistiken.")
     except Exception as e:

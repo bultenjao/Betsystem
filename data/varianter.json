@@ -3008,5 +3008,105 @@
   },
   "matt": null,
   "kommentar": "Förregistrerad före provperiodens start. Genomkörning av riktiga NHL-filer: 13 matcher gav 2 singlar och 1 kombo (odds 2,65, modellen 60 %); 8 matcher gav 0 och 0. Kombos redovisas för sig."
+ },
+ {
+  "namn": "fotboll_antal_extra_hornor",
+  "parametrar": {
+   "avsnitt": "41",
+   "ligor": [
+    "E0",
+    "I1",
+    "D1"
+   ],
+   "halvering": 15.0,
+   "prior": 10.0,
+   "testmatcher": 5649
+  },
+  "matt": {
+   "linjer": 13,
+   "klarar_krav": 12,
+   "godkanda": 12
+  },
+  "kommentar": "Antalsmodellen för hörnor på Premier League, Serie A och Bundesliga med oförändrade parametrar. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_extra_kort",
+  "parametrar": {
+   "avsnitt": "41",
+   "ligor": [
+    "E0",
+    "I1",
+    "D1"
+   ],
+   "halvering": 15.0,
+   "prior": 10.0,
+   "testmatcher": 5649
+  },
+  "matt": {
+   "linjer": 6,
+   "klarar_krav": 6,
+   "godkanda": 6
+  },
+  "kommentar": "Antalsmodellen för kort på Premier League, Serie A och Bundesliga med oförändrade parametrar. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_extra_skott",
+  "parametrar": {
+   "avsnitt": "41",
+   "ligor": [
+    "E0",
+    "I1",
+    "D1"
+   ],
+   "halvering": 15.0,
+   "prior": 5.0,
+   "testmatcher": 5649
+  },
+  "matt": {
+   "linjer": 23,
+   "klarar_krav": 22,
+   "godkanda": 22
+  },
+  "kommentar": "Antalsmodellen för skott på Premier League, Serie A och Bundesliga med oförändrade parametrar. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_extra_sot",
+  "parametrar": {
+   "avsnitt": "41",
+   "ligor": [
+    "E0",
+    "I1",
+    "D1"
+   ],
+   "halvering": 30.0,
+   "prior": 10.0,
+   "testmatcher": 5649
+  },
+  "matt": {
+   "linjer": 12,
+   "klarar_krav": 12,
+   "godkanda": 12
+  },
+  "kommentar": "Antalsmodellen för skott på mål på Premier League, Serie A och Bundesliga med oförändrade parametrar. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_extra_mal",
+  "parametrar": {
+   "avsnitt": "41",
+   "ligor": [
+    "E0",
+    "I1",
+    "D1"
+   ],
+   "halvering": 30.0,
+   "prior": 10.0,
+   "testmatcher": 5650
+  },
+  "matt": {
+   "linjer": 8,
+   "klarar_krav": 7,
+   "godkanda": 0
+  },
+  "kommentar": "Antalsmodellen för mål på Premier League, Serie A och Bundesliga med oförändrade parametrar. Prövad mot basnivån, inte mot spelbolaget. Mål får aldrig ge spel."
  }
 ]

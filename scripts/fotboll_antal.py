@@ -187,11 +187,17 @@ def malprov(mapp: Path, t: pd.DataFrame) -> dict:
 def main(argv=None) -> int:
     warnings.filterwarnings("ignore")
     argv = sys.argv[1:] if argv is None else argv
+    extra = "--extra" in argv            # Premier League, Serie A och Bundesliga med de redan valda parametrarna (avsnitt 41)
+    argv = [x for x in argv if x != "--extra"]
     mapp = Path(argv[0]) if argv else ROOT / "data" / "fotboll_historik"
-    d = A.las_statistik(M.las_historik(mapp))
+    d = A.las_statistik(M.las_historik(mapp, ligor=A.EXTRA_LIGOR if extra else M.LIGOR))
+    valda = A.las_resultat(ROOT).get("statistik", {}) if extra else {}
     rader, per_stat, mal_t = [], {}, None
     for stat in A.STATISTIK:
-        h, pr, prov = valj_parametrar(d, stat)
+        if extra:        # inget nytt val av parametrar: de som valdes för de tre första ligorna används
+            h, pr, prov = float(valda[stat]["halvering"]), float(valda[stat]["prior"]), []
+        else:
+            h, pr, prov = valj_parametrar(d, stat)
         r, info, t = testa_statistik(d, stat, h, pr)
         info["parameterval"] = prov
         rader += r
@@ -201,12 +207,15 @@ def main(argv=None) -> int:
     bh = E.benjamini_hochberg(np.array([r["p_varde"] for r in rader]), q=Q)
     for r, ok in zip(rader, bh):
         r["klarar_krav"] = bool(ok and r["ki"][0] > 0 and r["avvikelse"] <= MAX_AVVIKELSE)
-    mp = malprov(mapp, mal_t)
+    mp = dict(mal_far_ge_spel=False, kommentar="mål prövas inte på nytt: provet mot riktiga odds föll (avsnitt 38 D)") \
+        if extra else malprov(mapp, mal_t)
     for r in rader:      # mållinjerna får ge spel bara om provet mot riktiga odds håller (avsnitt 38 D)
         r["godkand"] = bool(r["klarar_krav"] and (mp["mal_far_ge_spel"] or not r["familj"].startswith("fb_mal")))
-    res = dict(kalla="football-data.co.uk", traningssasonger=list(TRAN), testsasonger=list(TEST), statistik=per_stat,
-               linjer=rader, malprov=mp, godkanda=[[r["familj"], r["linje"]] for r in rader if r["godkand"]])
-    (ROOT / "data" / A.RESULTATFIL).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    res = dict(kalla="football-data.co.uk", ligor=list(A.EXTRA_LIGOR if extra else M.LIGOR), traningssasonger=list(TRAN),
+               testsasonger=list(TEST), statistik=per_stat, linjer=rader, malprov=mp,
+               godkanda=[[r["familj"], r["linje"]] for r in rader if r["godkand"]])
+    (ROOT / "data" / (A.RESULTATFIL_EXTRA if extra else A.RESULTATFIL)).write_text(json.dumps(res, ensure_ascii=False, indent=1),
+                                                                                  encoding="utf-8")
     for stat, i in per_stat.items():
         s = i["snitt"]
         print(f"{A.NAMN[stat]}: halvering {i['halvering']:g}, krympning {i['prior']:g}, {i['matcher']} testmatcher. Hemma {s['hemma']:.2f} "
@@ -217,6 +226,8 @@ def main(argv=None) -> int:
               f"(avv {r['avvikelse']:.3f}), förbättring {r['forbattring']:+.4f} [{r['ki'][0]:+.4f}; {r['ki'][1]:+.4f}] p={r['p_varde']:.4f} "
               f"{'GODKÄND' if r['godkand'] else ('klarar kraven, men mål stoppas av provet mot odds' if r['klarar_krav'] else 'inte godkänd')}")
     print(f"Godkända linjer: {len(res['godkanda'])} av {len(rader)}")
+    if extra:
+        return 0
     for namn, r in (("speltips (minst 60 %, odds 1,20–2,00)", mp["tips"]), ("alla med värde (odds 1,20–2,29)", mp["bok"]),
                     ("över 2,5 i alla matcher", mp["alla_over"])):
         if r["spel"]:

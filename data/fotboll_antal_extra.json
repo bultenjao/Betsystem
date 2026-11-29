@@ -1,0 +1,1458 @@
+{
+ "kalla": "football-data.co.uk",
+ "ligor": [
+  "E0",
+  "I1",
+  "D1"
+ ],
+ "traningssasonger": [
+  "1516",
+  "1617",
+  "1718",
+  "1819",
+  "1920",
+  "2021"
+ ],
+ "testsasonger": [
+  "2122",
+  "2223",
+  "2324",
+  "2425",
+  "2526",
+  "2627"
+ ],
+ "statistik": {
+  "hornor": {
+   "halvering": 15.0,
+   "prior": 10.0,
+   "matcher": 5649,
+   "snitt": {
+    "hemma": 5.399539741547176,
+    "borta": 4.414763674986723,
+    "modell_hemma": 5.313882185259221,
+    "modell_borta": 4.419708898635718
+   },
+   "spridning": {
+    "k": 11.216713179099465,
+    "rho": -0.1776457959914324
+   },
+   "mae": {
+    "modell": 2.099881920842008,
+    "ligasnitt": 2.239255739700928
+   },
+   "parameterval": []
+  },
+  "kort": {
+   "halvering": 15.0,
+   "prior": 10.0,
+   "matcher": 5649,
+   "snitt": {
+    "hemma": 1.9038767923526287,
+    "borta": 2.198265179677819,
+    "modell_hemma": 1.9366106314295193,
+    "modell_borta": 2.198829762429947
+   },
+   "spridning": {
+    "k": 1000000.0,
+    "rho": 0.17406783269297396
+   },
+   "mae": {
+    "modell": 1.0963807168422552,
+    "ligasnitt": 1.1127106748505013
+   },
+   "parameterval": []
+  },
+  "skott": {
+   "halvering": 15.0,
+   "prior": 5.0,
+   "matcher": 5649,
+   "snitt": {
+    "hemma": 14.161798548415648,
+    "borta": 11.683306779961056,
+    "modell_hemma": 14.17316668094427,
+    "modell_borta": 11.846509533498974
+   },
+   "spridning": {
+    "k": 22.993045537372737,
+    "rho": -0.15772262874278575
+   },
+   "mae": {
+    "modell": 3.6328544602040225,
+    "ligasnitt": 4.1301102080112875
+   },
+   "parameterval": []
+  },
+  "sot": {
+   "halvering": 30.0,
+   "prior": 10.0,
+   "matcher": 5649,
+   "snitt": {
+    "hemma": 4.890600106213489,
+    "borta": 4.059302531421491,
+    "modell_hemma": 4.859498546004727,
+    "modell_borta": 4.087112685514026
+   },
+   "spridning": {
+    "k": 36.49742109595782,
+    "rho": -0.009948954342209193
+   },
+   "mae": {
+    "modell": 1.7879013868742342,
+    "ligasnitt": 1.9350724844232596
+   },
+   "parameterval": []
+  },
+  "mal": {
+   "halvering": 30.0,
+   "prior": 10.0,
+   "matcher": 5650,
+   "snitt": {
+    "hemma": 1.5831858407079646,
+    "borta": 1.311858407079646,
+    "modell_hemma": 1.5865088920835468,
+    "modell_borta": 1.321846991183811
+   },
+   "spridning": {
+    "k": 1000000.0,
+    "rho": 0.05344457258403533
+   },
+   "mae": {
+    "modell": 0.9317482438815933,
+    "ligasnitt": 1.014685253347952
+   },
+   "parameterval": []
+  }
+ },
+ "linjer": [
+  {
+   "familj": "fb_hornor_lag",
+   "linje": 2.5,
+   "n": 11298,
+   "andel_over": 0.791379005133652,
+   "snittprognos": 0.7975435491280757,
+   "avvikelse": 0.006164543994423677,
+   "ll_modell": 0.48224314747368613,
+   "ll_bas": 0.5073090813279788,
+   "forbattring": 0.02506593385429267,
+   "ki": [
+    0.021253879201734858,
+    0.02884834650092528
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_lag",
+   "linje": 3.5,
+   "n": 11298,
+   "andel_over": 0.6506461320587714,
+   "snittprognos": 0.6507066658356293,
+   "avvikelse": 6.053377685788508e-05,
+   "ll_modell": 0.6076237083268216,
+   "ll_bas": 0.6396721174676193,
+   "forbattring": 0.032048409140797665,
+   "ki": [
+    0.027602175277614823,
+    0.03657115047733225
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_lag",
+   "linje": 4.5,
+   "n": 11298,
+   "andel_over": 0.4997344662772172,
+   "snittprognos": 0.4978607830775228,
+   "avvikelse": 0.001873683199694387,
+   "ll_modell": 0.6474163277305168,
+   "ll_bas": 0.6849940741477337,
+   "forbattring": 0.037577746417216805,
+   "ki": [
+    0.03276369655311961,
+    0.04221713113585797
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_lag",
+   "linje": 5.5,
+   "n": 11298,
+   "andel_over": 0.370596565763852,
+   "snittprognos": 0.3597626263527272,
+   "avvikelse": 0.010833939411124816,
+   "ll_modell": 0.612883411642419,
+   "ll_bas": 0.6501944782868508,
+   "forbattring": 0.03731106664443169,
+   "ki": [
+    0.0327741092773919,
+    0.04211606796330547
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_lag",
+   "linje": 6.5,
+   "n": 11298,
+   "andel_over": 0.2586298459904408,
+   "snittprognos": 0.24742342576670964,
+   "avvikelse": 0.011206420223731167,
+   "ll_modell": 0.5290184112238193,
+   "ll_bas": 0.5618412659865649,
+   "forbattring": 0.03282285476274563,
+   "ki": [
+    0.028305975877344142,
+    0.03745755687021902
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_lag",
+   "linje": 7.5,
+   "n": 11298,
+   "andel_over": 0.17233138608603293,
+   "snittprognos": 0.16311663329350332,
+   "avvikelse": 0.009214752792529618,
+   "ll_modell": 0.419164364930317,
+   "ll_bas": 0.45199235949770455,
+   "forbattring": 0.032827994567387504,
+   "ki": [
+    0.028818612378766297,
+    0.03714235568034829
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 7.5,
+   "n": 5649,
+   "andel_over": 0.7344662772172066,
+   "snittprognos": 0.7279626856248654,
+   "avvikelse": 0.006503591592341151,
+   "ll_modell": 0.5709930915830312,
+   "ll_bas": 0.5806316250726462,
+   "forbattring": 0.009638533489614928,
+   "ki": [
+    0.004812915943623601,
+    0.014597865721336593
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 8.5,
+   "n": 5649,
+   "andel_over": 0.6278987431403789,
+   "snittprognos": 0.6156287660607116,
+   "avvikelse": 0.01226997707966726,
+   "ll_modell": 0.6534330820407604,
+   "ll_bas": 0.6615437420772023,
+   "forbattring": 0.008110660036441918,
+   "ki": [
+    0.0026892602547713947,
+    0.013440738690196732
+   ],
+   "p_varde": 0.0014992503748125937,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 9.5,
+   "n": 5649,
+   "andel_over": 0.5165516020534607,
+   "snittprognos": 0.4981873410248648,
+   "avvikelse": 0.018364261028595952,
+   "ll_modell": 0.6877591868494132,
+   "ll_bas": 0.6940885304826302,
+   "forbattring": 0.006329343633216982,
+   "ki": [
+    0.0008502343767449212,
+    0.012154564624343755
+   ],
+   "p_varde": 0.009995002498750625,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 10.5,
+   "n": 5649,
+   "andel_over": 0.4009559214020181,
+   "snittprognos": 0.3856104920969634,
+   "avvikelse": 0.01534542930505467,
+   "ll_modell": 0.667369922918884,
+   "ll_bas": 0.6750935034244233,
+   "forbattring": 0.0077235805055394435,
+   "ki": [
+    0.00208184301535356,
+    0.013261068022552497
+   ],
+   "p_varde": 0.00399800099950025,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 11.5,
+   "n": 5649,
+   "andel_over": 0.29120198265179675,
+   "snittprognos": 0.2856746948036787,
+   "avvikelse": 0.005527287848118068,
+   "ll_modell": 0.5976613178166008,
+   "ll_bas": 0.6063969811850697,
+   "forbattring": 0.008735663368468795,
+   "ki": [
+    0.003626707455243464,
+    0.013978256477105332
+   ],
+   "p_varde": 0.0009995002498750624,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 12.5,
+   "n": 5649,
+   "andel_over": 0.21224995574437955,
+   "snittprognos": 0.20283992119519223,
+   "avvikelse": 0.009410034549187318,
+   "ll_modell": 0.512728653643477,
+   "ll_bas": 0.5185810372621793,
+   "forbattring": 0.0058523836187022995,
+   "ki": [
+    0.0007208695008982819,
+    0.010993243609933753
+   ],
+   "p_varde": 0.015492253873063468,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_hornor_total",
+   "linje": 13.5,
+   "n": 5649,
+   "andel_over": 0.1412639405204461,
+   "snittprognos": 0.13828473522328555,
+   "avvikelse": 0.0029792052971605587,
+   "ll_modell": 0.40527537561566246,
+   "ll_bas": 0.40931353863975023,
+   "forbattring": 0.004038163024087852,
+   "ki": [
+    -0.0007857085099968337,
+    0.008595387992666993
+   ],
+   "p_varde": 0.04847576211894053,
+   "klarar_krav": false,
+   "godkand": false
+  },
+  {
+   "familj": "fb_kort_lag",
+   "linje": 1.5,
+   "n": 11298,
+   "andel_over": 0.6120552310143388,
+   "snittprognos": 0.6008165354829225,
+   "avvikelse": 0.01123869553141632,
+   "ll_modell": 0.6461841183437173,
+   "ll_bas": 0.6668248676380234,
+   "forbattring": 0.020640749294306215,
+   "ki": [
+    0.016210294413534256,
+    0.02515105795229202
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_kort_lag",
+   "linje": 2.5,
+   "n": 11298,
+   "andel_over": 0.3386440077889892,
+   "snittprognos": 0.3407889888795694,
+   "avvikelse": 0.0021449810905802003,
+   "ll_modell": 0.6194132621362829,
+   "ll_bas": 0.6425380070335718,
+   "forbattring": 0.023124744897288888,
+   "ki": [
+    0.01854154836766927,
+    0.027601086370291995
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_kort_total",
+   "linje": 2.5,
+   "n": 5649,
+   "andel_over": 0.7594264471587892,
+   "snittprognos": 0.741835681040557,
+   "avvikelse": 0.01759076611823218,
+   "ll_modell": 0.538981357063174,
+   "ll_bas": 0.5552377525638805,
+   "forbattring": 0.01625639550070665,
+   "ki": [
+    0.009995487625733584,
+    0.022652817513169644
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_kort_total",
+   "linje": 3.5,
+   "n": 5649,
+   "andel_over": 0.580102673039476,
+   "snittprognos": 0.5651496557540407,
+   "avvikelse": 0.0149530172854353,
+   "ll_modell": 0.6611745370173712,
+   "ll_bas": 0.6874352663314676,
+   "forbattring": 0.02626072931409637,
+   "ki": [
+    0.01932712930243795,
+    0.03346500749791872
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_kort_total",
+   "linje": 4.5,
+   "n": 5649,
+   "andel_over": 0.3986546291379005,
+   "snittprognos": 0.3938304869965305,
+   "avvikelse": 0.0048241421413700025,
+   "ll_modell": 0.6544843231016458,
+   "ll_bas": 0.6800938927367888,
+   "forbattring": 0.025609569635142927,
+   "ki": [
+    0.0188818676455957,
+    0.03269220627153486
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_kort_total",
+   "linje": 5.5,
+   "n": 5649,
+   "andel_over": 0.24004248539564524,
+   "snittprognos": 0.25294167385048744,
+   "avvikelse": 0.012899188454842198,
+   "ll_modell": 0.5391729814358331,
+   "ll_bas": 0.5578486938505959,
+   "forbattring": 0.018675712414762687,
+   "ki": [
+    0.012087837818318148,
+    0.0249854148750792
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 7.5,
+   "n": 11298,
+   "andel_over": 0.8508585590369977,
+   "snittprognos": 0.8627062050925302,
+   "avvikelse": 0.011847646055532457,
+   "ll_modell": 0.3668564651251044,
+   "ll_bas": 0.41138957337828447,
+   "forbattring": 0.04453310825318004,
+   "ki": [
+    0.039492471998581434,
+    0.04964597773662901
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 8.5,
+   "n": 11298,
+   "andel_over": 0.7901398477606656,
+   "snittprognos": 0.8009046110447917,
+   "avvikelse": 0.010764763284126122,
+   "ll_modell": 0.4439702127742666,
+   "ll_bas": 0.5015449839756208,
+   "forbattring": 0.05757477120135421,
+   "ki": [
+    0.05193302144882312,
+    0.06362658542134224
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 9.5,
+   "n": 11298,
+   "andel_over": 0.719419366259515,
+   "snittprognos": 0.7295883640630875,
+   "avvikelse": 0.0101689978035725,
+   "ll_modell": 0.5144563095671008,
+   "ll_bas": 0.5802489364337216,
+   "forbattring": 0.06579262686662075,
+   "ki": [
+    0.05960744908244133,
+    0.07188659913576732
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 10.5,
+   "n": 11298,
+   "andel_over": 0.6424145866525048,
+   "snittprognos": 0.6520419052437137,
+   "avvikelse": 0.009627318591208911,
+   "ll_modell": 0.5653051165598315,
+   "ll_bas": 0.636469897424706,
+   "forbattring": 0.07116478086487454,
+   "ki": [
+    0.0642955766795998,
+    0.0776408474543116
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 11.5,
+   "n": 11298,
+   "andel_over": 0.5639051159497256,
+   "snittprognos": 0.5718928405575261,
+   "avvikelse": 0.007987724607800506,
+   "ll_modell": 0.5910864734191649,
+   "ll_bas": 0.6679410043280387,
+   "forbattring": 0.0768545309088737,
+   "ki": [
+    0.07004970738265291,
+    0.08385030150441339
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 12.5,
+   "n": 11298,
+   "andel_over": 0.4876969375110639,
+   "snittprognos": 0.49259637192078626,
+   "avvikelse": 0.0048994344097223474,
+   "ll_modell": 0.5964910621256876,
+   "ll_bas": 0.6758618188482828,
+   "forbattring": 0.07937075672259528,
+   "ki": [
+    0.07216668954586547,
+    0.08665091080265531
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 13.5,
+   "n": 11298,
+   "andel_over": 0.41697645600991323,
+   "snittprognos": 0.41706264379281865,
+   "avvikelse": 8.61877829054225e-05,
+   "ll_modell": 0.5865158456475476,
+   "ll_bas": 0.6642346964775804,
+   "forbattring": 0.07771885083003276,
+   "ki": [
+    0.07050026071703602,
+    0.08502459461574571
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 14.5,
+   "n": 11298,
+   "andel_over": 0.34483979465392106,
+   "snittprognos": 0.3474553915619413,
+   "avvikelse": 0.0026155969080202124,
+   "ll_modell": 0.5562874983213482,
+   "ll_bas": 0.6300239626436555,
+   "forbattring": 0.07373646432230728,
+   "ki": [
+    0.06615403110608165,
+    0.08093603288833884
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 15.5,
+   "n": 11298,
+   "andel_over": 0.28403257213666133,
+   "snittprognos": 0.2851448952825513,
+   "avvikelse": 0.001112323145889993,
+   "ll_modell": 0.5134352363441705,
+   "ll_bas": 0.5825739124644752,
+   "forbattring": 0.06913867612030462,
+   "ki": [
+    0.061793759281715877,
+    0.07648487317898021
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 16.5,
+   "n": 11298,
+   "andel_over": 0.23119136130288548,
+   "snittprognos": 0.23077411341271784,
+   "avvikelse": 0.0004172478901676435,
+   "ll_modell": 0.4615987158144267,
+   "ll_bas": 0.5267889731472954,
+   "forbattring": 0.06519025733286886,
+   "ki": [
+    0.05825150966172046,
+    0.07246000171290244
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_lag",
+   "linje": 17.5,
+   "n": 11298,
+   "andel_over": 0.18578509470702778,
+   "snittprognos": 0.18439105284446705,
+   "avvikelse": 0.0013940418625607298,
+   "ll_modell": 0.40346799015424395,
+   "ll_bas": 0.4672965117797049,
+   "forbattring": 0.06382852162546095,
+   "ki": [
+    0.056920349589645314,
+    0.07085114085734119
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 19.5,
+   "n": 5649,
+   "andel_over": 0.8582049920339884,
+   "snittprognos": 0.8603639680504898,
+   "avvikelse": 0.0021589760165013905,
+   "ll_modell": 0.39989027423746704,
+   "ll_bas": 0.4144951933194293,
+   "forbattring": 0.014604919081962322,
+   "ki": [
+    0.00854981904053111,
+    0.021015308303097696
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 20.5,
+   "n": 5649,
+   "andel_over": 0.816250663834307,
+   "snittprognos": 0.815119591720974,
+   "avvikelse": 0.0011310721133329649,
+   "ll_modell": 0.46697256524833947,
+   "ll_bas": 0.483152441071942,
+   "forbattring": 0.016179875823602523,
+   "ki": [
+    0.009700847798277915,
+    0.022852257280600207
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 21.5,
+   "n": 5649,
+   "andel_over": 0.7633209417596035,
+   "snittprognos": 0.762955629049522,
+   "avvikelse": 0.00036531271008155564,
+   "ll_modell": 0.5347775649092208,
+   "ll_bas": 0.5535694624858966,
+   "forbattring": 0.018791897576675685,
+   "ki": [
+    0.011881305202947884,
+    0.025889231067958107
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 22.5,
+   "n": 5649,
+   "andel_over": 0.7052575677110993,
+   "snittprognos": 0.7048915210676799,
+   "avvikelse": 0.0003660466434193266,
+   "ll_modell": 0.5923886211822733,
+   "ll_bas": 0.6144936749298188,
+   "forbattring": 0.022105053747545435,
+   "ki": [
+    0.014624832618171107,
+    0.029614979744502504
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 23.5,
+   "n": 5649,
+   "andel_over": 0.6456009913258984,
+   "snittprognos": 0.6423633415395705,
+   "avvikelse": 0.003237649786327901,
+   "ll_modell": 0.6365280216015463,
+   "ll_bas": 0.6585305378342527,
+   "forbattring": 0.022002516232706368,
+   "ki": [
+    0.014522860448210845,
+    0.02982057349254904
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 24.5,
+   "n": 5649,
+   "andel_over": 0.5680651442733227,
+   "snittprognos": 0.5770951249173978,
+   "avvikelse": 0.00902998064407512,
+   "ll_modell": 0.6694345510277753,
+   "ll_bas": 0.690431362844,
+   "forbattring": 0.020996811816224724,
+   "ki": [
+    0.012883415603225035,
+    0.02911131717155183
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 25.5,
+   "n": 5649,
+   "andel_over": 0.49761019649495486,
+   "snittprognos": 0.5109421526710793,
+   "avvikelse": 0.013331956176124482,
+   "ll_modell": 0.6789960250906898,
+   "ll_bas": 0.699676246986554,
+   "forbattring": 0.02068022189586427,
+   "ki": [
+    0.012406578991580262,
+    0.028996559399759408
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 26.5,
+   "n": 5649,
+   "andel_over": 0.427155248716587,
+   "snittprognos": 0.44573028052112984,
+   "avvikelse": 0.01857503180454284,
+   "ll_modell": 0.6675501888195343,
+   "ll_bas": 0.686656683402993,
+   "forbattring": 0.019106494583458672,
+   "ki": [
+    0.01072421438516403,
+    0.0274119731013045
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 27.5,
+   "n": 5649,
+   "andel_over": 0.3636041777305718,
+   "snittprognos": 0.3831132422130503,
+   "avvikelse": 0.019509064482478522,
+   "ll_modell": 0.645005487678861,
+   "ll_bas": 0.6592596839644593,
+   "forbattring": 0.014254196285598226,
+   "ki": [
+    0.005983368891825694,
+    0.023120843948835658
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 28.5,
+   "n": 5649,
+   "andel_over": 0.30182333156310853,
+   "snittprognos": 0.3244640385158164,
+   "avvikelse": 0.022640706952707867,
+   "ll_modell": 0.6021486101624893,
+   "ll_bas": 0.6150949778892093,
+   "forbattring": 0.012946367726720026,
+   "ki": [
+    0.004860025295924385,
+    0.021289074084064715
+   ],
+   "p_varde": 0.0009995002498750624,
+   "klarar_krav": false,
+   "godkand": false
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 29.5,
+   "n": 5649,
+   "andel_over": 0.25137192423437776,
+   "snittprognos": 0.2708088517196167,
+   "avvikelse": 0.019436927485238953,
+   "ll_modell": 0.5510652328117399,
+   "ll_bas": 0.5658102513899436,
+   "forbattring": 0.014745018578203508,
+   "ki": [
+    0.007010836836902913,
+    0.022716889688909968
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_skott_total",
+   "linje": 30.5,
+   "n": 5649,
+   "andel_over": 0.20446096654275092,
+   "snittprognos": 0.22280427585486803,
+   "avvikelse": 0.018343309312117112,
+   "ll_modell": 0.49268696139826956,
+   "ll_bas": 0.5095091020680316,
+   "forbattring": 0.016822140669761933,
+   "ki": [
+    0.009123817802843253,
+    0.024825721010960387
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_lag",
+   "linje": 2.5,
+   "n": 11298,
+   "andel_over": 0.7749159143211188,
+   "snittprognos": 0.773169670334819,
+   "avvikelse": 0.0017462439862998558,
+   "ll_modell": 0.48982274855893765,
+   "ll_bas": 0.5280217070921811,
+   "forbattring": 0.038198958533243454,
+   "ki": [
+    0.03335300674741496,
+    0.04298310534529682
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_lag",
+   "linje": 3.5,
+   "n": 11298,
+   "andel_over": 0.61090458488228,
+   "snittprognos": 0.609149753273068,
+   "avvikelse": 0.001754831609212082,
+   "ll_modell": 0.6109121946123968,
+   "ll_bas": 0.6609720947236589,
+   "forbattring": 0.05005990011126221,
+   "ki": [
+    0.044417944794957455,
+    0.05577007295041006
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_lag",
+   "linje": 4.5,
+   "n": 11298,
+   "andel_over": 0.44653921047973094,
+   "snittprognos": 0.44397260832560176,
+   "avvikelse": 0.002566602154129183,
+   "ll_modell": 0.6267058380518645,
+   "ll_bas": 0.6805148448763111,
+   "forbattring": 0.05380900682444666,
+   "ki": [
+    0.047637707306801065,
+    0.060177755302124915
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_lag",
+   "linje": 5.5,
+   "n": 11298,
+   "andel_over": 0.30182333156310853,
+   "snittprognos": 0.3019662624263645,
+   "avvikelse": 0.00014293086325595228,
+   "ll_modell": 0.5533399761093242,
+   "ll_bas": 0.606202882254339,
+   "forbattring": 0.05286290614501479,
+   "ki": [
+    0.0467837292364414,
+    0.059097822707222226
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_lag",
+   "linje": 6.5,
+   "n": 11298,
+   "andel_over": 0.1930430164630908,
+   "snittprognos": 0.19351096445924057,
+   "avvikelse": 0.0004679479961497701,
+   "ll_modell": 0.43853633874230913,
+   "ll_bas": 0.4858769690365962,
+   "forbattring": 0.04734063029428709,
+   "ki": [
+    0.04154146789513107,
+    0.053146436606523774
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 6.5,
+   "n": 5649,
+   "andel_over": 0.7727031332979288,
+   "snittprognos": 0.7600529667064401,
+   "avvikelse": 0.012650166591488765,
+   "ll_modell": 0.527815501185021,
+   "ll_bas": 0.5390137212057893,
+   "forbattring": 0.011198220020768295,
+   "ki": [
+    0.004961366773124442,
+    0.017311961652904505
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 7.5,
+   "n": 5649,
+   "andel_over": 0.6548061603823686,
+   "snittprognos": 0.6459846985191584,
+   "avvikelse": 0.0088214618632102,
+   "ll_modell": 0.6363067123785182,
+   "ll_bas": 0.6480783946080463,
+   "forbattring": 0.011771682229528034,
+   "ki": [
+    0.0048096727952377655,
+    0.0186010908126362
+   ],
+   "p_varde": 0.0009995002498750624,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 8.5,
+   "n": 5649,
+   "andel_over": 0.5278810408921933,
+   "snittprognos": 0.5236935892994998,
+   "avvikelse": 0.004187451592693514,
+   "ll_modell": 0.6791028891485488,
+   "ll_bas": 0.6961234704117232,
+   "forbattring": 0.017020581263174454,
+   "ki": [
+    0.009922399977726582,
+    0.02418085845609531
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 9.5,
+   "n": 5649,
+   "andel_over": 0.4030801911842804,
+   "snittprognos": 0.40474161580010976,
+   "avvikelse": 0.0016614246158293544,
+   "ll_modell": 0.6618290391650703,
+   "ll_bas": 0.6791616797703678,
+   "forbattring": 0.017332640605297402,
+   "ki": [
+    0.00967820709730287,
+    0.024212844295156057
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 10.5,
+   "n": 5649,
+   "andel_over": 0.29332625243405913,
+   "snittprognos": 0.29845391792162923,
+   "avvikelse": 0.005127665487570099,
+   "ll_modell": 0.5923528187173426,
+   "ll_bas": 0.6119986074059145,
+   "forbattring": 0.01964578868857196,
+   "ki": [
+    0.01251411304176541,
+    0.0267797330861896
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 11.5,
+   "n": 5649,
+   "andel_over": 0.20233669676048857,
+   "snittprognos": 0.210330424072467,
+   "avvikelse": 0.007993727311978421,
+   "ll_modell": 0.4932969887614795,
+   "ll_bas": 0.5093954972812869,
+   "forbattring": 0.01609850851980743,
+   "ki": [
+    0.009539364039967746,
+    0.022661338547173317
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_sot_total",
+   "linje": 12.5,
+   "n": 5649,
+   "andel_over": 0.13135068153655513,
+   "snittprognos": 0.14196988025335877,
+   "avvikelse": 0.01061919871680364,
+   "ll_modell": 0.37826566795867816,
+   "ll_bas": 0.3947970824296861,
+   "forbattring": 0.016531414471007845,
+   "ki": [
+    0.010216717477150231,
+    0.022536059995887328
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": true
+  },
+  {
+   "familj": "fb_mal_lag",
+   "linje": 0.5,
+   "n": 11300,
+   "andel_over": 0.7469026548672566,
+   "snittprognos": 0.7433145121494239,
+   "avvikelse": 0.0035881427178326986,
+   "ll_modell": 0.5327360528026787,
+   "ll_bas": 0.5631644719818926,
+   "forbattring": 0.030428419179213923,
+   "ki": [
+    0.026624314349610097,
+    0.034359022416289
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_lag",
+   "linje": 1.5,
+   "n": 11300,
+   "andel_over": 0.4184955752212389,
+   "snittprognos": 0.41546063088846075,
+   "avvikelse": 0.0030349443327781778,
+   "ll_modell": 0.6357300345447189,
+   "ll_bas": 0.6751766758257185,
+   "forbattring": 0.03944664128099965,
+   "ki": [
+    0.03464235313449239,
+    0.044142033649459525
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_lag",
+   "linje": 2.5,
+   "n": 11300,
+   "andel_over": 0.18150442477876105,
+   "snittprognos": 0.18741103064201195,
+   "avvikelse": 0.005906605863250897,
+   "ll_modell": 0.4342449781992073,
+   "ll_bas": 0.4678582031552567,
+   "forbattring": 0.03361322495604941,
+   "ki": [
+    0.028979155977130716,
+    0.03829179179985939
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_total",
+   "linje": 1.5,
+   "n": 5650,
+   "andel_over": 0.7902654867256638,
+   "snittprognos": 0.7734761579049312,
+   "avvikelse": 0.016789328820732585,
+   "ll_modell": 0.5099519489039719,
+   "ll_bas": 0.5116021226070016,
+   "forbattring": 0.0016501737030296107,
+   "ki": [
+    -0.002422125682447846,
+    0.005514050576784799
+   ],
+   "p_varde": 0.21539230384807595,
+   "klarar_krav": false,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_total",
+   "linje": 2.5,
+   "n": 5650,
+   "andel_over": 0.552566371681416,
+   "snittprognos": 0.5473498261610351,
+   "avvikelse": 0.005216545520380866,
+   "ll_modell": 0.67720259697359,
+   "ll_bas": 0.6851300079541868,
+   "forbattring": 0.007927410980596891,
+   "ki": [
+    0.003191727348270079,
+    0.012876862182912658
+   ],
+   "p_varde": 0.0009995002498750624,
+   "klarar_krav": true,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_total",
+   "linje": 3.5,
+   "n": 5650,
+   "andel_over": 0.33486725663716815,
+   "snittprognos": 0.3334266225426428,
+   "avvikelse": 0.0014406340945253282,
+   "ll_modell": 0.6238074566582078,
+   "ll_bas": 0.6328934595307155,
+   "forbattring": 0.009086002872507682,
+   "ki": [
+    0.004502256014259406,
+    0.013898503061415567
+   ],
+   "p_varde": 0.0004997501249375312,
+   "klarar_krav": true,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_total",
+   "linje": 4.5,
+   "n": 5650,
+   "andel_over": 0.16619469026548672,
+   "snittprognos": 0.1771465719726511,
+   "avvikelse": 0.01095188170716438,
+   "ll_modell": 0.44165396187589084,
+   "ll_bas": 0.4473702249941945,
+   "forbattring": 0.00571626311830372,
+   "ki": [
+    0.0011686611950626079,
+    0.010484568288815025
+   ],
+   "p_varde": 0.009495252373813094,
+   "klarar_krav": true,
+   "godkand": false
+  },
+  {
+   "familj": "fb_mal_btts",
+   "linje": 0.5,
+   "n": 5650,
+   "andel_over": 0.5520353982300885,
+   "snittprognos": 0.5468262681563086,
+   "avvikelse": 0.005209130073779877,
+   "ll_modell": 0.6830871854403042,
+   "ll_bas": 0.6872678607905982,
+   "forbattring": 0.0041806753502941,
+   "ki": [
+    0.00039417946854889384,
+    0.00788427750471172
+   ],
+   "p_varde": 0.010994502748625687,
+   "klarar_krav": true,
+   "godkand": false
+  }
+ ],
+ "malprov": {
+  "mal_far_ge_spel": false,
+  "kommentar": "mål prövas inte på nytt: provet mot riktiga odds föll (avsnitt 38 D)"
+ },
+ "godkanda": [
+  [
+   "fb_hornor_lag",
+   2.5
+  ],
+  [
+   "fb_hornor_lag",
+   3.5
+  ],
+  [
+   "fb_hornor_lag",
+   4.5
+  ],
+  [
+   "fb_hornor_lag",
+   5.5
+  ],
+  [
+   "fb_hornor_lag",
+   6.5
+  ],
+  [
+   "fb_hornor_lag",
+   7.5
+  ],
+  [
+   "fb_hornor_total",
+   7.5
+  ],
+  [
+   "fb_hornor_total",
+   8.5
+  ],
+  [
+   "fb_hornor_total",
+   9.5
+  ],
+  [
+   "fb_hornor_total",
+   10.5
+  ],
+  [
+   "fb_hornor_total",
+   11.5
+  ],
+  [
+   "fb_hornor_total",
+   12.5
+  ],
+  [
+   "fb_kort_lag",
+   1.5
+  ],
+  [
+   "fb_kort_lag",
+   2.5
+  ],
+  [
+   "fb_kort_total",
+   2.5
+  ],
+  [
+   "fb_kort_total",
+   3.5
+  ],
+  [
+   "fb_kort_total",
+   4.5
+  ],
+  [
+   "fb_kort_total",
+   5.5
+  ],
+  [
+   "fb_skott_lag",
+   7.5
+  ],
+  [
+   "fb_skott_lag",
+   8.5
+  ],
+  [
+   "fb_skott_lag",
+   9.5
+  ],
+  [
+   "fb_skott_lag",
+   10.5
+  ],
+  [
+   "fb_skott_lag",
+   11.5
+  ],
+  [
+   "fb_skott_lag",
+   12.5
+  ],
+  [
+   "fb_skott_lag",
+   13.5
+  ],
+  [
+   "fb_skott_lag",
+   14.5
+  ],
+  [
+   "fb_skott_lag",
+   15.5
+  ],
+  [
+   "fb_skott_lag",
+   16.5
+  ],
+  [
+   "fb_skott_lag",
+   17.5
+  ],
+  [
+   "fb_skott_total",
+   19.5
+  ],
+  [
+   "fb_skott_total",
+   20.5
+  ],
+  [
+   "fb_skott_total",
+   21.5
+  ],
+  [
+   "fb_skott_total",
+   22.5
+  ],
+  [
+   "fb_skott_total",
+   23.5
+  ],
+  [
+   "fb_skott_total",
+   24.5
+  ],
+  [
+   "fb_skott_total",
+   25.5
+  ],
+  [
+   "fb_skott_total",
+   26.5
+  ],
+  [
+   "fb_skott_total",
+   27.5
+  ],
+  [
+   "fb_skott_total",
+   29.5
+  ],
+  [
+   "fb_skott_total",
+   30.5
+  ],
+  [
+   "fb_sot_lag",
+   2.5
+  ],
+  [
+   "fb_sot_lag",
+   3.5
+  ],
+  [
+   "fb_sot_lag",
+   4.5
+  ],
+  [
+   "fb_sot_lag",
+   5.5
+  ],
+  [
+   "fb_sot_lag",
+   6.5
+  ],
+  [
+   "fb_sot_total",
+   6.5
+  ],
+  [
+   "fb_sot_total",
+   7.5
+  ],
+  [
+   "fb_sot_total",
+   8.5
+  ],
+  [
+   "fb_sot_total",
+   9.5
+  ],
+  [
+   "fb_sot_total",
+   10.5
+  ],
+  [
+   "fb_sot_total",
+   11.5
+  ],
+  [
+   "fb_sot_total",
+   12.5
+  ]
+ ]
+}

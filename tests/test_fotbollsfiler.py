@@ -171,9 +171,10 @@ def test_inkorgen_tar_emot_fotbollsfiler_och_oversikter(tmp_path, monkeypatch):
     assert [f.name for f in inkorg.fotbollsfiler(lage)] == ["77.json"]
     mapp = lage / "data" / "fotboll_historik"
     mapp.mkdir(parents=True)
-    (mapp / "E1_2627.csv").write_text("Div\n", encoding="utf-8")              # finns redan: inget hämtas
+    for kod in ("E1_2627", "E0_2627"):                                        # finns redan, även de nya ligorna: inget hämtas
+        (mapp / f"{kod}.csv").write_text("Div\n", encoding="utf-8")
     from felodds import fotbollsmodell as M
-    monkeypatch.setattr(M, "las_historik", lambda m: historik())
+    monkeypatch.setattr(M, "las_historik", lambda m, ligor=None: historik())
     monkeypatch.setattr(M, "hamta_historik", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ska inte hämtas")))
     ut = inkorg.analysera_fotboll(lage, NU)
     assert len(ut["matcher"]) == 1 and (lage / "data" / FF.RESULTAT).exists() and FF.las_bok(lage / "data")
@@ -263,3 +264,26 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[])),
                                                     encoding="utf-8")
     assert "Inget speltips i filerna" in dashboard._unibet_sektion(tmp_path, idag)
+
+
+def test_nya_ligor_har_egna_godkanda_linjer_och_egen_historik(tmp_path):
+    """Plan avsnitt 41: Premier League, Serie A och Bundesliga får bara ge spel på linjer som klarat provet där."""
+    from felodds import fotbollsmodell as M
+    extra, forsta = A.godkanda_linjer(ROOT, extra=True), A.godkanda_linjer(ROOT)
+    res = A.las_resultat(ROOT, extra=True)
+    assert res["ligor"] == ["E0", "I1", "D1"] and extra == flagging.VALIDATED_FOTBOLL_EXTRA and extra != forsta
+    assert not any(f.startswith("fb_mal") for f, _ in extra)                               # mål ger aldrig spel
+    for stat in A.STATISTIK:                                                               # inget nytt parameterval
+        assert res["statistik"][stat]["halvering"] == A.las_resultat(ROOT)["statistik"][stat]["halvering"]
+    bara_extra = sorted(extra - forsta)[0]                                                 # t.ex. matchens hörnor
+    meta = dict(familj=bara_extra[0], marknadslinje=bara_extra[1])
+    assert flagging.is_validated(dict(meta, liga="E0")) and not flagging.is_validated(dict(meta, liga="SP1"))
+    assert not flagging.is_validated(dict(meta))                                           # okänd liga räknas som de första tre
+    for kod in ("E1_2627", "E0_2627", "N1_2627"):
+        (tmp_path / f"{kod}.csv").write_text("Div,Date,HomeTeam,AwayTeam,FTHG,FTAG,FTR,HS,AS,HST,AST,HC,AC,HF,AF,HY,AY,HR,AR\n"
+                                             f"{kod[:2]},01/11/2026,A,B,1,0,H,10,8,4,3,5,4,11,12,2,1,0,0\n", encoding="utf-8")
+    assert set(M.las_historik(tmp_path)["liga"]) == {"E1"}                                  # 1X2-modellen: bara de tre första
+    assert set(M.las_historik(tmp_path, ligor=FF.ALLA_LIGOR)["liga"]) == {"E1", "E0"}
+    assert FF.LIGANAMN["E0"] == "Premier League" and M.fd_namn("Borussia Dortmund", {"Dortmund", "Bayern Munich"}) == "Dortmund"
+    from felodds import dashboard
+    assert all(x in dashboard._fotbollsfiler_sektion(tmp_path) for x in ("premier_league", "serie_a", "bundesliga"))

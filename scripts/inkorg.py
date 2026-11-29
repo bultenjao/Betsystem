@@ -173,9 +173,9 @@ def analysera_fotboll(lage: Path, now: datetime | None = None) -> dict | None:
     if not filer:
         return None
     mapp = data / "fotboll_historik"
-    if not list(mapp.glob("*_*.csv")):
+    if not list(mapp.glob("E0_*.csv")):         # historiken saknas, eller saknar de tre nya ligorna (plan avsnitt 41)
         M.hamta_historik(mapp, now)
-    historik = M.las_historik(mapp)
+    historik = M.las_historik(mapp, ligor=FF.ALLA_LIGOR)
     FF.avgor(data, historik, now)
     ut = FF.analysera(ROOT, data, filer, historik, now)
     print(f"Fotbollsfiler: {len(ut['matcher'])} matcher, {ut['granskade']} spel granskade, {len(ut['felodds'])} felodds, "

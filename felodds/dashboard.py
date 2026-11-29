@@ -1050,7 +1050,8 @@ ULADDA_JS = """<script>
 # Fotbollens översikter hos Unibet, en per liga (plan avsnitt 38 F). Användaren öppnar och sparar dem själv.
 _KAMBI = "https://eu-offering-api.kambicdn.com/offering/v2018/ubse/listView/football/{}.json?lang=sv_SE&market=SE"
 FOTBOLLSLISTOR = (("Championship", _KAMBI.format("england/the_championship")), ("Ligue 1", _KAMBI.format("france/ligue_1")),
-                  ("La Liga", _KAMBI.format("spain/la_liga")))
+                  ("La Liga", _KAMBI.format("spain/la_liga")), ("Premier League", _KAMBI.format("england/premier_league")),
+                  ("Serie A", _KAMBI.format("italy/serie_a")), ("Bundesliga", _KAMBI.format("germany/bundesliga")))
 VISA_FOTBOLL_H = 48   # så långt fram visas matchlänkarna för fotboll
 
 ULADDA_FOTBOLL_JS = """<script>

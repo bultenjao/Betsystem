@@ -23,7 +23,8 @@ BOK = "spelbok_fotboll.json"
 RESULTAT = "fotboll_marknad.json"
 INSATS = 100.0
 MIN_LAGMATCHER = 5          # båda lagen ska ha så många matcher i datan
-LIGANAMN = {"E1": "Championship", "F1": "Ligue 1", "SP1": "La Liga"}
+LIGANAMN = {"E1": "Championship", "F1": "Ligue 1", "SP1": "La Liga", "E0": "Premier League", "I1": "Serie A", "D1": "Bundesliga"}
+ALLA_LIGOR = (*M.LIGOR, *A.EXTRA_LIGOR)
 _STAT = {"goals": "mal", "corners": "hornor", "cards": "kort", "shots on target": "sot", "shots": "skott"}
 _RX = re.compile(r"^total (goals|corners|cards|shots on target|shots)(?:\s+(?:by|for|-)\s+(.+?))?(?:\s*\(.*\))?$", re.I)
 _RX_BTTS = re.compile(r"^both teams to score(?:\s*\(.*\))?$", re.I)
@@ -85,7 +86,8 @@ class Modeller:
             par = (res.get("statistik") or {}).get(stat) or {}
             self.T[stat] = A.tillstand_efter(d.dropna(subset=list(A.STATISTIK[stat])), stat,
                                              float(par.get("halvering", 15.0)), float(par.get("prior", 10.0)))
-        self.lag = {liga: set(d.loc[d["liga"] == liga, "home"]) | set(d.loc[d["liga"] == liga, "away"]) for liga in M.LIGOR}
+        nu = d[d["sasong"] == d["sasong"].max()]       # bara lag som spelar i ligan den pågående säsongen
+        self.lag = {liga: set(nu.loc[nu["liga"] == liga, "home"]) | set(nu.loc[nu["liga"] == liga, "away"]) for liga in ALLA_LIGOR}
         self.d = d.sort_values("datum", ascending=False)
 
     def senaste(self, stat: str, liga: str, lag: str) -> tuple[list, list]:
@@ -116,7 +118,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
     """Bets för filens marknader. Andra värdet är ett skäl om matchen inte gick att granska."""
     ll = mod.liga_och_lag(fil["home"], fil["away"]) or mod.liga_och_lag(fil["hemma"], fil["borta"])
     if ll is None:
-        return [], f"{fil['hemma']} - {fil['borta']}: lagen hittas inte i Championship, Ligue 1 eller La Liga"
+        return [], f"{fil['hemma']} - {fil['borta']}: lagen hittas inte i någon av de sex ligorna"
     liga, h, a = ll
     match = f"{fil['hemma']} - {fil['borta']}"
     bets = []

@@ -17,6 +17,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 LIGOR = ("E1", "F1", "SP1")
+ANTAL_EXTRA = ("E0", "I1", "D1")   # Premier League, Serie A, Bundesliga: bara antalsmodellerna för uppladdade filer (plan avsnitt 41)
 GRUPPER = ("mal", "sot", "skott", "hornor")
 # Faktorbanken (plan avsnitt 27). Varje grupp är en eller flera kolumner i indatan.
 NYA_GRUPPER = ("kort", "fouls", "vila", "tabell", "hemmaborta", "kortform", "effektivitet", "anfall_forsvar", "nykomling",
@@ -36,12 +37,12 @@ KOL = dict(HomeTeam="home", AwayTeam="away", FTHG="hg", FTAG="ag", FTR="res", HS
 UTFALL = ("H", "D", "A")
 
 
-def las_historik(mapp: str | Path) -> pd.DataFrame:
+def las_historik(mapp: str | Path, ligor=LIGOR) -> pd.DataFrame:
     """Läser football-data-filer som heter <liga>_<säsong>.csv, t.ex. E1_2425.csv."""
     delar = []
     for f in sorted(Path(mapp).glob("*_*.csv")):
         liga, sasong = f.stem.split("_")[:2]
-        if liga not in LIGOR:
+        if liga not in ligor:
             continue
         d = pd.read_csv(f, encoding="latin-1", on_bad_lines="skip")
         odds = [c for c in d.columns if c in ("PSH", "PSD", "PSA", "PSCH", "PSCD", "PSCA")]
@@ -259,6 +260,20 @@ ALIAS = {
     "Celta de Vigo": "Celta", "Saint-Étienne": "St Etienne", "LOSC Lille": "Lille", "Stade Brestois": "Brest",
     "Stade Brestois 29": "Brest", "Deportivo de La Coruña": "La Coruna", "Deportivo La Coruna": "La Coruna",
     "ESTAC Troyes": "Troyes", "Stade de Reims": "Reims", "Sheffield Utd": "Sheffield United",
+    # Premier League, Serie A och Bundesliga (plan avsnitt 41; inte kontrollerade mot en riktig fil)
+    "Tottenham Hotspur": "Tottenham", "Newcastle United": "Newcastle", "Brighton & Hove Albion": "Brighton",
+    "Brighton and Hove Albion": "Brighton", "West Ham United": "West Ham", "Leeds United": "Leeds", "Leicester City": "Leicester",
+    "Ipswich Town": "Ipswich", "AC Milan": "Milan", "AS Roma": "Roma", "Hellas Verona": "Verona", "Internazionale": "Inter",
+    "Inter Milan": "Inter", "FC Internazionale": "Inter", "SSC Napoli": "Napoli", "SS Lazio": "Lazio",
+    "Bayern München": "Bayern Munich", "FC Bayern München": "Bayern Munich", "Borussia Dortmund": "Dortmund",
+    "Borussia Mönchengladbach": "M'gladbach", "Borussia Monchengladbach": "M'gladbach", "Mönchengladbach": "M'gladbach",
+    "Eintracht Frankfurt": "Ein Frankfurt", "Bayer Leverkusen": "Leverkusen", "Bayer 04 Leverkusen": "Leverkusen",
+    "1. FC Köln": "FC Koln", "FC Köln": "FC Koln", "Köln": "FC Koln", "FSV Mainz 05": "Mainz", "1. FSV Mainz 05": "Mainz",
+    "Mainz 05": "Mainz", "VfB Stuttgart": "Stuttgart", "VfL Wolfsburg": "Wolfsburg", "SC Freiburg": "Freiburg",
+    "FC Augsburg": "Augsburg", "TSG Hoffenheim": "Hoffenheim", "TSG 1899 Hoffenheim": "Hoffenheim", "1899 Hoffenheim": "Hoffenheim",
+    "1. FC Union Berlin": "Union Berlin", "FC St. Pauli": "St Pauli", "St. Pauli": "St Pauli", "1. FC Heidenheim": "Heidenheim",
+    "1. FC Heidenheim 1846": "Heidenheim", "Hamburger SV": "Hamburg", "SV Werder Bremen": "Werder Bremen",
+    "RasenBallsport Leipzig": "RB Leipzig", "Holstein Kiel": "Holstein Kiel", "VfL Bochum": "Bochum",
 }
 _ORD = {"fc", "afc", "cf", "ca", "as", "rc", "ogc", "sc", "ac", "sd", "ud", "cd", "city", "united", "town", "county", "athletic",
         "rovers", "wanderers", "albion", "argyle", "stade", "de", "foot", "club"}
@@ -302,7 +317,7 @@ def hamta_historik(mapp: str | Path, now: datetime, paus: float = 1.0, oppna=url
     y_slut = now.year if now.month >= 7 else now.year - 1
     for y in range(FORSTA_SASONG, y_slut + 1):
         kod = f"{y % 100:02d}{(y + 1) % 100:02d}"
-        for liga in LIGA_KOD.values():
+        for liga in (*LIGA_KOD.values(), *ANTAL_EXTRA):
             fil = mapp / f"{liga}_{kod}.csv"
             if fil.exists() and kod != nu_kod:
                 continue

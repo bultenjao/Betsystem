@@ -25,6 +25,8 @@ LIGA_HALVERING = 400.0      # ligans snitt följer med långsamt (ungefär en s�
 MIN_MATCHER = 300           # så många matcher i ligan krävs innan spridningen skattas
 SE = 0.05                   # osäkerhet per spel i sannolikheten (tumregel, som för hockeyns skott)
 RESULTATFIL = "fotboll_antal.json"
+RESULTATFIL_EXTRA = "fotboll_antal_extra.json"      # Premier League, Serie A och Bundesliga (plan avsnitt 41)
+EXTRA_LIGOR = ("E0", "I1", "D1")
 
 
 def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
@@ -131,14 +133,14 @@ def p_bada_gor_mal(mu_h: float, mu_a: float, k: float) -> float:
     return float(p_over(mu_h, k, 0.5) * p_over(mu_a, k, 0.5))
 
 
-def las_resultat(root: str | Path) -> dict:
-    """Valideringens resultat (data/fotboll_antal.json): valda parametrar och godkända linjer. Tom dict om filen saknas."""
+def las_resultat(root: str | Path, extra: bool = False) -> dict:
+    """Valideringens resultat: valda parametrar och godkända linjer. extra=True: de tre nya ligorna. Tom dict om filen saknas."""
     try:
-        return json.loads((Path(root) / "data" / RESULTATFIL).read_text(encoding="utf-8"))
+        return json.loads((Path(root) / "data" / (RESULTATFIL_EXTRA if extra else RESULTATFIL)).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
-def godkanda_linjer(root: str | Path) -> set[tuple[str, float]]:
+def godkanda_linjer(root: str | Path, extra: bool = False) -> set[tuple[str, float]]:
     """{(familj, linje)}: familj är t.ex. "fb_hornor_total", "fb_kort_lag" eller "fb_mal_btts" (linje 0,5)."""
-    return {(str(f), float(x)) for f, x in las_resultat(root).get("godkanda", [])}
+    return {(str(f), float(x)) for f, x in las_resultat(root, extra).get("godkanda", [])}
