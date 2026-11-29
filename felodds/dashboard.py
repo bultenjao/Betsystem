@@ -1153,6 +1153,11 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
         con.close()
     if d.empty:
         return ""
+    from .fynd import inom_odds
+    antal_hamtningar = d["hamtad"].nunique()
+    d = d[[inom_odds(float(o)) is not None for o in d["odds"]]]     # bara användarens odds: höga odds ger mest brus
+    if d.empty:
+        return ""
     t = pd.to_datetime(d["hamtad"], utc=True).dt.tz_convert(ZoneInfo("Europe/Stockholm")).dt.floor("15min")
     d = d.assign(tid=t.dt.strftime("%H:%M"))
     per = d.groupby("tid").agg(godk=("godkand", "sum"), n=("hamtad", "nunique"), basta=("ev", "max")).sort_index()
@@ -1164,7 +1169,7 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
         rader.append(f"<div class='drad'><span class='dt'>{E(tid)}</span><span class='db'><i style='width:"
                      f"{r.snitt / top * 100:.0f}%'></i></span><span class='dn'>{r.snitt:.1f} ben</span>"
                      f"<span class='de' style='color:{farg}'>{r.basta:+.1%}</span></div>")
-    return _sektion("dygnet", "Värde under dygnet", f"Senaste {dagar} dagarna · {d['hamtad'].nunique()} hämtningar",
+    return _sektion("dygnet", "Värde under dygnet", f"Senaste {dagar} dagarna · {antal_hamtningar} hämtningar · odds 1,20–2,29",
                     "<div class='panel dygn'><div class='drad dh'><span>Tid</span><span>Godkända ben per hämtning</span>"
                     "<span></span><span>Bästa EV</span></div>" + "".join(rader) + "</div>")
 

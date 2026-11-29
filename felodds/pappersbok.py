@@ -31,10 +31,17 @@ def provperiod(nu=None) -> dict:
                 dagar=PROVPERIOD_DAGAR)
 
 
+def _schema(con):
+    con.executescript(SCHEMA)
+    if "harledd" not in {r[1] for r in con.execute("PRAGMA table_info(pappersfynd)")}:
+        con.execute("ALTER TABLE pappersfynd ADD COLUMN harledd INTEGER DEFAULT 0")   # priset härlett ur vinnarmarknaden
+        con.commit()
+
+
 def registrera(con, comp: pd.DataFrame, hamtad: str) -> int:
     """Lägger nya utfall i boken. Returnerar antal nya rader."""
     from .fynd import inom_odds
-    con.executescript(SCHEMA)
+    _schema(con)
     if comp is None or comp.empty or "mojlig" not in comp.columns:
         return 0
     t0, n = pd.Timestamp(hamtad), 0
@@ -47,9 +54,10 @@ def registrera(con, comp: pd.DataFrame, hamtad: str) -> int:
             home, _, away = str(r.match).partition(" - ")
         cur = con.execute(
             "INSERT OR IGNORE INTO pappersfynd (hittad, niva, event_id, match, home, away, start, market, outcome, val, bolag, "
-            "odds, p_fair, ev, insats) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "odds, p_fair, ev, insats, harledd) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (hamtad, "fynd" if bool(r.godkand) else "mojligt", r.event_id, r.match, home, away, r.start, r.market, r.outcome,
-             getattr(r, "val", r.outcome), r.bookmaker, float(r.price), float(r.p_fair), float(r.ev), INSATS))
+             getattr(r, "val", r.outcome), r.bookmaker, float(r.price), float(r.p_fair), float(r.ev), INSATS,
+             int(bool(getattr(r, "harledd", False)))))
         n += cur.rowcount
     con.commit()
     return n
@@ -57,7 +65,7 @@ def registrera(con, comp: pd.DataFrame, hamtad: str) -> int:
 
 def uppdatera_slutpris(con, comp: pd.DataFrame, hamtad: str) -> None:
     """Sparar det senaste rättvisa priset före start för öppna rader (CLV)."""
-    con.executescript(SCHEMA)
+    _schema(con)
     if comp is None or comp.empty:
         return
     for r in comp.itertuples():
@@ -77,7 +85,7 @@ def _bokfor(con, rid: int, odds: float, vann: bool | None, nu: str) -> None:
 def avgor_nhl(con, results: pd.DataFrame, nu: str) -> int:
     """Rättar öppna NHL-rader mot NHL:s resultat. h2h = vinnare inklusive förlängning, h2h_3_way = ordinarie tid."""
     from .avgorande import find_game
-    con.executescript(SCHEMA)
+    _schema(con)
     n = 0
     for rid, home, away, start, market, outcome, odds in con.execute(
             "SELECT id, home, away, start, market, outcome, odds FROM pappersfynd WHERE status = 'oppen'").fetchall():
@@ -98,7 +106,7 @@ def avgor_nhl(con, results: pd.DataFrame, nu: str) -> int:
 def avgor_fotboll(con, historik: pd.DataFrame, nu: str) -> int:
     """Rättar öppna fotbollsrader (1X2) mot football-datas resultat."""
     from .fotboll import matchresultat
-    con.executescript(SCHEMA)
+    _schema(con)
     liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
     n = 0
     for rid, eid, home, away, start, outcome, odds in con.execute(
@@ -114,7 +122,7 @@ def avgor_fotboll(con, historik: pd.DataFrame, nu: str) -> int:
 
 def las(con, fran: str | None = None, till: str | None = None) -> pd.DataFrame:
     """Bokens rader, valfritt bara de som hittades från och med `fran` och före `till`."""
-    con.executescript(SCHEMA)
+    _schema(con)
     d = pd.read_sql_query("SELECT * FROM pappersfynd ORDER BY hittad", con)
     if d.empty or not (fran or till):
         return d

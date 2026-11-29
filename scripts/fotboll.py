@@ -244,6 +244,7 @@ def main(argv=None) -> int:
     udata = (Path(a.utdata) if a.utdata else ROOT) / "data"
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
+    D.MARKNAD_1X2 = None   # NHL:s kalibrering av härledd 1X2 (avsnitt 36) gäller inte andra ligor
     if a.hockeyligor:
         con = DB.connect(udata / F.HOCKEY_DB)
         con.executescript(F.SCHEMA)
