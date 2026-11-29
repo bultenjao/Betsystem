@@ -329,3 +329,33 @@ Förregistrerat i `docs/utveckling-plan.md` avsnitt 35. Körs med `python3 scrip
 - Faktorerna är enkla (hur många ordinarie som startar, inte hur bra de är). Att en enskild nyckelspelare saknas fångas inte av dem.
 
 Slutsats: startelvan mätt på det här sättet gör inte fotbollsmodellen bättre. Modellen är oförändrad. Antal provade varianter: 88.
+
+## Version 13: fotbollens antalsmarknader – hörnor, kort, skott, skott på mål och mål (2026-11-29)
+
+Förregistrerat i plan avsnitt 38 (varianterna 90–94). Körs med `python3 scripts/fotboll_antal.py`; resultatet ligger i `data/fotboll_antal.json`. Data: football-data.co.uk, Championship, Ligue 1 och La Liga. Parametrarna valdes på säsongerna 2015/16–2020/21 och testet gjordes på 6770 matcher från 2021/22 till och med november 2026.
+
+| Statistik | Halvering / krympning (matcher) | Medelfel per lag, modell mot ligasnitt | Linjer per lag som klarar kraven | Linjer för matchen som klarar kraven |
+|---|---|---|---|---|
+| Hörnor | 15 / 10 | 2,08 mot 2,17 | 6 av 6 | 0 av 7 |
+| Kort | 15 / 10 | 1,13 mot 1,14 | 2 av 2 | 3 av 4 |
+| Skott | 15 / 5 | 3,51 mot 3,84 | 10 av 10 | 12 av 12 |
+| Skott på mål | 30 / 10 | 1,73 mot 1,86 | 4 av 4 | 6 av 6 |
+| Mål | 30 / 10 | 0,88 mot 0,93 | 2 av 2 | 3 av 3 |
+
+Dessutom "båda lagen gör mål": klarar inte kraven (snittprognosen 2,1 procentenheter för låg och ingen säker förbättring).
+
+**Vad som är godkänt.** 43 av 57 linjer får ge spel: lagens hörnor (2,5–7,5), lagens kort (1,5 och 2,5), matchens kort (3,5–5,5), lagens skott (7,5–16,5), matchens skott (18,5–29,5), lagens skott på mål (2,5–5,5) och matchens skott på mål (5,5–10,5). Matchens hörnor klarar inte kraven på någon linje: modellen vet vilket lag som tar hörnorna men inte hur många det blir sammanlagt. Matchens kort över 2,5 faller på kalibreringen.
+
+**Mål prövades mot riktiga odds och höll inte.** För över/under 2,5 mål finns historiska odds, så regeln kunde simuleras mot Bet365 på 6770 testmatcher:
+
+| Urval | Spel | Träff | Snittodds | Avkastning | 95 %-intervall |
+|---|---|---|---|---|---|
+| Värde enligt modellen och minst 60 % chans, odds 1,20–2,00 | 197 | 48,7 % | 1,82 | -11,3 % | -24,1 % till +0,9 % |
+| Värde enligt modellen, odds 1,20–2,29 | 482 | 43,4 % | 1,96 | -15,7 % | -24,4 % till -6,5 % |
+| Jämförelse: över 2,5 i varje match | 6770 | 49,6 % | 1,98 | -4,5 % | -6,8 % till -2,3 % |
+
+Spelen där modellen såg värde gick alltså sämre än att spela på måfå. Där modellen trodde på minst 60 % gick 48,7 % in. Modellens log loss var 0,6867 mot marknadens 0,6770 (skillnad 0,0098, intervall 0,0073 till 0,0125). När modellen och spelbolaget är oense om mål har spelbolaget rätt. Enligt den förregistrerade regeln får mål därför bara bevakas, trots att fem mållinjer klarar kraven mot basnivån.
+
+**Vad det betyder för hörnor, kort och skott.** För dem finns inga historiska odds, så de är bara prövade mot basnivån (ligans andel över linjen). Att slå basnivån visar att modellen vet något om lagen, inte att den vet mer än spelbolaget. Målprovet talar för att samma sak kan gälla här: det modellen ser som värde kan vara modellens eget fel. Pappersboken för fotbollsfilerna är det första riktiga provet, och det ska läsas med den förväntan.
+
+**Kända brister.** Unibets marknadsnamn för fotboll är inte kontrollerade mot en riktig fil. football-data räknar i England inte det första gula kortet när en spelare får två gula, medan spelbolagen räknar båda korten; kortspel kan därför rättas fel i enstaka matcher. Skott och skott på mål kan skilja mellan statistikleverantörer. Osäkerheten per spel (0,05) är en tumregel.

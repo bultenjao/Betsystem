@@ -21,6 +21,13 @@ def _ev(eid, home, away, start, books):
 
 
 @pytest.fixture
+def utan_chanskrav(monkeypatch):
+    """Testet gäller flödet, inte kravet på minst 60 % chans (plan avsnitt 38 E); det kravet har egna tester."""
+    from felodds import dagens
+    monkeypatch.setattr(dagens, "MIN_CHANS", 0.0)
+
+
+@pytest.fixture
 def api(monkeypatch):
     nu = datetime.now(timezone.utc)
     snart = (nu + timedelta(hours=6)).isoformat().replace("+00:00", "Z")
@@ -58,6 +65,7 @@ def api(monkeypatch):
     return anrop
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_fotboll_analys_hamtar_bara_ligor_med_match_och_jamfor_alla_tre_utfall(api, tmp_path, monkeypatch):
     import fotboll as skript
     monkeypatch.setattr(skript, "analys_saknas", lambda con, today, now: False)
@@ -103,6 +111,7 @@ def test_sportnyckeln_kontrolleras():
         oddsapi._url("../../x", "odds/")
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     import fotboll as skript
     from felodds import dashboard
@@ -179,6 +188,7 @@ def test_lagnamn_och_liveprognos(tmp_path):
     assert p["x"]["1"] > 0.5 > p["y"]["1"] and p["x"]["1"] > p["x"]["2"]
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_fotbollsspel_rattas_mot_resultaten(api, tmp_path, monkeypatch):
     import pandas as pd
     import fotboll as skript
@@ -423,15 +433,16 @@ def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path, monkeypatch):
     assert s["spel"] == 2 and s["avgjorda"] == 2 and abs(s["resultat"] - (90 + 120)) < 1e-9 and abs(s["roi"] - 1.05) < 1e-9
     assert abs(s["clv"] - ((1.90 * 0.60 - 1) + (2.20 * 0.60 - 1)) / 2) < 1e-9
     assert pappersbok.sammanfatta(pd.DataFrame())["roi"] is None
-    pp = pappersbok.provperiod("2026-12-01T12:00:00Z")
-    assert pp["pagar"] and pp["dag"] == 2 and pp["slut"] == "2026-12-17"
-    assert not pappersbok.provperiod("2026-12-18T00:30:00Z")["pagar"] and not pappersbok.provperiod("2026-11-29T16:00:00Z")["pagar"]
-    assert pappersbok.provperiod("2026-11-29T17:30:00Z") == dict(start="2026-11-29", slut="2026-12-17", pagar=True, dag=1, dagar=18)
+    pp = pappersbok.provperiod("2026-12-01T12:00:00Z")      # 30 november till och med 19 december, svensk tid (avsnitt 38 G)
+    assert pp["pagar"] and pp["dag"] == 2 and pp["start"] == "2026-11-30" and pp["slut"] == "2026-12-19"
+    assert not pappersbok.provperiod("2026-12-19T23:30:00Z")["pagar"] and not pappersbok.provperiod("2026-11-29T22:30:00Z")["pagar"]
+    assert pappersbok.provperiod("2026-12-19T22:30:00Z")["pagar"]
+    assert pappersbok.provperiod("2026-11-29T23:30:00Z") == dict(start="2026-11-30", slut="2026-12-19", pagar=True, dag=1, dagar=20)
     assert len(pappersbok.las(con, "2026-12-01T19:00:00+00:00")) == 0 and len(pappersbok.las(con, till="2026-12-01T19:00:00Z")) == 2
     monkeypatch.setattr(pappersbok, "PROVPERIOD_START", "2026-11-30")
     html = dashboard._provperiod_html(tmp_path)
     assert "id='ulista'" in dashboard._unibet_sektion(tmp_path, "2026-12-01") and "FileReader" in dashboard.ULADDA_JS
-    assert "Provperioden" in html and "Fyndboken" in html and "+210 kr" in html
+    assert "Provperioden" in html and "Fyndboken" in html and "+210 kr" in html and "Varav speltips" in html
 
 
 def test_apifootball_com_testet_sparar_aldrig_nyckeln(tmp_path, monkeypatch):

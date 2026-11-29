@@ -13,6 +13,14 @@ from felodds import dagens as D
 from felodds import oddsapi
 from felodds.avgorande import settle, settle_combo
 
+
+@pytest.fixture
+def utan_chanskrav(monkeypatch):
+    """Testet gäller flödet, inte kravet på minst 60 % chans (plan avsnitt 38 E); det kravet har egna tester."""
+    from felodds import dagens
+    monkeypatch.setattr(dagens, "MIN_CHANS", 0.0)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -74,6 +82,7 @@ def test_compare_regler():
     assert not c3[(c3.market == "h2h")]["godkand"].any()
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_pick_regler():
     model = {"e1": {"ml": {"Vegas Golden Knights": 0.46}}}
     spel = D.pick(D.compare(_rows(), model))
@@ -129,6 +138,7 @@ def test_avgor_totalmal_och_kombo():
     assert settle_combo(dict(ben=ben), RESULTS)[0] == "forlorade"
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_dagens_hela_flodet_fran_fil(tmp_path):
     sys.path.insert(0, str(ROOT / "scripts"))
     import dagens
@@ -156,6 +166,7 @@ def test_dagens_hela_flodet_fran_fil(tmp_path):
     assert len(DB.alla_clv(con)) == sum(len(s["ben"]) for s in spel)
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_om_ersatter_dagens_spel(tmp_path):
     sys.path.insert(0, str(ROOT / "scripts"))
     import dagens
@@ -366,6 +377,7 @@ def test_clv_for_alla_ben_ersatts_inte_dubbleras(tmp_path):
     assert len(DB.alla_clv_alla(con)) == 2             # gamla dubbletter städas bort vid läsning
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_ny_analys_ror_inget_om_hamtningen_misslyckas_och_behaller_startade_spel(tmp_path, monkeypatch):
     sys.path.insert(0, str(ROOT / "scripts"))
     import dagens as skript
@@ -394,6 +406,7 @@ def test_ny_analys_ror_inget_om_hamtningen_misslyckas_och_behaller_startade_spel
     assert len(DB.ta_bort_spel(con, fore[0]["datum"], nu=hamtad.isoformat())) == len(fore)
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_en_match_i_hogst_ett_spel_och_ofullstandig_1x2():
     def rad(eid, utfall, odds):
         return dict(event_id=eid, match=eid, home="H" + eid, away="B" + eid, start="2026-12-01T00:00:00Z", familj="reg_1x2",
@@ -633,6 +646,7 @@ def test_filboken_tar_mojliga_felodds_utan_att_rora_systemets_spel(tmp_path):
     assert len(s.spel) == 1 and s.spel[0]["insats"] == 100 and s.spel[0]["niva"] == "mojligt" and s.spel[0]["familj"] == "shots_team"
 
 
+@pytest.mark.usefixtures("utan_chanskrav")
 def test_dubbel_med_ett_fynd_och_en_klar_favorit():
     """Plan avsnitt 37: fyllnadsbenet ska ligga nära rättvist pris, i en annan match, och dubbeln ska ha minst +3 %."""
     def rad(eid, utfall, odds, ev, godk, modell_ok=True, ref_ok=True):
@@ -659,3 +673,19 @@ def test_dubbel_med_ett_fynd_och_en_klar_favorit():
     assert D.pick(pd.DataFrame([rad("b", "Hb", 1.25, 0.0, False), rad("c", "Hc", 1.30, 0.0, False)])) == []
     # ett svagt fynd plus en favorit under rättvist pris når inte +3 % tillsammans
     assert D.pick(pd.DataFrame([rad("a", "Ha", 2.10, 0.035, True), rad("b", "Hb", 1.25, -0.01, False)])) == []
+
+
+def test_speltips_kraver_varde_och_minst_60_procent():
+    """Plan avsnitt 38 E: varje ben i systemets spel ska ha minst 60 % chans; hög chans utan värde räcker aldrig."""
+    def rad(eid, odds, p, godk):
+        return dict(event_id=eid, match=eid, home="H" + eid, away="B" + eid, start="2026-12-01T00:00:00Z", familj="ml",
+                    market="h2h", outcome="H" + eid, point=np.nan, val="H" + eid, bookmaker="unibet_se", price=odds, p_fair=p,
+                    pinnacle_odds=odds, ev=odds * p - 1, harledd=False, se=0.015, p_modell=np.nan, godkand=godk,
+                    modell_ok=True, ref_ok=True)
+    comp = pd.DataFrame([rad("a", 1.95, 0.56, True),      # värde men 56 %: inget speltips
+                         rad("b", 1.70, 0.63, True),      # värde och 63 %: speltips
+                         rad("c", 1.30, 0.75, False)])    # hög chans utan värde: aldrig ett eget spel
+    spel = D.pick(comp)
+    assert [b["event_id"] for s_ in spel for b in s_["ben"]] == ["b"] and spel[0]["typ"] == "singel"
+    assert D.pick(comp[comp["event_id"] != "b"]) == []
+    assert D.MIN_CHANS == 0.60

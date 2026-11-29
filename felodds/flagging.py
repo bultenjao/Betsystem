@@ -38,12 +38,26 @@ VALIDATED_SKOTT = ({("shots_team", x + 0.5) for x in range(22, 33)}
                    | {("shots_total", x + 0.5) for x in (50, 52, 53, 55, 56, 57, 58, 59, 60)})
 
 
+# Fotbollens antalsmarknader (hörnor, kort, skott, skott på mål): linjer som klarat valideringen mot basnivån
+# (plan avsnitt 38). Läses ur data/fotboll_antal.json, som skrivs av scripts/fotboll_antal.py.
+def _fotbollslinjer() -> set:
+    from pathlib import Path
+    from .antalsmodell import godkanda_linjer
+    return godkanda_linjer(Path(__file__).resolve().parents[1])
+
+
+VALIDATED_FOTBOLL = _fotbollslinjer()
+
+
 def is_validated(meta: dict) -> bool:
     fam = meta.get("familj")
     if fam in VALIDATED:
         return True
     line = meta.get("marknadslinje")
-    return line is not None and ((fam, float(line)) in VALIDATED_PLAYER or (fam, float(line)) in VALIDATED_SKOTT)
+    if line is None:
+        return False
+    nyckel = (fam, float(line))
+    return nyckel in VALIDATED_PLAYER or nyckel in VALIDATED_SKOTT or nyckel in VALIDATED_FOTBOLL
 
 
 @dataclass

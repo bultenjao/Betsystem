@@ -1,0 +1,144 @@
+"""Antalsmodeller för fotboll: hörnor, kort, skott, skott på mål och mål (plan avsnitt 38).
+
+Lagets väntade antal = ligans snitt (hemma eller borta) × lagets styrka framåt × motståndarens styrka bakåt.
+Styrkorna är tidsviktade snitt av tidigare matcher, krympta mot 1. Antalet antas negativt binomialfördelat.
+Samma uppbyggnad som hockeyns skottmodell (felodds/skottmodell.py), en uppsättning per liga och statistik.
+Allt bygger bara på tidigare matcher. Data: football-data.co.uk.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .skottmodell import p_over, p_over_total  # noqa: F401  (samma fördelningar som för hockeyns skott)
+
+# statistik -> (kolumn hemma, kolumn borta) efter las_statistik
+STATISTIK = {"hornor": ("hc", "ac"), "kort": ("kort_h", "kort_a"), "skott": ("hs", "as_"), "sot": ("hst", "ast"),
+             "mal": ("hg", "ag")}
+NAMN = {"hornor": "hörnor", "kort": "kort", "skott": "skott", "sot": "skott på mål", "mal": "mål"}
+START = {"hornor": (5.5, 4.5), "kort": (1.9, 2.2), "skott": (13.0, 10.5), "sot": (4.6, 3.7), "mal": (1.45, 1.15)}
+HALVERINGAR, PRIORER = (8.0, 15.0, 30.0), (5.0, 10.0)       # väljs på träningssäsongerna (scripts/fotboll_antal.py)
+LIGA_HALVERING = 400.0      # ligans snitt följer med långsamt (ungefär en säsong)
+MIN_MATCHER = 300           # så många matcher i ligan krävs innan spridningen skattas
+SE = 0.05                   # osäkerhet per spel i sannolikheten (tumregel, som för hockeyns skott)
+RESULTATFIL = "fotboll_antal.json"
+
+
+def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
+    """Lägger till kort per lag (gula plus röda) på historiken från fotbollsmodell.las_historik."""
+    d = d.copy()
+    d["kort_h"], d["kort_a"] = d["hy"] + d["hr"], d["ay"] + d["ar"]
+    return d
+
+
+class Tillstand:
+    """Löpande tillstånd för en liga och en statistik."""
+
+    def __init__(self, stat: str, halvering: float, prior: float):
+        self.stat, self.prior = stat, prior
+        self.a = 0.5 ** (1 / halvering)
+        self.b = 0.5 ** (1 / LIGA_HALVERING)
+        self.lag: dict[str, list[float]] = {}        # lag -> [summa framåt, summa bakåt, viktsumma]
+        self.n = 0
+        self.w = self.sh = self.sa = 0.0             # ligans viktade summor
+        self.s_over = self.s_mu2 = 0.0               # för spridningen k
+        self.s_rr = self.s_r1 = self.s_r2 = self.s_r11 = self.s_r22 = 0.0   # för korrelationen mellan lagen
+
+    def snitt(self) -> tuple[float, float]:
+        return (self.sh / self.w, self.sa / self.w) if self.n >= 30 else START[self.stat]
+
+    def styrka(self, lag: str) -> tuple[float, float]:
+        s = self.lag.get(lag, (0.0, 0.0, 0.0, 0))
+        return (s[0] + self.prior) / (s[2] + self.prior), (s[1] + self.prior) / (s[2] + self.prior)
+
+    def matcher(self, lag: str) -> int:
+        return int(self.lag[lag][3]) if lag in self.lag else 0
+
+    def vantat(self, home: str, away: str) -> tuple[float, float]:
+        lh, la = self.snitt()
+        fh, bh = self.styrka(home)
+        fa, ba = self.styrka(away)
+        return lh * fh * ba, la * fa * bh
+
+    def spridning(self) -> tuple[float, float]:
+        """(k, rho): varians = mu + mu²/k, och korrelationen mellan lagens avvikelser."""
+        if self.n < MIN_MATCHER:
+            return 30.0, 0.0
+        over = self.s_over / (2 * self.n)
+        k = (self.s_mu2 / (2 * self.n)) / over if over > 1e-9 else 1e6
+        n = self.n
+        cov = self.s_rr / n - (self.s_r1 / n) * (self.s_r2 / n)
+        v1, v2 = self.s_r11 / n - (self.s_r1 / n) ** 2, self.s_r22 / n - (self.s_r2 / n) ** 2
+        rho = cov / np.sqrt(v1 * v2) if v1 > 0 and v2 > 0 else 0.0
+        return float(max(k, 2.0)), float(np.clip(rho, -0.5, 0.5))
+
+    def uppdatera(self, home: str, away: str, yh: float, ya: float):
+        if not (yh == yh and ya == ya):
+            return
+        mu_h, mu_a = self.vantat(home, away)
+        self.s_over += (yh - mu_h) ** 2 - mu_h + (ya - mu_a) ** 2 - mu_a
+        self.s_mu2 += mu_h ** 2 + mu_a ** 2
+        r1, r2 = yh - mu_h, ya - mu_a
+        self.s_rr += r1 * r2
+        self.s_r1 += r1
+        self.s_r2 += r2
+        self.s_r11 += r1 * r1
+        self.s_r22 += r2 * r2
+        lh, la = self.snitt()
+        for lag, fram, bak in ((home, yh / lh, ya / la), (away, ya / la, yh / lh)):
+            s = self.lag.setdefault(lag, [0.0, 0.0, 0.0, 0])
+            s[0], s[1], s[2], s[3] = self.a * s[0] + fram, self.a * s[1] + bak, self.a * s[2] + 1.0, s[3] + 1
+        self.n += 1
+        self.w = self.b * self.w + 1.0
+        self.sh = self.b * self.sh + yh
+        self.sa = self.b * self.sa + ya
+
+
+def walk_forward(d: pd.DataFrame, stat: str, halvering: float, prior: float) -> pd.DataFrame:
+    """En rad per match med modellens väntevärden och spridning FÖRE matchen. d: från las_statistik."""
+    kh, ka = STATISTIK[stat]
+    T: dict[str, Tillstand] = {}
+    rader = []
+    lage: dict[str, tuple] = {}          # liga -> (dag, k, rho): spridningen skattas om en gång per dag
+    for r in d.sort_values(["datum", "liga", "home"]).itertuples():
+        L = T.setdefault(r.liga, Tillstand(stat, halvering, prior))
+        dag = r.datum.normalize()
+        if lage.get(r.liga, (None,))[0] != dag:
+            lage[r.liga] = (dag, *L.spridning())
+        _, k, rho = lage[r.liga]
+        mu_h, mu_a = L.vantat(r.home, r.away)
+        yh, ya = getattr(r, kh), getattr(r, ka)
+        rader.append((r.datum, r.liga, r.sasong, r.home, r.away, yh, ya, mu_h, mu_a, k, rho, L.n))
+        L.uppdatera(r.home, r.away, yh, ya)
+    return pd.DataFrame(rader, columns=["datum", "liga", "sasong", "home", "away", "yh", "ya", "mu_h", "mu_a", "k", "rho",
+                                        "n_fore"])
+
+
+def tillstand_efter(d: pd.DataFrame, stat: str, halvering: float, prior: float) -> dict[str, Tillstand]:
+    """Tillståndet per liga efter alla matcher i d (för kommande matcher)."""
+    kh, ka = STATISTIK[stat]
+    T: dict[str, Tillstand] = {}
+    for r in d.sort_values(["datum", "liga", "home"]).itertuples():
+        T.setdefault(r.liga, Tillstand(stat, halvering, prior)).uppdatera(r.home, r.away, getattr(r, kh), getattr(r, ka))
+    return T
+
+
+def p_bada_gor_mal(mu_h: float, mu_a: float, k: float) -> float:
+    """P(båda lagen gör minst ett mål), lagen antas oberoende (plan avsnitt 38 B)."""
+    return float(p_over(mu_h, k, 0.5) * p_over(mu_a, k, 0.5))
+
+
+def las_resultat(root: str | Path) -> dict:
+    """Valideringens resultat (data/fotboll_antal.json): valda parametrar och godkända linjer. Tom dict om filen saknas."""
+    try:
+        return json.loads((Path(root) / "data" / RESULTATFIL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def godkanda_linjer(root: str | Path) -> set[tuple[str, float]]:
+    """{(familj, linje)}: familj är t.ex. "fb_hornor_total", "fb_kort_lag" eller "fb_mal_btts" (linje 0,5)."""
+    return {(str(f), float(x)) for f, x in las_resultat(root).get("godkanda", [])}

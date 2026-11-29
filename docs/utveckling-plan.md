@@ -848,3 +848,5 @@ Användarens svar 2026-11-29: (1) ett speltips ska ha både värde och hög chan
 **G. Provperioden** räknas för alla böcker från 2026-11-30 kl. 00:00 till 2026-12-19 kl. 24:00 svensk tid (ersätter avsnitt 36). Spel före starten räknas inte.
 
 **H. Uppföljning.** Fotbollsfilernas bok redovisas för sig, per statistik och nivå, med kronor, avkastning och intervall. Speltipsen (minst 60 %) redovisas för sig i alla böcker.
+
+**Resultat (2026-11-29, version 13 i `docs/backtest-resultat.md`).** 43 av 57 linjer godkända: lagens hörnor, lagens och matchens kort, lagens och matchens skott och skott på mål. Matchens hörnor klarade inte kraven. Mål klarade kraven mot basnivån men föll i provet mot riktiga odds (avkastning -11,3 % på 197 spel med minst 60 %, intervall -24,1 % till +0,9 %; träff 48,7 % där modellen trodde på minst 60 %), så mål får bara bevakas. Följd av E som upptäcktes vid bygget: ett fynd med minst 60 % chans har odds under ungefär 1,75 och ryms alltid som singel, så dubbeln med fyllnadsben (avsnitt 37) väljs i praktiken inte längre. Regeln finns kvar men är overksam så länge E gäller.

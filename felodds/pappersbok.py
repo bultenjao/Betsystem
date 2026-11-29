@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 
 INSATS = 100.0
-PROVPERIOD_START = "2026-11-29T17:00:00+00:00"   # kl. 18:00 svensk tid, när användaren börjar ladda upp (avsnitt 36)
-PROVPERIOD_DAGAR = 18                            # 2,5 veckor, till 2026-12-17 kl. 18:00
+PROVPERIOD_START = "2026-11-29T23:00:00+00:00"   # 2026-11-30 kl. 00:00 svensk tid (användarens beslut, plan avsnitt 38 G)
+PROVPERIOD_DAGAR = 20                            # till och med 2026-12-19 (kl. 24:00 svensk tid)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pappersfynd (
     id INTEGER PRIMARY KEY, hittad TEXT, niva TEXT, event_id TEXT, match TEXT, home TEXT, away TEXT, start TEXT,
@@ -27,7 +27,8 @@ def provperiod(nu=None) -> dict:
     t = (pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC"))
     t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
     dag = int((t - start) // pd.Timedelta(days=1)) + 1 if t >= start else 0
-    return dict(start=start.strftime("%Y-%m-%d"), slut=slut.strftime("%Y-%m-%d"), pagar=bool(start <= t < slut), dag=dag,
+    lokal = lambda x: x.tz_convert("Europe/Stockholm").strftime("%Y-%m-%d")       # datumen visas i svensk tid
+    return dict(start=lokal(start), slut=lokal(slut - pd.Timedelta(seconds=1)), pagar=bool(start <= t < slut), dag=dag,
                 dagar=PROVPERIOD_DAGAR)
 
 

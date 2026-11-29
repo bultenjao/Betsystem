@@ -124,8 +124,10 @@ def notisrad(r) -> str:
     """En rad per fynd: nivå, spel, bolag, värde, lägsta odds, modellen och förslag på pappersinsats (avsnitt 29)."""
     from .dashboard import _bolag
     strikt, odds, p = bool(r.godkand), float(r.price), float(getattr(r, "p_fair", float("nan")))
-    from .dagens import STARKT_EV
+    from .dagens import MIN_CHANS, STARKT_EV
     delar = [f"{'FYND' if strikt else 'Möjligt'}: {r.match}: {r.val} {odds:.2f} hos {_bolag(r.bookmaker)} ({float(r.ev):+.0%})"]
+    if p == p and p >= MIN_CHANS and inom_odds(odds) == "singel":
+        delar.append(f"speltips, chans {p:.0%}")       # värde och hög chans (plan avsnitt 38 E)
     if float(r.ev) >= STARKT_EV:
         delar.append("starkt")
     if inom_odds(odds) == "dubbel":

@@ -2890,5 +2890,90 @@
   },
   "matt": null,
   "kommentar": "Förregistrerad före provperiodens start. Mäts framåt; dubblar med fyllnadsben redovisas för sig."
+ },
+ {
+  "namn": "fotboll_antal_hornor",
+  "parametrar": {
+   "avsnitt": "38",
+   "halvering": 15.0,
+   "prior": 10.0,
+   "testmatcher": 6770
+  },
+  "matt": {
+   "linjer": 13,
+   "klarar_krav": 6,
+   "godkanda": 6,
+   "medelfel": 2.083,
+   "medelfel_ligasnitt": 2.167
+  },
+  "kommentar": "Antalsmodell för hörnor, förregistrerad. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_kort",
+  "parametrar": {
+   "avsnitt": "38",
+   "halvering": 15.0,
+   "prior": 10.0,
+   "testmatcher": 6770
+  },
+  "matt": {
+   "linjer": 6,
+   "klarar_krav": 5,
+   "godkanda": 5,
+   "medelfel": 1.13,
+   "medelfel_ligasnitt": 1.137
+  },
+  "kommentar": "Antalsmodell för kort, förregistrerad. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_skott",
+  "parametrar": {
+   "avsnitt": "38",
+   "halvering": 15.0,
+   "prior": 5.0,
+   "testmatcher": 6770
+  },
+  "matt": {
+   "linjer": 22,
+   "klarar_krav": 22,
+   "godkanda": 22,
+   "medelfel": 3.505,
+   "medelfel_ligasnitt": 3.841
+  },
+  "kommentar": "Antalsmodell för skott, förregistrerad. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_sot",
+  "parametrar": {
+   "avsnitt": "38",
+   "halvering": 30.0,
+   "prior": 10.0,
+   "testmatcher": 6770
+  },
+  "matt": {
+   "linjer": 10,
+   "klarar_krav": 10,
+   "godkanda": 10,
+   "medelfel": 1.731,
+   "medelfel_ligasnitt": 1.857
+  },
+  "kommentar": "Antalsmodell för skott på mål, förregistrerad. Prövad mot basnivån, inte mot spelbolaget."
+ },
+ {
+  "namn": "fotboll_antal_mal",
+  "parametrar": {
+   "avsnitt": "38",
+   "halvering": 30.0,
+   "prior": 10.0,
+   "testmatcher": 6770
+  },
+  "matt": {
+   "linjer": 6,
+   "klarar_krav": 5,
+   "godkanda": 0,
+   "medelfel": 0.884,
+   "medelfel_ligasnitt": 0.933
+  },
+  "kommentar": "Antalsmodell för mål, förregistrerad. Prövad mot basnivån, inte mot spelbolaget. Mål stoppas av provet mot riktiga odds (över/under 2,5: avkastning -11.3% på 197 spel med minst 60 %)."
  }
 ]

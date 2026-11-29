@@ -350,6 +350,7 @@ a.knapp.liten,label.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85re
 .urad.dagens{grid-template-columns:84px minmax(0,1fr) auto}.urad[hidden]{display:none}
 .ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
+.ulankar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
 .pvalue.noll{background:var(--surface-2);color:var(--text-secondary)}
 .uvarn{margin-top:10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;font-size:.85rem;
@@ -1045,6 +1046,127 @@ ULADDA_JS = """<script>
 })();
 </script>"""
 
+# Fotbollens översikter hos Unibet, en per liga (plan avsnitt 38 F). Användaren öppnar och sparar dem själv.
+_KAMBI = "https://eu-offering-api.kambicdn.com/offering/v2018/ubse/listView/football/{}.json?lang=sv_SE&market=SE"
+FOTBOLLSLISTOR = (("Championship", _KAMBI.format("england/the_championship")), ("Ligue 1", _KAMBI.format("france/ligue_1")),
+                  ("La Liga", _KAMBI.format("spain/la_liga")))
+VISA_FOTBOLL_H = 48   # så långt fram visas matchlänkarna för fotboll
+
+ULADDA_FOTBOLL_JS = """<script>
+(function(){
+  function dagens() {
+    var nu = Date.now();
+    document.querySelectorAll('.urad.fdagens').forEach(function(r) {
+      var t = Date.parse(r.getAttribute('data-start'));
+      r.hidden = !(t > nu && t <= nu + __TIMMAR__ * 3600e3);
+    });
+  }
+  dagens(); setInterval(dagens, 60000);
+  var mall = __LANK__, falt = document.getElementById('ulistaf'), ut = document.getElementById('ulokalf');
+  if (!falt || !ut) return;
+  function hitta(x, fynd) {
+    if (!x || typeof x !== 'object') return;
+    if (x.homeName && x.awayName && x.id && x.start && String(x.sport || '').toUpperCase() === 'FOOTBALL') fynd.push(x);
+    for (var k in x) hitta(x[k], fynd);
+  }
+  function txt(s) { var d = document.createElement('span'); d.textContent = s; return d.innerHTML; }
+  var alla = {};
+  function visa() {
+    var nu = Date.now(), m = Object.keys(alla).map(function(k) { return alla[k]; }).filter(function(e) {
+      var t = Date.parse(e.start); return t > nu && t <= nu + __TIMMAR__ * 3600e3;
+    }).sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
+    if (!m.length) { ut.innerHTML = "<div class='uvarn'>Inga kommande fotbollsmatcher i filerna.</div>"; return; }
+    ut.innerHTML = m.map(function(e) {
+      var d = new Date(e.start), kl = d.toLocaleDateString('sv-SE', {weekday: 'short'}) + ' ' +
+              d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+      return "<div class='urad dagens'><span class='kt'>" + txt(kl) + "</span><span class='um'>" + txt(e.homeName + ' - ' + e.awayName) +
+             "</span><a class='knapp liten' target='_blank' rel='noopener' href='" + mall.replace('{id}', parseInt(e.id, 10)) +
+             "'>Öppna</a></div>";
+    }).join('');
+    ut.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', function() { a.textContent = '✓'; a.classList.add('klar'); }); });
+  }
+  falt.addEventListener('change', function() {
+    Array.prototype.forEach.call(falt.files || [], function(f) {
+      var r = new FileReader();
+      r.onload = function() {
+        var fynd = [];
+        try { hitta(JSON.parse(String(r.result).replace(/^\\uFEFF/, '')), fynd); } catch (e) { fynd = []; }
+        fynd.forEach(function(e) { alla[e.id] = e; });
+        visa();
+      };
+      r.readAsText(f);
+    });
+  });
+})();
+</script>"""
+
+
+def _fotbollsfiler_sektion(udata: Path) -> str:
+    """Hörnor, kort, skott och skott på mål ur Unibet-filer som användaren själv laddar upp (plan avsnitt 38 F)."""
+    from . import fotbollsfiler as FF
+    from .dashboard_matcher import _tid
+    repo = ""
+    try:
+        repo = (udata / "repo.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+    ladda = (f"<a class='knapp' target='_blank' rel='noopener' href='https://github.com/{E(repo)}/upload/main/inkorg'>"
+             "Ladda upp</a>") if repo and re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "<span class='sub'>ladda upp i mappen inkorg</span>"
+    mapp = udata / "odds_fotboll"
+    klara = {f.stem for f in mapp.glob("20*/*.json")} if mapp.exists() else set()
+    nu, rader = pd.Timestamp.now(tz="UTC"), []
+    for m in sorted((_read_json(udata / "unibet_fotboll_matcher.json") or {}).get("matcher", []), key=lambda x: str(x.get("start", ""))):
+        try:
+            start = pd.Timestamp(m.get("start"))
+            start = start.tz_localize("UTC") if start.tzinfo is None else start
+            mid = int(m["id"])
+        except (ValueError, TypeError, KeyError):
+            continue
+        if start <= nu:
+            continue
+        kl, dag = _tid(m.get("start", ""))
+        hoger = ("<span class='bricka vann'>analyserad</span>" if str(mid) in klara else
+                 f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
+        dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_FOTBOLL_H) else ""
+        rader.append(f"<div class='urad dagens fdagens' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
+                     f"</span><span class='um'>{E(str(m.get('home')))} - {E(str(m.get('away')))}</span>{hoger}</div>")
+    listor = "".join(f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(u)}'>{E(n)}</a> " for n, u in FOTBOLLSLISTOR)
+    steg = (f"<div class='usteg'><b>1</b><span>Öppna översikterna och spara filerna<span class='ulankar'>{listor}</span></span>"
+            f"<span></span></div>"
+            f"<div class='usteg'><b>2</b><span>Välj filerna du sparade</span><label class='knapp liten'>Välj"
+            f"<input type='file' id='ulistaf' accept='.json,application/json' multiple hidden></label></div>"
+            f"<div id='ulokalf'></div>"
+            f"<div class='usteg'><b>3</b><span>Spara de matcher du vill och ladda upp alla filer på en gång</span>{ladda}</div>"
+            + ULADDA_FOTBOLL_JS.replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_FOTBOLL_H)))
+    last, res = _read_json(udata / FF.RESULTAT) or {}, ""
+    try:
+        farsk = bool(last) and nu - pd.Timestamp(last.get("tid")) <= pd.Timedelta(hours=36)
+    except (ValueError, TypeError):
+        farsk = False
+    if farsk:
+        spel = (last.get("felodds") or []) + (last.get("mojliga") or [])
+        tips = [x for x in spel if x.get("tips")]
+        res = (f"<div class='ures'><span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
+               f"<span class='pill'><i></i><b>{int(last.get('granskade', 0))}</b> spel granskade</span>"
+               f"<span class='pill {'gron' if tips else ''}'><i></i><b>{len(tips)}</b> speltips</span>"
+               f"<span class='pill {'gul' if spel else ''}'><i></i><b>{len(spel)}</b> med värde</span></div>")
+        for x in sorted(spel, key=lambda x: (not x.get("tips"), -float(x.get("ev", 0))))[:10]:
+            marke = ("<b class='pos'>speltips</b> · " if x.get("tips") else "") + ("felodds" if x.get("niva") == "felodds" else "möjligt")
+            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))} · "
+                    f"{marke} · chans {float(x.get('p', 0)):.0%}</div></div>"
+                    f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
+                    f"<div class='pvalue{'' if x.get('tips') else ' svag'}'>{float(x.get('ev', 0)):+.0%}</div></div>")
+        if not spel:
+            res += "<div class='sub' style='margin-top:8px'>Inget med värde i filerna. Det är ett giltigt svar.</div>"
+        varn = [str(x) for x in (last.get("avvisade") or [])[:6]]
+        if last.get("matcher") and not int(last.get("granskade", 0)):   # namnen på Unibets marknader stämmer inte med läsaren
+            varn.append("Inga marknader kändes igen i filerna. Säg till, så rättas läsaren.")
+        if varn:
+            res += "<div class='uvarn'>" + "<br>".join(E(v) for v in varn) + "</div>"
+    return ("<section class='sektion' id='fotbollsfiler'><div class='sekhuvud'><h2>Hörnor, kort och skott från Unibet</h2>"
+            "<p class='sub'>Du sparar filerna, systemet läser dem. Prövat mot en enkel basnivå, inte mot spelbolaget.</p></div>"
+            f"<div class='panel'>{steg}{''.join(rader)}{res}</div></section>")
+
 
 def _unibet_sektion(udata: Path, idag: str) -> str:
     """Hela marknaden från Unibet-filer som användaren själv laddar upp i inkorg/ (plan avsnitt 18)."""
@@ -1102,9 +1224,12 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
         res = (f"<div class='ures'><span class='pill gron'><i></i><b>{last.get('antal_filer')}</b> matcher lästa</span>"
                f"<span class='pill'><i></i><b>{last.get('antal_granskade', 0)}</b> spel granskade</span>"
                f"<span class='pill {'gron' if fel else ''}'><i></i><b>{len(fel)}</b> felodds</span></div>")
+        from .dagens import MIN_CHANS
         for x in fel[:6]:
+            tips = float(x.get("p") or 0) >= MIN_CHANS and 1.20 <= float(x.get("odds", 0)) <= 2.00   # värde och hög chans
             res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
-                    f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
+                    f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}"
+                    + (f" · <b class='pos'>speltips</b> · chans {float(x['p']):.0%}" if tips else "") + "</div></div>"
                     f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
                     f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
         for c in (last.get("kombos") or [])[:3]:
@@ -1271,7 +1396,7 @@ def _just_nu_html(*skanningar: pd.DataFrame) -> str:
     Varje databas (NHL, SHL/Liiga, fotboll) har sina egna hämtningar: "senaste hämtningen" räknas per databas.
     """
     from zoneinfo import ZoneInfo
-    from .dagens import STARKT_EV
+    from .dagens import MIN_CHANS, STARKT_EV
     from .fynd import inom_odds, just_nu, lagsta_odds, pappersinsats
     delar = [x for x in (just_nu(sk) for sk in skanningar if sk is not None and not sk.empty) if not x.empty]
     if not delar:
@@ -1285,6 +1410,8 @@ def _just_nu_html(*skanningar: pd.DataFrame) -> str:
             t = ""
         strikt = bool(r.godkand)
         stark = " · starkt" if float(r.ev) >= STARKT_EV else ""
+        if float(r.p_fair) >= MIN_CHANS and inom_odds(float(r.odds)) == "singel":
+            stark = f" · <b class='pos'>speltips</b> · chans {float(r.p_fair):.0%}" + stark
         rader.append(f"<div class='ufel'><div><b>{E(str(r.val))}</b><div class='sub'>{E(str(r.match))} · "
                      f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}{stark}"
                      f"{' · bara i dubbel' if inom_odds(float(r.odds)) == 'dubbel' else ''} · värde ned till "
@@ -1329,7 +1456,7 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
     d = pd.concat([x for x in delar if not x.empty], ignore_index=True) if any(not x.empty for x in delar) else pd.DataFrame()
     pp, s = pappersbok.provperiod(), pappersbok.sammanfatta(d)
     lage = (f"dag {min(max(pp['dag'], 1), pp['dagar'])} av {pp['dagar']}" if pp["pagar"]
-            else "börjar " + pp["start"] + " kl. 18" if pp["dag"] < 1 else "avslutad " + pp["slut"])
+            else "börjar " + pp["start"] if pp["dag"] < 1 else "avslutad " + pp["slut"])
     res, roi = s["resultat"], s["roi"]
     farg = "pos" if res > 0 else "neg" if res < 0 else ""
     kort = (_kort("Fyndboken", f"<span class='{farg}'>{_fmt_kr(res)} kr</span>",
@@ -1342,6 +1469,10 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
             x = pappersbok.sammanfatta(d[d["niva"] == niva])
             kort += _kort(rubrik, f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel"
                           + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
+        from .dagens import MIN_CHANS      # speltips: värde och hög chans (plan avsnitt 38 E)
+        x = pappersbok.sammanfatta(d[(d["p_fair"] >= MIN_CHANS) & (d["odds"] <= 2.0)])
+        kort += _kort("Varav speltips", f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel med minst {MIN_CHANS:.0%} chans"
+                      + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
     try:   # filboken: Unibet-filernas marknader mot våra modeller (plan avsnitt 30)
         fb = Spelbok.load(udata / "spelbok_mojliga.json").sammanfattning() if (udata / "spelbok_mojliga.json").exists() else None
     except Exception:
@@ -1350,6 +1481,15 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockey
         fr = fb["resultat"]
         kort += _kort("Unibet-filerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
                       f"{fb['antal']} spel · {fb['avgjorda']} avgjorda" + (f" · {fb['roi']:+.1%}" if fb["avgjorda"] else ""))
+    from . import fotbollsfiler as FF      # fotbollsfilerna: hörnor, kort, skott och skott på mål (plan avsnitt 38)
+    spel = FF.las_bok(udata)
+    if spel:
+        start = pd.Timestamp(pappersbok.PROVPERIOD_START)
+        x = FF.sammanfatta(spel, start.isoformat(), (start + pd.Timedelta(days=pappersbok.PROVPERIOD_DAGAR)).isoformat())
+        fr = x["resultat"]
+        kort += _kort("Fotbollsfilerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
+                      f"{x['spel']} spel · {x['avgjorda']} avgjorda" + (f" · {x['roi']:+.1%}" if x["roi"] is not None else "")
+                      + f" · {x['tips']['spel']} speltips")
     return (f"<section class='sektion'><div class='sekhuvud'><h2>Provperioden</h2><p class='sub'>{E(lage)} · "
             f"{E(pp['start'])} till {E(pp['slut'])} · 100 kr papperspengar per spel</p></div><div class='kpi'>{kort}</div></section>")
 
@@ -1471,6 +1611,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     elif an:
         ut.append("<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                   "Systemet kollar igen vid nästa körning.</div>")
+    ut.append(_fotbollsfiler_sektion(udata))
     # ligaväljare: en del per liga
     kommande = ("Premier League", "Serie A", "Bundesliga", "Allsvenskan")
     sk_fot = _las_skanningar(dbp)

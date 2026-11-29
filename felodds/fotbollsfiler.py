@@ -1,0 +1,286 @@
+"""Unibets matchfiler för fotboll mot antalsmodellerna (plan avsnitt 38 F).
+
+Användaren sparar själv filerna och laddar upp dem; inget hämtas från spelbolaget. Varje över/under-marknad för hela
+matchen i hörnor, kort, skott, skott på mål och mål (och "båda lagen gör mål") jämförs med modellen. Godkända linjer
+kan bli felodds eller möjliga felodds, som läggs med papperspengar i en egen bok. Verktyget lägger aldrig spel.
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from . import antalsmodell as A
+from . import fotbollsmodell as M
+from .flagging import Bet, classify
+from .fynd import ODDS_SINGEL, inom_odds
+
+BOK = "spelbok_fotboll.json"
+RESULTAT = "fotboll_marknad.json"
+INSATS = 100.0
+MIN_CHANS = 0.60            # speltips: värde och minst så hög chans (plan avsnitt 38 E)
+MIN_LAGMATCHER = 5          # båda lagen ska ha så många matcher i datan
+LIGANAMN = {"E1": "Championship", "F1": "Ligue 1", "SP1": "La Liga"}
+_STAT = {"goals": "mal", "corners": "hornor", "cards": "kort", "shots on target": "sot", "shots": "skott"}
+_RX = re.compile(r"^total (goals|corners|cards|shots on target|shots)(?:\s+(?:by|for|-)\s+(.+?))?(?:\s*\(.*\))?$", re.I)
+_RX_BTTS = re.compile(r"^both teams to score(?:\s*\(.*\))?$", re.I)
+_DELTID = re.compile(r"half|minute|period|interval|extra time|1st|2nd|first|second", re.I)
+
+
+def _tid(x) -> datetime:
+    d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _lika(a: str, b: str) -> bool:
+    return M._norm(a) == M._norm(b) or a.strip().lower() == b.strip().lower()
+
+
+def tolka_marknad(kriterium: dict, home: str, away: str) -> tuple[str, str, str | None] | None:
+    """(familj, statistik, sida) för en marknad vi har modell för, annars None. sida: None, "home" eller "away"."""
+    namn = str(kriterium.get("englishLabel") or kriterium.get("label") or "").strip()
+    if str(kriterium.get("lifetime") or "FULL_TIME").upper() != "FULL_TIME":
+        return None
+    if _RX_BTTS.match(namn):
+        return "fb_mal_btts", "mal", None
+    m = _RX.match(namn)
+    if not m:
+        return None
+    stat, lag = _STAT[m.group(1).lower()], m.group(2)
+    if lag is None:
+        return f"fb_{stat}_total", stat, None
+    if _DELTID.search(lag):
+        return None
+    sida = "home" if _lika(lag, home) else "away" if _lika(lag, away) else None
+    return (f"fb_{stat}_lag", stat, sida) if sida else None
+
+
+def las_fil(path: Path) -> dict | None:
+    """Matchen och dess marknader ur en Kambi-fil, eller None om filen inte är en fotbollsmatch."""
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8-sig", errors="ignore"))
+        e = d["events"][0]
+        if str(e.get("sport", "")).upper() != "FOOTBALL" or not isinstance(d.get("betOffers"), list):
+            return None
+        eng = str(e.get("englishName") or "")          # engelska namn stämmer bäst med marknadernas engelska namn
+        home, away = eng.split(" - ", 1) if eng.count(" - ") == 1 else (e["homeName"], e["awayName"])
+        return dict(id=int(e["id"]), home=home, away=away, hemma=e["homeName"], borta=e["awayName"], start=e["start"],
+                    state=str(e.get("state", "NOT_STARTED")).upper(), offers=d["betOffers"])
+    except Exception:
+        return None
+
+
+class Modeller:
+    """Antalsmodellernas tillstånd efter all historik, för kommande matcher."""
+
+    def __init__(self, root: Path, historik: pd.DataFrame):
+        res = A.las_resultat(root)
+        d = A.las_statistik(historik)
+        self.T = {}
+        for stat in A.STATISTIK:
+            par = (res.get("statistik") or {}).get(stat) or {}
+            self.T[stat] = A.tillstand_efter(d.dropna(subset=list(A.STATISTIK[stat])), stat,
+                                             float(par.get("halvering", 15.0)), float(par.get("prior", 10.0)))
+        self.lag = {liga: set(d.loc[d["liga"] == liga, "home"]) | set(d.loc[d["liga"] == liga, "away"]) for liga in M.LIGOR}
+
+    def liga_och_lag(self, home: str, away: str) -> tuple[str, str, str] | None:
+        """(liga, hemmalag, bortalag) med football-datas namn; None om lagen inte hittas entydigt i någon av ligorna."""
+        for liga, lag in self.lag.items():
+            h, a = M.fd_namn(home, lag), M.fd_namn(away, lag)
+            if h and a:
+                return liga, h, a
+        return None
+
+    def vantat(self, stat: str, liga: str, home: str, away: str) -> tuple[float, float, float, float] | None:
+        L = self.T[stat].get(liga)
+        if L is None or min(L.matcher(home), L.matcher(away)) < MIN_LAGMATCHER:
+            return None
+        return (*L.vantat(home, away), *L.spridning())
+
+
+def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[Bet], str | None]:
+    """Bets för filens marknader. Andra värdet är ett skäl om matchen inte gick att granska."""
+    ll = mod.liga_och_lag(fil["home"], fil["away"]) or mod.liga_och_lag(fil["hemma"], fil["borta"])
+    if ll is None:
+        return [], f"{fil['hemma']} - {fil['borta']}: lagen hittas inte i Championship, Ligue 1 eller La Liga"
+    liga, h, a = ll
+    match = f"{fil['hemma']} - {fil['borta']}"
+    bets = []
+    for o in fil["offers"]:
+        try:
+            krit = o.get("criterion") or {}
+            ut = [x for x in o.get("outcomes", []) if x.get("status", "OPEN") == "OPEN" and "odds" in x]
+            typer = {x.get("type") for x in ut}
+            t = tolka_marknad(krit, fil["home"], fil["away"]) or tolka_marknad(krit, fil["hemma"], fil["borta"])
+            if t is None:
+                if okanda is not None and typer == {"OT_OVER", "OT_UNDER"}:
+                    namn = str(krit.get("englishLabel") or krit.get("label"))
+                    okanda[namn] = okanda.get(namn, 0) + 1
+                continue
+            familj, stat, sida = t
+            v = mod.vantat(stat, liga, h, a)
+            if v is None:
+                continue
+            mu_h, mu_a, k, rho = v
+            if familj == "fb_mal_btts":
+                if typer != {"OT_YES", "OT_NO"} or len(ut) != 2:
+                    continue
+                linje, po = 0.5, A.p_bada_gor_mal(mu_h, mu_a, k)
+                skal = [f"väntade mål {mu_h:.2f}–{mu_a:.2f}"]
+            else:
+                if typer != {"OT_OVER", "OT_UNDER"} or len(ut) != 2:
+                    continue
+                linje = ut[0]["line"] / 1000
+                if abs(linje % 1 - 0.5) > 1e-9 or any(x.get("line") != ut[0]["line"] for x in ut):
+                    continue        # bara halva linjer: inga pengarna-tillbaka-utfall
+                if sida is None:
+                    mu, po = mu_h + mu_a, A.p_over_total(mu_h, mu_a, k, rho, linje)
+                else:
+                    mu = mu_h if sida == "home" else mu_a
+                    po = A.p_over(mu, k, linje)
+                skal = [f"väntat {mu:.1f} {A.NAMN[stat]}" + ("" if sida is None else f" för {h if sida == 'home' else a}")]
+            for x in ut:
+                ja = x["type"] in ("OT_OVER", "OT_YES")
+                p = po if ja else 1 - po
+                if not 0.01 < p < 0.99:
+                    continue
+                if familj == "fb_mal_btts":
+                    val = f"Båda lagen gör mål: {'ja' if ja else 'nej'}"
+                else:       # t.ex. "Getafe över 1.5 kort" eller "Över 22.5 skott i matchen"
+                    vem = "" if sida is None else (fil["hemma"] if sida == "home" else fil["borta"]) + " "
+                    val = f"{vem}{'över' if ja else 'under'} {linje:g} {A.NAMN[stat]}" + (" i matchen" if sida is None else "")
+                    val = val[0].upper() + val[1:]
+                meta = dict(familj=familj, marknadslinje=float(linje), stat=stat, sida=sida, liga=liga, home=h, away=a,
+                            event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"))
+                bets.append(Bet(match, str(krit.get("label")), val, x["odds"] / 1000, float(p), A.SE, list(skal), meta=meta))
+        except Exception:      # en trasig marknad får aldrig stoppa resten
+            continue
+    return bets, None
+
+
+def _rad(b: Bet, niva: str) -> dict:
+    m = b.meta
+    return dict(id=f"{m['event_id']}|{m['familj']}|{m['marknadslinje']:g}|{m['sida'] or ''}|{m['utfallstyp']}", niva=niva,
+                tips=bool(b.p >= MIN_CHANS and ODDS_SINGEL[0] <= b.odds <= ODDS_SINGEL[1]), match=b.match, liga=m["liga"],
+                home=m["home"], away=m["away"], start=m["start"], familj=m["familj"], stat=m["stat"], sida=m["sida"],
+                linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
+                p=float(b.p), ev=float(b.ev), skal=b.skal)
+
+
+def las_bok(udata: Path) -> list[dict]:
+    try:
+        return list(json.loads((Path(udata) / BOK).read_text(encoding="utf-8")).get("spel", []))
+    except (OSError, ValueError):
+        return []
+
+
+def spara_bok(udata: Path, spel: list[dict]) -> None:
+    (Path(udata) / BOK).write_text(json.dumps(dict(
+        varning="Övningsläge: inga riktiga pengar. Prövat mot en enkel basnivå, inte mot spelbolaget.", spel=spel),
+        ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
+    """Om spelet gick in enligt football-datas matchstatistik; None om matchen eller statistiken saknas än."""
+    d = historik[(historik["liga"] == rad["liga"]) & (historik["home"] == rad["home"]) & (historik["away"] == rad["away"])]
+    t = pd.Timestamp(_tid(rad["start"])).tz_convert(None).normalize()
+    d = d[(d["datum"] - t).abs() <= pd.Timedelta(days=2)]
+    if d.empty:
+        return None
+    r = d.iloc[-1]
+    kh, ka = A.STATISTIK[rad["stat"]]
+    yh, ya = r.get(kh), r.get(ka)
+    if not (yh == yh and ya == ya):
+        return None
+    if rad["familj"] == "fb_mal_btts":
+        over = min(yh, ya) > 0.5
+    else:
+        varde = yh + ya if rad["sida"] is None else (yh if rad["sida"] == "home" else ya)
+        over = varde > rad["linje"]
+    return bool(over) if rad["utfallstyp"] in ("OT_OVER", "OT_YES") else not bool(over)
+
+
+def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None) -> int:
+    """Rättar bokens öppna spel mot historiken. Returnerar antal nyrättade."""
+    spel = las_bok(udata)
+    if not spel:
+        return 0
+    h, n = A.las_statistik(historik), 0
+    for s in spel:
+        if s.get("status", "oppen") != "oppen":
+            continue
+        res = utfall(s, h)
+        if res is None:
+            continue
+        s["status"] = "vann" if res else "forlorade"
+        s["vinst"] = s["insats"] * (s["odds"] - 1) if res else -s["insats"]
+        s["avgjord"] = (nu or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+        n += 1
+    if n:
+        spara_bok(udata, spel)
+    return n
+
+
+def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame, now: datetime | None = None) -> dict:
+    """Granskar filerna, lägger nya spel i pappersboken och skriver resultatet för dashboarden."""
+    now = now or datetime.now(timezone.utc)
+    mod = Modeller(root, historik)
+    bets, avvisade, okanda, matcher = [], [], {}, []
+    for f in filer:
+        fil = las_fil(f)
+        if fil is None or fil["state"] != "NOT_STARTED" or _tid(fil["start"]) <= now:
+            continue                       # liveodds får aldrig bli spel
+        b, skal = granska(fil, mod, okanda)
+        if skal:
+            avvisade.append(skal)
+            continue
+        matcher.append(dict(match=f"{fil['hemma']} - {fil['borta']}", start=fil["start"], marknader=len(b)))
+        bets += b
+    cl = classify(bets)
+    nya_rader = [_rad(b, niva) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"])) for b in lista]
+    spel = las_bok(udata)
+    finns = {s["id"] for s in spel}
+    nya = 0
+    for r in nya_rader:
+        if r["id"] in finns or inom_odds(r["odds"]) is None:
+            continue
+        spel.append(dict(r, registrerad=now.isoformat(timespec="seconds"), insats=INSATS, status="oppen", vinst=None))
+        finns.add(r["id"])
+        nya += 1
+    if nya:
+        spara_bok(udata, spel)
+    per_stat: dict[str, int] = {}
+    for b in bets:
+        per_stat[b.meta["stat"]] = per_stat.get(b.meta["stat"], 0) + 1
+    ut = dict(datum=now.strftime("%Y-%m-%d"), tid=now.isoformat(timespec="minutes"), matcher=matcher, granskade=len(bets),
+              per_statistik=per_stat, felodds=[r for r in nya_rader if r["niva"] == "felodds"],
+              mojliga=[r for r in nya_rader if r["niva"] == "mojligt"], nya_i_boken=nya,
+              bevakning=[dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev))
+                         for b in cl["bevakning"][:8]],
+              avvisade=avvisade, okanda=sorted(okanda, key=lambda k: -okanda[k])[:25])
+    (Path(udata) / RESULTAT).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
+    return ut
+
+
+def sammanfatta(spel: list[dict], fran: str | None = None, till: str | None = None) -> dict:
+    """Antal, resultat och avkastning för bokens spel registrerade i [fran, till), plus speltipsen för sig."""
+    def inom(x):
+        t = pd.Timestamp(x.get("registrerad"))
+        t = t.tz_localize("UTC") if t.tzinfo is None else t
+        return (fran is None or t >= pd.Timestamp(fran)) and (till is None or t < pd.Timestamp(till))
+
+    def del_(rader):
+        klara = [x for x in rader if x.get("status") in ("vann", "forlorade")]
+        insatt = sum(float(x["insats"]) for x in klara)
+        res = sum(float(x["vinst"]) for x in klara)
+        return dict(spel=len(rader), avgjorda=len(klara), vunna=sum(x["status"] == "vann" for x in klara), resultat=res,
+                    insatt=insatt, roi=res / insatt if insatt else None)
+    urval = [x for x in spel if inom(x)]
+    ut = del_(urval)
+    ut["tips"] = del_([x for x in urval if x.get("tips")])
+    ut["per_statistik"] = {st: del_([x for x in urval if x.get("stat") == st]) for st in A.STATISTIK
+                           if any(x.get("stat") == st for x in urval)}
+    return ut

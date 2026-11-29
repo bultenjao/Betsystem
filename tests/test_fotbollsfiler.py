@@ -1,0 +1,191 @@
+"""Fotbollens antalsmodeller och Unibet-filer för fotboll (plan avsnitt 38)."""
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from felodds import antalsmodell as A  # noqa: E402
+from felodds import fotbollsfiler as FF  # noqa: E402
+from felodds import flagging  # noqa: E402
+
+LAG = ["Leeds", "Hull", "Stoke", "Derby", "Luton", "Millwall"]
+NU = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def historik(n: int = 240, seed: int = 3) -> pd.DataFrame:
+    """Påhittad historik där Leeds tar många hörnor och Hull få."""
+    rng = np.random.default_rng(seed)
+    rader, dag = [], pd.Timestamp("2026-08-01")
+    for i in range(n):
+        h, a = rng.choice(LAG, 2, replace=False)
+        hc = rng.poisson(9.0 if h == "Leeds" else 3.0 if h == "Hull" else 5.5)
+        ac = rng.poisson(8.0 if a == "Leeds" else 2.5 if a == "Hull" else 4.5)
+        hg, ag = rng.poisson(1.5), rng.poisson(1.1)
+        rader.append(dict(liga="E1", sasong="2627", datum=dag + pd.Timedelta(days=i // 3), home=h, away=a, hg=hg, ag=ag,
+                          res="H" if hg > ag else "A" if ag > hg else "D", hs=rng.poisson(13), as_=rng.poisson(11),
+                          hst=rng.poisson(4.6), ast=rng.poisson(3.7), hc=hc, ac=ac, hf=11, af=12, hy=rng.poisson(1.9),
+                          ay=rng.poisson(2.2), hr=0, ar=0))
+    return pd.DataFrame(rader)
+
+
+def erbjudande(oid, namn_en, namn_sv, utfall, lifetime="FULL_TIME"):
+    return dict(id=oid, eventId=77, criterion=dict(label=namn_sv, englishLabel=namn_en, lifetime=lifetime),
+                betOfferType=dict(id=6), outcomes=[dict(id=oid * 10 + i, label=lab, type=typ, odds=int(odds * 1000), status="OPEN",
+                                                        **({} if linje is None else {"line": int(linje * 1000)}))
+                                                   for i, (lab, typ, odds, linje) in enumerate(utfall)])
+
+
+def matchfil(start: datetime, home="Leeds", away="Hull", state="NOT_STARTED") -> dict:
+    ou = lambda o, u, linje: [("Över", "OT_OVER", o, linje), ("Under", "OT_UNDER", u, linje)]
+    return dict(events=[dict(id=77, homeName=home, awayName=away, englishName=f"{home} - {away}", sport="FOOTBALL", state=state,
+                             start=start.isoformat().replace("+00:00", "Z"))],
+                betOffers=[erbjudande(1, f"Total Corners by {home}", f"Antal hörnor av {home}", ou(1.80, 1.95, 5.5)),
+                           erbjudande(2, "Total Corners", "Antal hörnor", ou(1.90, 1.90, 9.5)),
+                           erbjudande(3, "Total Corners - 1st Half", "Antal hörnor - 1:a halvlek", ou(1.90, 1.90, 4.5), "FIRST_HALF"),
+                           erbjudande(4, "Total Goals", "Totalt antal mål", ou(1.90, 1.90, 2.5)),
+                           erbjudande(5, "Both Teams To Score", "Båda lagen gör mål", [("Ja", "OT_YES", 1.80, None),
+                                                                                        ("Nej", "OT_NO", 1.95, None)]),
+                           erbjudande(6, "Asian Total", "Asiatisk total", ou(1.90, 1.90, 2.25)),
+                           erbjudande(7, "Total Offsides", "Antal offside", ou(1.90, 1.90, 3.5)),
+                           erbjudande(8, f"Total Cards - {away}", f"Antal kort - {away}", ou(1.70, 2.05, 1.5))])
+
+
+def test_modellen_lar_sig_lagens_niva_och_anvander_bara_tidigare_matcher():
+    d = A.las_statistik(historik())
+    w = A.walk_forward(d, "hornor", 15.0, 10.0)
+    sent = w[w["n_fore"] > 150]
+    leeds, hull = sent[sent["home"] == "Leeds"]["mu_h"].mean(), sent[sent["home"] == "Hull"]["mu_h"].mean()
+    assert leeds > 7.0 and hull < 4.2                                    # styrkorna följer datan
+    d2 = d.copy()
+    d2.loc[d2.index[-1], ["hc", "ac"]] = [30, 30]                        # sista matchens utfall får inte påverka dess prognos
+    w2 = A.walk_forward(d2, "hornor", 15.0, 10.0)
+    assert np.allclose(w[["mu_h", "mu_a"]].to_numpy(), w2[["mu_h", "mu_a"]].to_numpy())
+    T = A.tillstand_efter(d, "hornor", 15.0, 10.0)["E1"]
+    assert T.matcher("Leeds") > 50 and T.matcher("Okänt lag") == 0 and T.styrka("Okänt lag") == (1.0, 1.0)
+    assert 0 < A.p_bada_gor_mal(1.5, 1.1, 1e6) < A.p_over(1.5, 1e6, 0.5)
+    assert d["kort_h"].equals(d["hy"] + d["hr"])
+
+
+def test_marknadsnamn_tolkas_och_delar_av_matchen_avvisas():
+    t = lambda namn, lifetime="FULL_TIME": FF.tolka_marknad(dict(englishLabel=namn, lifetime=lifetime), "Leeds", "Hull")
+    assert t("Total Corners") == ("fb_hornor_total", "hornor", None)
+    assert t("Total Corners by Leeds") == ("fb_hornor_lag", "hornor", "home")
+    assert t("Total Cards - Hull") == ("fb_kort_lag", "kort", "away")
+    assert t("Total Shots on Target by Hull (Settled using Opta data)") == ("fb_sot_lag", "sot", "away")
+    assert t("Total Shots") == ("fb_skott_total", "skott", None) and t("Total Goals by Leeds") == ("fb_mal_lag", "mal", "home")
+    assert t("Both Teams To Score") == ("fb_mal_btts", "mal", None)
+    for namn in ("Total Corners - 1st Half", "Total Goals - 2nd Half", "Total Corners by Arsenal", "Asian Total", "Total Offsides",
+                 "Both Teams To Score - 1st Half"):
+        assert t(namn) is None, namn
+    assert t("Total Corners", "FIRST_HALF") is None
+
+
+def test_godkanda_linjer_kommer_ur_valideringen_och_mal_ar_bara_bevakning():
+    res = A.las_resultat(ROOT)
+    godk = A.godkanda_linjer(ROOT)
+    assert godk == flagging.VALIDATED_FOTBOLL and ("fb_hornor_lag", 4.5) in godk
+    assert res["malprov"]["mal_far_ge_spel"] is False and not any(f.startswith("fb_mal") for f, _ in godk)   # avsnitt 38 D
+    assert flagging.is_validated(dict(familj="fb_hornor_lag", marknadslinje=4.5))
+    assert not flagging.is_validated(dict(familj="fb_mal_total", marknadslinje=2.5))
+    assert not flagging.is_validated(dict(familj="fb_hornor_total", marknadslinje=9.5))     # klarade inte kraven
+    for r in res["linjer"]:                                                                  # kraven i avsnitt 38 C
+        if r["godkand"]:
+            assert r["ki"][0] > 0 and r["avvikelse"] <= 0.02
+
+
+def test_fil_granskas_laggs_i_boken_en_gang_och_rattas(tmp_path):
+    h = historik()
+    fil = tmp_path / "77.json"
+    fil.write_text(json.dumps(matchfil(NU + timedelta(hours=6))), encoding="utf-8")
+    ut = FF.analysera(ROOT, tmp_path, [fil], h, NU)
+    assert len(ut["matcher"]) == 1 and ut["avvisade"] == []
+    assert set(ut["okanda"]) == {"Total Offsides", "Asian Total", "Total Corners - 1st Half"}   # sparas för felsökning
+    assert set(ut["per_statistik"]) == {"hornor", "mal", "kort"}                            # halvlek och asiatisk linje räknas inte
+    spel = ut["felodds"] + ut["mojliga"]
+    leeds = [x for x in spel if x["familj"] == "fb_hornor_lag" and x["utfallstyp"] == "OT_OVER"]
+    assert len(leeds) == 1 and leeds[0]["p"] > 0.75 and leeds[0]["ev"] > 0.3 and leeds[0]["tips"] is True
+    assert not any(x["stat"] == "mal" for x in spel)                                         # mål får aldrig ge spel
+    assert not any(x["familj"] == "fb_hornor_total" for x in spel)                           # linjen är inte godkänd
+    bok = FF.las_bok(tmp_path)
+    assert len(bok) == ut["nya_i_boken"] >= 1 and all(s["insats"] == 100 and s["status"] == "oppen" for s in bok)
+    assert FF.analysera(ROOT, tmp_path, [fil], h, NU + timedelta(hours=1))["nya_i_boken"] == 0   # samma utfall läggs inte igen
+    assert FF.avgor(tmp_path, h, NU) == 0                                                    # matchen finns inte i historiken än
+    rad = dict(h.iloc[-1], datum=pd.Timestamp("2026-12-01"), home="Leeds", away="Hull", hc=7, ac=2)
+    h2 = pd.concat([h, pd.DataFrame([rad])], ignore_index=True)
+    assert FF.avgor(tmp_path, h2, NU + timedelta(days=1)) == len(bok)
+    bok = FF.las_bok(tmp_path)
+    vann = [s for s in bok if s["id"] == leeds[0]["id"]][0]
+    assert vann["status"] == "vann" and abs(vann["vinst"] - 80.0) < 1e-9                      # 7 hörnor över 5,5 till odds 1,80
+    s = FF.sammanfatta(bok, "2026-11-30T00:00:00+00:00", "2026-12-20T00:00:00+00:00")
+    assert s["spel"] == len(bok) and s["avgjorda"] == len(bok) and s["tips"]["spel"] >= 1 and "hornor" in s["per_statistik"]
+    assert FF.sammanfatta(bok, "2026-12-05T00:00:00+00:00")["spel"] == 0
+
+
+def test_startade_matcher_och_okanda_lag_blir_aldrig_spel(tmp_path):
+    h = historik()
+    startad, live, okand = tmp_path / "1.json", tmp_path / "2.json", tmp_path / "3.json"
+    startad.write_text(json.dumps(matchfil(NU - timedelta(minutes=5))), encoding="utf-8")
+    live.write_text(json.dumps(matchfil(NU + timedelta(hours=2), state="STARTED")), encoding="utf-8")
+    okand.write_text(json.dumps(matchfil(NU + timedelta(hours=2), home="Arsenal", away="Chelsea")), encoding="utf-8")
+    ut = FF.analysera(ROOT, tmp_path, [startad, live, okand], h, NU)
+    assert ut["matcher"] == [] and ut["granskade"] == 0 and FF.las_bok(tmp_path) == []
+    assert len(ut["avvisade"]) == 1 and "Arsenal" in ut["avvisade"][0]
+    hockey = tmp_path / "4.json"
+    hockey.write_text(json.dumps(dict(events=[dict(id=1, homeName="A", awayName="B", sport="ICE_HOCKEY", start="2026-12-02T00:00:00Z")],
+                                      betOffers=[])), encoding="utf-8")
+    assert FF.las_fil(hockey) is None and FF.las_fil(tmp_path / "saknas.json") is None
+
+
+def test_inkorgen_tar_emot_fotbollsfiler_och_oversikter(tmp_path, monkeypatch):
+    import inkorg
+    ink, lage = tmp_path / "inkorg", tmp_path / "lage"
+    ink.mkdir()
+    (ink / "match.json").write_text(json.dumps(matchfil(NU + timedelta(hours=6))), encoding="utf-8")
+    (ink / "startad.json").write_text(json.dumps(matchfil(NU - timedelta(hours=1))), encoding="utf-8")
+    ev = lambda i, h, a, t, sport="FOOTBALL": dict(event=dict(id=i, homeName=h, awayName=a, sport=sport,
+                                                              start=t.isoformat().replace("+00:00", "Z")), betOffers=[])
+    (ink / "champ.json").write_text(json.dumps(dict(events=[ev(1, "Leeds", "Hull", NU + timedelta(hours=5)),
+                                                            ev(2, "Stoke", "Derby", NU - timedelta(hours=1))])), encoding="utf-8")
+    (ink / "ligue1.json").write_text(json.dumps(dict(events=[ev(3, "Lyon", "Nice", NU + timedelta(days=2))])), encoding="utf-8")
+    assert inkorg.las(ink / "match.json", NU)[0] == "fotboll" and inkorg.las(ink / "champ.json", NU)[0] == "fotbollslista"
+    res = inkorg.behandla(ink, lage, NU)
+    assert len(res["fotbollsfiler"]) == 1 and res["matchfiler"] == [] and res["listor"] == 2
+    assert res["avvisade"] == ["startad.json: matchen har redan startat"]
+    lista = json.loads((lage / "data" / inkorg.FOTBOLLSLISTA).read_text(encoding="utf-8"))["matcher"]
+    assert [m["id"] for m in lista] == [1, 3]                                 # båda ligornas kommande matcher, inga startade
+    assert json.loads((lage / "data" / "inkorg_status.json").read_text(encoding="utf-8"))["fotbollsfiler"] == 1
+    assert [f.name for f in inkorg.fotbollsfiler(lage)] == ["77.json"]
+    mapp = lage / "data" / "fotboll_historik"
+    mapp.mkdir(parents=True)
+    (mapp / "E1_2627.csv").write_text("Div\n", encoding="utf-8")              # finns redan: inget hämtas
+    from felodds import fotbollsmodell as M
+    monkeypatch.setattr(M, "las_historik", lambda m: historik())
+    monkeypatch.setattr(M, "hamta_historik", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ska inte hämtas")))
+    ut = inkorg.analysera_fotboll(lage, NU)
+    assert len(ut["matcher"]) == 1 and (lage / "data" / FF.RESULTAT).exists() and FF.las_bok(lage / "data")
+    assert inkorg.analysera_fotboll(tmp_path / "tomt", NU) is None
+
+
+def test_fotbollssidans_uppladdning_visar_lankar_resultat_och_forbehall(tmp_path):
+    from felodds import dashboard
+    h = historik()
+    fil = tmp_path / "77.json"
+    nu = datetime.now(timezone.utc)
+    fil.write_text(json.dumps(matchfil(nu + timedelta(hours=6))), encoding="utf-8")
+    FF.analysera(ROOT, tmp_path, [fil], h, nu)
+    (tmp_path / "unibet_fotboll_matcher.json").write_text(json.dumps(dict(matcher=[
+        dict(id=5, home="Leeds", away="Hull", start=(nu + timedelta(hours=5)).isoformat()),
+        dict(id=6, home="Stoke", away="Derby", start=(nu - timedelta(hours=1)).isoformat())])), encoding="utf-8")
+    html = dashboard._fotbollsfiler_sektion(tmp_path)
+    assert "the_championship" in html and "ligue_1" in html and "la_liga" in html and "id='ulistaf'" in html
+    assert "betoffer/event/5.json" in html and "betoffer/event/6.json" not in html          # startade matcher visas aldrig
+    assert "speltips" in html and "inte mot spelbolaget" in html and "Inga marknader kändes igen" not in html
+    assert "säkra" not in html.lower() and "garant" not in html.lower()
+    tom = dashboard._fotbollsfiler_sektion(tmp_path / "saknas")
+    assert "id='ulistaf'" in tom and "matcher lästa" not in tom

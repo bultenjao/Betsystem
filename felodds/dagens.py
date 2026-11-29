@@ -27,6 +27,7 @@ INTERVALL_DUBBEL = (2.00, 2.75)
 FYLLNAD_ODDS = (1.20, 1.45)       # avsnitt 37: klar favorit som andra ben i en dubbel
 FYLLNAD_MIN_EV = -0.01            # fyllnadsbenet får ligga högst 1,0 % under det rättvisa priset
 STARKT_EV = 0.05                  # märkning "starkt" (ändrar inte vad som blir spel)
+MIN_CHANS = 0.60        # speltips: värde och minst så hög chans; krävs för varje ben i systemets spel (plan avsnitt 38 E)
 MAX_OVERROUND_BORS = 1.05   # en börs används bara om summan av 1/odds är högst så här (avsnitt 15)
 MAX_SPRIDNING = 0.03        # referenserna får skilja sig högst så mycket åt
 OFULLSTANDIG_SUMMA = 0.95   # h2h med summa 1/odds under detta saknar ett utfall (t.ex. oavgjort) och är ingen vinnarmarknad
@@ -285,9 +286,13 @@ def _spel(ben: list[dict], typ: str) -> dict:
 
 
 def pick(comparisons: pd.DataFrame, max_spel: int = MAX_SPEL, upptagna=()) -> list[dict]:
-    """Högst 3 spel av godkända ben (avsnitt 25): singel 1,20–2,00 eller dubbel 2,00–2,75."""
+    """Högst 3 spel av godkända ben (avsnitt 25): singel 1,20–2,00 eller dubbel 2,00–2,75.
+
+    Varje ben ska dessutom ha minst MIN_CHANS sannolikhet att gå in (avsnitt 38 E): värde och hög chans.
+    """
     if comparisons is None or comparisons.empty:
         return []
+    comparisons = comparisons[comparisons["p_fair"] >= MIN_CHANS]
     legs = [_ben(r) for r in comparisons[comparisons["godkand"]].itertuples()]
     cands = []
     # avsnitt 37: ett fynd plus en klar favorit nära rättvist pris i en annan match. Fyllnadsbenet tillför inget

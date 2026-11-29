@@ -262,7 +262,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     res = inkorg.behandla(root / "inkorg", lage)   # inkorgen läses i alla lägen
     if res["behandlade"]:
         print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
-              f"{len(res['avvisade'])} avvisade.")
+              f"{len(res.get('fotbollsfiler', []))} fotbollsfiler, {len(res['avvisade'])} avvisade.")
     try:
         eff = lage_namn
         if lage_namn in ("skanning", "inkorg", "eftersyn") and har_nyckel:
@@ -280,6 +280,11 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                 inkorg.analysera(lage, res)
             except Exception as e:   # får aldrig stoppa dagens spel
                 print(f"Analysen av Unibet-filerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
+        if res.get("fotbollsfiler"):
+            try:   # fotbollsfilerna: hörnor, kort, skott och skott på mål mot modellerna (inga anrop)
+                inkorg.analysera_fotboll(lage)
+            except Exception as e:
+                print(f"Analysen av fotbollsfilerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
         if tat:   # fotboll, SHL och Liiga i samma runda; bara ligor med match inom några timmar
             import fotboll
             from felodds.budget import TAT_HORISONT_H

@@ -278,6 +278,10 @@ def main(argv=None) -> int:
             n_fynd = pappersbok.avgor_fotboll(con, historik, now.isoformat(timespec="seconds"))
             if n or n_fynd:
                 print(f"Fotboll: {n} spel och {n_fynd} rader i fyndboken rättade.")
+            from felodds import fotbollsfiler as FF
+            n_fil = FF.avgor(udata, historik, now)
+            if n_fil:
+                print(f"Fotbollsfilerna: {n_fil} spel rättade mot matchstatistiken.")
     except Exception as e:
         print(f"Fotbollsspelen kunde inte rättas nu ({type(e).__name__}).")
     DB.rensa(con, (now - timedelta(days=21)).isoformat())

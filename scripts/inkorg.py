@@ -27,7 +27,9 @@ HOPPA = {"LÄS MIG.md", "README.md", ".gitkeep"}
 MAX_BYTES = 20_000_000
 DFO_MAX_ALDER_H = 3          # DailyFaceoff-sidor äldre än så hämtas om när nya matchfiler kommer in
 BEHALL_ODDS_DAGAR = 7
-TEXT = {"startad": "matchen har redan startat", "ej_nhl": "inte en NHL-match", "okand": "gick inte att läsa"}
+TEXT = {"startad": "matchen har redan startat", "ej_nhl": "varken NHL eller fotboll", "okand": "gick inte att läsa"}
+FOTBOLLSMAPP = "odds_fotboll"      # uppladdade matchfiler för fotboll (plan avsnitt 38 F)
+FOTBOLLSLISTA = "unibet_fotboll_matcher.json"
 
 
 def speldag(now: datetime | None = None) -> str:
@@ -41,7 +43,7 @@ def _tid(x) -> datetime:
 
 
 def las(path: Path, now: datetime | None = None) -> tuple[str, dict | None]:
-    """('lista' | 'match' | 'startad' | 'ej_nhl' | 'okand', innehåll). Kastar aldrig fel."""
+    """('lista' | 'fotbollslista' | 'match' | 'fotboll' | 'startad' | 'ej_nhl' | 'okand', innehåll). Kastar aldrig fel."""
     now = now or datetime.now(timezone.utc)
     try:
         if path.stat().st_size > MAX_BYTES:
@@ -51,19 +53,21 @@ def las(path: Path, now: datetime | None = None) -> tuple[str, dict | None]:
         if not isinstance(ev, list) or not ev or not isinstance(ev[0], dict):
             return "okand", None
         if "event" in ev[0]:
-            return "lista", d
+            fot = any(isinstance(x, dict) and str((x.get("event") or {}).get("sport", "")).upper() == "FOOTBALL" for x in ev)
+            return ("fotbollslista" if fot else "lista"), d
         e = ev[0]
         if not isinstance(d.get("betOffers"), list) or "id" not in e:
             return "okand", None
         int(e["id"])
-        if e.get("homeName") not in FULLNAME_TO_ABBR or e.get("awayName") not in FULLNAME_TO_ABBR:
+        fotboll = str(e.get("sport", "")).upper() == "FOOTBALL" and e.get("homeName") and e.get("awayName")
+        if not fotboll and (e.get("homeName") not in FULLNAME_TO_ABBR or e.get("awayName") not in FULLNAME_TO_ABBR):
             return "ej_nhl", None
         if str(e.get("state", "NOT_STARTED")).upper() != "NOT_STARTED" or _tid(e["start"]) <= now:
             return "startad", None     # liveodds får aldrig bli spel
         for o in d["betOffers"]:        # det läsaren behöver ska finnas
             if not isinstance(o, dict) or "eventId" not in o or "criterion" not in o:
                 return "okand", None
-        return "match", d
+        return ("fotboll" if fotboll else "match"), d
     except Exception:   # en trasig fil får aldrig stoppa inkorgen
         return "okand", None
 
@@ -71,15 +75,18 @@ def las(path: Path, now: datetime | None = None) -> tuple[str, dict | None]:
 LISTA_DAGAR = 10   # översikten innehåller flera dagars matcher; alla sparas så att länkarna finns varje dag
 
 
-def matcher_fran_lista(d: dict, now: datetime | None = None) -> list[dict]:
-    """Kommande NHL-matcher (inom LISTA_DAGAR dagar) ur översikten. Sidan visar det närmaste dygnets matcher."""
+def matcher_fran_lista(d: dict, now: datetime | None = None, fotboll: bool = False) -> list[dict]:
+    """Kommande matcher (inom LISTA_DAGAR dagar) ur översikten: NHL, eller fotboll om fotboll=True."""
     now = now or datetime.now(timezone.utc)
     ut = []
     for e in d.get("events", []):
         try:
             ev = e.get("event") or {}
             start = _tid(ev["start"])
-            if ev.get("homeName") not in FULLNAME_TO_ABBR or ev.get("awayName") not in FULLNAME_TO_ABBR:
+            if fotboll:
+                if str(ev.get("sport", "")).upper() != "FOOTBALL" or not ev.get("homeName") or not ev.get("awayName"):
+                    continue   # t.ex. vinnarspel på hela säsongen
+            elif ev.get("homeName") not in FULLNAME_TO_ABBR or ev.get("awayName") not in FULLNAME_TO_ABBR:
                 continue   # t.ex. vinnarspel på hela säsongen eller en annan liga
             if now < start <= now + timedelta(days=LISTA_DAGAR):
                 ut.append(dict(id=int(ev["id"]), home=ev["homeName"], away=ev["awayName"], start=ev["start"]))
@@ -93,7 +100,8 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     dag = speldag(now)
     data = lage / "data"
-    res = dict(listor=0, matchfiler=[], avvisade=[], behandlade=[], datum=dag)
+    res = dict(listor=0, matchfiler=[], fotbollsfiler=[], avvisade=[], behandlade=[], datum=dag)
+    fotbollslista: list[dict] = []
     filer = sorted(p for p in inkorg.iterdir() if p.is_file() and p.name not in HOPPA) if inkorg.exists() else []
     for p in filer:
         typ, d = las(p, now)
@@ -103,6 +111,15 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
                 (data / "unibet_matcher.json").write_text(json.dumps(
                     dict(datum=dag, matcher=matcher_fran_lista(d, now)), ensure_ascii=False, indent=1), encoding="utf-8")
                 res["listor"] += 1
+            elif typ == "fotbollslista":      # en översikt per liga: slås ihop
+                fotbollslista += matcher_fran_lista(d, now, fotboll=True)
+                res["listor"] += 1
+            elif typ == "fotboll":
+                mal = data / FOTBOLLSMAPP / now.strftime("%Y-%m-%d")
+                mal.mkdir(parents=True, exist_ok=True)
+                ut = mal / f"{int(d['events'][0]['id'])}.json"
+                shutil.copyfile(p, ut)
+                res["fotbollsfiler"].append(ut)
             elif typ == "match":
                 mal = data / "odds" / dag
                 mal.mkdir(parents=True, exist_ok=True)
@@ -114,16 +131,58 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
         except Exception as e:
             res["avvisade"].append(f"{p.name}: {type(e).__name__}")
         res["behandlade"].append(p)
+    if fotbollslista:   # behåll tidigare sparade kommande matcher: ligornas översikter kan komma en i taget
+        try:
+            gamla = json.loads((data / FOTBOLLSLISTA).read_text(encoding="utf-8")).get("matcher", [])
+        except (OSError, ValueError):
+            gamla = []
+        alla = {int(m["id"]): m for m in gamla if isinstance(m, dict) and "id" in m and _tid(m["start"]) > now}
+        alla.update({m["id"]: m for m in fotbollslista})
+        data.mkdir(parents=True, exist_ok=True)
+        (data / FOTBOLLSLISTA).write_text(json.dumps(dict(datum=dag, matcher=sorted(alla.values(), key=lambda m: m["start"])),
+                                                     ensure_ascii=False, indent=1), encoding="utf-8")
     if filer:   # visas på dashboarden
         data.mkdir(parents=True, exist_ok=True)
         (data / "inkorg_status.json").write_text(json.dumps(
             dict(datum=dag, tid=now.isoformat(timespec="minutes"), listor=res["listor"],
-                 matchfiler=len(res["matchfiler"]), avvisade=res["avvisade"]), ensure_ascii=False), encoding="utf-8")
+                 matchfiler=len(res["matchfiler"]), fotbollsfiler=len(res["fotbollsfiler"]), avvisade=res["avvisade"]),
+            ensure_ascii=False), encoding="utf-8")
     grans = (now - timedelta(days=BEHALL_ODDS_DAGAR)).strftime("%Y-%m-%d")
-    for kat in (data / "odds").glob("20*") if (data / "odds").exists() else []:
-        if kat.is_dir() and kat.name < grans:
-            shutil.rmtree(kat)
+    for mapp in ("odds", FOTBOLLSMAPP):
+        for kat in (data / mapp).glob("20*") if (data / mapp).exists() else []:
+            if kat.is_dir() and kat.name < grans:
+                shutil.rmtree(kat)
     return res
+
+
+def fotbollsfiler(lage: Path) -> list[Path]:
+    """Uppladdade fotbollsfiler, den senaste per match."""
+    senaste: dict[str, Path] = {}
+    for f in sorted((lage / "data" / FOTBOLLSMAPP).glob("20*/*.json")):     # sorterat på datum: senare ersätter tidigare
+        senaste[f.stem] = f
+    return sorted(senaste.values())
+
+
+def analysera_fotboll(lage: Path, now: datetime | None = None) -> dict | None:
+    """Fotbollsfilerna mot antalsmodellerna (plan avsnitt 38 F). Inga anrop mot The Odds API och inget hämtas från Unibet."""
+    from felodds import fotbollsfiler as FF
+    from felodds import fotbollsmodell as M
+    now = now or datetime.now(timezone.utc)
+    data = lage / "data"
+    filer = fotbollsfiler(lage)
+    if not filer:
+        return None
+    mapp = data / "fotboll_historik"
+    if not list(mapp.glob("*_*.csv")):
+        M.hamta_historik(mapp, now)
+    historik = M.las_historik(mapp)
+    FF.avgor(data, historik, now)
+    ut = FF.analysera(ROOT, data, filer, historik, now)
+    print(f"Fotbollsfiler: {len(ut['matcher'])} matcher, {ut['granskade']} spel granskade, {len(ut['felodds'])} felodds, "
+          f"{len(ut['mojliga'])} möjliga, {ut['nya_i_boken']} nya i pappersboken"
+          + (f", {len(ut['okanda'])} okända marknadsnamn" if ut["okanda"] else "")
+          + (f", avvisade: {'; '.join(ut['avvisade'])}" if ut["avvisade"] else "") + ".")
+    return ut
 
 
 def dagens_matchfiler(lage: Path, dag: str, now: datetime | None = None) -> list[Path]:
@@ -237,6 +296,8 @@ def main(argv=None) -> int:
     print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, {len(res['avvisade'])} avvisade"
           + (f" ({'; '.join(res['avvisade'])})" if res["avvisade"] else "") + ".")
     analysera(lage, res, a.utan_dfo)
+    if res["fotbollsfiler"]:
+        analysera_fotboll(lage)
     return 0
 
 

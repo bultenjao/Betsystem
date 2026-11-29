@@ -252,6 +252,13 @@ ALIAS = {
     "Real Betis": "Betis", "Real Racing Club de Santander": "Santander", "Racing Santander": "Santander",
     "Real Sociedad": "Sociedad", "Sporting Gijón": "Sp Gijon", "Real Valladolid": "Valladolid", "Real Oviedo": "Oviedo",
     "Real Zaragoza": "Zaragoza",
+    # namn som Unibets filer kan använda (plan avsnitt 38 F; inte kontrollerade mot en riktig fil)
+    "West Bromwich": "West Brom", "Paris Saint-Germain": "Paris SG", "PSG": "Paris SG", "Athletic Club": "Ath Bilbao",
+    "Stade Rennais": "Rennes", "Olympique Marseille": "Marseille", "Olympique de Marseille": "Marseille",
+    "Olympique Lyonnais": "Lyon", "Olympique Lyon": "Lyon", "Deportivo Alavés": "Alaves", "RCD Espanyol": "Espanol",
+    "Celta de Vigo": "Celta", "Saint-Étienne": "St Etienne", "LOSC Lille": "Lille", "Stade Brestois": "Brest",
+    "Stade Brestois 29": "Brest", "Deportivo de La Coruña": "La Coruna", "Deportivo La Coruna": "La Coruna",
+    "ESTAC Troyes": "Troyes", "Stade de Reims": "Reims", "Sheffield Utd": "Sheffield United",
 }
 _ORD = {"fc", "afc", "cf", "ca", "as", "rc", "ogc", "sc", "ac", "sd", "ud", "cd", "city", "united", "town", "county", "athletic",
         "rovers", "wanderers", "albion", "argyle", "stade", "de", "foot", "club"}
