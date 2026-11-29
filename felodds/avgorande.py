@@ -18,7 +18,7 @@ from .livemodel import FULLNAME_TO_ABBR
 
 VANN, FORLORADE, OGILTIGT = "vann", "forlorade", "ogiltigt"
 AUTO_FAMILJER = {"ml", "reg_1x2", "dnb_reg", "total_ot", "player_shots", "player_points", "player_assists",
-                 "player_goal"}
+                 "player_goal", "shots_team", "shots_total"}
 
 
 def load_results(raw_dir: str | Path) -> pd.DataFrame:
@@ -86,6 +86,21 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
     gl = player_logs[player_logs["gameId"] == g["game_id"]]
     if gl.empty:
         return None, "MoneyPuck har inte matchen än"
+    if fam in ("shots_team", "shots_total"):   # lagens skott på mål = summan av spelarnas (plan avsnitt 33)
+        from .ingest import MONEYPUCK_TEAM_CODES
+        per_lag = gl.assign(team=gl["team"].replace(MONEYPUCK_TEAM_CODES)).groupby("team")["skott"].sum()
+        if g["home"] not in per_lag or g["away"] not in per_lag:
+            return None, "skott saknas för något av lagen"
+        hs, as_ = float(per_lag[g["home"]]), float(per_lag[g["away"]])
+        marknad = str(spel.get("marknad") or "")          # laget står i marknadens namn ("... av <lag> - ...")
+        lag = ("home" if spel.get("home") and str(spel["home"]) in marknad
+               else "away" if spel.get("away") and str(spel["away"]) in marknad else spel.get("lag"))
+        val = hs + as_ if fam == "shots_total" else (hs if lag == "home" else as_ if lag == "away" else None)
+        if val is None:
+            return None, "laget kunde inte identifieras"
+        line = float(spel.get("marknadslinje") if spel.get("marknadslinje") is not None else spel.get("linje"))
+        over = spel.get("utfallstyp") == "OT_OVER"
+        return (VANN if (val > line) == over else FORLORADE), f"{val:.0f} skott på mål ({score})"
     name = spel.get("deltagare") or ""
     m = match_names([name], list(gl["namn"]))
     if name not in m:

@@ -62,8 +62,10 @@ class GameInput:
     away: str
     lh: float
     la: float
-    shots_h: float | None = None
+    shots_h: float | None = None      # väntade skott på mål (felodds/skottmodell.py, plan avsnitt 33)
     shots_a: float | None = None
+    shots_k: float = 60.0
+    shots_rho: float = 0.0
     rho: float = 0.0
     tie_boost: float = 1.35
     lam_rel_se: float = 0.08          # relativ osäkerhet i väntade mål (från kalibrering/ensemble när den finns)
@@ -123,12 +125,22 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             yes = r.utfallstyp == "OT_YES"
             f = lambda m, y=yes: m.goes_to_ot()["ja" if y else "nej"]
         elif key in ("shots_total", "shots_team") and g.shots_h:
-            mu = (g.shots_h + g.shots_a) if key == "shots_total" else (g.shots_h if who == g.home else g.shots_a if who == g.away else None)
-            if mu is not None:
-                sd = 7.5 if key == "shots_total" else 5.3
-                po = 1 - norm.cdf(line, mu, sd)
-                p = po if r.utfallstyp == "OT_OVER" else 1 - po
-                bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, 0.06, skal + [f"väntade skott {mu:.1f}"], meta=meta))
+            from . import skottmodell as SM
+            from .avgorande import FULLNAME_TO_ABBR as _AB    # "New York Islanders" och "NY Islanders" är samma lag
+            kod = lambda x: _AB.get(x, x)
+            lag = None if key == "shots_total" else ("home" if kod(who) == kod(g.home) else
+                                                     "away" if kod(who) == kod(g.away) else None)
+            if key == "shots_total":
+                mu, po = g.shots_h + g.shots_a, SM.p_over_total(g.shots_h, g.shots_a, g.shots_k, g.shots_rho, line)
+            elif lag:
+                mu = g.shots_h if lag == "home" else g.shots_a
+                po = SM.p_over(mu, g.shots_k, line)
+            else:
+                continue
+            meta["marknadslinje"], meta["lag"] = float(line), lag
+            p = po if r.utfallstyp == "OT_OVER" else 1 - po
+            bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, SM.SE,
+                            [f"väntade skott på mål {mu:.1f} (modellen för skott, avsnitt 33)"], meta=meta))
             continue
         elif key in ("player_shots", "player_points", "player_assists", "player_goal"):
             pl = g.players.get(r.deltagare)

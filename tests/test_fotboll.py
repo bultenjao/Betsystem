@@ -389,7 +389,7 @@ def test_faktorbanken_anvander_bara_tidigare_matcher(tmp_path):
     assert np.allclose(M.prognos(par, d1.tail(5)).sum(axis=1), 1.0)
 
 
-def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path):
+def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path, monkeypatch):
     """Plan avsnitt 30: varje möjligt fynd inom användarens odds läggs en gång med 100 kr och rättas mot resultatet."""
     import pandas as pd
     from felodds import dashboard, pappersbok
@@ -420,7 +420,10 @@ def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path):
     assert s["spel"] == 2 and s["avgjorda"] == 2 and abs(s["resultat"] - (90 + 120)) < 1e-9 and abs(s["roi"] - 1.05) < 1e-9
     assert abs(s["clv"] - ((1.90 * 0.60 - 1) + (2.20 * 0.60 - 1)) / 2) < 1e-9
     assert pappersbok.sammanfatta(pd.DataFrame())["roi"] is None
-    pp = pappersbok.provperiod("2026-11-30T12:00:00Z")
-    assert pp["pagar"] and pp["dag"] == 2 and not pappersbok.provperiod("2026-12-20T12:00:00Z")["pagar"]
+    pp = pappersbok.provperiod("2026-12-01T12:00:00Z")
+    assert pp["pagar"] and pp["dag"] == 2 and pp["slut"] == "2026-12-17"
+    assert not pappersbok.provperiod("2026-12-18T00:30:00Z")["pagar"] and not pappersbok.provperiod("2026-11-29T23:00:00Z")["pagar"]
+    monkeypatch.setattr(pappersbok, "PROVPERIOD_START", "2026-11-30")
     html = dashboard._provperiod_html(tmp_path)
+    assert "id='ulista'" in dashboard._unibet_sektion(tmp_path, "2026-12-01") and "FileReader" in dashboard.ULADDA_JS
     assert "Provperioden" in html and "Fyndboken" in html and "+210 kr" in html

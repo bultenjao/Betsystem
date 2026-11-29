@@ -102,6 +102,10 @@ def main(argv=None):
     model = LiveModel.train(games, today, bp)
     logs, opp_latest = load_player_logs(today)
     player_params = load_params(ROOT / "data" / "spelarkalibrering.json")
+    skott_T = None   # modellen för lagens skott på mål (plan avsnitt 33); kräver spelarloggarna
+    if logs is not None and not logs.empty:
+        from felodds import skottmodell
+        skott_T = skottmodell.tillstand_efter(skottmodell.skottmatcher(games, logs))
     dfo = read_files(a.dailyfaceoff) if a.dailyfaceoff else None
     goalie_rows = load_goalie_rows() if dfo else []
     uppst = dict(filer=len(a.dailyfaceoff), malvakter={}, uteslutna=[], rollregel=[])
@@ -152,6 +156,9 @@ def main(argv=None):
                     players[o] = (pins, roll)
         g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False,
                       players=players, player_params=player_params)
+        if skott_T is not None and skott_T.n >= skottmodell.MIN_MATCHER:
+            g.shots_h, g.shots_a = skott_T.vantat(h_ab, a_ab)
+            g.shots_k, g.shots_rho = skott_T.spridning()
         bets = evaluate_game(g, offers)
         if a.rollregel:   # avsnitt 18: tillämpas innan något flaggas
             kvar = []

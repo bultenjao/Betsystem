@@ -33,12 +33,17 @@ VALIDATED_PLAYER = {("player_shots", 1.5), ("player_shots", 2.5), ("player_shots
                     ("player_assists", 1.0), ("player_assists", 2.0), ("player_goal", 1.0)}
 
 
+# Skott på mål per lag och i matchen: linjer som klarat valideringen (plan avsnitt 33, data/skott_nhl.json).
+VALIDATED_SKOTT = ({("shots_team", x + 0.5) for x in range(22, 33)}
+                   | {("shots_total", x + 0.5) for x in (50, 52, 53, 55, 56, 57, 58, 59, 60)})
+
+
 def is_validated(meta: dict) -> bool:
     fam = meta.get("familj")
     if fam in VALIDATED:
         return True
     line = meta.get("marknadslinje")
-    return line is not None and (fam, float(line)) in VALIDATED_PLAYER
+    return line is not None and ((fam, float(line)) in VALIDATED_PLAYER or (fam, float(line)) in VALIDATED_SKOTT)
 
 
 @dataclass

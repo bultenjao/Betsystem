@@ -263,3 +263,49 @@ Varje faktor prövades som tillägg till dagens modell v2 (vila, resor, målform
 - Tillsammans med steg 2 är nu 22 faktorgrupper prövade för NHL utan att någon klarat sig. Modellen är oförändrad v2.
 
 Slutsats: lagstatistiken är uttömd även för NHL. Antal provade varianter: 58.
+
+## Version 10: skott på mål per lag och i matchen, NHL (2026-11-28)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 33. Körs med `python3 scripts/skott_nhl.py`; siffrorna sparas i `data/skott_nhl.json`. Data: MoneyPuck.com och NHL.com, 1 711 osedda matcher (från 2025-10-01).
+
+- Modellen: ligasnitt × lagets skottstyrka framåt × motståndarens skottstyrka bakåt, negativ binomialfördelning (k = 86, korrelation mellan lagen −0,14). Medelfel 4,76 skott mot 5,07 för ligasnittet.
+- **Per lag (22,5–32,5): alla 11 linjer godkända.** Log loss 0,031–0,041 bättre än basnivån, största avvikelse i snittprognosen 1,6 procentenheter.
+- **Matchens total (50,5–60,5): 9 av 11 godkända.** Linjerna 51,5 och 54,5 föll på kalibreringen (avvikelse över 2,0 procentenheter).
+- Modellen ligger genomgående något lågt: snittprognosen för "över" är 0,2–2,6 procentenheter under utfallet på varje linje.
+- Första provet mot riktiga odds (Unibets filer för 12 matcher 2026-11-28, 66 utfall): modellens sannolikhet skiljer sig från Unibets med en spridning på 7 procentenheter, och 15 utfall visade minst +3 %. Så stora skillnader betyder antingen att marknaden är mjuk eller att Unibets linje vet något modellen saknar (uppställning, målvakt, matchbild). Det avgörs av mätningen under provperioden, inte av det här testet.
+
+Slutsats: modellen är användbar och kalibrerad mot en enkel basnivå, och 20 linjer får flaggas mot Unibets odds i uppladdade filer. Att den slår spelbolagets linje är inte visat. Antal provade varianter: 82.
+
+## Version 11: fler fotbollsligor, prövade liga för liga (2026-11-29)
+
+Förregistrerat i `docs/utveckling-plan.md` avsnitt 32. Körs med `python3 scripts/fotboll_ligor.py <mapp>`; siffrorna sparas i `data/fotboll_ligor.json`. Data: football-data.co.uk, 35 871 matcher i 17 ligor, säsongerna 2019/20–2024/25.
+
+Utfall där marknadens högsta odds gav minst +3 % mot Pinnacles rättvisa pris före match, inom oddsen 1,20–2,29. CLV mot Pinnacles slutpris:
+
+| Liga | Utfall | CLV | 95 % KI | Minst lika bra |
+|---|---|---|---|---|
+| La Liga (dagens) | 45 | +6,4 % | +4,1 % till +8,5 % | – |
+| Serie A | 52 | +5,5 % | +3,5 % till +7,5 % | ja |
+| Eredivisie | 26 | +5,5 % | +2,7 % till +8,5 % | ja |
+| Skotska Premiership | 10 | +5,2 % | +0,2 % till +9,0 % | ja |
+| Bundesliga | 57 | +5,0 % | +3,3 % till +6,7 % | ja |
+| Turkiet | 48 | +4,8 % | +2,9 % till +6,6 % | ja |
+| Championship (dagens) | 32 | +4,0 % | +1,8 % till +6,6 % | – |
+| 2. Bundesliga | 26 | +3,6 % | +1,2 % till +6,3 % | nej |
+| Premier League | 27 | +3,5 % | +1,0 % till +5,7 % | nej |
+| Ligue 2 | 23 | +3,3 % | +1,0 % till +5,4 % | nej |
+| La Liga 2 | 50 | +3,2 % | +0,8 % till +5,2 % | nej |
+| Belgien | 24 | +3,2 % | −0,1 % till +6,3 % | nej |
+| Ligue 1 (dagens) | 50 | +3,1 % | +1,7 % till +4,6 % | – |
+| League One | 52 | +2,8 % | +1,0 % till +4,5 % | nej |
+| Primeira Liga | 37 | +2,6 % | −0,1 % till +5,2 % | nej |
+| Grekland | 32 | +1,9 % | −0,8 % till +4,7 % | nej |
+| Serie B | 12 | +1,1 % | −4,3 % till +6,9 % | nej |
+
+- Dagens tre ligor tillsammans: 127 utfall på sex säsonger, CLV +4,5 % (KI +3,3 % till +5,7 %), ROI +1,1 % (KI −14,5 % till +16,7 %).
+- Fem kandidater klarar kravet: Serie A, Eredivisie, skotska Premiership, Bundesliga och Turkiet. Skotska Premiership har bara 10 utfall och ska inte tas på allvar.
+- Skillnaderna mellan ligorna ryms inom osäkerheten. Ingen liga är bevisat bättre än någon annan; det som skiljer är hur ofta fynden uppstår.
+- Fynden är sällsynta överallt: 0,2–1,0 % av utfallen. Dagens tre ligor gav ungefär 21 utfall per säsong inom användarens odds, alltså mindre än ett i veckan, och då med alla bolag källan följer, även sådana som inte går att nå från Sverige.
+- ROI går inte att läsa i någon enskild liga; intervallen är tiotals procentenheter breda.
+
+Slutsats: Serie A och Bundesliga är de starkaste kandidaterna (flest utfall och tydligt positiv CLV), följda av Eredivisie och Turkiet. Inget läggs till nu: gratiskvoten räcker inte till fler ligor utan att dagens blir lidande, och vår fotbollsmodell är bara validerad för dagens tre. Antal provade varianter: 82.

@@ -328,9 +328,10 @@ footer{text-align:center}
 details.mer{margin-top:34px;border-top:1px solid var(--border);padding-top:10px}
 details.mer > summary{font-size:1rem;font-weight:600;color:var(--text-primary);padding:10px 0}
 @media (max-width:640px){.slar{grid-template-columns:1fr}}
-a.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;
+a.knapp,label.knapp{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;
  background:var(--good);color:#04140a;font-weight:700;text-decoration:none;white-space:nowrap}
-a.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(--surface-2);color:var(--text-primary);
+a.knapp.klar{opacity:.55}
+a.knapp.liten,label.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(--surface-2);color:var(--text-primary);
  border:1px solid var(--axis)}a.knapp:hover{text-decoration:none;filter:brightness(1.1)}
 .usteg,.urad,.ufel{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
  border-bottom:1px solid var(--grid)}
@@ -959,6 +960,44 @@ MATCHLANK = ("https://eu-offering-api.kambicdn.com/offering/v2018/ubse/betoffer/
              "?lang=sv_SE&market=SE&includeParticipants=false")
 
 
+ULADDA_JS = """<script>
+(function(){
+  var lag = new Set(__LAG__), mall = __LANK__, falt = document.getElementById('ulista'), ut = document.getElementById('ulokal');
+  if (!falt || !ut) return;
+  function hitta(x, fynd) {            // tål att formatet skiljer sig: letar upp alla matcher var de än ligger
+    if (!x || typeof x !== 'object') return;
+    if (x.homeName && x.awayName && x.id && x.start) fynd.push(x);
+    for (var k in x) hitta(x[k], fynd);
+  }
+  function txt(s) { var d = document.createElement('span'); d.textContent = s; return d.innerHTML; }
+  falt.addEventListener('change', function() {
+    var f = falt.files && falt.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      var fynd = [], nu = Date.now(), sedda = {};
+      try { hitta(JSON.parse(String(r.result).replace(/^\uFEFF/, '')), fynd); } catch (e) { fynd = null; }
+      if (!fynd) { ut.innerHTML = "<div class='uvarn'>Filen gick inte att läsa.</div>"; return; }
+      var m = fynd.filter(function(e) {
+        var t = Date.parse(e.start);
+        if (sedda[e.id] || !lag.has(e.homeName) || !lag.has(e.awayName) || !(t > nu && t <= nu + 36 * 3600e3)) return false;
+        return sedda[e.id] = true;
+      }).sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
+      if (!m.length) { ut.innerHTML = "<div class='uvarn'>Inga kommande NHL-matcher i filen.</div>"; return; }
+      ut.innerHTML = m.map(function(e) {
+        var kl = new Date(e.start).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+        return "<div class='urad'><span class='kt'>" + txt(kl) + "</span><span class='um'>" + txt(e.homeName + ' - ' + e.awayName) +
+               "</span><a class='knapp liten' target='_blank' rel='noopener' href='" + mall.replace('{id}', parseInt(e.id, 10)) +
+               "'>Öppna</a></div>";
+      }).join('');
+      ut.querySelectorAll('a').forEach(function(a) { a.addEventListener('click', function() { a.textContent = '✓'; a.classList.add('klar'); }); });
+    };
+    r.readAsText(f);
+  });
+})();
+</script>"""
+
+
 def _unibet_sektion(udata: Path, idag: str) -> str:
     """Hela marknaden från Unibet-filer som användaren själv laddar upp i inkorg/ (plan avsnitt 18)."""
     from .dashboard_matcher import _tid
@@ -992,10 +1031,17 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
     status = _read_json(udata / "inkorg_status.json") or {}
     if status.get("datum") == idag and status.get("avvisade"):
         rader.append("<div class='uvarn'>" + "<br>".join(E(str(x)) for x in status["avvisade"][:6]) + "</div>")
+    # Snabbflödet (plan avsnitt 29, punkt d): översiktsfilen läses i webbläsaren, så matchlänkarna visas direkt
+    # och alla filer kan laddas upp på en gång. Inget hämtas automatiskt; användaren öppnar och sparar varje fil själv.
+    from .avgorande import FULLNAME_TO_ABBR
     steg = (f"<div class='usteg'><b>1</b><span>Öppna översikten och spara filen</span>"
             f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(LISTLANK)}'>Öppna</a></div>"
-            f"<div class='usteg'><b>2</b><span>Ladda upp filen</span>{ladda}</div>"
-            f"<div class='usteg'><b>3</b><span>Öppna en match nedan, spara och ladda upp på samma sätt</span></div>")
+            f"<div class='usteg'><b>2</b><span>Välj filen du sparade</span><label class='knapp liten'>Välj"
+            f"<input type='file' id='ulista' accept='.json,application/json' hidden></label></div>"
+            f"<div id='ulokal'></div>"
+            f"<div class='usteg'><b>3</b><span>Spara varje match och ladda upp alla filer på en gång</span>{ladda}</div>"
+            + ULADDA_JS.replace("__LAG__", json.dumps(sorted(FULLNAME_TO_ABBR), ensure_ascii=False))
+                       .replace("__LANK__", json.dumps(MATCHLANK)))
     last = _read_json(udata / "senaste_matchdag.json") or {}
     res = ""
     if last.get("datum") == idag and last.get("antal_filer"):

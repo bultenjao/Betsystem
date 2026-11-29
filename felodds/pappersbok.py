@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 INSATS = 100.0
-PROVPERIOD_START = "2026-11-29"      # dagen efter att delarna i avsnitt 29 blev klara
+PROVPERIOD_START = "2026-11-30"      # dagen efter att delarna i avsnitt 29 blev klara (2026-11-29)
 PROVPERIOD_DAGAR = 18                # 2,5 veckor
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pappersfynd (

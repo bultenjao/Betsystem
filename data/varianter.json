@@ -2318,5 +2318,405 @@
    "p_varde": 0.7186406796601699,
    "behalls": false
   }
+ },
+ {
+  "namn": "fotboll_fler_ligor",
+  "parametrar": {
+   "avsnitt": "32"
+  },
+  "matt": {
+   "matcher": 35871,
+   "dagens_tre": {
+    "n": 127,
+    "clv": 0.04495761472421801,
+    "clv_ki": [
+     0.033497480204680075,
+     0.057050976697603076
+    ],
+    "roi": 0.010629921259842513,
+    "roi_ki": [
+     -0.14507877272727276,
+     0.16688918840392575
+    ]
+   },
+   "klarar": [
+    "Serie A",
+    "Eredivisie",
+    "Skotska Premiership",
+    "Bundesliga",
+    "Turkiet"
+   ]
+  },
+  "kommentar": "Resultat i data/fotboll_ligor.json."
+ },
+ {
+  "namn": "nhl_skott_pa_mal",
+  "parametrar": {
+   "avsnitt": "33",
+   "halvering": 15,
+   "prior": 5,
+   "start": "2025-10-01"
+  },
+  "matt": {
+   "matcher": 1711,
+   "medelfel": {
+    "modell": 4.763750567111747,
+    "ligasnitt": 5.073439609826881
+   },
+   "godkanda_linjer": 20,
+   "linjer": 22
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_22.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.030939002659537397,
+   "ki": [
+    0.02165858116527516,
+    0.03963046175399389
+   ],
+   "avvikelse": 0.009827755575483321,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_23.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03661156423961892,
+   "ki": [
+    0.026918860455356224,
+    0.0456365648755574
+   ],
+   "avvikelse": 0.007802681394587729,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_24.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.038027821124216786,
+   "ki": [
+    0.028519086852474947,
+    0.04690829083922003
+   ],
+   "avvikelse": 0.012402756691042072,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_25.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03603142648595736,
+   "ki": [
+    0.026239424382458104,
+    0.04497344487495246
+   ],
+   "avvikelse": 0.0164460183745736,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_26.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03532604840325123,
+   "ki": [
+    0.02538506836242503,
+    0.04482793545347513
+   ],
+   "avvikelse": 0.012024611430261678,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_27.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.04084946410208578,
+   "ki": [
+    0.03155559250602733,
+    0.0506832637035779
+   ],
+   "avvikelse": 0.010489737031166624,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_28.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.04133832778468572,
+   "ki": [
+    0.032143527890966354,
+    0.05097475999263655
+   ],
+   "avvikelse": 0.00515381867790804,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_29.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03911004294432238,
+   "ki": [
+    0.02992386470050245,
+    0.04873155523686016
+   ],
+   "avvikelse": 0.007031630414716494,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_30.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03689745327755483,
+   "ki": [
+    0.027802286347983582,
+    0.04601350952269596
+   ],
+   "avvikelse": 0.010714052790555706,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_31.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03903058493061724,
+   "ki": [
+    0.0302994958062796,
+    0.0477819629944016
+   ],
+   "avvikelse": 0.005800960664030852,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_lag_32.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 3422,
+   "forbattring_log_loss": 0.03626805571628349,
+   "ki": [
+    0.027600114152360213,
+    0.044756949238271435
+   ],
+   "avvikelse": 0.004671495216031524,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_50.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.019773867759760477,
+   "ki": [
+    0.007463067732082688,
+    0.03130566389705061
+   ],
+   "avvikelse": 0.01985849686275354,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_51.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.024255503746656082,
+   "ki": [
+    0.011188430857391794,
+    0.036313976549696106
+   ],
+   "avvikelse": 0.020309707598790472,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "nhl_skott_total_52.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.024881430529767004,
+   "ki": [
+    0.012328010644872133,
+    0.03734661079211151
+   ],
+   "avvikelse": 0.011625957767376516,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_53.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.021665803499084087,
+   "ki": [
+    0.008993721810605112,
+    0.034377357185674175
+   ],
+   "avvikelse": 0.013024982749917702,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_54.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.017892912651341127,
+   "ki": [
+    0.005325944454675362,
+    0.03100094102424041
+   ],
+   "avvikelse": 0.02614863059356831,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "nhl_skott_total_55.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.020717763464568644,
+   "ki": [
+    0.007868140766068418,
+    0.03358389522920292
+   ],
+   "avvikelse": 0.017560368004955862,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_56.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.018785108783307306,
+   "ki": [
+    0.006245361381096329,
+    0.031032823143160523
+   ],
+   "avvikelse": 0.009366332345621786,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_57.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.01926462230008431,
+   "ki": [
+    0.007155875384960308,
+    0.030926254782223137
+   ],
+   "avvikelse": 0.005017976633977683,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_58.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.017811225580842454,
+   "ki": [
+    0.005465814596905482,
+    0.029004413280373502
+   ],
+   "avvikelse": 0.0016095281121422111,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_59.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.014890668342516114,
+   "ki": [
+    0.0028551642640175733,
+    0.025904384777912112
+   ],
+   "avvikelse": 0.004507645800785998,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_skott_total_60.5",
+  "parametrar": {
+   "avsnitt": "33"
+  },
+  "matt": {
+   "n": 1711,
+   "forbattring_log_loss": 0.01454139439627345,
+   "ki": [
+    0.0025926633350725143,
+    0.02581109340090808
+   ],
+   "avvikelse": 0.007491968959195627,
+   "godkand": true
+  }
  }
 ]

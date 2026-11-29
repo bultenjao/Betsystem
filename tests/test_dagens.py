@@ -320,11 +320,11 @@ def test_spelartest_sammanfattar_bolag_och_marknader(monkeypatch, tmp_path, caps
     monkeypatch.setattr(oddsapi, "load_key", lambda root: "nyckel")
     monkeypatch.setattr(oddsapi, "events", lambda key: [ev])
     anrop = []
-    monkeypatch.setattr(oddsapi, "fetch_event", lambda key, eid, m: (anrop.append((eid, m)) or ev,
+    monkeypatch.setattr(oddsapi, "fetch_event", lambda key, eid, m, bookmakers=None: (anrop.append((eid, m)) or ev,
                                                                        {"kvar": 400, "anvant": 100, "kostnad": 3}))
     assert spelartest.main(["--utdata", str(tmp_path)]) == 0
     ut = capsys.readouterr().out
-    assert anrop == [("ev1", spelartest.MARKNADER)] and "Kostnad 3" in ut
+    assert anrop == [("ev1", spelartest.MARKNADER)] and "Kostnad 3" in ut and "pinnacle" in spelartest.BOLAG
     assert "unibet_se" in ut and "player_shots_on_goal" in ut and "1 spelare" in ut and "h2h_3_way" in ut
 
 
@@ -509,3 +509,60 @@ def test_nhl_faktorbanken_anvander_bara_tidigare_matcher():
     assert F1["h_f_stallning"].between(0, 1).all() and (F1[["h_f_tz_ost", "h_f_tz_vast"]] >= 0).all().all()
     X = FE.design_matrix(F1, ["vila", "puckinnehav", "tidszon"])
     assert {"d_f_caf", "d_f_caa", "d_f_tz_ost", "d_f_tz_vast"} <= set(X.columns)
+
+
+def test_skottmodellen_och_dess_marknader():
+    """Plan avsnitt 33: modellen ser bara tidigare matcher, och bara validerade linjer får flaggas."""
+    from felodds import flagging
+    from felodds import skottmodell as S
+    from felodds.avgorande import settle
+    from felodds.live import GameInput, evaluate_game
+    rng = np.random.default_rng(7)
+    lag = ["BOS", "TOR", "VAN", "SEA", "COL", "DAL"]
+    styrka = dict(zip(lag, (1.15, 1.05, 1.0, 0.95, 0.9, 1.1)))
+    rader, dag = [], pd.Timestamp("2025-10-01")
+    for i in range(700):
+        h, a = rng.choice(lag, 2, replace=False)
+        rader.append(dict(date=dag + pd.Timedelta(days=i // 3), home=h, away=a, hsog=float(rng.poisson(29 * styrka[h])),
+                          asog=float(rng.poisson(27.5 * styrka[a]))))
+    g = pd.DataFrame(rader)
+    w1 = S.walk_forward(g)
+    g2 = g.copy()
+    g2.loc[g2.index[-1], ["hsog", "asog"]] = [80.0, 5.0]
+    w2 = S.walk_forward(g2)
+    assert np.allclose(w1[["mu_h", "mu_a", "k", "rho"]].to_numpy(), w2[["mu_h", "mu_a", "k", "rho"]].to_numpy())   # ingen läckage
+    T = S.tillstand_efter(g)
+    assert T.vantat("BOS", "COL")[0] > T.vantat("COL", "BOS")[0] and T.n == 700          # starkare lag väntas skjuta mer
+    k, rho = T.spridning()
+    p = [S.p_over(29.0, k, x) for x in S.LINJER_LAG]
+    assert all(a > b for a, b in zip(p, p[1:])) and 0.4 < S.p_over(29.0, k, 28.5) < 0.6  # avtar med linjen
+    assert abs(S.p_over_total(29, 27, k, rho, 55.5) + (1 - S.p_over_total(29, 27, k, rho, 55.5)) - 1) < 1e-12
+    # godkända linjer stämmer med valideringen (data/skott_nhl.json)
+    res = json.loads((ROOT / "data" / "skott_nhl.json").read_text())
+    namn = {"lag": "shots_team", "total": "shots_total"}
+    assert {(namn[m], float(l)) for m, l in res["godkanda"]} == flagging.VALIDATED_SKOTT
+    assert flagging.is_validated(dict(familj="shots_team", marknadslinje=27.5))
+    assert not flagging.is_validated(dict(familj="shots_total", marknadslinje=54.5))     # föll på kalibreringen
+    # marknaderna i en Unibet-fil: lagnamnet i den engelska rubriken kan skilja sig från matchens ("New York" mot "NY")
+    off = pd.DataFrame([
+        dict(offer_id=1, utfallstyp="OT_OVER", deltagare="", linje=27.5, event_id=9, start="2026-12-01T00:00:00Z", odds=1.9,
+             kriterium="Antal skott på mål av NY Islanders - Inklusive förlängning", val_sv="Över",
+             kriterium_en="Total Shots on Goal by New York Islanders - Including Overtime"),
+        dict(offer_id=2, utfallstyp="OT_UNDER", deltagare="", linje=55.5, event_id=9, start="2026-12-01T00:00:00Z", odds=1.9,
+             kriterium="Antal skott på mål - Inklusive förlängning", val_sv="Under",
+             kriterium_en="Total Shots on Goal - Including Overtime")])
+    gi = GameInput("Philadelphia Flyers", "NY Islanders", 3.0, 2.8, shots_h=29.0, shots_a=27.0, shots_k=k, shots_rho=rho)
+    bets = evaluate_game(gi, off)
+    assert len(bets) == 2 and bets[0].meta["lag"] == "away" and abs(bets[0].p - S.p_over(27.0, k, 27.5)) < 1e-12
+    assert all(flagging.is_validated(b.meta) for b in bets) and bets[0].se == S.SE
+    assert evaluate_game(GameInput("Philadelphia Flyers", "NY Islanders", 3.0, 2.8), off) == []   # utan modell: inget
+    # rättning: lagens skott = summan av spelarnas
+    resultat = pd.DataFrame([dict(game_id=5, date="2026-11-30", home="PHI", away="NYI", hg=3, ag=2, hg_reg=3, ag_reg=2,
+                                  outcome="REG", home_win=1)])
+    logg = pd.DataFrame([dict(gameId=5, namn="A", team="PHI", skott=20.0), dict(gameId=5, namn="B", team="PHI", skott=11.0),
+                         dict(gameId=5, namn="C", team="NYI", skott=26.0)])
+    spel = dict(familj="shots_team", home="Philadelphia Flyers", away="NY Islanders", start="2026-12-01T00:00:00Z",
+                marknad="Antal skott på mål av NY Islanders - Inklusive förlängning", utfallstyp="OT_OVER", marknadslinje=27.5)
+    assert settle(spel, resultat, logg)[0] == "forlorade"                                # 26 skott, över 27,5 förlorar
+    assert settle({**spel, "familj": "shots_total", "utfallstyp": "OT_OVER", "marknadslinje": 55.5,
+                   "marknad": "Antal skott på mål - Inklusive förlängning"}, resultat, logg)[0] == "vann"   # 57 skott
