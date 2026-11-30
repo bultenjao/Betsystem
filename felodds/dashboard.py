@@ -496,6 +496,21 @@ details.rapport > summary::after{content:"▾";color:var(--text-secondary)}detai
 .rmeny button:hover{color:var(--text-primary)}.rmeny button.vald{background:var(--text-primary);border-color:transparent;color:#0a0e13}
 .rdel[hidden]{display:none}.rlag{font-weight:800;font-family:"Inter Tight","Inter",sans-serif;margin-bottom:6px}
 .rinb{margin-top:12px}.rdel > .sub:first-child{margin-top:0}
+/* Mjuka övergångar (plan avsnitt 49). Allt som visas tonas in; knappar och flikar byter färg mjukt. */
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes intona{from{opacity:0}to{opacity:1}}
+.flik:not([hidden]),#fotboll:not([hidden]),#fotbollhist:not([hidden]){animation:intona .22s ease-out}
+.rdel:not([hidden]){animation:in .26s cubic-bezier(.2,.7,.2,1)}
+.rinnehall{overflow:hidden}
+details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
+.rmeny button,.lv,nav a,a.knapp,label.knapp,button,.sportknapp,details > summary,.tlh,.hrad,.tk,.match{
+ transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .25s ease,transform .15s ease}
+.rmeny button:active,.lv:active,nav a:active,a.knapp:active,label.knapp:active,button:active,details > summary:active{transform:scale(.97)}
+@supports (interpolate-size:allow-keywords){
+ :root{interpolate-size:allow-keywords}
+ details::details-content{block-size:0;overflow:clip;transition:block-size .28s cubic-bezier(.2,.7,.2,1),content-visibility .28s allow-discrete}
+ details[open]::details-content{block-size:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,details::details-content{animation:none !important;transition:none !important}}
 @media (max-width:640px){.match{padding:16px 14px}.lagkol{grid-template-columns:1fr}.vvrad{grid-template-columns:78px 40px minmax(0,1fr) 40px;gap:8px}
  .vvt .h{padding-left:126px}.vvt .a{padding-right:48px}.vvt span:nth-child(2){display:none}.vvt{grid-template-columns:1fr 1fr}
  .notera{grid-template-columns:1fr}.mrad .mstatus{position:static;margin-top:10px}.vvdom{padding-right:0}.rekord .rp{display:none}
@@ -1084,7 +1099,7 @@ function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','k
  if(k&&m){const stang=()=>{m.hidden=true;k.setAttribute('aria-expanded','false');};
   k.addEventListener('click',e=>{e.stopPropagation();m.hidden=!m.hidden;k.setAttribute('aria-expanded',String(!m.hidden));});
   m.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('betsystem-sport',b.dataset.sport);}catch(e){}
-   stang();visaFlik();window.scrollTo(0,0);}));
+   stang();visaFlik();window.scrollTo({top:0,behavior:'instant'});}));
   document.addEventListener('click',stang);document.addEventListener('keydown',e=>{if(e.key==='Escape')stang();});}}
 function visaLiga(){document.querySelectorAll('.ligaval').forEach(lv=>{const nyckel='betsystem-liga-'+(lv.dataset.grupp||'x');
  let v='alla';try{v=localStorage.getItem(nyckel)||'alla';}catch(e){}
@@ -1093,10 +1108,16 @@ function visaLiga(){document.querySelectorAll('.ligaval').forEach(lv=>{const nyc
  lv.parentElement.querySelectorAll('.ligadel').forEach(x=>x.hidden=v!=='alla'&&x.dataset.liga!==v);});}
 document.querySelectorAll('.ligaval .lv').forEach(b=>b.addEventListener('click',()=>{
  try{localStorage.setItem('betsystem-liga-'+(b.closest('.ligaval').dataset.grupp||'x'),b.dataset.liga);}catch(e){}visaLiga();}));
+// Mjuka övergångar (plan avsnitt 49): höjden glider mellan delarna, och innehållet tonas in. Av för den som valt mindre rörelse.
+const RORELSE=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function glid(el,fore){if(!RORELSE||!el.animate)return;const efter=el.offsetHeight;if(Math.abs(efter-fore)<2)return;
+ el.animate([{height:fore+'px'},{height:efter+'px'}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'});}
 // Matchrapportens meny: en del i taget
-document.addEventListener('click',e=>{const b=e.target.closest('.rmeny button');if(!b)return;const r=b.closest('.rapport');
- r.querySelectorAll('.rmeny button').forEach(x=>x.classList.toggle('vald',x===b));
- r.querySelectorAll('.rdel').forEach(x=>x.hidden=x.dataset.rd!==b.dataset.rd);});
+document.addEventListener('click',e=>{const b=e.target.closest('.rmeny button');if(!b||b.classList.contains('vald'))return;
+ const r=b.closest('.rapport'),inn=r.querySelector('.rinnehall'),fore=inn?inn.offsetHeight:0;
+ r.querySelectorAll('.rmeny button').forEach(x=>{x.classList.toggle('vald',x===b);x.setAttribute('aria-selected',String(x===b));});
+ r.querySelectorAll('.rdel').forEach(x=>x.hidden=x.dataset.rd!==b.dataset.rd);
+ if(inn)glid(inn,fore);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:RORELSE?'smooth':'auto'});});
 // Dagens tidslinje: det som har passerat tonas ned och det som står näst på tur markeras (sidan är statisk).
 function ritaTidslinje(){const nu=Date.now();document.querySelectorAll('.tl').forEach(tl=>{let nasta=null;
  tl.querySelectorAll('.tlh').forEach(e=>{const t=Date.parse(e.dataset.t);const forbi=!(t>nu);

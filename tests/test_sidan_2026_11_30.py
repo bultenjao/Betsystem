@@ -176,6 +176,7 @@ def test_hela_sidan_har_historikflik_tidslinje_och_ratt_ordning(tmp_path):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "href='#historik'" in html and "<div class='flik' id='historik'>" in html and "id='fotbollhist' hidden" in html
     assert "'historik'].includes(h)" in html and "ritaTidslinje" in html and "closest('.rmeny button')" in html
+    assert "prefers-reduced-motion:reduce" in html and "function glid(" in html
     assert "Mätningen har inte börjat" not in html                          # tomma mätrutor är borta
     assert html.count("id='fotbollhist'") == 1 and html.count("id='unibet'") == 1
 
@@ -226,10 +227,10 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert "målvaktsbyte senaste matchen" not in html and "ny målvakt jämfört" not in html    # inga dubbla målvaktsbrickor
     assert "Att notera" in html and "NSH: spelade igår" in html and "startad" not in html
     # matchrapporten har en meny med en del i taget; bara den första visas från början
-    assert [k for k in ("lagen", "malvakter", "spelare", "odds", "rakning") if f"<button type='button' class='' data-rd='{k}'>" in html
-            or f"<button type='button' class='vald' data-rd='{k}'>" in html] == ["lagen", "malvakter", "spelare", "odds", "rakning"]
+    assert [k for k in ("lagen", "malvakter", "spelare", "odds", "rakning") if f"aria-selected='false' class='' data-rd='{k}'>" in html
+            or f"aria-selected='true' class='vald' data-rd='{k}'>" in html] == ["lagen", "malvakter", "spelare", "odds", "rakning"]
     assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 4
-    assert "<summary>Matchrapport</summary>" in html and "Inbördes i år" in html and "Så räknade vi" in html
+    assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
     assert "Modellen och marknaden är nästan överens." in nara and "· startad" in nara
     utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())

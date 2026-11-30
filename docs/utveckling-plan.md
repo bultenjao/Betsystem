@@ -984,3 +984,7 @@ Användaren tyckte att kortet var otydligt. Ändrat:
 Sannolikheterna och urvalet är oförändrade.
 - **Matchrapporten har en meny** (användarens önskemål samma kväll): Lagen, Målvakter, Spelare, Odds och Så räknade vi visas en del i taget i stället för allt under varandra. Knappen heter "Matchrapport" och är neutral.
 
+## 49. Mjuka övergångar (2026-11-30 kväll; användarens önskemål; bara visning)
+
+Det som visas tonas in (flikar, sporter, matchrapportens delar, utfällda rutor), höjden glider när matchrapporten byter del, utfällbara rutor öppnas med en glidning där webbläsaren klarar det, och knappar byter färg mjukt och trycks in lätt. Allt stängs av för den som valt mindre rörelse i telefonen eller datorn (`prefers-reduced-motion`).
+

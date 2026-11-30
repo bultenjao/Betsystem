@@ -269,10 +269,11 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
          f"<div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
         ("odds", "Odds", f"<div class='scroll'>{odds}</div>"),
         ("rakning", "Så räknade vi", utrakning)]
-    meny = "".join(f"<button type='button' class='{'vald' if i == 0 else ''}' data-rd='{k}'>{E(n)}</button>"
+    meny = "".join(f"<button type='button' role='tab' aria-selected='{'true' if i == 0 else 'false'}' "
+                   f"class='{'vald' if i == 0 else ''}' data-rd='{k}'>{E(n)}</button>"
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
-    detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny'>{meny}</div>{rutor}</details>")
+    detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
     notera = f"<div class='notera'><span class='lke'>Att notera</span><div class='chips'>{chips}</div></div>" if chips else ""
     return (f"<article class='match'>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
             f"</div></div>{lagen}{notera}{detalj}</article>")
