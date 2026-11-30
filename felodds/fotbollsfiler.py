@@ -222,8 +222,8 @@ def spara_bok(udata: Path, spel: list[dict]) -> None:
         ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
-    """Om spelet gick in enligt football-datas matchstatistik; None om matchen eller statistiken saknas än."""
+def _matchvarden(rad: dict, historik: pd.DataFrame) -> tuple[float, float] | None:
+    """(hemma, borta) för spelets statistik i den spelade matchen; None om matchen eller statistiken saknas än."""
     d = historik[(historik["liga"] == rad["liga"]) & (historik["home"] == rad["home"]) & (historik["away"] == rad["away"])]
     t = pd.Timestamp(_tid(rad["start"])).tz_convert(None).normalize()
     d = d[(d["datum"] - t).abs() <= pd.Timedelta(days=2)]
@@ -234,6 +234,23 @@ def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
     yh, ya = r.get(kh), r.get(ka)
     if not (yh == yh and ya == ya):
         return None
+    return float(yh), float(ya)
+
+
+def faktiskt(rad: dict, historik: pd.DataFrame) -> float | None:
+    """Det faktiska antalet som spelet gällde (lagets eller matchens); bara för visning i historiken."""
+    v = _matchvarden(rad, historik)
+    if v is None or rad["familj"] == "fb_mal_btts":
+        return None
+    return v[0] + v[1] if rad["sida"] is None else (v[0] if rad["sida"] == "home" else v[1])
+
+
+def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
+    """Om spelet gick in enligt football-datas matchstatistik; None om matchen eller statistiken saknas än."""
+    v = _matchvarden(rad, historik)
+    if v is None:
+        return None
+    yh, ya = v
     if rad["familj"] == "fb_mal_btts":
         over = min(yh, ya) > 0.5
     else:
@@ -254,8 +271,11 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None) -> in
         if s.get("ben"):           # kombo: ett förlorat ben avgör direkt, annars väntar den på alla ben
             delar = [utfall(b, h) for b in s["ben"]]
             res = False if any(x is False for x in delar) else None if any(x is None for x in delar) else True
+            for b in s["ben"]:     # det faktiska antalet per ben, bara för visning i historiken
+                b["faktiskt"] = faktiskt(b, h)
         else:
             res = utfall(s, h)
+            s["faktiskt"] = faktiskt(s, h)
         if res is None:
             continue
         s["status"] = "vann" if res else "forlorade"
