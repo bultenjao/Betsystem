@@ -149,4 +149,4 @@ Mätt på riktiga filer 2026-11-29:
 | Bara bevakning (modellen klarade inte kraven) | 12 % | 2 % |
 | Granskas inte | 50 % | 89 % |
 
-Utvidgningen av marknader (del 1 i uppdraget) är inte påbörjad. Under provperioden får reglerna för vad som blir spel inte ändras; nya marknader ska förregistreras, valideras och ligga bakom flagga tills de klarat kraven.
+Ägaren har beslutat (2026-11-30) att systemet behålls som det är under provperioden: inga nya marknader byggs eller aktiveras före 19 december (plan avsnitt 43). Därefter utvidgas täckningen grupp för grupp, med egen förregistrering och bakom flagga tills varje grupp klarat valideringen.
