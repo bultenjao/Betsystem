@@ -1012,11 +1012,12 @@ ULADDA_JS = """<script>
     });
   }
   dagens(); setInterval(dagens, 60000);
-  // varning när sidan inte uppdaterats på länge: pillret blir gult efter 6 timmar och rött efter ett dygn
+  // varning när sidan inte uppdaterats på länge: pillret blir gult efter 10 timmar och rött efter ett dygn
+  // (mellan förmiddagens analys och uppdateringen kl. 17:00 UTC går det upp till nio timmar utan någon körning)
   function farskhet() {
     document.querySelectorAll('.pill[data-uppd]').forEach(function(p) {
       var t = Date.parse(p.getAttribute('data-uppd')), h = (Date.now() - t) / 3600e3, b = p.querySelector('b');
-      if (!t || h <= 6 || !b) return;
+      if (!t || h <= 10 || !b) return;
       p.classList.remove('gron'); p.classList.add(h > 24 ? 'rod' : 'gul');
       var d = new Date(t);
       b.textContent = d.toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'}) + ' ' +

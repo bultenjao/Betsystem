@@ -42,7 +42,7 @@ Det viktigaste förbehållet gäller inte koden utan modellerna: **inget i syste
 | Robusthet | Säkerhetskopia och återställning | Daglig kopia `backup/ÅÅÅÅ-MM-DD` (10 dygn); rutin nedan |
 | Robusthet | Skadad databas | Kontrolleras före sparning; skadat läge sparas inte |
 | Robusthet | Diskutrymme över tre veckor | Loggfilen som växte utan gräns rensas nu (B3) |
-| Robusthet | Larm när data slutar uppdateras | Pillret "Uppdaterad" blir gult efter 6 timmar och rött efter ett dygn; ingen notis vid fel (R2) |
+| Robusthet | Larm när data slutar uppdateras | Pillret "Uppdaterad" blir gult efter 10 timmar och rött efter ett dygn; ingen notis vid fel (R2) |
 | Robusthet | GitHub Actions-minuter | Cirka 600–900 till 19 december mot gränsen 2 000 |
 
 ## Fynd
