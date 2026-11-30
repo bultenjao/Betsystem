@@ -472,6 +472,18 @@ def _read_json(p: Path):
         return None
 
 
+def _svensk(x, fmt: str = "%Y-%m-%d %H:%M") -> str:
+    """En tidpunkt i svensk tid. Tider utan zon är sparade i UTC. Allt på sidan visas i svensk tid, aldrig i UTC."""
+    from zoneinfo import ZoneInfo
+    try:
+        t = pd.Timestamp(x)
+        if pd.isna(t):
+            return ""
+        return (t.tz_localize("UTC") if t.tzinfo is None else t).tz_convert(ZoneInfo("Europe/Stockholm")).strftime(fmt)
+    except (ValueError, TypeError):
+        return str(x)[:16]
+
+
 def _status(n: int, ki) -> tuple[str, str, str]:
     """(text, färgvariabel, förklaring) för framåttestet enligt förregistrerat kriterium (avsnitt 8)."""
     if n < 300:
@@ -603,7 +615,7 @@ def datakontroll(root: Path, udata: Path, idag: datetime | None = None) -> list[
                         saknas.append(f"{hm}–{aw}: saknar {', '.join(miss)}")
                 when = pd.Timestamp(h[1]).tz_convert(None) if pd.Timestamp(h[1]).tzinfo else pd.Timestamp(h[1])
                 niva = "ok" if (pd.Timestamp(idag) - when).days < 1 and not saknas else "varning"
-                txt = (f"senaste analys {h[1][:16].replace('T', ' ')} UTC, {o['event_id'].nunique()} matcher, "
+                txt = (f"senaste analys {_svensk(h[1])}, {o['event_id'].nunique()} matcher, "
                        f"anrop kvar {h[3] if h[3] is not None else '–'}")
                 if saknas:
                     txt += ". " + "; ".join(saknas[:6]) + (" …" if len(saknas) > 6 else "")
@@ -611,7 +623,7 @@ def datakontroll(root: Path, udata: Path, idag: datetime | None = None) -> list[
             else:
                 out.append(("Odds (Pinnacle, Unibet, ATG)", "saknas", "kör python3 scripts/dagens.py"))
             out.append(("Stängningsodds (CLV)", "ok" if st and st[0][:10] == idag.strftime("%Y-%m-%d") else "varning",
-                        f"senast {st[0][:16].replace('T', ' ')} UTC" if st else
+                        f"senast {_svensk(st[0])}" if st else
                         "aldrig hämtade: kör python3 scripts/dagens.py --stangning nära första nedsläpp"))
             senaste = con.execute("SELECT MAX(datum) FROM dagens_analys").fetchone()[0]
             ma = DB.match_analys_for(con, senaste) if senaste else []
@@ -657,8 +669,8 @@ def _dagens_matcher(udata: Path) -> str:
         j = jf[jf["event_id"] == m["event_id"]] if not jf.empty else jf
         best = j["ev"].max() if not j.empty else None
         godk = int(j["godkand"].sum()) if not j.empty else 0
-        start = str(m.get("start", ""))[:16].replace("T", " ")
-        summ = (f"<b>{E(m['home'])} – {E(m['away'])}</b> <span class='sub'>{E(start)} UTC · vår modell hemmaseger "
+        start = _svensk(m.get("start", ""))
+        summ = (f"<b>{E(m['home'])} – {E(m['away'])}</b> <span class='sub'>{E(start)} · vår modell hemmaseger "
                 f"{m['p_cal']:.1%} · bästa EV {'–' if best is None else f'{best:+.1%}'}"
                 f"{' · ' + str(godk) + ' godkända ben' if godk else ''}</span>")
         mv = m.get("malvakter") or {}
@@ -759,11 +771,7 @@ def _korlogg(udata: Path, n: int = 8) -> str:
         return ""
     items = []
     for _, hamtad, syfte, kvar, matcher, spel, godk in rows:
-        try:
-            t = pd.Timestamp(hamtad)
-            t = (t.tz_convert(ZoneInfo("Europe/Stockholm")) if t.tzinfo else t).strftime("%d/%m %H:%M")
-        except (ValueError, TypeError):
-            t = str(hamtad)[:16]
+        t = _svensk(hamtad, "%d/%m %H:%M")
         typ = SYFTE.get(str(syfte).split(" ")[0], str(syfte))
         detalj = f"{matcher} matcher"
         if spel is not None:
@@ -919,6 +927,8 @@ function ladda(){for(const k of [KEY,'felodds-kassa-v1']){try{const s=JSON.parse
  if(s&&s.val)return{val:s.val,egna:Array.isArray(s.egna)?s.egna:[]};}catch(e){}}return{val:{},egna:[]};}
 function spara(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true;}catch(e){return false;}}
 let S=ladda();
+// datum i svensk tid (tiderna sparas i världstid): ett spel lagt strax efter midnatt hamnar på rätt dag
+const svDag=t=>{const d=new Date(t);return isNaN(d)?String(t||'').slice(0,10):d.toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});};
 const kr=v=>Math.round(v).toLocaleString('sv-SE')+' kr';
 const pm=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('sv-SE')+' kr';
 function utfall(id,v){const p=pk(id,v);if(!p)return 0;if(!p.status)return null;if(p.status==='vann')return v.insats*(p.odds_eff-1);
@@ -929,7 +939,7 @@ function lage(){let res=0,oppet=0,ins=0,n=0,vunna=0,forl=0;const kurva=[['start'
  for(const [id,v] of lista){const p=pk(id,v);if(!p)continue;const u=utfall(id,v);if(u===null){oppet+=v.insats;continue;}
   klara.push([p.datum||'',u,p.status!=='ogiltigt'?v.insats:0]);}
  for(const e of S.egna){const u=egetUtfall(e);if(u===null){oppet+=e.insats;continue;}
-  klara.push([(e.avgjord||e.tid||'').slice(0,10),u,e.insats]);}
+  klara.push([svDag(e.avgjord||e.tid),u,e.insats]);}
  klara.sort((a,b)=>a[0].localeCompare(b[0]));
  for(const [d,u,i] of klara){res+=u;n++;if(u>0)vunna++;else if(u<0)forl++;ins+=i;kurva.push([d,res]);}
  return{res,oppet,ins,n,vunna,forl,kurva,lista};}
@@ -991,7 +1001,7 @@ function ritaKassa(){const L=lage(),k=document.getElementById('minkassa');if(!k)
     kn('Förlorade',()=>{e.status='forlorade';e.avgjord=new Date().toISOString();},'neg'),
     kn('✕',()=>{S.egna=S.egna.filter(x=>x!==e);}));}
   else{kv.append(el('span','bricka '+(u>0?'vann':'förlorade'),u>0?'vann':'förlorade'),kn('Ångra',()=>{delete e.status;delete e.avgjord;}));}
-  li.append(el('span','md',(e.tid||'').slice(5,10)),el('span','mb',e.text),el('span','mo',Number(e.odds).toFixed(2)),
+  li.append(el('span','md',svDag(e.tid).slice(5)),el('span','mb',e.text),el('span','mo',Number(e.odds).toFixed(2)),
    el('span','mi',kr(e.insats)),kv,el('span','mu '+(u>0?'pos':u<0?'neg':''),u===null?'':pm(u)));ul.append(li);});
  for(const [id,v] of lista){const p=P[id];const li=el('li');const u=utfall(id,v);
   const st=!p?'struket':(!p.status?'öppet':({vann:'vann',forlorade:'förlorade',ogiltigt:'ogiltigt'}[p.status]));
@@ -1092,15 +1102,15 @@ ULADDA_JS = """<script>
   }
   dagens(); setInterval(dagens, 60000);
   // varning när sidan inte uppdaterats på länge: pillret blir gult efter 10 timmar och rött efter ett dygn
-  // (mellan förmiddagens analys och uppdateringen kl. 17:00 UTC går det upp till nio timmar utan någon körning)
+  // (mellan förmiddagens analys och uppdateringen kl. 18:00 svensk tid går det upp till nio timmar utan någon körning)
   function farskhet() {
     document.querySelectorAll('.pill[data-uppd]').forEach(function(p) {
       var t = Date.parse(p.getAttribute('data-uppd')), h = (Date.now() - t) / 3600e3, b = p.querySelector('b');
       if (!t || h <= 10 || !b) return;
       p.classList.remove('gron'); p.classList.add(h > 24 ? 'rod' : 'gul');
       var d = new Date(t);
-      b.textContent = d.toLocaleDateString('sv-SE', {day: 'numeric', month: 'short'}) + ' ' +
-                      d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+      b.textContent = d.toLocaleDateString('sv-SE', {day: 'numeric', month: 'short', timeZone: 'Europe/Stockholm'}) + ' ' +
+                      d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm'});
     });
   }
   farskhet(); setInterval(farskhet, 600000);
@@ -1127,7 +1137,7 @@ ULADDA_JS = """<script>
       }).sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
       if (!m.length) { ut.innerHTML = "<div class='uvarn'>Inga kommande NHL-matcher i filen.</div>"; return; }
       ut.innerHTML = m.map(function(e) {
-        var kl = new Date(e.start).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+        var kl = new Date(e.start).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm'});
         return "<div class='urad'><span class='kt'>" + txt(kl) + "</span><span class='um'>" + txt(e.homeName + ' - ' + e.awayName) +
                "</span><a class='knapp liten' target='_blank' rel='noopener' href='" + mall.replace('{id}', parseInt(e.id, 10)) +
                "'>Öppna</a></div>";
@@ -1171,8 +1181,8 @@ ULADDA_FOTBOLL_JS = """<script>
     }).sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
     if (!m.length) { ut.innerHTML = "<div class='uvarn'>Inga kommande fotbollsmatcher i filerna.</div>"; return; }
     ut.innerHTML = m.map(function(e) {
-      var d = new Date(e.start), kl = d.toLocaleDateString('sv-SE', {weekday: 'short'}) + ' ' +
-              d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+      var d = new Date(e.start), kl = d.toLocaleDateString('sv-SE', {weekday: 'short', timeZone: 'Europe/Stockholm'}) + ' ' +
+              d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm'});
       return "<div class='urad dagens'><span class='kt'>" + txt(kl) + "</span><span class='um'>" + txt(e.homeName + ' - ' + e.awayName) +
              "</span><a class='knapp liten' target='_blank' rel='noopener' href='" + mall.replace('{id}', parseInt(e.id, 10)) +
              "'>Öppna</a></div>";
@@ -2291,7 +2301,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
             stt = {"vann": "vann", "forlorade": "förlorade", "ogiltigt": "ogiltigt"}.get(x.get("status") or "", "öppet")
             ut = "" if x.get("utfall") is None else _fmt_kr(x["utfall"])
             kl = "pos" if (x.get("utfall") or 0) > 0 else "neg" if (x.get("utfall") or 0) < 0 else ""
-            rows.append(f"<tr><td>{E(str(x.get('tid', ''))[5:10])}</td><td>{E(str(x.get('beskrivning', '')))}</td>"
+            rows.append(f"<tr><td>{E(_svensk(x.get('tid', ''), '%m-%d'))}</td><td>{E(str(x.get('beskrivning', '')))}</td>"
                         f"<td class='num'>{x['odds']:.2f}</td><td><span class='bricka {E(stt)}'>{E(stt)}</span></td>"
                         f"<td class='num {kl}'>{ut}</td></tr>")
         senaste = ("<div class='panel'><table><tr><th>Dag</th><th>Spel</th><th class='num'>Odds</th><th>Status</th>"

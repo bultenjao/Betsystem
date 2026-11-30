@@ -30,8 +30,9 @@ JAMFOR = [("poang_pct", "Poäng %", "pct", True), ("gm", "Gjorda mål / match", 
 
 
 def _tid(start: str) -> tuple[str, str]:
-    try:
-        t = pd.Timestamp(start).tz_convert(STHLM) if pd.Timestamp(start).tzinfo else pd.Timestamp(start)
+    try:      # tider utan zon är sparade i UTC: allt visas i svensk tid
+        t = pd.Timestamp(start)
+        t = (t.tz_localize("UTC") if t.tzinfo is None else t).tz_convert(STHLM)
     except (ValueError, TypeError):
         return "", ""
     return t.strftime("%H:%M"), f"{DAGAR[t.weekday()]} {t.day} {MAN[t.month - 1]}"

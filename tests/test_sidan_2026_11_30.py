@@ -178,3 +178,18 @@ def test_hela_sidan_har_historikflik_tidslinje_och_ratt_ordning(tmp_path):
     assert "'historik'].includes(h)" in html and "ritaTidslinje" in html
     assert "Mätningen har inte börjat" not in html                          # tomma mätrutor är borta
     assert html.count("id='fotbollhist'") == 1 and html.count("id='unibet'") == 1
+
+
+def test_alla_tider_visas_i_svensk_tid_aldrig_i_utc(tmp_path):
+    """Användarens krav 2026-11-30: svensk tid överallt. Tider sparas i UTC och räknas om vid visning."""
+    from felodds.dashboard_matcher import _tid
+    assert dashboard._svensk("2026-12-01T19:45:00Z") == "2026-12-01 20:45"              # vintertid: en timme efter UTC
+    assert dashboard._svensk("2026-12-01T19:45:00") == "2026-12-01 20:45"               # utan zon = sparad i UTC
+    assert dashboard._svensk("2026-07-01T18:00:00+00:00", "%H:%M") == "20:00"            # sommartid: två timmar
+    assert dashboard._svensk("2026-12-31T23:30:00Z", "%m-%d") == "01-01"                 # datumet byter i svensk tid
+    assert dashboard._svensk(None) == "" and dashboard._svensk("inget datum") == "inget datum"
+    assert _tid("2026-12-01T19:45:00Z") == ("20:45", "tis 1 dec") and _tid("2026-12-01T23:30:00")[1] == "ons 2 dec"
+    (tmp_path / "data").mkdir()
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert " UTC" not in html                                                             # inget på sidan anges i UTC
+    assert html.count("toLocaleTimeString(") + html.count("toLocaleDateString(") == html.count("Europe/Stockholm'}")
