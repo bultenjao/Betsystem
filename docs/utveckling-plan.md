@@ -982,4 +982,5 @@ Användaren tyckte att kortet var otydligt. Ändrat:
 - Matcher som har börjat märks "startad". På smal skärm visas bara rekordet i huvudet.
 
 Sannolikheterna och urvalet är oförändrade.
+- **Matchrapporten har en meny** (användarens önskemål samma kväll): Lagen, Målvakter, Spelare, Odds och Så räknade vi visas en del i taget i stället för allt under varandra. Knappen heter "Matchrapport" och är neutral.
 

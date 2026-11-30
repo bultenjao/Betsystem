@@ -258,14 +258,21 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
                  f"korrigering för multipla tester och vår modell säger inte emot.</li></ol>")
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
-    detalj = (f"<details class='rapport'><summary>Matchrapport: lagjämförelse, spelare, målvakter och odds</summary>"
-              f"<div class='rgrid'><div><h4>Lagen</h4>{_jamfor(th, ta) if th and ta else '<p class=sub>Lagstatistik saknas.</p>'}"
-              f"<div class='roll'>Inbördes i år: {inb_txt}</div></div>"
-              f"<div><h4>Målvakter</h4><div class='tva'><div><span class='dot h'></span><b>{E(h)}</b>{_malvaktsblock(th)}</div>"
-              f"<div><span class='dot a'></span><b>{E(a)}</b>{_malvaktsblock(ta)}</div></div></div></div>"
-              f"<h4>Tongivande spelare (senaste 10 matcherna)</h4><div class='tva'><div>{_spelartabell(th, 'h')}</div>"
-              f"<div>{_spelartabell(ta, 'a')}</div></div>"
-              f"<h4>Odds och bedömning</h4><div class='scroll'>{odds}</div><h4>Så räknade vi</h4>{utrakning}</details>")
+    # matchrapporten: en meny med en del i taget i stället för allt under varandra (användarens önskemål, plan avsnitt 48)
+    delar = [
+        ("lagen", "Lagen", (_jamfor(th, ta) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
+         + f"<div class='roll rinb'>Inbördes i år: {inb_txt}</div>"),
+        ("malvakter", "Målvakter", f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>"
+         f"{_malvaktsblock(th)}</div><div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_malvaktsblock(ta)}</div></div>"),
+        ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
+         f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
+         f"<div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
+        ("odds", "Odds", f"<div class='scroll'>{odds}</div>"),
+        ("rakning", "Så räknade vi", utrakning)]
+    meny = "".join(f"<button type='button' class='{'vald' if i == 0 else ''}' data-rd='{k}'>{E(n)}</button>"
+                   for i, (k, n, _) in enumerate(delar))
+    rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
+    detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny'>{meny}</div>{rutor}</details>")
     notera = f"<div class='notera'><span class='lke'>Att notera</span><div class='chips'>{chips}</div></div>" if chips else ""
     return (f"<article class='match'>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
             f"</div></div>{lagen}{notera}{detalj}</article>")

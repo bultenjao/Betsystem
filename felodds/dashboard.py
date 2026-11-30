@@ -484,6 +484,18 @@ a.knapp.liten,label.knapp.liten{background:var(--surface-2);color:var(--text-pri
  background:var(--surface-1);border:1px solid var(--axis);color:var(--text-secondary)}
 .mvs.ok{border-color:var(--good);color:var(--good-text)}.mvs.kanske{border-color:var(--warning);color:var(--warning)}
 .notera{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start;margin-top:14px}.notera .chips{margin-top:0}
+details.rapport{margin-top:16px;padding-top:14px}
+details.rapport > summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;
+ background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
+details.rapport > summary::-webkit-details-marker{display:none}
+details.rapport > summary::after{content:"▾";color:var(--text-secondary)}details.rapport[open] > summary::after{content:"▴"}
+.rmeny{display:flex;gap:8px;overflow-x:auto;margin:16px 0 14px;padding-bottom:2px;scrollbar-width:none}
+.rmeny::-webkit-scrollbar{display:none}
+.rmeny button{flex:0 0 auto;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;padding:7px 16px;border-radius:999px;
+ background:transparent;border:1px solid var(--axis);color:var(--text-secondary)}
+.rmeny button:hover{color:var(--text-primary)}.rmeny button.vald{background:var(--text-primary);border-color:transparent;color:#0a0e13}
+.rdel[hidden]{display:none}.rlag{font-weight:800;font-family:"Inter Tight","Inter",sans-serif;margin-bottom:6px}
+.rinb{margin-top:12px}.rdel > .sub:first-child{margin-top:0}
 @media (max-width:640px){.match{padding:16px 14px}.lagkol{grid-template-columns:1fr}.vvrad{grid-template-columns:78px 40px minmax(0,1fr) 40px;gap:8px}
  .vvt .h{padding-left:126px}.vvt .a{padding-right:48px}.vvt span:nth-child(2){display:none}.vvt{grid-template-columns:1fr 1fr}
  .notera{grid-template-columns:1fr}.mrad .mstatus{position:static;margin-top:10px}.vvdom{padding-right:0}.rekord .rp{display:none}
@@ -1081,6 +1093,10 @@ function visaLiga(){document.querySelectorAll('.ligaval').forEach(lv=>{const nyc
  lv.parentElement.querySelectorAll('.ligadel').forEach(x=>x.hidden=v!=='alla'&&x.dataset.liga!==v);});}
 document.querySelectorAll('.ligaval .lv').forEach(b=>b.addEventListener('click',()=>{
  try{localStorage.setItem('betsystem-liga-'+(b.closest('.ligaval').dataset.grupp||'x'),b.dataset.liga);}catch(e){}visaLiga();}));
+// Matchrapportens meny: en del i taget
+document.addEventListener('click',e=>{const b=e.target.closest('.rmeny button');if(!b)return;const r=b.closest('.rapport');
+ r.querySelectorAll('.rmeny button').forEach(x=>x.classList.toggle('vald',x===b));
+ r.querySelectorAll('.rdel').forEach(x=>x.hidden=x.dataset.rd!==b.dataset.rd);});
 // Dagens tidslinje: det som har passerat tonas ned och det som står näst på tur markeras (sidan är statisk).
 function ritaTidslinje(){const nu=Date.now();document.querySelectorAll('.tl').forEach(tl=>{let nasta=null;
  tl.querySelectorAll('.tlh').forEach(e=>{const t=Date.parse(e.dataset.t);const forbi=!(t>nu);
