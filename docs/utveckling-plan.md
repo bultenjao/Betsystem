@@ -997,3 +997,21 @@ Det som visas tonas in (flikar, sporter, matchrapportens delar, utfällda rutor)
 - **Min kassa:** egna spel får sport och bolag, och kassan visar resultat per sport och per bolag. Systemets spel räknas till den sport de gäller och till bolaget med bäst odds när spelet föreslogs.
 - **Svep** åt sidan på telefonen byter flik.
 
+## 51. Matchbild och rikare matchdata i fotbollens antalsmodeller (2026-11-30 kväll; förregistrerat innan någon siffra räknats; varianterna 102–109)
+
+**Bakgrund.** Milan under 5,5 hörnor förlorade (6 hörnor efter 60 minuter) trots att modellen sa 76 % mot oddsets 58 %. Modellen ser bara lagens snitt i hörnor, skott och kort, inte hur matchen väntas se ut eller hur lagen anfaller. Användaren vill att detta tas in under provperioden (beslut 2026-11-30, undantag från avsnitt 43 för just den här prövningen). Ingenting går in i det levande systemet om det inte klarar kraven nedan.
+
+**A. Matchbild (varianterna 102–105: hörnor, skott, skott på mål, kort).**
+- Indata före avspark: Bet365:s odds före matchen ur football-datas filer (finns för alla sex ligor och alla säsonger). 1X2 utan marginal ger dominansen d = P(hemmaseger) − P(bortaseger). Över/under 2,5 mål utan marginal ger öppenheten o = P(över 2,5) − 0,5 (Bet365, äldre säsonger snittet `BbAv`).
+- Justering: hemmalagets väntade antal × exp(β_h · d + γ · o), bortalagets × exp(−β_b · d + γ · o). β_h, β_b och γ skattas per statistik på träningssäsongerna 2015/16–2020/21 (största sannolikhet med den negativa binomialfördelningen och dagens spridning) och låses därefter.
+- Prövning på testsäsongerna 2021/22–2026/27, alla sex ligorna, matcher där odds finns och lagen har tillräckligt många tidigare matcher (samma krav som i dag).
+- Mått per statistik: medelvärdet av log loss över statistikens godkända linjer (lag och match), nya mot dagens modell, med bootstrap där hela matcher dras. Krav: nedre gränsen i 95 % konfidensintervallet över noll, Benjamini–Hochberg (FDR 0,20) över alla varianter i det här avsnittet, och varje linje ska fortsatt ha högst 2 procentenheters avvikelse mellan prognos och utfall (en linje som inte klarar det tas bort, övriga påverkas inte).
+
+**B. Rikare matchdata (varianterna 106–108: hörnor, skott, skott på mål).**
+- Indata: apifootball.coms matchstatistik (farliga anfall) i den redan hämtade historiken för Championship, La Liga och Ligue 1 från 2021/22. Inlägg finns inte i någon gratiskälla.
+- Faktor: varje lags tidsviktade andel farliga anfall, egna ÷ (egna + motståndarens), halveringstid 8 matcher, bara från tidigare matcher (minst 4). Justering: hemmalagets väntade antal × exp(δ · (andel hemma − andel borta)), bortalagets × exp(−δ · (andel hemma − andel borta)).
+- Prövas mot dagens modell (inte ovanpå A). Träning 2021/22–2023/24 (δ skattas), test 2024/25–2026/27. Samma mått och krav som A.
+- Variant 109: klarar både A och B kraven prövas kombinationen på B:s testsäsonger och används bara om den också klarar kraven.
+
+**Om något klarar kraven.** Levande körning: A använder Unibets 1X2 och över/under 2,5 mål ur samma uppladdade fil (utan marginal); saknas de används dagens modell för den matchen. B kräver apifootball-statistik för lagens senaste matcher (ett anrop per liga, gratisnivån) och gäller bara de tre ligorna. Pappersböckerna får fältet `modell` så att provperiodens resultat redovisas för sig före och efter bytet. Kortet visar matchbilden i ord. Klarar inget kraven ändras inget, och det sägs rakt ut.
+
