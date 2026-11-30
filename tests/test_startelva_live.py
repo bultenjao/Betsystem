@@ -81,13 +81,13 @@ def test_startelvan_hamtas_bara_nar_matchen_ar_nara_och_visar_vilka_som_saknas(t
 
 def test_elvan_inte_ute_for_tidigt_ingen_nyckel_och_fel_fran_kallan(tmp_path):
     anrop = []
-    lage_med_tips(tmp_path, NU + timedelta(hours=5))
+    lage_med_tips(tmp_path, NU + timedelta(hours=40))
     assert SL.uppdatera(tmp_path, NU, api(sasong(ORD), anrop), "hemlig") is False and anrop == []      # för tidigt: inget anrop
     data = lage_med_tips(tmp_path, NU + timedelta(minutes=90))
     assert SL.uppdatera(tmp_path, NU, api(sasong(ORD), anrop), "") is False and anrop == []            # ingen nyckel: inget anrop
     assert SL.uppdatera(tmp_path, NU, api(sasong(None), anrop), "hemlig") is True                      # elvan inte ute än
     nyckel = "1|fb_hornor_lag|5.5|away|OT_UNDER"
-    assert SL.text(SL.las(data)[nyckel]) == "AC Milan: startelvan inte ute än"
+    assert SL.text(SL.las(data)[nyckel]) == "AC Milan: startelvan inte ute än. Brukar starta: " + ", ".join(sorted(ORD[:10]))
     SL.uppdatera(tmp_path, NU, lambda key, **par: [dict(country_name="Italy", league_name="Serie A", league_id="207")]
                  if par["action"] == "get_leagues" else {"fel": "HTTP 500"}, "hemlig")
     assert SL.text(SL.las(data)[nyckel]) == "Startelva: källan har inte ligan eller svarade inte"
@@ -113,3 +113,30 @@ def test_sidan_visar_startelvan_bredvid_singeln(tmp_path):
                                                                                   startar=9, saknas=["Leão"])])})), encoding="utf-8")
     html = dashboard._fotbollsfiler_sektion(tmp_path)
     assert "9 av 10 ordinarie startar (saknas: Leão)" in html and "AC &lt;b&gt;Milan" in html      # text ur källan escapas
+
+
+def test_ordinarie_hamtas_en_gang_i_forvag_sa_att_elvan_kan_jamforas_var_som_helst(tmp_path):
+    """Källan har elvan först en knapp halvtimme före avspark: de ordinarie visas därför på kortet redan innan."""
+    anrop = []
+    data = lage_med_tips(tmp_path, NU + timedelta(hours=5))
+    nyckel = "1|fb_hornor_lag|5.5|away|OT_UNDER"
+    assert SL.uppdatera(tmp_path, NU, api(sasong(None), anrop), "hemlig") is True and anrop == ["get_leagues", "get_events"]
+    st = SL.las(data)[nyckel]["lag"][0]
+    assert st["ute"] is False and st["brukar"] == sorted(ORD[:10])
+    assert SL.uppdatera(tmp_path, NU + timedelta(hours=1), api(sasong(None), anrop), "hemlig") is False
+    assert anrop == ["get_leagues", "get_events"]                                      # inget nytt anrop förrän matchen är nära
+    # inom två timmar hämtas elvan på nytt vid varje körning, som förut
+    sen = NU + timedelta(hours=4)
+    def anropa(key, **par):
+        anrop.append(par["action"])
+        return sasong(ORD[:9] + ["Ny1", "Ny2"])
+    assert SL.uppdatera(tmp_path, sen, anropa, "hemlig") is True and anrop[-1] == "get_events"
+    assert SL.text(SL.las(data)[nyckel]) == "Startelva AC Milan: 9 av 10 ordinarie startar (saknas: M10)"
+    # en match i morgon: källan frågas fram till matchdagen
+    fragor = []
+    lage_med_tips(tmp_path / "imorgon", NU + timedelta(hours=26))
+    def anropa2(key, **par):
+        fragor.append(par)
+        return [dict(country_name="Italy", league_name="Serie A", league_id="207")] if par["action"] == "get_leagues" else []
+    SL.uppdatera(tmp_path / "imorgon", NU, anropa2, "hemlig")
+    assert fragor[-1]["to"] == "2026-12-01"

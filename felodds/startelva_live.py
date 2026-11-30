@@ -3,6 +3,10 @@
 Hämtas från apifootball.com när en singels match börjar inom två timmar. Ändrar aldrig vilka spel som väljs och
 aldrig modellens sannolikhet: raden är ett underlag för användarens eget beslut. Nyckeln (APIFOOTBALL_KEY) ligger i
 adressen och får aldrig skrivas ut eller sparas.
+
+Källan har elvan först 25–30 minuter före avspark (två avläsningar 2026-11-30), medan klubbarna släpper den ungefär en
+timme före. Därför hämtas lagets ordinarie spelare en gång i förväg (FORVAG_H) och visas på kortet ("Brukar starta: …"),
+så att användaren själv kan jämföra med elvan där han ser den först.
 """
 from __future__ import annotations
 
@@ -19,6 +23,7 @@ LIGOR = {"E1": ("England", "championship"), "SP1": ("Spain", "la liga"), "F1": (
 FIL = "fotboll_startelva.json"
 LIGAFIL = "fotboll_startelva_ligor.json"
 FONSTER_MIN = 120           # kontrollera matcher som börjar inom så många minuter
+FORVAG_H = 36               # så långt före avspark hämtas lagets ordinarie spelare (en gång per spel)
 SENASTE = 8                 # lagets senaste ligamatcher med känd startelva
 MIN_MATCHER = 4
 ORDINARIE_ANDEL = 0.6       # ordinarie = startat i minst så stor andel av de senaste matcherna
@@ -74,9 +79,9 @@ def lagstatus(events: list, dagens: dict, sida: str) -> dict:
     lag_id = str(dagens.get(f"match_{'home' if sida == 'home' else 'away'}team_id"))
     lag = str(dagens.get(f"match_{'home' if sida == 'home' else 'away'}team_name") or "")
     elva = _elva(dagens, sida)
-    if len(elva) != 11:
-        return dict(lag=lag, ute=False)
     ord_ = ordinarie(events, lag_id, str(dagens.get("match_date")))
+    if len(elva) != 11:
+        return dict(lag=lag, ute=False, brukar=sorted(ord_.values()))
     if not ord_:
         return dict(lag=lag, ute=True, ordinarie=0, startar=0, saknas=[])
     startar = {k for k, _ in elva}
@@ -93,7 +98,8 @@ def text(st: dict | None) -> str:
     delar = []
     for lag in st.get("lag", []):
         if not lag.get("ute"):
-            delar.append(f"{lag.get('lag')}: startelvan inte ute än")
+            brukar = f". Brukar starta: {', '.join(lag['brukar'])}" if lag.get("brukar") else ""
+            delar.append(f"{lag.get('lag')}: startelvan inte ute än{brukar}")
         elif not lag.get("ordinarie"):
             delar.append(f"{lag.get('lag')}: startelvan är ute, men för få tidigare matcher att jämföra med")
         else:
@@ -131,7 +137,15 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         tips = json.loads((data / "fotboll_marknad.json").read_text(encoding="utf-8")).get("tips") or []
     except (OSError, ValueError):
         return False
-    aktuella = [t for t in tips if timedelta(0) < _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN)]
+    try:
+        gammal = json.loads((data / FIL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        gammal = {}
+
+    def har_ordinarie(t) -> bool:      # de ordinarie är redan hämtade för spelet: inget nytt anrop förrän matchen är nära
+        return any("brukar" in lag or lag.get("ute") for lag in ((gammal.get("spel") or {}).get(t.get("id")) or {}).get("lag", []))
+    aktuella = [t for t in tips if timedelta(0) < _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN)
+                or (timedelta(minutes=FONSTER_MIN) < _tid(t["start"]) - now <= timedelta(hours=FORVAG_H) and not har_ordinarie(t))]
     if not aktuella:
         return False
     nyckel = nyckel if nyckel is not None else os.environ.get("APIFOOTBALL_KEY", "").strip()
@@ -141,17 +155,14 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
-    try:
-        gammal = json.loads((data / FIL).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        gammal = {}
     ut, per_liga = dict(tid=now.isoformat(timespec="minutes"), spel={}), {}
+    till = max(_tid(t["start"]) for t in aktuella).strftime("%Y-%m-%d")      # matchen kan ligga efter midnatt eller i morgon
     for t in aktuella:
         liga = t.get("liga")
         if liga not in per_liga:
             lid = _liga_id(data, liga, nyckel, anropa)
             sasongsstart = f"{now.year if now.month >= 7 else now.year - 1}-07-01"
-            ev = anropa(nyckel, action="get_events", league_id=lid, **{"from": sasongsstart, "to": now.strftime("%Y-%m-%d")}) \
+            ev = anropa(nyckel, action="get_events", league_id=lid, **{"from": sasongsstart, "to": max(till, now.strftime("%Y-%m-%d"))}) \
                 if lid else None
             per_liga[liga] = ev if isinstance(ev, list) else None
         ev = per_liga[liga]

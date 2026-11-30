@@ -937,6 +937,8 @@ Användaren påpekade att fotbollens startelva alltid kommer 1–2 timmar före 
 
 **Första avläsningen mot riktig match (2026-11-30).** Lecce–Atalanta, avspark 17:30 UTC: gratiskällan hade ingen startelva kl. 16:43 UTC och hade den kl. 16:57 UTC, alltså ungefär en halvtimme före avspark. Raden visade "Osäker: bara 7 av 11 ordinarie startar" och bedömningen blev "Avvakta". Källan har alla sex ligorna.
 
+**De ordinarie visas i förväg (2026-11-30 kväll; användaren bad om Flashscore för startelvorna).** Andra avläsningen, Cagliari–Milan (avspark 19:45 UTC): ingen elva hos gratiskällan 19:15 UTC, ute 19:20 UTC. Källan ligger alltså 25–30 minuter före avspark, medan klubbarna släpper elvan ungefär en timme före och användaren såg den tidigare på Flashscore. Flashscore byggs inte in: deras villkor förbjuder automatisk hämtning (se källistan i avsnitt 27 och 34). I stället hämtas lagets ordinarie spelare en gång, upp till 36 timmar före avspark (`startelva_live.FORVAG_H`), och visas på singelkortet som "Brukar starta: …". Användaren kan då jämföra med elvan där han ser den först. När källan har elvan ersätts raden som förut av "8 av 10 ordinarie startar (saknas: …)". Bara information; urvalet är oförändrat. Möjligt senare: en betalkälla med tidigare startelvor (inte beslutat).
+
 ## 45. Sidans ordning och utseende (2026-11-30, användarens val i fyra frågor; bara visning)
 
 Inget här ändrar vilka spel som väljs, sannolikheterna eller pappersböckerna. Användaren valde:
