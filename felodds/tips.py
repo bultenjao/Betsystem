@@ -72,14 +72,48 @@ def komborad(c: Combo) -> dict:
     return dict(odds=float(c.odds), p=float(c.p), ev=float(c.ev), ben=[rad(b) for b in c.ben])
 
 
+STORT_GAP = 0.15        # modellen minst så långt över oddsets chans: visa en varning (bara visning)
+
+
 def rad(b: Bet) -> dict:
-    """Det som visas: spelet, oddset och de tre talen (senaste matcherna, modellen, oddsets chans)."""
+    """Det som visas: spelet, oddset, de tre talen och underlaget för motiveringen (senaste matcherna, väntat antal)."""
+    from .flagging import FELODDS_EV
     t = b.meta.get("traff") or [0, 0]
+    sen = [float(x) for x in (b.meta.get("senaste") or [])[:SENASTE] if x == x]
     return dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
-                traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), start=b.meta.get("start"))
+                traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), start=b.meta.get("start"),
+                senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
+                lagsta_odds=(1 + FELODDS_EV) / float(b.p))       # under det oddset finns inget värde kvar enligt modellen
 
 
 def motivering(x: dict) -> str:
     """T.ex. "8 av 10 senaste · modellen 68 % · oddset 57 %"."""
     return (f"{int(x.get('traff', 0))} av {int(x.get('matcher', 0))} senaste · modellen {float(x.get('p', 0)):.0%} · "
             f"oddset {float(x.get('oddschans', 0)):.0%}")
+
+
+def _tal(v: float) -> str:
+    return f"{v:.0f}" if float(v).is_integer() else f"{v:.1f}".replace(".", ",")
+
+
+def form(x: dict) -> str:
+    """Kort motivering: de senaste matchernas värden (nyast först), deras snitt och vad modellen väntar sig."""
+    delar = []
+    sen = x.get("senaste") or []
+    if sen:
+        delar.append("Senaste: " + " ".join(_tal(v) for v in sen) + f" (snitt {_tal(round(sum(sen) / len(sen), 1))})")
+    if x.get("vantat") is not None:
+        delar.append(f"modellen väntar {_tal(round(float(x['vantat']), 1))}")
+    return " · ".join(delar)
+
+
+def kopvard(x: dict) -> str:
+    """När spelet slutar vara värt att ta, och en varning när gapet mot oddset är ovanligt stort."""
+    p = float(x.get("p") or 0)
+    if p <= 0:
+        return ""
+    lagsta = float(x.get("lagsta_odds") or 0) or 1.05 / p
+    text = f"Värt att ta ned till odds {lagsta:.2f}".replace(".", ",")
+    if p - float(x.get("oddschans") or p) >= STORT_GAP:
+        text += " · stort gap mot oddset: kolla lagnyheter först"
+    return text

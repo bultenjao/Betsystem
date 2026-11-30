@@ -236,6 +236,14 @@ def test_speltips_kraver_stod_i_statistiken_och_hogst_ett_per_match():
     r = T.rad(bra)
     assert r["traff"] == 8 and r["matcher"] == 10 and abs(r["oddschans"] - 1 / 1.70) < 1e-9
     assert T.motivering(r) == "8 av 10 senaste · modellen 70% · oddset 59%"
+    # visningen (ändrar inte urvalet): de senaste matcherna, väntat antal och när värdet tar slut
+    rik = Bet("A - B", "m", "Milan under 5.5 hörnor", 1.71, 0.76, 0.05,
+              meta=dict(traff=[10, 10], senaste=[2, 3, 0, 2, 4, 2, 5, 2, 5, 1, 9, 9], vantat=4.07, marknadslinje=5.5))
+    x = T.rad(rik)
+    assert x["senaste"] == [2, 3, 0, 2, 4, 2, 5, 2, 5, 1] and abs(x["lagsta_odds"] - 1.05 / 0.76) < 1e-9
+    assert T.form(x) == "Senaste: 2 3 0 2 4 2 5 2 5 1 (snitt 2,6) · modellen väntar 4,1"
+    assert T.kopvard(x) == "Värt att ta ned till odds 1,38 · stort gap mot oddset: kolla lagnyheter först"
+    assert T.kopvard(T.rad(bra)) == "Värt att ta ned till odds 1,50" and T.form(T.rad(bra)) == ""      # utan underlag: ingen rad
 
 
 def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
@@ -254,6 +262,7 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
     assert "Pastrnak över 2.5 skott" in html and "8 av 10 senaste · modellen 68% · oddset 61%" in html
     assert "<b>1</b> singlar" in html and "<b>0</b> kombos" in html and "Dagens singlar" in html
+    assert "<span class='rang'>1</span>Pastrnak över 2.5 skott" in html and "Värt att ta ned till odds 1,54" in html
     assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
     d = json.loads((tmp_path / "senaste_matchdag.json").read_text(encoding="utf-8"))
     ben = [dict(match="A - B", val="Pastrnak över 2.5 skott", odds=1.50, p=0.72, traff=8, matcher=10, oddschans=1 / 1.5),

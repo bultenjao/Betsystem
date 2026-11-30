@@ -351,6 +351,7 @@ a.knapp.liten,label.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85re
 .ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
 .urub{margin-top:16px;font-weight:700;font-size:1.02rem}
+.rang{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--good);color:#04140a;font-size:.8rem;font-weight:800}
 .ulankar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
 .pvalue.noll{background:var(--surface-2);color:var(--text-secondary)}
@@ -1118,7 +1119,7 @@ ULADDA_FOTBOLL_JS = """<script>
 
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     """Dagens singlar (högst 3) och dagens kombos (högst 2) ur uppladdade filer (plan avsnitt 39–40)."""
-    from .tips import motivering
+    from .tips import form, kopvard, motivering
 
     def kommande(x) -> bool:      # en match som har startat ska inte se ut som ett spel
         try:
@@ -1133,10 +1134,12 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     ut = ""
     if tips:
         ut += "<div class='urub'>Dagens singlar</div>"
-    for x in tips[:3]:
+    for nr, x in enumerate(tips[:3], 1):      # bäst först: rangordnade efter värdets nedre gräns
         marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
-        ut += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))}"
-               f"{' · ' + E(marknad) if marknad else ''} · {E(motivering(x))}</div></div>"
+        extra = "".join(f"<div class='sub'>{E(t)}</div>" for t in (form(x), kopvard(x)) if t)
+        ut += (f"<div class='ufel'><div><b><span class='rang'>{nr}</span>{E(str(x.get('val', '')))}</b>"
+               f"<div class='sub'>{E(str(x.get('match', '')))}"
+               f"{' · ' + E(marknad) if marknad else ''} · {E(motivering(x))}</div>{extra}</div>"
                f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
                f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
     if kombos:

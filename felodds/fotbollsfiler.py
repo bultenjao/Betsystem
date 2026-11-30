@@ -188,7 +188,9 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                         t1, t2 = (traff(mod.senaste(stat, liga, lag_)[1], linje, ja) for lag_ in (h, a))
                         meta["traff"] = [t1[0] + t2[0], t1[1] + t2[1]]
                     else:
-                        meta["traff"] = traff(mod.senaste(stat, liga, h if sida == "home" else a)[0], linje, ja)
+                        egna = mod.senaste(stat, liga, h if sida == "home" else a)[0]
+                        meta["traff"], meta["senaste"] = traff(egna, linje, ja), [float(v) for v in egna]
+                    meta["vantat"] = float(mu)
                 bets.append(Bet(match, str(krit.get("label")), val, x["odds"] / 1000, float(p), A.SE, list(skal), meta=meta))
         except Exception:      # en trasig marknad får aldrig stoppa resten
             continue
@@ -202,7 +204,8 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 tips=bool(tips), match=b.match, liga=m["liga"],
                 home=m["home"], away=m["away"], start=m["start"], familj=m["familj"], stat=m["stat"], sida=m["sida"],
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
-                p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal)
+                p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
+                senaste=m.get("senaste") or [], vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p))
 
 
 def las_bok(udata: Path) -> list[dict]:
