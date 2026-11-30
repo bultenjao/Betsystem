@@ -988,3 +988,12 @@ Sannolikheterna och urvalet är oförändrade.
 
 Det som visas tonas in (flikar, sporter, matchrapportens delar, utfällda rutor), höjden glider när matchrapporten byter del, utfällbara rutor öppnas med en glidning där webbläsaren klarar det, och knappar byter färg mjukt och trycks in lätt. Allt stängs av för den som valt mindre rörelse i telefonen eller datorn (`prefers-reduced-motion`).
 
+## 50. Att ladda upp, nedräkning, ny data, historikfilter, kassans fördelning och svep (2026-11-30 kväll; användarens val; bara visning)
+
+- **Att ladda upp** (användarens önskemål: se om det finns nya matcher att lägga in, och i fotbollen i vilken liga). `felodds/kommande.py` hämtar The Odds API:s lista över kommande matcher för NHL och fotbollens sex ligor. Listan kostar inga anrop ur kvoten (kontrollerat: kostnad 0 för alla sju) och hämtas högst varannan timme i molnkörningarna. En match räknas som inne när en uppladdad Unibet-fil har samma två lag inom ett dygn (NHL jämförs med lagens förkortningar). Kortet visar NHL per speldag (ikväll, i morgon) och fotbollen per liga, med en bock på det som är inne; webbläsaren räknar bort matcher som har startat. Knappen "Till uppladdningen" öppnar uppladdningen.
+- **Nedräkning** på singlar, kombons ben och systemets spel: "om 1 h 20 min", gul den sista halvtimmen.
+- **Ny data:** sidan frågar var femte minut, och när appen öppnas igen, om en nyare version finns, och visar då en knapp som laddar om.
+- **Historiken** får filter (Alla, Singlar, Kombos, Systemspel; bara de sorter som finns) och en rad per vecka med hur många som gick in och plus/minus.
+- **Min kassa:** egna spel får sport och bolag, och kassan visar resultat per sport och per bolag. Systemets spel räknas till den sport de gäller och till bolaget med bäst odds när spelet föreslogs.
+- **Svep** åt sidan på telefonen byter flik.
+

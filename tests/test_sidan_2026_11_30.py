@@ -235,3 +235,72 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert "Modellen och marknaden är nästan överens." in nara and "· startad" in nara
     utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())
     assert utan.count("class='vvrad'") == 1 and "Marknadens pris saknas." in utan and "class='lk'" not in utan
+
+
+def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
+    """Plan avsnitt 50: listan över kommande matcher (gratis hos The Odds API) mot de uppladdade filerna. Bara visning."""
+    from felodds import kommande as K
+    nu = datetime.now(timezone.utc).replace(microsecond=0)
+    iso = lambda t: t.isoformat().replace("+00:00", "Z")      # noqa: E731
+    anrop = []
+
+    def events(key, sport):
+        anrop.append(sport)
+        assert key == "nyckel"
+        if sport == K.NHL:
+            return [dict(commence_time=iso(nu + timedelta(hours=3)), home_team="New York Rangers", away_team="Carolina Hurricanes"),
+                    dict(commence_time=iso(nu + timedelta(hours=4)), home_team="Montréal Canadiens", away_team="Utah Mammoth"),
+                    dict(commence_time=iso(nu + timedelta(hours=60)), home_team="A", away_team="B"),            # för långt fram
+                    dict(commence_time=iso(nu - timedelta(hours=1)), home_team="C", away_team="D")]             # har startat
+        if sport == "soccer_italy_serie_a":
+            return [dict(commence_time=iso(nu + timedelta(hours=5)), home_team="Cagliari", away_team="AC Milan"),
+                    dict(commence_time=iso(nu + timedelta(hours=6)), home_team="Bologna", away_team="AS Roma")]
+        if sport == "soccer_epl":
+            raise OSError("svarar inte")                                                                       # hoppas över
+        return []
+    data = tmp_path / "data"
+    assert K.uppdatera(tmp_path, nu, events, "nyckel") is True and len(anrop) == 7
+    assert K.uppdatera(tmp_path, nu + timedelta(minutes=30), events, "nyckel") is False and len(anrop) == 7   # högst varannan timme
+    assert K.uppdatera(tmp_path, nu, events, "") is False
+    d = json.loads((data / K.FIL).read_text(encoding="utf-8"))
+    assert [m["home"] for m in d["nhl"]] == ["New York Rangers", "Montréal Canadiens"] and list(d["fotboll"]) == ["I1"]
+
+    def fil(mapp, namn, home, away, start):
+        (data / mapp / "2026-12-01").mkdir(parents=True, exist_ok=True)
+        (data / mapp / "2026-12-01" / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
+            homeName=home, awayName=away, start=iso(start))])), encoding="utf-8")
+    fil("odds", "1", "NY Rangers", "Carolina Hurricanes", nu + timedelta(hours=3))          # Unibet skriver kortare namn
+    fil("odds_fotboll", "2", "Cagliari", "Milan", nu + timedelta(hours=5))
+    fil("odds_fotboll", "3", "Bologna", "Lazio", nu + timedelta(hours=6))                   # fel motståndare: inte samma match
+    x = K.las(data)
+    assert [m["inne"] for m in x["nhl"]] == [True, False] and [m["inne"] for m in x["fotboll"]["I1"]] == [True, False]
+    assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")
+    hockey = dashboard._att_ladda_upp(data, "hockey")
+    assert "Att ladda upp" in hockey and "data-tillmal='unibet'" in hockey and hockey.count("class='alc") == 2
+    assert hockey.count("class='alc klar'") == 1 and "NYR–CAR" in hockey and "NHL ikväll" in hockey
+    fot = dashboard._att_ladda_upp(data, "fotboll")
+    assert "Serie A" in fot and "Cagliari – AC Milan" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
+    assert dashboard._att_ladda_upp(tmp_path / "saknas", "hockey") == ""
+
+
+def test_historiken_har_filter_och_veckor_och_nedrakning_pa_korten():
+    nu = datetime.now(timezone.utc)
+    rader = [dashboard._historikrad("singel", "A under 5.5 hörnor", "X - Y", 1.7, "vann", 70.0, nu - timedelta(days=1)),
+             dashboard._historikrad("kombo", "B + C", "Z - W", 2.4, "oppen", None, nu + timedelta(hours=2))]
+    html = dashboard._historik_html(rader)
+    assert "<div class='hlada'>" in html and "class='hfilter'" in html and "data-hf='singel'>Singlar" in html
+    assert "data-hf='kombo'>Kombos" in html and "data-hf='system'" not in html and "class='hveckor'" in html
+    assert "data-typ='singel' data-st='vann'" in html and "data-kr='70.0'" in html and "data-typ='kombo' data-st='oppen'" in html
+    assert re.search(r"data-v='\d{4}-\d{2}'", html)
+    assert "class='hfilter'" not in dashboard._historik_html(rader[:1])                    # en enda sort: inget filter
+    kort = dashboard._listor_html([tips(nu + timedelta(hours=3))], [])
+    assert "class='nedr' data-start='" in kort
+
+
+def test_sidan_har_ny_data_svep_och_kassans_fordelning(tmp_path):
+    (tmp_path / "data").mkdir()
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert "<meta name='felodds-byggd' content='" in html and "Ny data · tryck för att uppdatera" in html
+    assert "cache:'no-store'" in html and "touchstart" in html and "function ritaHist(" in html and "function ritaNedr(" in html
+    assert "data-per='sport'" in html and "data-per='bolag'" in html and "<select name='bolag'" in html
+    assert "function ritaAttLadda(" in html and "function ritaPer(" in html

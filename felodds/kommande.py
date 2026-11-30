@@ -1,0 +1,129 @@
+"""Kommande matcher att ladda upp Unibets filer för (plan avsnitt 50). Bara visning.
+
+Listan hämtas från The Odds API:s lista över kommande matcher, som inte kostar några anrop ur kvoten (kontrollerat
+2026-11-30: kostnaden var 0). NHL och fotbollens sex ligor. Vilka matcher som redan är uppladdade avgörs av filerna i
+data/odds/ (NHL) och data/odds_fotboll/ (fotboll): samma två lag samma dag. Ingenting hämtas från spelbolagen.
+"""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import fotbollsmodell as M
+
+FIL = "kommande.json"
+NHL = "icehockey_nhl"
+FOTBOLL = {"E0": ("soccer_epl", "Premier League"), "E1": ("soccer_efl_champ", "Championship"),
+           "SP1": ("soccer_spain_la_liga", "La Liga"), "F1": ("soccer_france_ligue_one", "Ligue 1"),
+           "I1": ("soccer_italy_serie_a", "Serie A"), "D1": ("soccer_germany_bundesliga", "Bundesliga")}
+HORISONT_H = 36             # så långt fram visas matcherna
+PAUS_H = 2                  # listan hämtas högst så här ofta (den är gratis, men körningen ska gå fort)
+
+
+def _tid(x) -> datetime | None:
+    try:
+        d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _namn(x: str) -> set[str]:
+    """Lagnamnet som en mängd ord, efter alias (Unibet och The Odds API skriver ibland olika)."""
+    return set(M._norm(M.ALIAS.get(str(x).strip(), str(x).strip())).split())
+
+
+def samma_lag(a: str, b: str) -> bool:
+    na, nb = _namn(a), _namn(b)
+    return bool(na and nb) and (na == nb or na <= nb or nb <= na)
+
+
+def samma_nhl_lag(a: str, b: str) -> bool:
+    """NHL: jämför lagens förkortningar (Unibet skriver t.ex. "NY Rangers", The Odds API "New York Rangers")."""
+    from .avgorande import FULLNAME_TO_ABBR
+    fa, fb = FULLNAME_TO_ABBR.get(str(a).strip()), FULLNAME_TO_ABBR.get(str(b).strip())
+    return fa == fb if fa and fb else samma_lag(a, b)
+
+
+def hamta(key: str, now: datetime, events=None) -> dict:
+    """{tid, nhl: [...], fotboll: {liga: [...]}} med matcher inom HORISONT_H timmar. En liga som inte svarar hoppas över."""
+    if events is None:
+        from .oddsapi import events
+    slut = now + timedelta(hours=HORISONT_H)
+
+    def lista(sport):
+        ut = []
+        for e in events(key, sport) or []:
+            t = _tid(e.get("commence_time"))
+            if t is not None and now < t <= slut and e.get("home_team") and e.get("away_team"):
+                ut.append(dict(home=str(e["home_team"]), away=str(e["away_team"]), start=t.isoformat().replace("+00:00", "Z")))
+        return sorted(ut, key=lambda m: m["start"])
+    ut = dict(tid=now.isoformat(timespec="minutes"), nhl=[], fotboll={})
+    for namn, sport in [("nhl", NHL)] + [(k, s) for k, (s, _) in FOTBOLL.items()]:
+        try:
+            matcher = lista(sport)
+        except Exception as e:          # en liga som inte svarar får aldrig stoppa de andra
+            print(f"Kommande matcher, {sport}: {type(e).__name__}")
+            continue
+        if namn == "nhl":
+            ut["nhl"] = matcher
+        elif matcher:
+            ut["fotboll"][namn] = matcher
+    return ut
+
+
+def uppdatera(lage: Path, now: datetime | None = None, events=None, key: str | None = None) -> bool:
+    """Hämtar listan om den är äldre än PAUS_H timmar. True om matcherna ändrades (sidan behöver byggas om)."""
+    now = now or datetime.now(timezone.utc)
+    key = key if key is not None else os.environ.get("ODDS_API_KEY", "").strip()
+    data = Path(lage) / "data"
+    try:
+        gammal = json.loads((data / FIL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        gammal = {}
+    t = _tid(gammal.get("tid"))
+    if not key or (t is not None and now - t < timedelta(hours=PAUS_H)):
+        return False
+    ny = hamta(key, now, events)
+    data.mkdir(parents=True, exist_ok=True)
+    (data / FIL).write_text(json.dumps(ny, ensure_ascii=False, indent=1), encoding="utf-8")
+    nyckel = lambda d: sorted((m["home"], m["away"], m["start"]) for m in d.get("nhl", []) + [   # noqa: E731
+        x for v in (d.get("fotboll") or {}).values() for x in v])
+    return nyckel(ny) != nyckel(gammal)
+
+
+def uppladdade(mapp: Path) -> list[tuple[str, str, datetime]]:
+    """(hemmalag, bortalag, start) för varje uppladdad Unibet-fil i mappen (en undermapp per dag)."""
+    ut = []
+    if not Path(mapp).exists():
+        return ut
+    for f in sorted(Path(mapp).glob("20*/*.json"))[-400:]:
+        try:
+            e = (json.loads(f.read_text(encoding="utf-8")).get("events") or [{}])[0]
+        except (OSError, ValueError, AttributeError, IndexError):
+            continue
+        t = _tid(e.get("start"))
+        if e.get("homeName") and e.get("awayName") and t is not None:
+            ut.append((str(e["homeName"]).strip(), str(e["awayName"]).strip(), t))
+    return ut
+
+
+def ar_inne(m: dict, filer: list, lika=samma_lag) -> bool:
+    """Är matchen uppladdad? Samma två lag och start inom en dag."""
+    t = _tid(m.get("start"))
+    return t is not None and any(abs((s - t).total_seconds()) <= 86400 and lika(h, m["home"]) and lika(a, m["away"])
+                                 for h, a, s in filer)
+
+
+def las(udata: Path) -> dict:
+    """Listan med fältet inne satt på varje match. Tom dict om listan saknas."""
+    try:
+        d = json.loads((Path(udata) / FIL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    nhl_filer, fot_filer = uppladdade(Path(udata) / "odds"), uppladdade(Path(udata) / "odds_fotboll")
+    d["nhl"] = [dict(m, inne=ar_inne(m, nhl_filer, samma_nhl_lag)) for m in d.get("nhl") or []]
+    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer)) for m in v] for k, v in (d.get("fotboll") or {}).items()}
+    return d

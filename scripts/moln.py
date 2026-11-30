@@ -313,6 +313,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Startelvor hämtade för fotbollens singlar.")
     except Exception as e:
         print(f"Startelvorna kunde inte hämtas ({type(e).__name__}).")
+    ny_komm = False
+    try:      # kommande matcher att ladda upp (plan avsnitt 50): gratislistan hos The Odds API, högst varannan timme
+        from felodds import kommande
+        ny_komm = kommande.uppdatera(lage)
+    except Exception as e:
+        print(f"Listan över kommande matcher kunde inte hämtas ({type(e).__name__}).")
     try:      # en singel med avspark snart och utan startelva: starta bevakningen, som väntar in matchen (plan avsnitt 46)
         import startelva_vakt
         if startelva_vakt.be_om_vakt(lage):
@@ -359,7 +365,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         nhl_ok = True
