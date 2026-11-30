@@ -312,3 +312,57 @@ def test_nya_ligor_har_egna_godkanda_linjer_och_egen_historik(tmp_path):
     assert FF.LIGANAMN["E0"] == "Premier League" and M.fd_namn("Borussia Dortmund", {"Dortmund", "Bayern Munich"}) == "Dortmund"
     from felodds import dashboard
     assert all(x in dashboard._fotbollsfiler_sektion(tmp_path) for x in ("premier_league", "serie_a", "bundesliga"))
+
+
+def test_matchbild_ur_filens_odds_justerar_lagens_vantade_antal(tmp_path):
+    """Plan avsnitt 51: dominans och öppenhet ur filens 1X2 och över/under 2,5 mål, utan marginal."""
+    fil = FF.las_fil(_skriv(tmp_path / "77.json", matchfil(NU + timedelta(hours=6))))
+    assert FF.matchbild(fil) is None                                         # 1X2 saknas: dagens modell används
+    d = matchfil(NU + timedelta(hours=6))
+    d["betOffers"].append(erbjudande(20, "Full Time", "Fulltid", [("1", "OT_ONE", 4.80, None), ("X", "OT_CROSS", 3.90, None),
+                                                                 ("2", "OT_TWO", 1.79, None)]))
+    d["betOffers"].append(erbjudande(21, "3-Way Handicap", "3-vägshandicap", [("1", "OT_ONE", 2.0, 1.0), ("X", "OT_CROSS", 3.4, 1.0),
+                                                                              ("2", "OT_TWO", 2.9, 1.0)]))      # inte 1X2: har linje
+    fil = FF.las_fil(_skriv(tmp_path / "78.json", d))
+    mb = FF.matchbild(fil)
+    assert abs(mb["ph"] - 0.2036) < 1e-3 and abs(mb["pa"] - 0.5459) < 1e-3 and abs(mb["po"] - 0.5) < 1e-9 and mb["d"] < 0
+    # parametrarna läses ur valideringens fil; bara del A som klarat kraven, och linjer som föll på kalibreringen tas bort
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / FF.MATCHBILD).write_text(json.dumps(dict(varianter=[
+        dict(del_="A", statistik="hornor", klarar_krav=True, parametrar=dict(beta_hemma=0.3, beta_borta=0.3, gamma=0.0),
+             linjer=[dict(familj="fb_hornor_lag", linje=5.5), dict(familj="fb_hornor_total", linje=9.5)],
+             linjer_som_behalls=[["fb_hornor_lag", 5.5]]),
+        dict(del_="A", statistik="kort", klarar_krav=False, parametrar=dict(beta_hemma=1, beta_borta=1, gamma=1), linjer=[]),
+        dict(del_="B", statistik="skott", klarar_krav=True, parametrar=dict(delta=0.2), linjer=[])])), encoding="utf-8")
+    par, bort = FF.matchbild_parametrar(tmp_path)
+    assert par == {"hornor": (0.3, 0.3, 0.0)} and bort == {("fb_hornor_total", 9.5)}
+    h = historik()
+    utan = FF.Modeller(ROOT, h)
+    utan.matchbild, utan.matchbild_bort = {}, set()
+    med = FF.Modeller(ROOT, h)
+    med.matchbild, med.matchbild_bort = par, bort
+    b0, _ = FF.granska(fil, utan)
+    b1, _ = FF.granska(fil, med)
+    v0 = {(b.meta["familj"], b.meta["marknadslinje"], b.meta["utfallstyp"]): b for b in b0}
+    v1 = {(b.meta["familj"], b.meta["marknadslinje"], b.meta["utfallstyp"]): b for b in b1}
+    lag = ("fb_hornor_lag", 5.5, "OT_OVER")       # Leeds hemma är underdog här (d < 0): färre väntade hörnor
+    assert v1[lag].meta["modell"] == "matchbild" and v0[lag].meta["modell"] == "v1"
+    assert v1[lag].meta["vantat"] < v0[lag].meta["vantat"] and v1[lag].p < v0[lag].p
+    assert ("fb_hornor_total", 9.5, "OT_OVER") in v0 and ("fb_hornor_total", 9.5, "OT_OVER") not in v1     # borttagen linje
+    kort = ("fb_kort_lag", 1.5, "OT_OVER")
+    assert v1[kort].meta["modell"] == "v1" and abs(v1[kort].p - v0[kort].p) < 1e-12      # kort klarade inte: oförändrat
+    rad = FF._rad(v1[lag], "felodds")
+    assert rad["modell"] == "matchbild" and abs(rad["matchbild"]["pa"] - 0.5459) < 1e-3
+    s = FF.sammanfatta([dict(rad, registrerad="2026-12-01T10:00:00+00:00", insats=100.0, status="vann", vinst=80.0),
+                        dict(FF._rad(v0[lag], "felodds"), registrerad="2026-12-01T10:00:00+00:00", insats=100.0, status="forlorade",
+                             vinst=-100.0)])
+    assert s["per_modell"]["matchbild"]["resultat"] == 80.0 and s["per_modell"]["v1"]["resultat"] == -100.0
+    from felodds import dashboard
+    kortet = dashboard._listor_html([dict(rad, match="Leeds - Hull", start=(datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(),
+                                          traff=8, matcher=10, tips=True)], [])
+    assert "Matchbild: Hull vinner 55% enligt oddset, över 2,5 mål 50%." in kortet
+
+
+def _skriv(path, d):
+    path.write_text(json.dumps(d), encoding="utf-8")
+    return path

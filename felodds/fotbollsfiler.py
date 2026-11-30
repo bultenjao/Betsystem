@@ -7,6 +7,7 @@ kan bli felodds eller möjliga felodds, som läggs med papperspengar i en egen b
 from __future__ import annotations
 
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -103,6 +104,7 @@ class Modeller:
         nu = d[d["sasong"] == d["sasong"].max()]       # bara lag som spelar i ligan den pågående säsongen
         self.lag = {liga: set(nu.loc[nu["liga"] == liga, "home"]) | set(nu.loc[nu["liga"] == liga, "away"]) for liga in ALLA_LIGOR}
         self.d = d.sort_values("datum", ascending=False)
+        self.matchbild, self.matchbild_bort = matchbild_parametrar(root)
 
     def senaste(self, stat: str, liga: str, lag: str) -> tuple[list, list]:
         """(lagets antal, matchens antal) i lagets senaste matcher, nyast först (stöd i statistiken, plan avsnitt 39)."""
@@ -128,6 +130,48 @@ class Modeller:
         return (*L.vantat(home, away), *L.spridning())
 
 
+MATCHBILD = "fotboll_matchbild.json"     # varianterna 102–105 (plan avsnitt 51)
+
+
+def matchbild_parametrar(root: Path) -> tuple[dict, set]:
+    """({statistik: (beta_hemma, beta_borta, gamma)}, {(familj, linje)} som tas bort) för de matchbilder som klarade kraven."""
+    try:
+        res = json.loads((Path(root) / "data" / MATCHBILD).read_text(encoding="utf-8")).get("varianter") or []
+    except (OSError, ValueError):
+        return {}, set()
+    par, bort = {}, set()
+    for r in res:
+        if r.get("del_") != "A" or not r.get("klarar_krav"):
+            continue
+        p = r["parametrar"]
+        par[r["statistik"]] = (float(p["beta_hemma"]), float(p["beta_borta"]), float(p["gamma"]))
+        behalls = {(f, float(x)) for f, x in r.get("linjer_som_behalls") or []}
+        bort |= {(x["familj"], float(x["linje"])) for x in r.get("linjer") or [] if (x["familj"], float(x["linje"])) not in behalls}
+    return par, bort
+
+
+def matchbild(fil: dict) -> dict | None:
+    """Dominans och öppenhet ur filens egna odds, utan marginal: 1X2 (Full Time) och över/under 2,5 mål (Total Goals).
+
+    None om någon av marknaderna saknas; då används dagens modell för matchen (plan avsnitt 51).
+    """
+    x12 = ou = None
+    for o in fil.get("offers") or []:
+        krit = str((o.get("criterion") or {}).get("englishLabel") or "")
+        ut = {x.get("type"): x for x in o.get("outcomes") or [] if x.get("status", "OPEN") == "OPEN" and x.get("odds")}
+        if krit == "Full Time" and {"OT_ONE", "OT_CROSS", "OT_TWO"} <= set(ut) and all(ut[t].get("line") is None for t in ut):
+            x12 = [ut["OT_ONE"]["odds"] / 1000, ut["OT_CROSS"]["odds"] / 1000, ut["OT_TWO"]["odds"] / 1000]
+        elif krit == "Total Goals" and {"OT_OVER", "OT_UNDER"} <= set(ut) and ut["OT_OVER"].get("line") == 2500 \
+                and ut["OT_UNDER"].get("line") == 2500:
+            ou = [ut["OT_OVER"]["odds"] / 1000, ut["OT_UNDER"]["odds"] / 1000]
+    if not x12 or not ou or min(x12 + ou) <= 1.0:
+        return None
+    inv = [1 / v for v in x12]
+    ph, pa = inv[0] / sum(inv), inv[2] / sum(inv)
+    po = (1 / ou[0]) / (1 / ou[0] + 1 / ou[1])
+    return dict(ph=ph, pa=pa, po=po, d=ph - pa, o=po - 0.5)
+
+
 def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[Bet], str | None]:
     """Bets för filens marknader. Andra värdet är ett skäl om matchen inte gick att granska."""
     ll = mod.liga_och_lag(fil["home"], fil["away"]) or mod.liga_och_lag(fil["hemma"], fil["borta"])
@@ -136,6 +180,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
     liga, h, a = ll
     match = f"{fil['hemma']} - {fil['borta']}"
     bets = []
+    mb = matchbild(fil) if mod.matchbild else None          # matchbilden ur filens egna odds (plan avsnitt 51)
     for o in fil["offers"]:
         try:
             krit = o.get("criterion") or {}
@@ -152,6 +197,11 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
             if v is None:
                 continue
             mu_h, mu_a, k, rho = v
+            modell = "v1"
+            if mb is not None and stat in mod.matchbild:
+                bh, bb, g = mod.matchbild[stat]
+                mu_h, mu_a = mu_h * math.exp(bh * mb["d"] + g * mb["o"]), mu_a * math.exp(-bb * mb["d"] + g * mb["o"])
+                modell = "matchbild"
             if familj == "fb_mal_btts":
                 if typer != {"OT_YES", "OT_NO"} or len(ut) != 2:
                     continue
@@ -164,6 +214,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                 linje = ut[0]["line"] / 1000
                 if abs(linje % 1 - 0.5) > 1e-9 or any(x.get("line") != ut[0]["line"] for x in ut):
                     continue        # bara halva linjer: inga pengarna-tillbaka-utfall
+                if modell == "matchbild" and (familj, float(linje)) in mod.matchbild_bort:
+                    continue        # linjen klarade inte kalibreringen med matchbilden (plan avsnitt 51)
                 if sida is None:
                     mu, po = mu_h + mu_a, A.p_over_total(mu_h, mu_a, k, rho, linje)
                 else:
@@ -182,7 +234,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     val = f"{vem}{'över' if ja else 'under'} {linje:g} {A.NAMN[stat]}" + (" i matchen" if sida is None else "")
                     val = val[0].upper() + val[1:]
                 meta = dict(familj=familj, marknadslinje=float(linje), stat=stat, sida=sida, liga=liga, home=h, away=a,
-                            event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"))
+                            event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"), modell=modell,
+                            matchbild=None if modell != "matchbild" else {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")})
                 if familj != "fb_mal_btts":
                     if sida is None:      # matchens total: båda lagens senaste matcher räknas ihop
                         t1, t2 = (traff(mod.senaste(stat, liga, lag_)[1], linje, ja) for lag_ in (h, a))
@@ -206,7 +259,8 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
                 p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
                 senaste=m.get("senaste") or [], vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
-                grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"))
+                grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"), modell=m.get("modell", "v1"),
+                matchbild=m.get("matchbild"))
 
 
 def las_bok(udata: Path) -> list[dict]:
@@ -370,6 +424,8 @@ def sammanfatta(spel: list[dict], fran: str | None = None, till: str | None = No
     ut = del_(urval)
     ut["tips"] = del_([x for x in urval if x.get("tips")])
     ut["kombos"] = del_([x for x in alla if x.get("niva") == "kombo"])
+    ut["per_modell"] = {m: del_([x for x in urval if x.get("modell", "v1") == m]) for m in ("v1", "matchbild")
+                        if any(x.get("modell", "v1") == m for x in urval)}     # före och efter matchbilden (plan avsnitt 51)
     ut["per_statistik"] = {st: del_([x for x in urval if x.get("stat") == st]) for st in A.STATISTIK
                            if any(x.get("stat") == st for x in urval)}
     return ut

@@ -1,0 +1,2061 @@
+{
+ "avsnitt": "51",
+ "varianter": [
+  {
+   "matcher": 12474,
+   "forbattring": 0.002346789739094439,
+   "ki": [
+    0.0018725778737155856,
+    0.002828946321727237
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5727451946521814,
+   "ll_ny": 0.5703984049130869,
+   "linjer": [
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 2.5,
+     "utfall": 0.79661696328363,
+     "gammal": 0.8011413925333706,
+     "ny": 0.797658390225174,
+     "avvikelse_ny": 0.0010414269415440769,
+     "forbattring": 0.002627643452747551
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 3.5,
+     "utfall": 0.6548420715087382,
+     "gammal": 0.6545636481604575,
+     "ny": 0.652628812838005,
+     "avvikelse_ny": 0.002213258670733187,
+     "forbattring": 0.003489656484661224
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 4.5,
+     "utfall": 0.5020843354176687,
+     "gammal": 0.5009402092276524,
+     "ny": 0.5020201407209997,
+     "avvikelse_ny": 6.419469666907318e-05,
+     "forbattring": 0.003663119898482848
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 5.5,
+     "utfall": 0.367003367003367,
+     "gammal": 0.36154650960464074,
+     "ny": 0.36577205625556547,
+     "avvikelse_ny": 0.0012313107478015284,
+     "forbattring": 0.003801694037417405
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 6.5,
+     "utfall": 0.2540885040885041,
+     "gammal": 0.2479481028168854,
+     "ny": 0.25440582007226153,
+     "avvikelse_ny": 0.00031731598375744907,
+     "forbattring": 0.0036410194752454555
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 7.5,
+     "utfall": 0.16831008497675165,
+     "gammal": 0.16273764650968617,
+     "ny": 0.1701384120428959,
+     "avvikelse_ny": 0.0018283270661442474,
+     "forbattring": 0.0032972090906073885
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 7.5,
+     "utfall": 0.7393779060445728,
+     "gammal": 0.7312219555191453,
+     "ny": 0.7369683513730177,
+     "avvikelse_ny": 0.0024095546715550142,
+     "forbattring": 0.0002854125269093293
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 8.5,
+     "utfall": 0.6270642937309604,
+     "gammal": 0.6187945637478357,
+     "ny": 0.6261358687569343,
+     "avvikelse_ny": 0.0009284249740261208,
+     "forbattring": 0.00020467878054591118
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 9.5,
+     "utfall": 0.5115440115440115,
+     "gammal": 0.5008940864932778,
+     "ny": 0.5093614006566146,
+     "avvikelse_ny": 0.0021826108873969075,
+     "forbattring": 0.0003368068660952088
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 10.5,
+     "utfall": 0.39530222863556197,
+     "gammal": 0.38764854680941324,
+     "ny": 0.3965807239966002,
+     "avvikelse_ny": 0.0012784953610382455,
+     "forbattring": 0.00021818433302209795
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 11.5,
+     "utfall": 0.2898027898027898,
+     "gammal": 0.2870096604426794,
+     "ny": 0.29571920583799494,
+     "avvikelse_ny": 0.005916416035205152,
+     "forbattring": 0.0001270992605220764
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 12.5,
+     "utfall": 0.20739137405804073,
+     "gammal": 0.20357001556788387,
+     "ny": 0.21148896263816647,
+     "avvikelse_ny": 0.004097588580125738,
+     "forbattring": 2.934865828152822e-05
+    }
+   ],
+   "variant": "matchbild_hornor",
+   "del_": "A",
+   "statistik": "hornor",
+   "parametrar": {
+    "beta_hemma": 0.1345948270313082,
+    "beta_borta": 0.13085706670967379,
+    "gamma": 0.0335121357325767
+   },
+   "traningsmatcher": 12354,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_hornor_lag",
+     2.5
+    ],
+    [
+     "fb_hornor_lag",
+     3.5
+    ],
+    [
+     "fb_hornor_lag",
+     4.5
+    ],
+    [
+     "fb_hornor_lag",
+     5.5
+    ],
+    [
+     "fb_hornor_lag",
+     6.5
+    ],
+    [
+     "fb_hornor_lag",
+     7.5
+    ],
+    [
+     "fb_hornor_total",
+     7.5
+    ],
+    [
+     "fb_hornor_total",
+     8.5
+    ],
+    [
+     "fb_hornor_total",
+     9.5
+    ],
+    [
+     "fb_hornor_total",
+     10.5
+    ],
+    [
+     "fb_hornor_total",
+     11.5
+    ],
+    [
+     "fb_hornor_total",
+     12.5
+    ]
+   ]
+  },
+  {
+   "matcher": 12474,
+   "forbattring": 0.0013374983667948943,
+   "ki": [
+    0.0009466823616724004,
+    0.001726768407059414
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5296844817228251,
+   "ll_ny": 0.5283469833560303,
+   "linjer": [
+    {
+     "familj": "fb_skott_total",
+     "linje": 18.5,
+     "utfall": 0.873977873977874,
+     "gammal": 0.8690844140663331,
+     "ny": 0.8702390481775654,
+     "avvikelse_ny": 0.0037388258003085983,
+     "forbattring": 0.0001845533241085992
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 19.5,
+     "utfall": 0.8270803270803271,
+     "gammal": 0.8246445877047709,
+     "ny": 0.8263757045654474,
+     "avvikelse_ny": 0.0007046225148796825,
+     "forbattring": 0.0002105253628666985
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 20.5,
+     "utfall": 0.7774571107904441,
+     "gammal": 0.7729588734712237,
+     "ny": 0.7753819467133869,
+     "avvikelse_ny": 0.002075164077057212,
+     "forbattring": 0.000400567545772778
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 21.5,
+     "utfall": 0.7185345518678852,
+     "gammal": 0.7150112861645651,
+     "ny": 0.7182116547670716,
+     "avvikelse_ny": 0.00032289710081356837,
+     "forbattring": 0.0004750678362106946
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 22.5,
+     "utfall": 0.6541606541606542,
+     "gammal": 0.6522401555360221,
+     "ny": 0.6562588635037304,
+     "avvikelse_ny": 0.0020982093430762516,
+     "forbattring": 0.0006059363991294284
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 23.5,
+     "utfall": 0.5925925925925926,
+     "gammal": 0.5864062020241124,
+     "ny": 0.5912309264866601,
+     "avvikelse_ny": 0.0013616661059324686,
+     "forbattring": 0.00039937494210553294
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 24.5,
+     "utfall": 0.5206830206830206,
+     "gammal": 0.51942778538942,
+     "ny": 0.524990476831089,
+     "avvikelse_ny": 0.004307456148068378,
+     "forbattring": 0.00011468235366678681
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 25.5,
+     "utfall": 0.4512586179252846,
+     "gammal": 0.45320951927933817,
+     "ny": 0.4593910662395833,
+     "avvikelse_ny": 0.008132448314298713,
+     "forbattring": 4.959966387709541e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 26.5,
+     "utfall": 0.38279621612954945,
+     "gammal": 0.38948841518703475,
+     "ny": 0.39612936479199257,
+     "avvikelse_ny": 0.013333148662443117,
+     "forbattring": -0.0003840126140274348
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 27.5,
+     "utfall": 0.3211479878146545,
+     "gammal": 0.32971551703273744,
+     "ny": 0.33663092216052,
+     "avvikelse_ny": 0.015482934345865507,
+     "forbattring": -0.0006972751939852408
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 28.5,
+     "utfall": 0.263668430335097,
+     "gammal": 0.2749826591639071,
+     "ny": 0.2819786498055839,
+     "avvikelse_ny": 0.018310219470486888,
+     "forbattring": -0.000980762409698059
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 29.5,
+     "utfall": 0.21773288439955107,
+     "gammal": 0.22599560485319026,
+     "ny": 0.2328853178546437,
+     "avvikelse_ny": 0.015152433455092623,
+     "forbattring": -0.0007206807455579592
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 30.5,
+     "utfall": 0.17588584255250922,
+     "gammal": 0.18308800442758633,
+     "ny": 0.18970495427140965,
+     "avvikelse_ny": 0.013819111718900434,
+     "forbattring": -0.000662070641231661
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 7.5,
+     "utfall": 0.8406685906685907,
+     "gammal": 0.849280988787936,
+     "ny": 0.8428005690270377,
+     "avvikelse_ny": 0.0021319783584470287,
+     "forbattring": 0.0023359548242528356
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 8.5,
+     "utfall": 0.7752124418791085,
+     "gammal": 0.7824103467843748,
+     "ny": 0.7758909115705885,
+     "avvikelse_ny": 0.0006784696914799992,
+     "forbattring": 0.002627358178073912
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 9.5,
+     "utfall": 0.6979717813051146,
+     "gammal": 0.7061178713456219,
+     "ny": 0.7004494229735404,
+     "avvikelse_ny": 0.0024776416684257896,
+     "forbattring": 0.0027229926792866647
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 10.5,
+     "utfall": 0.6203302869969537,
+     "gammal": 0.6242446890833849,
+     "ny": 0.6202133610274638,
+     "avvikelse_ny": 0.00011692596948986722,
+     "forbattring": 0.0025986677352953353
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 11.5,
+     "utfall": 0.5384399551066218,
+     "gammal": 0.5408522207674509,
+     "ny": 0.5389969113863722,
+     "avvikelse_ny": 0.0005569562797503869,
+     "forbattring": 0.002459876007678937
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 12.5,
+     "utfall": 0.4595558762225429,
+     "gammal": 0.45964245115982544,
+     "ny": 0.4601900093751503,
+     "avvikelse_ny": 0.0006341331526074079,
+     "forbattring": 0.002495382128537273
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 13.5,
+     "utfall": 0.38584255250921917,
+     "gammal": 0.3835753196121863,
+     "ny": 0.3864511905704753,
+     "avvikelse_ny": 0.000608638061256106,
+     "forbattring": 0.0021885614067963764
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 14.5,
+     "utfall": 0.3183020683020683,
+     "gammal": 0.31469887444619876,
+     "ny": 0.3195908723385523,
+     "avvikelse_ny": 0.0012888040364840148,
+     "forbattring": 0.0018412330719042261
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 15.5,
+     "utfall": 0.258337341670675,
+     "gammal": 0.2541556936150883,
+     "ny": 0.2606026173980117,
+     "avvikelse_ny": 0.002265275727336702,
+     "forbattring": 0.0017322814343571733
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 16.5,
+     "utfall": 0.20751162417829083,
+     "gammal": 0.20230640447258746,
+     "ny": 0.20978701242187622,
+     "avvikelse_ny": 0.002275388243585391,
+     "forbattring": 0.001443454611782747
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 17.5,
+     "utfall": 0.165664582331249,
+     "gammal": 0.1589110177450193,
+     "ny": 0.16691731610390245,
+     "avvikelse_ny": 0.001252733772653447,
+     "forbattring": 0.001462706429326538
+    }
+   ],
+   "variant": "matchbild_skott",
+   "del_": "A",
+   "statistik": "skott",
+   "parametrar": {
+    "beta_hemma": 0.0649203948818126,
+    "beta_borta": 0.09525839846759587,
+    "gamma": 0.05889254586638954
+   },
+   "traningsmatcher": 12354,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_skott_total",
+     18.5
+    ],
+    [
+     "fb_skott_total",
+     19.5
+    ],
+    [
+     "fb_skott_total",
+     20.5
+    ],
+    [
+     "fb_skott_total",
+     21.5
+    ],
+    [
+     "fb_skott_total",
+     22.5
+    ],
+    [
+     "fb_skott_total",
+     23.5
+    ],
+    [
+     "fb_skott_total",
+     24.5
+    ],
+    [
+     "fb_skott_total",
+     25.5
+    ],
+    [
+     "fb_skott_total",
+     26.5
+    ],
+    [
+     "fb_skott_total",
+     27.5
+    ],
+    [
+     "fb_skott_total",
+     28.5
+    ],
+    [
+     "fb_skott_total",
+     29.5
+    ],
+    [
+     "fb_skott_total",
+     30.5
+    ],
+    [
+     "fb_skott_lag",
+     7.5
+    ],
+    [
+     "fb_skott_lag",
+     8.5
+    ],
+    [
+     "fb_skott_lag",
+     9.5
+    ],
+    [
+     "fb_skott_lag",
+     10.5
+    ],
+    [
+     "fb_skott_lag",
+     11.5
+    ],
+    [
+     "fb_skott_lag",
+     12.5
+    ],
+    [
+     "fb_skott_lag",
+     13.5
+    ],
+    [
+     "fb_skott_lag",
+     14.5
+    ],
+    [
+     "fb_skott_lag",
+     15.5
+    ],
+    [
+     "fb_skott_lag",
+     16.5
+    ],
+    [
+     "fb_skott_lag",
+     17.5
+    ]
+   ]
+  },
+  {
+   "matcher": 12474,
+   "forbattring": 0.0015197105408898096,
+   "ki": [
+    0.001122341386763379,
+    0.0019087559481558377
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5409618875397514,
+   "ll_ny": 0.5394421769988615,
+   "linjer": [
+    {
+     "familj": "fb_sot_lag",
+     "linje": 2.5,
+     "utfall": 0.7569344236010903,
+     "gammal": 0.7562956523860983,
+     "ny": 0.7514536333827185,
+     "avvikelse_ny": 0.005480790218371778,
+     "forbattring": 0.002512188283868232
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 3.5,
+     "utfall": 0.5879429212762546,
+     "gammal": 0.5852446642264563,
+     "ny": 0.5830563048178604,
+     "avvikelse_ny": 0.004886616458394166,
+     "forbattring": 0.003153392074114444
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 4.5,
+     "utfall": 0.42007375340708675,
+     "gammal": 0.4171354975858871,
+     "ny": 0.4192019920710461,
+     "avvikelse_ny": 0.0008717613360406662,
+     "forbattring": 0.0025604604648259287
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 5.5,
+     "utfall": 0.2791806958473625,
+     "gammal": 0.2764956716100467,
+     "ny": 0.2822393756997994,
+     "avvikelse_ny": 0.0030586798524369074,
+     "forbattring": 0.0024951100228223586
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 6.5,
+     "utfall": 0.17612634279300945,
+     "gammal": 0.17222322902263718,
+     "ny": 0.17986967067136472,
+     "avvikelse_ny": 0.003743327878355268,
+     "forbattring": 0.0016858053186336222
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 5.5,
+     "utfall": 0.8421516754850088,
+     "gammal": 0.8311168541397936,
+     "ny": 0.8335670524407899,
+     "avvikelse_ny": 0.00858462304421892,
+     "forbattring": 0.00032411516628053143
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 6.5,
+     "utfall": 0.7391374058040725,
+     "gammal": 0.7272998706742574,
+     "ny": 0.7312777906447435,
+     "avvikelse_ny": 0.007859615159328981,
+     "forbattring": 0.0007315532686784367
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 7.5,
+     "utfall": 0.6174442841109508,
+     "gammal": 0.6068188089304097,
+     "ny": 0.612361596062462,
+     "avvikelse_ny": 0.00508268804848877,
+     "forbattring": 0.00044294893224285526
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 8.5,
+     "utfall": 0.48725348725348727,
+     "gammal": 0.481862258208599,
+     "ny": 0.4886619915338923,
+     "avvikelse_ny": 0.0014085042804050096,
+     "forbattring": 0.0005624130527188406
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 9.5,
+     "utfall": 0.3639570306236973,
+     "gammal": 0.3642010305471103,
+     "ny": 0.3716869968945517,
+     "avvikelse_ny": 0.007729966270854427,
+     "forbattring": 0.0005370779412104907
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 10.5,
+     "utfall": 0.26038159371492703,
+     "gammal": 0.2623552652046891,
+     "ny": 0.2698619132490068,
+     "avvikelse_ny": 0.009480319534079795,
+     "forbattring": 0.00016503993258244133
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 11.5,
+     "utfall": 0.17652717652717653,
+     "gammal": 0.18049738890117736,
+     "ny": 0.18743549534057893,
+     "avvikelse_ny": 0.010908318813402401,
+     "forbattring": -0.00010351175464606122
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 12.5,
+     "utfall": 0.1158409491742825,
+     "gammal": 0.11889467963740633,
+     "ny": 0.12486290860655704,
+     "avvikelse_ny": 0.009021959432274532,
+     "forbattring": -0.00011875913158013613
+    }
+   ],
+   "variant": "matchbild_sot",
+   "del_": "A",
+   "statistik": "sot",
+   "parametrar": {
+    "beta_hemma": 0.09772654518569727,
+    "beta_borta": 0.13840026938809188,
+    "gamma": 0.07209363652634887
+   },
+   "traningsmatcher": 12354,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_sot_lag",
+     2.5
+    ],
+    [
+     "fb_sot_lag",
+     3.5
+    ],
+    [
+     "fb_sot_lag",
+     4.5
+    ],
+    [
+     "fb_sot_lag",
+     5.5
+    ],
+    [
+     "fb_sot_lag",
+     6.5
+    ],
+    [
+     "fb_sot_total",
+     5.5
+    ],
+    [
+     "fb_sot_total",
+     6.5
+    ],
+    [
+     "fb_sot_total",
+     7.5
+    ],
+    [
+     "fb_sot_total",
+     8.5
+    ],
+    [
+     "fb_sot_total",
+     9.5
+    ],
+    [
+     "fb_sot_total",
+     10.5
+    ],
+    [
+     "fb_sot_total",
+     11.5
+    ],
+    [
+     "fb_sot_total",
+     12.5
+    ]
+   ]
+  },
+  {
+   "matcher": 12474,
+   "forbattring": 0.0011389217058537565,
+   "ki": [
+    0.0003188257701911189,
+    0.0019426909075725054
+   ],
+   "p_varde": 0.004497751124437781,
+   "ll_gammal": 0.6173631621189022,
+   "ll_ny": 0.6162242404130484,
+   "linjer": [
+    {
+     "familj": "fb_kort_total",
+     "linje": 2.5,
+     "utfall": 0.768318101651435,
+     "gammal": 0.7485624816310402,
+     "ny": 0.7385577507942386,
+     "avvikelse_ny": 0.029760350857196416,
+     "forbattring": 0.000891098903207606
+    },
+    {
+     "familj": "fb_kort_total",
+     "linje": 3.5,
+     "utfall": 0.5875420875420876,
+     "gammal": 0.5736484646374691,
+     "ny": 0.5617062826678183,
+     "avvikelse_ny": 0.025835804874269286,
+     "forbattring": 0.0013750905708475362
+    },
+    {
+     "familj": "fb_kort_total",
+     "linje": 4.5,
+     "utfall": 0.4075677409010742,
+     "gammal": 0.4025804108628421,
+     "ny": 0.39127444021816626,
+     "avvikelse_ny": 0.016293300682907963,
+     "forbattring": 0.0008610038988280651
+    },
+    {
+     "familj": "fb_kort_total",
+     "linje": 5.5,
+     "utfall": 0.24795574795574796,
+     "gammal": 0.26074150918304595,
+     "ny": 0.2517398670301079,
+     "avvikelse_ny": 0.003784119074359965,
+     "forbattring": 0.0008925228723326401
+    },
+    {
+     "familj": "fb_kort_lag",
+     "linje": 1.5,
+     "utfall": 0.6199294532627866,
+     "gammal": 0.607332305536159,
+     "ny": 0.5977515335258026,
+     "avvikelse_ny": 0.02217791973698402,
+     "forbattring": 0.0016063137648203878
+    },
+    {
+     "familj": "fb_kort_lag",
+     "linje": 2.5,
+     "utfall": 0.3437149270482604,
+     "gammal": 0.34774802038841013,
+     "ny": 0.3393485865330488,
+     "avvikelse_ny": 0.00436634051521162,
+     "forbattring": 0.000939514935986714
+    }
+   ],
+   "variant": "matchbild_kort",
+   "del_": "A",
+   "statistik": "kort",
+   "parametrar": {
+    "beta_hemma": -0.1531710700508631,
+    "beta_borta": 0.027094495848171276,
+    "gamma": -0.399968011860683
+   },
+   "traningsmatcher": 12354,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_kort_total",
+     4.5
+    ],
+    [
+     "fb_kort_total",
+     5.5
+    ],
+    [
+     "fb_kort_lag",
+     2.5
+    ]
+   ]
+  },
+  {
+   "matcher": 2658,
+   "forbattring": 0.0008464479347242214,
+   "ki": [
+    0.00041509029724658657,
+    0.0012864275760221145
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5725783941672331,
+   "ll_ny": 0.571731946232509,
+   "linjer": [
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 2.5,
+     "utfall": 0.800601956358164,
+     "gammal": 0.8054707825948404,
+     "ny": 0.804277675690745,
+     "avvikelse_ny": 0.00367571933258104,
+     "forbattring": 0.0011602807747129198
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 3.5,
+     "utfall": 0.6523702031602708,
+     "gammal": 0.6609319565893691,
+     "ny": 0.660178632452884,
+     "avvikelse_ny": 0.0078084292926131615,
+     "forbattring": 0.0016830114547020183
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 4.5,
+     "utfall": 0.500752445447705,
+     "gammal": 0.5084721849728062,
+     "ny": 0.5086344171966148,
+     "avvikelse_ny": 0.00788197174890981,
+     "forbattring": 0.001534016895247728
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 5.5,
+     "utfall": 0.36211437170805116,
+     "gammal": 0.3691540387114478,
+     "ny": 0.37029520293643653,
+     "avvikelse_ny": 0.008180831228385366,
+     "forbattring": 0.0011814043080794168
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 6.5,
+     "utfall": 0.2524454477050414,
+     "gammal": 0.2547556273509656,
+     "ny": 0.25660967619177394,
+     "avvikelse_ny": 0.004164228486732535,
+     "forbattring": 0.0013649395134726335
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 7.5,
+     "utfall": 0.16911211437170806,
+     "gammal": 0.1682676626862832,
+     "ny": 0.17044329047746065,
+     "avvikelse_ny": 0.0013311761057525906,
+     "forbattring": 0.000858311050724298
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 7.5,
+     "utfall": 0.7400300978179082,
+     "gammal": 0.7415577542113785,
+     "ny": 0.7431562685219543,
+     "avvikelse_ny": 0.003126170704046083,
+     "forbattring": -8.945456201651849e-07
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 8.5,
+     "utfall": 0.6192626034612491,
+     "gammal": 0.6307386454206452,
+     "ny": 0.6327875503882731,
+     "avvikelse_ny": 0.013524946927023995,
+     "forbattring": -0.00012352054599611704
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 9.5,
+     "utfall": 0.5030097817908201,
+     "gammal": 0.5133848097726547,
+     "ny": 0.5157536867380902,
+     "avvikelse_ny": 0.012743904947270068,
+     "forbattring": -0.0001490086307079132
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 10.5,
+     "utfall": 0.39541008276899925,
+     "gammal": 0.3996132644975575,
+     "ny": 0.40211623873553604,
+     "avvikelse_ny": 0.0067061559665367865,
+     "forbattring": -1.549345572681388e-05
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 11.5,
+     "utfall": 0.2975921745673439,
+     "gammal": 0.2976095660851343,
+     "ny": 0.30005224573686284,
+     "avvikelse_ny": 0.0024600711695189625,
+     "forbattring": -2.6272831464371015e-06
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 12.5,
+     "utfall": 0.2144469525959368,
+     "gammal": 0.21232406924125086,
+     "ny": 0.21454524933285665,
+     "avvikelse_ny": 9.829673691985619e-05,
+     "forbattring": -3.632070764459828e-05
+    }
+   ],
+   "variant": "farliga_anfall_hornor",
+   "del_": "B",
+   "statistik": "hornor",
+   "parametrar": {
+    "delta": 0.22843750000000018
+   },
+   "traningsmatcher": 2340,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_hornor_lag",
+     2.5
+    ],
+    [
+     "fb_hornor_lag",
+     3.5
+    ],
+    [
+     "fb_hornor_lag",
+     4.5
+    ],
+    [
+     "fb_hornor_lag",
+     5.5
+    ],
+    [
+     "fb_hornor_lag",
+     6.5
+    ],
+    [
+     "fb_hornor_lag",
+     7.5
+    ],
+    [
+     "fb_hornor_total",
+     7.5
+    ],
+    [
+     "fb_hornor_total",
+     8.5
+    ],
+    [
+     "fb_hornor_total",
+     9.5
+    ],
+    [
+     "fb_hornor_total",
+     10.5
+    ],
+    [
+     "fb_hornor_total",
+     11.5
+    ],
+    [
+     "fb_hornor_total",
+     12.5
+    ]
+   ]
+  },
+  {
+   "matcher": 2658,
+   "forbattring": 0.00039597287989339645,
+   "ki": [
+    8.911921758690937e-05,
+    0.0006948750968362647
+   ],
+   "p_varde": 0.00399800099950025,
+   "ll_gammal": 0.5314694145677655,
+   "ll_ny": 0.5310734416878721,
+   "linjer": [
+    {
+     "familj": "fb_skott_total",
+     "linje": 18.5,
+     "utfall": 0.863431151241535,
+     "gammal": 0.8632305889350141,
+     "ny": 0.8639471379965491,
+     "avvikelse_ny": 0.0005159867550140751,
+     "forbattring": 4.392635805979029e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 19.5,
+     "utfall": 0.8197893152746426,
+     "gammal": 0.817012070284584,
+     "ny": 0.8179269310678806,
+     "avvikelse_ny": 0.0018623842067619911,
+     "forbattring": 5.189162181311227e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 20.5,
+     "utfall": 0.7656132430398797,
+     "gammal": 0.7634443385327427,
+     "ny": 0.7645669164063643,
+     "avvikelse_ny": 0.0010463266335153376,
+     "forbattring": 4.7954752769312855e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 21.5,
+     "utfall": 0.7072987208427389,
+     "gammal": 0.7036346102031904,
+     "ny": 0.704961951765884,
+     "avvikelse_ny": 0.002336769076854872,
+     "forbattring": 0.0001391010409634923
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 22.5,
+     "utfall": 0.6448457486832204,
+     "gammal": 0.6391538600336178,
+     "ny": 0.6406698751722133,
+     "avvikelse_ny": 0.004175873511007122,
+     "forbattring": 0.0001808337133645278
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 23.5,
+     "utfall": 0.5756207674943566,
+     "gammal": 0.5718874039862212,
+     "ny": 0.5735636574063682,
+     "avvikelse_ny": 0.0020571100879884785,
+     "forbattring": 6.635410005311276e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 24.5,
+     "utfall": 0.5022573363431151,
+     "gammal": 0.50385418040279,
+     "ny": 0.5056521133438965,
+     "avvikelse_ny": 0.0033947770007813904,
+     "forbattring": 2.6125320781207313e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 25.5,
+     "utfall": 0.4326561324303988,
+     "gammal": 0.4370237916672429,
+     "ny": 0.4388980012014739,
+     "avvikelse_ny": 0.006241868771075076,
+     "forbattring": 4.0850595543242275e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 26.5,
+     "utfall": 0.372084273890143,
+     "gammal": 0.3731571341193179,
+     "ny": 0.3750591983984321,
+     "avvikelse_ny": 0.002974924508289123,
+     "forbattring": -5.281614755404528e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 27.5,
+     "utfall": 0.30624529721595184,
+     "gammal": 0.313688824867018,
+     "ny": 0.3155711341494007,
+     "avvikelse_ny": 0.00932583693344885,
+     "forbattring": -7.739484738292671e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 28.5,
+     "utfall": 0.2513167795334838,
+     "gammal": 0.25966006627276766,
+     "ny": 0.2614791896372347,
+     "avvikelse_ny": 0.010162410103750907,
+     "forbattring": -5.0902554654105564e-05
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 29.5,
+     "utfall": 0.20955605718585402,
+     "gammal": 0.21170141171883017,
+     "ny": 0.21342066674567467,
+     "avvikelse_ny": 0.003864609559820653,
+     "forbattring": -6.72400591805166e-07
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 30.5,
+     "utfall": 0.17306245297215953,
+     "gammal": 0.17005780362566872,
+     "ny": 0.17164886206940697,
+     "avvikelse_ny": 0.0014135909027525595,
+     "forbattring": 7.865507121844471e-05
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 7.5,
+     "utfall": 0.831640331075997,
+     "gammal": 0.8451265380424587,
+     "ny": 0.8436906693987242,
+     "avvikelse_ny": 0.012050338322727172,
+     "forbattring": 0.0006967404051811424
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 8.5,
+     "utfall": 0.7674943566591422,
+     "gammal": 0.7768445346936294,
+     "ny": 0.7754461166609381,
+     "avvikelse_ny": 0.007951760001795871,
+     "forbattring": 0.0005508474358014052
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 9.5,
+     "utfall": 0.6867945823927766,
+     "gammal": 0.6992176077655565,
+     "ny": 0.698063795490986,
+     "avvikelse_ny": 0.011269213098209385,
+     "forbattring": 0.0006799675292122677
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 10.5,
+     "utfall": 0.6109857035364936,
+     "gammal": 0.6162302565717925,
+     "ny": 0.6154969908290251,
+     "avvikelse_ny": 0.004511287292531474,
+     "forbattring": 0.0005738583688456622
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 11.5,
+     "utfall": 0.5265237020316027,
+     "gammal": 0.5320459696118075,
+     "ny": 0.5318468116059714,
+     "avvikelse_ny": 0.005323109574368656,
+     "forbattring": 0.0004839278953454056
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 12.5,
+     "utfall": 0.4495861550037622,
+     "gammal": 0.4504157240221145,
+     "ny": 0.4507896532200202,
+     "avvikelse_ny": 0.001203498216257981,
+     "forbattring": 0.0006537894984374329
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 13.5,
+     "utfall": 0.3775395033860045,
+     "gammal": 0.3742973448356344,
+     "ny": 0.37521379578405634,
+     "avvikelse_ny": 0.002325707601948168,
+     "forbattring": 0.00048745286748950914
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 14.5,
+     "utfall": 0.31339352896914974,
+     "gammal": 0.30569686064371365,
+     "ny": 0.30707226078585637,
+     "avvikelse_ny": 0.0063212681832933715,
+     "forbattring": 0.0006481957311678558
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 15.5,
+     "utfall": 0.25489089541008275,
+     "gammal": 0.24569005087309947,
+     "ny": 0.2474091930027657,
+     "avvikelse_ny": 0.007481702407317048,
+     "forbattring": 0.0006731169058812423
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 16.5,
+     "utfall": 0.20598194130925507,
+     "gammal": 0.19456070554978197,
+     "ny": 0.19649745892478826,
+     "avvikelse_ny": 0.009484482384466808,
+     "forbattring": 0.000618280234021463
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 17.5,
+     "utfall": 0.16817155756207675,
+     "gammal": 0.151993707750081,
+     "ny": 0.15402763343154674,
+     "avvikelse_ny": 0.014143924130530006,
+     "forbattring": 0.0006163952145593709
+    }
+   ],
+   "variant": "farliga_anfall_skott",
+   "del_": "B",
+   "statistik": "skott",
+   "parametrar": {
+    "delta": 0.11243750000000008
+   },
+   "traningsmatcher": 2340,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_skott_total",
+     18.5
+    ],
+    [
+     "fb_skott_total",
+     19.5
+    ],
+    [
+     "fb_skott_total",
+     20.5
+    ],
+    [
+     "fb_skott_total",
+     21.5
+    ],
+    [
+     "fb_skott_total",
+     22.5
+    ],
+    [
+     "fb_skott_total",
+     23.5
+    ],
+    [
+     "fb_skott_total",
+     24.5
+    ],
+    [
+     "fb_skott_total",
+     25.5
+    ],
+    [
+     "fb_skott_total",
+     26.5
+    ],
+    [
+     "fb_skott_total",
+     27.5
+    ],
+    [
+     "fb_skott_total",
+     28.5
+    ],
+    [
+     "fb_skott_total",
+     29.5
+    ],
+    [
+     "fb_skott_total",
+     30.5
+    ],
+    [
+     "fb_skott_lag",
+     7.5
+    ],
+    [
+     "fb_skott_lag",
+     8.5
+    ],
+    [
+     "fb_skott_lag",
+     9.5
+    ],
+    [
+     "fb_skott_lag",
+     10.5
+    ],
+    [
+     "fb_skott_lag",
+     11.5
+    ],
+    [
+     "fb_skott_lag",
+     12.5
+    ],
+    [
+     "fb_skott_lag",
+     13.5
+    ],
+    [
+     "fb_skott_lag",
+     14.5
+    ],
+    [
+     "fb_skott_lag",
+     15.5
+    ],
+    [
+     "fb_skott_lag",
+     16.5
+    ],
+    [
+     "fb_skott_lag",
+     17.5
+    ]
+   ]
+  },
+  {
+   "matcher": 2658,
+   "forbattring": 0.0009441553981063634,
+   "ki": [
+    0.00036666459412075487,
+    0.001534418954894669
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5404071540330353,
+   "ll_ny": 0.539462998634929,
+   "linjer": [
+    {
+     "familj": "fb_sot_lag",
+     "linje": 2.5,
+     "utfall": 0.7417231000752446,
+     "gammal": 0.7545055146922973,
+     "ny": 0.7525216908341249,
+     "avvikelse_ny": 0.010798590758880344,
+     "forbattring": 0.001595011108636395
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 3.5,
+     "utfall": 0.5718585402558315,
+     "gammal": 0.5810032154368557,
+     "ny": 0.580234546944753,
+     "avvikelse_ny": 0.008376006688921467,
+     "forbattring": 0.0024665059999106273
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 4.5,
+     "utfall": 0.40161775771256586,
+     "gammal": 0.4107644715029708,
+     "ny": 0.4119478703436802,
+     "avvikelse_ny": 0.01033011263111433,
+     "forbattring": 0.0013531951379581746
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 5.5,
+     "utfall": 0.2633559066967645,
+     "gammal": 0.2691729709284296,
+     "ny": 0.2720580861447402,
+     "avvikelse_ny": 0.008702179447975689,
+     "forbattring": 0.0011832693099239411
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 6.5,
+     "utfall": 0.17155756207674944,
+     "gammal": 0.16521892057934118,
+     "ny": 0.16898634653649938,
+     "avvikelse_ny": 0.0025712155402500547,
+     "forbattring": 0.0014236831096033264
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 5.5,
+     "utfall": 0.8246802106847254,
+     "gammal": 0.8275516145422775,
+     "ny": 0.8293497466049464,
+     "avvikelse_ny": 0.004669535920221013,
+     "forbattring": 9.071940015065335e-05
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 6.5,
+     "utfall": 0.7140707298720843,
+     "gammal": 0.7213869524523323,
+     "ny": 0.7240147463382497,
+     "avvikelse_ny": 0.009944016466165384,
+     "forbattring": 3.835897043748179e-05
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 7.5,
+     "utfall": 0.59104589917231,
+     "gammal": 0.5985336285524877,
+     "ny": 0.6018952718271945,
+     "avvikelse_ny": 0.010849372654884504,
+     "forbattring": -8.099608462865916e-05
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 8.5,
+     "utfall": 0.4650112866817156,
+     "gammal": 0.4717497321635944,
+     "ny": 0.4755927151066485,
+     "avvikelse_ny": 0.010581428424932926,
+     "forbattring": 4.063792394048511e-05
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 9.5,
+     "utfall": 0.34951091045899174,
+     "gammal": 0.3532111054372245,
+     "ny": 0.357199410884881,
+     "avvikelse_ny": 0.007688500425889255,
+     "forbattring": 0.00030330071632502306
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 10.5,
+     "utfall": 0.24868322046651617,
+     "gammal": 0.251543768186842,
+     "ny": 0.25534835346485885,
+     "avvikelse_ny": 0.006665132998342677,
+     "forbattring": 0.00048613557409816924
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 11.5,
+     "utfall": 0.163280662151994,
+     "gammal": 0.17074412712257706,
+     "ny": 0.1741137517248994,
+     "avvikelse_ny": 0.010833089572905408,
+     "forbattring": 0.00015237375093763052
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 12.5,
+     "utfall": 0.10835214446952596,
+     "gammal": 0.11074182824216469,
+     "ny": 0.11353562228622918,
+     "avvikelse_ny": 0.005183477816703225,
+     "forbattring": -7.906241741117116e-05
+    }
+   ],
+   "variant": "farliga_anfall_sot",
+   "del_": "B",
+   "statistik": "sot",
+   "parametrar": {
+    "delta": 0.34056250000000027
+   },
+   "traningsmatcher": 2340,
+   "bh": true,
+   "klarar_krav": true,
+   "linjer_som_behalls": [
+    [
+     "fb_sot_lag",
+     2.5
+    ],
+    [
+     "fb_sot_lag",
+     3.5
+    ],
+    [
+     "fb_sot_lag",
+     4.5
+    ],
+    [
+     "fb_sot_lag",
+     5.5
+    ],
+    [
+     "fb_sot_lag",
+     6.5
+    ],
+    [
+     "fb_sot_total",
+     5.5
+    ],
+    [
+     "fb_sot_total",
+     6.5
+    ],
+    [
+     "fb_sot_total",
+     7.5
+    ],
+    [
+     "fb_sot_total",
+     8.5
+    ],
+    [
+     "fb_sot_total",
+     9.5
+    ],
+    [
+     "fb_sot_total",
+     10.5
+    ],
+    [
+     "fb_sot_total",
+     11.5
+    ],
+    [
+     "fb_sot_total",
+     12.5
+    ]
+   ]
+  },
+  {
+   "matcher": 2658,
+   "forbattring": 0.002244489344693712,
+   "ki": [
+    0.0010140129658554535,
+    0.0035226758153168265
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5725783941672331,
+   "ll_ny": 0.5703339048225394,
+   "linjer": [
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 2.5,
+     "utfall": 0.800601956358164,
+     "gammal": 0.8054707825948404,
+     "ny": 0.8007067502050513,
+     "avvikelse_ny": 0.00010479384688732996,
+     "forbattring": 0.003269254831630531
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 3.5,
+     "utfall": 0.6523702031602708,
+     "gammal": 0.6609319565893691,
+     "ny": 0.657945621812196,
+     "avvikelse_ny": 0.005575418651925124,
+     "forbattring": 0.004697426242714952
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 4.5,
+     "utfall": 0.500752445447705,
+     "gammal": 0.5084721849728062,
+     "ny": 0.509196642263228,
+     "avvikelse_ny": 0.008444196815522997,
+     "forbattring": 0.0038678616825031137
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 5.5,
+     "utfall": 0.36211437170805116,
+     "gammal": 0.3691540387114478,
+     "ny": 0.3738747242957006,
+     "avvikelse_ny": 0.011760352587649459,
+     "forbattring": 0.003350837227713041
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 6.5,
+     "utfall": 0.2524454477050414,
+     "gammal": 0.2547556273509656,
+     "ny": 0.26242307935467596,
+     "avvikelse_ny": 0.009977631649634555,
+     "forbattring": 0.00410445920744889
+    },
+    {
+     "familj": "fb_hornor_lag",
+     "linje": 7.5,
+     "utfall": 0.16911211437170806,
+     "gammal": 0.1682676626862832,
+     "ny": 0.17730616708925842,
+     "avvikelse_ny": 0.00819405271755036,
+     "forbattring": 0.0022901605369773682
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 7.5,
+     "utfall": 0.7400300978179082,
+     "gammal": 0.7415577542113785,
+     "ny": 0.7481869240371044,
+     "avvikelse_ny": 0.008156826219196223,
+     "forbattring": 5.007450155639355e-06
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 8.5,
+     "utfall": 0.6192626034612491,
+     "gammal": 0.6307386454206452,
+     "ny": 0.6393080413267682,
+     "avvikelse_ny": 0.020045437865519156,
+     "forbattring": -0.0005434729859548396
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 9.5,
+     "utfall": 0.5030097817908201,
+     "gammal": 0.5133848097726547,
+     "ny": 0.5233806066243422,
+     "avvikelse_ny": 0.02037082483352204,
+     "forbattring": -0.0007116081396116509
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 10.5,
+     "utfall": 0.39541008276899925,
+     "gammal": 0.3996132644975575,
+     "ny": 0.41027280736488103,
+     "avvikelse_ny": 0.014862724595881782,
+     "forbattring": -0.0006163464800179089
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 11.5,
+     "utfall": 0.2975921745673439,
+     "gammal": 0.2976095660851343,
+     "ny": 0.3081128657689583,
+     "avvikelse_ny": 0.010520691201614418,
+     "forbattring": -0.0003643672982088331
+    },
+    {
+     "familj": "fb_hornor_total",
+     "linje": 12.5,
+     "utfall": 0.2144469525959368,
+     "gammal": 0.21232406924125086,
+     "ny": 0.22197137525251712,
+     "avvikelse_ny": 0.007524422656580321,
+     "forbattring": -0.0005284037998513862
+    }
+   ],
+   "variant": "kombination_hornor",
+   "del_": "A+B",
+   "statistik": "hornor",
+   "parametrar": {
+    "beta_hemma": 0.1345948270313082,
+    "beta_borta": 0.13085706670967379,
+    "gamma": 0.0335121357325767,
+    "delta": 0.22843750000000018
+   },
+   "mot_a": {
+    "forbattring": 9.653546838524549e-05,
+    "ki": [
+     -0.00034512789448957554,
+     0.000553769165612243
+    ],
+    "p_varde": 0.3183408295852074
+   },
+   "bh": true,
+   "klarar_krav": false,
+   "linjer_som_behalls": []
+  },
+  {
+   "matcher": 2658,
+   "forbattring": 0.001793567829990629,
+   "ki": [
+    0.00077872843622765,
+    0.002846654676721143
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5314694145677655,
+   "ll_ny": 0.529675846737775,
+   "linjer": [
+    {
+     "familj": "fb_skott_total",
+     "linje": 18.5,
+     "utfall": 0.863431151241535,
+     "gammal": 0.8632305889350141,
+     "ny": 0.8641653807940379,
+     "avvikelse_ny": 0.0007342295525029074,
+     "forbattring": 0.0007690679283961047
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 19.5,
+     "utfall": 0.8197893152746426,
+     "gammal": 0.817012070284584,
+     "ny": 0.8185085898398935,
+     "avvikelse_ny": 0.0012807254347491082,
+     "forbattring": 0.0004913946394475932
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 20.5,
+     "utfall": 0.7656132430398797,
+     "gammal": 0.7634443385327427,
+     "ny": 0.7656300826457884,
+     "avvikelse_ny": 1.6839605908702815e-05,
+     "forbattring": 0.0007252434608845129
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 21.5,
+     "utfall": 0.7072987208427389,
+     "gammal": 0.7036346102031904,
+     "ny": 0.7066071738000205,
+     "avvikelse_ny": 0.0006915470427184545,
+     "forbattring": 0.0011940015707169618
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 22.5,
+     "utfall": 0.6448457486832204,
+     "gammal": 0.6391538600336178,
+     "ny": 0.6429650740193029,
+     "avvikelse_ny": 0.0018806746639175032,
+     "forbattring": 0.0011962250859911556
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 23.5,
+     "utfall": 0.5756207674943566,
+     "gammal": 0.5718874039862212,
+     "ny": 0.5765329372641023,
+     "avvikelse_ny": 0.0009121697697456188,
+     "forbattring": 0.0007118423931839699
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 24.5,
+     "utfall": 0.5022573363431151,
+     "gammal": 0.50385418040279,
+     "ny": 0.5092704597819789,
+     "avvikelse_ny": 0.007013123438863844,
+     "forbattring": 0.00047814405960255234
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 25.5,
+     "utfall": 0.4326561324303988,
+     "gammal": 0.4370237916672429,
+     "ny": 0.4430926113156331,
+     "avvikelse_ny": 0.010436478885234302,
+     "forbattring": 0.0005563408783459968
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 26.5,
+     "utfall": 0.372084273890143,
+     "gammal": 0.3731571341193179,
+     "ny": 0.3797168877536424,
+     "avvikelse_ny": 0.007632613863499393,
+     "forbattring": 9.975444412583816e-06
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 27.5,
+     "utfall": 0.30624529721595184,
+     "gammal": 0.313688824867018,
+     "ny": 0.32055023016326856,
+     "avvikelse_ny": 0.014304932947316717,
+     "forbattring": -0.0002059025711606952
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 28.5,
+     "utfall": 0.2513167795334838,
+     "gammal": 0.25966006627276766,
+     "ny": 0.2666237446769309,
+     "avvikelse_ny": 0.015306965143447093,
+     "forbattring": -0.00041469106752409094
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 29.5,
+     "utfall": 0.20955605718585402,
+     "gammal": 0.21170141171883017,
+     "ny": 0.21857475221472197,
+     "avvikelse_ny": 0.009018695028867957,
+     "forbattring": -0.00016730374278821182
+    },
+    {
+     "familj": "fb_skott_total",
+     "linje": 30.5,
+     "utfall": 0.17306245297215953,
+     "gammal": 0.17005780362566872,
+     "ny": 0.17666905474238528,
+     "avvikelse_ny": 0.003606601770225759,
+     "forbattring": 0.0004335552847475238
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 7.5,
+     "utfall": 0.831640331075997,
+     "gammal": 0.8451265380424587,
+     "ny": 0.8371146528768344,
+     "avvikelse_ny": 0.005474321800837401,
+     "forbattring": 0.002776237396091156
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 8.5,
+     "utfall": 0.7674943566591422,
+     "gammal": 0.7768445346936294,
+     "ny": 0.7687591320997217,
+     "avvikelse_ny": 0.0012647754405794576,
+     "forbattring": 0.0027971522732118865
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 9.5,
+     "utfall": 0.6867945823927766,
+     "gammal": 0.6992176077655565,
+     "ny": 0.6921139164394183,
+     "avvikelse_ny": 0.005319334046641755,
+     "forbattring": 0.0030411874920189836
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 10.5,
+     "utfall": 0.6109857035364936,
+     "gammal": 0.6162302565717925,
+     "ny": 0.6110312880251811,
+     "avvikelse_ny": 4.5584488687522295e-05,
+     "forbattring": 0.0025028103424263714
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 11.5,
+     "utfall": 0.5265237020316027,
+     "gammal": 0.5320459696118075,
+     "ny": 0.529378181187767,
+     "avvikelse_ny": 0.0028544791561643246,
+     "forbattring": 0.001847620228602925
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 12.5,
+     "utfall": 0.4495861550037622,
+     "gammal": 0.4504157240221145,
+     "ny": 0.45053863879825845,
+     "avvikelse_ny": 0.0009524837944962505,
+     "forbattring": 0.002564351213687855
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 13.5,
+     "utfall": 0.3775395033860045,
+     "gammal": 0.3742973448356344,
+     "ny": 0.37712079207662497,
+     "avvikelse_ny": 0.00041871130937953804,
+     "forbattring": 0.0024207334599825334
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 14.5,
+     "utfall": 0.31339352896914974,
+     "gammal": 0.30569686064371365,
+     "ny": 0.3108581886044598,
+     "avvikelse_ny": 0.002535340364689942,
+     "forbattring": 0.002674896050274086
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 15.5,
+     "utfall": 0.25489089541008275,
+     "gammal": 0.24569005087309947,
+     "ny": 0.2526580033506758,
+     "avvikelse_ny": 0.0022328920594069657,
+     "forbattring": 0.0027237387433285175
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 16.5,
+     "utfall": 0.20598194130925507,
+     "gammal": 0.19456070554978197,
+     "ny": 0.20273796100749786,
+     "avvikelse_ny": 0.00324398030175721,
+     "forbattring": 0.002635930322020081
+    },
+    {
+     "familj": "fb_skott_lag",
+     "linje": 17.5,
+     "utfall": 0.16817155756207675,
+     "gammal": 0.151993707750081,
+     "ny": 0.16080025801278222,
+     "avvikelse_ny": 0.007371299549294524,
+     "forbattring": 0.0025138328210636326
+    }
+   ],
+   "variant": "kombination_skott",
+   "del_": "A+B",
+   "statistik": "skott",
+   "parametrar": {
+    "beta_hemma": 0.0649203948818126,
+    "beta_borta": 0.09525839846759587,
+    "gamma": 0.05889254586638954,
+    "delta": 0.11243750000000008
+   },
+   "mot_a": {
+    "forbattring": -2.0109732745223784e-05,
+    "ki": [
+     -0.0003321639446372989,
+     0.0002795422057044668
+    ],
+    "p_varde": 0.5752123938030984
+   },
+   "bh": true,
+   "klarar_krav": false,
+   "linjer_som_behalls": []
+  },
+  {
+   "matcher": 2658,
+   "forbattring": 0.0021618489808009444,
+   "ki": [
+    0.0009169476801363005,
+    0.003376756286590776
+   ],
+   "p_varde": 0.0004997501249375312,
+   "ll_gammal": 0.5404071540330353,
+   "ll_ny": 0.5382453050522344,
+   "linjer": [
+    {
+     "familj": "fb_sot_lag",
+     "linje": 2.5,
+     "utfall": 0.7417231000752446,
+     "gammal": 0.7545055146922973,
+     "ny": 0.7472298545745388,
+     "avvikelse_ny": 0.005506754499294275,
+     "forbattring": 0.0038627833205625603
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 3.5,
+     "utfall": 0.5718585402558315,
+     "gammal": 0.5810032154368557,
+     "ny": 0.5772066354940616,
+     "avvikelse_ny": 0.0053480952382300995,
+     "forbattring": 0.005019494828474431
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 4.5,
+     "utfall": 0.40161775771256586,
+     "gammal": 0.4107644715029708,
+     "ny": 0.41289119905972127,
+     "avvikelse_ny": 0.01127344134715541,
+     "forbattring": 0.003073170586930852
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 5.5,
+     "utfall": 0.2633559066967645,
+     "gammal": 0.2691729709284296,
+     "ny": 0.2766143506054473,
+     "avvikelse_ny": 0.013258443908682804,
+     "forbattring": 0.0026173634182456284
+    },
+    {
+     "familj": "fb_sot_lag",
+     "linje": 6.5,
+     "utfall": 0.17155756207674944,
+     "gammal": 0.16521892057934118,
+     "ny": 0.1755886503041972,
+     "avvikelse_ny": 0.004031088227447771,
+     "forbattring": 0.0030992160714573202
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 5.5,
+     "utfall": 0.8246802106847254,
+     "gammal": 0.8275516145422775,
+     "ny": 0.8308033917824792,
+     "avvikelse_ny": 0.006123181097753783,
+     "forbattring": 0.0003677923689441939
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 6.5,
+     "utfall": 0.7140707298720843,
+     "gammal": 0.7213869524523323,
+     "ny": 0.7266467623087474,
+     "avvikelse_ny": 0.012576032436663054,
+     "forbattring": 0.000664418464866562
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 7.5,
+     "utfall": 0.59104589917231,
+     "gammal": 0.5985336285524877,
+     "ny": 0.6058575925250875,
+     "avvikelse_ny": 0.014811693352777544,
+     "forbattring": 0.0005367305754074604
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 8.5,
+     "utfall": 0.4650112866817156,
+     "gammal": 0.4717497321635944,
+     "ny": 0.480745328712379,
+     "avvikelse_ny": 0.01573404203066342,
+     "forbattring": 0.0005156161688122373
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 9.5,
+     "utfall": 0.34951091045899174,
+     "gammal": 0.3532111054372245,
+     "ny": 0.3631383779910056,
+     "avvikelse_ny": 0.013627467532013882,
+     "forbattring": 0.0010533130776241681
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 10.5,
+     "utfall": 0.24868322046651617,
+     "gammal": 0.251543768186842,
+     "ny": 0.2615302690151141,
+     "avvikelse_ny": 0.012847048548597945,
+     "forbattring": 0.001183430783984651
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 11.5,
+     "utfall": 0.163280662151994,
+     "gammal": 0.17074412712257706,
+     "ny": 0.18000844684432332,
+     "avvikelse_ny": 0.01672778469232933,
+     "forbattring": -0.00012547453437170304
+    },
+    {
+     "familj": "fb_sot_total",
+     "linje": 12.5,
+     "utfall": 0.10835214446952596,
+     "gammal": 0.11074182824216469,
+     "ny": 0.11874305664007946,
+     "avvikelse_ny": 0.010390912170553504,
+     "forbattring": -0.0006266017021921564
+    }
+   ],
+   "variant": "kombination_sot",
+   "del_": "A+B",
+   "statistik": "sot",
+   "parametrar": {
+    "beta_hemma": 0.09772654518569727,
+    "beta_borta": 0.13840026938809188,
+    "gamma": 0.07209363652634887,
+    "delta": 0.34056250000000027
+   },
+   "mot_a": {
+    "forbattring": 5.9240122719442364e-06,
+    "ki": [
+     -0.0005967111497351727,
+     0.0006197349330771374
+    ],
+    "p_varde": 0.4867566216891554
+   },
+   "bh": true,
+   "klarar_krav": false,
+   "linjer_som_behalls": []
+  }
+ ]
+}

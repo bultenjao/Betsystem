@@ -3108,5 +3108,223 @@
    "godkanda": 0
   },
   "kommentar": "Antalsmodellen för mål på Premier League, Serie A och Bundesliga med oförändrade parametrar. Prövad mot basnivån, inte mot spelbolaget. Mål får aldrig ge spel."
+ },
+ {
+  "namn": "fotboll_matchbild_hornor",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 102,
+   "beta_hemma": 0.1345948270313082,
+   "beta_borta": 0.13085706670967379,
+   "gamma": 0.0335121357325767,
+   "testmatcher": 12474
+  },
+  "matt": {
+   "forbattring_log_loss": 0.002346789739094439,
+   "ki": [
+    0.0018725778737155856,
+    0.002828946321727237
+   ],
+   "p": 0.0004997501249375312,
+   "klarar_krav": true,
+   "linjer_som_behalls": 12,
+   "linjer": 12
+  },
+  "kommentar": "Matchbild ur Bet365:s 1X2 och över/under 2,5 före matchen."
+ },
+ {
+  "namn": "fotboll_matchbild_skott",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 103,
+   "beta_hemma": 0.0649203948818126,
+   "beta_borta": 0.09525839846759587,
+   "gamma": 0.05889254586638954,
+   "testmatcher": 12474
+  },
+  "matt": {
+   "forbattring_log_loss": 0.0013374983667948943,
+   "ki": [
+    0.0009466823616724004,
+    0.001726768407059414
+   ],
+   "p": 0.0004997501249375312,
+   "klarar_krav": true,
+   "linjer_som_behalls": 24,
+   "linjer": 24
+  },
+  "kommentar": "Matchbild ur Bet365:s 1X2 och över/under 2,5 före matchen."
+ },
+ {
+  "namn": "fotboll_matchbild_sot",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 104,
+   "beta_hemma": 0.09772654518569727,
+   "beta_borta": 0.13840026938809188,
+   "gamma": 0.07209363652634887,
+   "testmatcher": 12474
+  },
+  "matt": {
+   "forbattring_log_loss": 0.0015197105408898096,
+   "ki": [
+    0.001122341386763379,
+    0.0019087559481558377
+   ],
+   "p": 0.0004997501249375312,
+   "klarar_krav": true,
+   "linjer_som_behalls": 13,
+   "linjer": 13
+  },
+  "kommentar": "Matchbild ur Bet365:s 1X2 och över/under 2,5 före matchen."
+ },
+ {
+  "namn": "fotboll_matchbild_kort",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 105,
+   "beta_hemma": -0.1531710700508631,
+   "beta_borta": 0.027094495848171276,
+   "gamma": -0.399968011860683,
+   "testmatcher": 12474
+  },
+  "matt": {
+   "forbattring_log_loss": 0.0011389217058537565,
+   "ki": [
+    0.0003188257701911189,
+    0.0019426909075725054
+   ],
+   "p": 0.004497751124437781,
+   "klarar_krav": true,
+   "linjer_som_behalls": 3,
+   "linjer": 6
+  },
+  "kommentar": "Matchbild ur Bet365:s 1X2 och över/under 2,5 före matchen."
+ },
+ {
+  "namn": "fotboll_farliga_anfall_hornor",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 106,
+   "delta": 0.22843750000000018,
+   "testmatcher": 2658
+  },
+  "matt": {
+   "forbattring_log_loss": 0.0008464479347242214,
+   "ki": [
+    0.00041509029724658657,
+    0.0012864275760221145
+   ],
+   "p": 0.0004997501249375312,
+   "klarar_krav": true,
+   "linjer_som_behalls": 12,
+   "linjer": 12
+  },
+  "kommentar": "Andel farliga anfall ur apifootball.com, tre ligor, prövad mot dagens modell."
+ },
+ {
+  "namn": "fotboll_farliga_anfall_skott",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 107,
+   "delta": 0.11243750000000008,
+   "testmatcher": 2658
+  },
+  "matt": {
+   "forbattring_log_loss": 0.00039597287989339645,
+   "ki": [
+    8.911921758690937e-05,
+    0.0006948750968362647
+   ],
+   "p": 0.00399800099950025,
+   "klarar_krav": true,
+   "linjer_som_behalls": 24,
+   "linjer": 24
+  },
+  "kommentar": "Andel farliga anfall ur apifootball.com, tre ligor, prövad mot dagens modell."
+ },
+ {
+  "namn": "fotboll_farliga_anfall_sot",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 108,
+   "delta": 0.34056250000000027,
+   "testmatcher": 2658
+  },
+  "matt": {
+   "forbattring_log_loss": 0.0009441553981063634,
+   "ki": [
+    0.00036666459412075487,
+    0.001534418954894669
+   ],
+   "p": 0.0004997501249375312,
+   "klarar_krav": true,
+   "linjer_som_behalls": 13,
+   "linjer": 13
+  },
+  "kommentar": "Andel farliga anfall ur apifootball.com, tre ligor, prövad mot dagens modell."
+ },
+ {
+  "namn": "fotboll_matchbild_plus_farliga_anfall",
+  "parametrar": {
+   "avsnitt": "51",
+   "nr": 109
+  },
+  "matt": {
+   "mot_dagens": [
+    [
+     "hornor",
+     0.002244489344693712,
+     [
+      0.0010140129658554535,
+      0.0035226758153168265
+     ]
+    ],
+    [
+     "skott",
+     0.001793567829990629,
+     [
+      0.00077872843622765,
+      0.002846654676721143
+     ]
+    ],
+    [
+     "sot",
+     0.0021618489808009444,
+     [
+      0.0009169476801363005,
+      0.003376756286590776
+     ]
+    ]
+   ],
+   "mot_matchbilden": [
+    [
+     "hornor",
+     9.653546838524549e-05,
+     [
+      -0.00034512789448957554,
+      0.000553769165612243
+     ]
+    ],
+    [
+     "skott",
+     -2.0109732745223784e-05,
+     [
+      -0.0003321639446372989,
+      0.0002795422057044668
+     ]
+    ],
+    [
+     "sot",
+     5.9240122719442364e-06,
+     [
+      -0.0005967111497351727,
+      0.0006197349330771374
+     ]
+    ]
+   ],
+   "klarar_krav": false
+  },
+  "kommentar": "Farliga anfall tillför inget utöver matchbilden; kombinationen används inte."
  }
 ]

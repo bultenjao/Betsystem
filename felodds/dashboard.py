@@ -1505,6 +1505,14 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     nedr = _nedr(x.get("start"))
     kop = " · ".join(t for t in (kopvard(x), f"värde {float(x.get('ev', 0)):+.0%}") if t)
     stapel, brickor = _gapstapel(x), _brickor(x)
+    mb = x.get("matchbild") or {}
+    if mb.get("ph") is not None:       # matchbilden ur Unibets odds (plan avsnitt 51)
+        hemma, _, borta = str(x.get("match", "")).partition(" - ")
+        fav, pf = (hemma, mb["ph"]) if mb["ph"] >= mb["pa"] else (borta, mb["pa"])
+        matchbild_txt = (f"Matchbild: {fav} vinner {pf:.0%} enligt oddset, över 2,5 mål {float(mb['po']):.0%}. "
+                         "Modellen tar hänsyn till det.")
+    else:
+        matchbild_txt = ""
     t, antal = int(x.get("traff") or 0), int(x.get("matcher") or 0)
     if stapel:        # de tre talen: oddset och modellen på stapeln, träffen som text vid brickorna
         traff = f"<div class='sub tkm'>{t} av {antal} senaste gick in{' · nyast till höger' if brickor else ''}</div>" if antal else ""
@@ -1516,6 +1524,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(str(x.get('val', '')))}</b></div>"
             f"<div class='sub tkm'>{E(under)}{nedr}</div>{tal}"
             + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
+            + (f"<div class='sub tkm'>{E(matchbild_txt)}</div>" if matchbild_txt else "")
             + f"<div class='tkf'>{E(kop)}</div>"
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{E(elva)}</div>" if elva else "")
             + "</article>")

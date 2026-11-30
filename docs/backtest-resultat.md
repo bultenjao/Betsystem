@@ -374,3 +374,27 @@ Förregistrerat i plan avsnitt 41 (varianterna 97–101). Körs med `python3 scr
 52 av 62 linjer får ge spel i de nya ligorna (mål räknas inte: de får aldrig ge spel). Till skillnad från de tre första ligorna klarar matchens hörnor kraven här (7,5–12,5). Inte godkända: matchens hörnor över 13,5 och matchens skott över 28,5. Modellen ligger 1–2 procentenheter för högt på matchens skott vid höga linjer.
 
 Förbehållet är detsamma som i version 13: linjerna är prövade mot en enkel basnivå, inte mot spelbolaget. Första riktiga filen (Espanyol–Getafe, La Liga) visade att modellen ligger inom en procentenhet från Unibets pris på hörnor och att inget utfall hade plusvärde; det talar för att spelbolaget redan har samma information.
+
+## Version 15: Matchbild och farliga anfall i fotbollens antalsmodeller (2026-11-30, plan avsnitt 51, varianterna 102–109)
+
+Förregistrerat innan något räknades. `scripts/fotboll_matchbild.py`, resultat i `data/fotboll_matchbild.json`. Mått: medel av log loss över statistikens godkända linjer, ny mot dagens modell, bootstrap per match (95 %), Benjamini–Hochberg (FDR 0,20) över alla prov i avsnittet.
+
+**A. Matchbild** (Bet365:s 1X2 och över/under 2,5 före matchen, utan marginal; skattat 2015/16–2020/21, prövat 2021/22–2026/27 på 12 474 matcher i sex ligor):
+
+| Statistik | Förbättring i log loss | 95 % KI | Linjer kvar |
+|---|---|---|---|
+| Hörnor | +0,00235 | +0,00187 till +0,00283 | 12 av 12 |
+| Skott | +0,00134 | +0,00095 till +0,00173 | 24 av 24 |
+| Skott på mål | +0,00152 | +0,00112 till +0,00191 | 13 av 13 |
+| Kort | +0,00114 | +0,00032 till +0,00194 | 3 av 6 (lagens 1,5 och matchens 2,5 och 3,5 föll på kalibreringen) |
+
+Favoriter får fler hörnor och skott och färre kort; öppna matcher (högt pris på över 2,5 mål) ger något fler skott och färre kort. Alla fyra klarar kraven.
+
+**B. Farliga anfall** (apifootball.com, Championship, La Liga och Ligue 1; skattat 2021/22–2023/24, prövat 2024/25–2026/27 på 2 658 matcher): hörnor +0,00085 [+0,00042; +0,00129], skott +0,00040 [+0,00009; +0,00069], skott på mål +0,00094 [+0,00037; +0,00153]. Klarar kraven mot dagens modell.
+
+**Kombinationen (109)** på B:s testmatcher: lika bra som matchbilden ensam (hörnor +0,00010 [−0,00035; +0,00055], skott −0,00002, skott på mål +0,00001 mot matchbilden). Kravet att kombinationen också ska slå matchbilden ensam lades till efter att A och B räknats men innan kombinationen räknades; det kan bara göra beslutet försiktigare. Farliga anfall tillför alltså inget som oddsen inte redan har, och används inte.
+
+**Beslut:** matchbilden (A) används för hörnor, skott, skott på mål och kort i de uppladdade fotbollsfilerna från 2026-11-30, med Unibets egna 1X2 och över/under 2,5 i samma fil. Pappersböckerna märker spelen med `modell` och provperioden redovisas före och efter.
+
+**Storleken.** Förbättringen är verklig men liten. Milan under 5,5 hörnor (Cagliari–Milan 2026-11-30) hade gått från 75,5 % till 72,8 % med matchbilden, mot oddsets 58 %; singeln hade fortfarande valts. Det mesta av gapet mot spelbolaget står kvar, och det är fortfarande okänt om modellen eller spelbolaget har rätt på hörnor. Det besvaras av jämförelsen mot Unibets linjer efter provperioden.
+
