@@ -52,6 +52,13 @@ def _rekord(b: dict) -> str:
     return f"{b['v']}–{b['f']}–{b['fo']} · {_v(b['poang_pct'], 'pct')} av poängen"
 
 
+def _rekord_html(b: dict) -> str:
+    """Rekordet i kortets huvud: vinster–förluster–förlängningsförluster, och andelen poäng (döljs på smal skärm)."""
+    if not b:
+        return ""
+    return f"{E(str(b['v']))}–{E(str(b['f']))}–{E(str(b['fo']))}<span class='rp'> · {E(_v(b['poang_pct'], 'pct'))} av poängen</span>"
+
+
 def _form(form: list[dict]) -> str:
     cells = []
     for f in form:
@@ -61,18 +68,68 @@ def _form(form: list[dict]) -> str:
     return "".join(cells)
 
 
+def _vvrad(namn: str, ph: float, h: str, a: str, vem: str) -> str:
+    return (f"<div class='vvrad'><span class='vvn'>{E(namn)}</span><span class='vvp'>{ph * 100:.0f} %</span>"
+            f"<div class='vvbar'><i class='h' style='width:{ph * 100:.1f}%' data-tip='{ph:.1%}|{E(vem)}: {E(h)} vinner'></i>"
+            f"<i class='a' style='width:{(1 - ph) * 100:.1f}%' data-tip='{1 - ph:.1%}|{E(vem)}: {E(a)} vinner'></i></div>"
+            f"<span class='vvp b'>{(1 - ph) * 100:.0f} %</span></div>")
+
+
 def _sannolikhet(m: dict, pin_hem: float | None, h: str, a: str) -> str:
+    """Vem vinner (inkl. förlängning): vår modell och marknaden som två staplar under varandra, och skillnaden i ord."""
     ph = m["p_cal"]
-    mark = ""
-    if pin_hem is not None:
-        mark = (f"<span class='marknad' style='left:{pin_hem * 100:.1f}%' data-tip='{pin_hem:.1%}|Marknaden (Pinnacle "
-                f"utan marginal): {E(h)} vinner'></span>")
-    under = f"Marknaden: {E(h)} {pin_hem:.0%}" if pin_hem is not None else "Marknadens pris saknas"
-    return (f"<div class='sann'><div class='sannrad'><span><b>{E(h)}</b> {ph:.0%}</span><span class='mid'>Vinnare inkl. "
-            f"förlängning, vår modell</span><span>{1 - ph:.0%} <b>{E(a)}</b></span></div>"
-            f"<div class='sannbar'><div class='h' style='width:{ph * 100:.1f}%' data-tip='{ph:.1%}|Vår modell: {E(h)} "
-            f"vinner'></div><div class='a' style='width:{(1 - ph) * 100:.1f}%' data-tip='{1 - ph:.1%}|Vår modell: "
-            f"{E(a)} vinner'></div><span class='mitt50'></span>{mark}</div><div class='sannunder'>{under} · markeringen visar marknaden</div></div>")
+    rader = _vvrad("Vår modell", ph, h, a, "Vår modell")
+    if pin_hem is None:
+        dom = "Marknadens pris saknas."
+    else:
+        rader += _vvrad("Marknaden", pin_hem, h, a, "Marknaden (Pinnacle utan marginal)")
+        skillnad = round((ph - pin_hem) * 100)
+        dom = ("Modellen och marknaden är nästan överens." if abs(skillnad) < 2 else
+               f"Modellen tror mer på {E(h if skillnad > 0 else a)} än marknaden ({abs(skillnad)} procentenheter).")
+    return (f"<div class='vv'><div class='vvt'><span class='h'>{E(h)}</span><span>Vem vinner? Inklusive förlängning</span>"
+            f"<span class='a'>{E(a)}</span></div>{rader}<div class='vvdom'>{dom}</div></div>")
+
+
+MALVAKT_STATUS = {"confirmed": ("bekräftad", "ok"), "likely": ("trolig", "kanske"), "expected": ("trolig", "kanske"),
+                  "projected": ("trolig", "kanske"), "probable": ("trolig", "kanske"), "unconfirmed": ("obekräftad", "")}
+
+
+def _om_malvakt(signal: str) -> bool:
+    return "målvakt" in signal.lower()
+
+
+def _procent1(x) -> str:
+    return "" if x is None or pd.isna(x) else f"{x * 100:.1f} %".replace(".", ",")
+
+
+def _lagruta(t: dict, abbr: str, sida: str, mv: dict | None) -> str:
+    """Lagets läge inför matchen på tre rader: form, vila och målvakt. Samma uppställning för båda lagen."""
+    rader = []
+    if t.get("form"):
+        rader.append(("Form", f"<div class='formchips'>{_form(t['form'])}</div><div class='lkl'>senaste "
+                              f"{len(t['form'])}, nyast till höger</div>"))
+    if t.get("vila_dagar") is not None or t.get("matcher_7d") is not None:
+        dagar = t.get("vila_dagar")
+        vila = "spelade igår" if t.get("back_to_back") else ("–" if dagar is None else f"{dagar} {'dag' if dagar == 1 else 'dagar'} vila")
+        rader.append(("Vila", f"{E(vila)} · {E(str(t.get('matcher_7d', '–')))} matcher på 7 dagar"))
+    start = mv or t.get("trolig_start") or {}
+    if start.get("namn"):
+        text, klass = MALVAKT_STATUS.get(str(start.get("status", "")).lower(), (str(start.get("status", "")).lower(), ""))
+        extra = []
+        if (mv or {}).get("raddning") is not None:
+            extra.append(f"räddar {_procent1(mv['raddning'])}")
+        forra = (t.get("senaste_starter") or [{}])[-1].get("namn")
+        ettan = (t.get("malvakter") or [{}])[0].get("namn")
+        if forra and forra != start["namn"]:
+            extra.append(f"förra matchen stod {E(forra)}" + (", lagets förstemålvakt" if forra == ettan else ""))
+        if ettan and ettan != start["namn"] and ettan != forra:
+            extra.append(f"förstemålvakt är {E(ettan)}")
+        rader.append(("Målvakt", f"<b>{E(start['namn'])}</b>" + (f" <span class='mvs {klass}'>{E(text)}</span>" if text else "")
+                      + (f"<div class='lkl'>{' · '.join(extra)}</div>" if extra else "")))
+    else:
+        rader.append(("Målvakt", "<span class='lkl'>startmålvakten är inte känd än</span>"))
+    inre = "".join(f"<div class='lkr'><span class='lke'>{e}</span><div>{v}</div></div>" for e, v in rader)
+    return f"<div class='lk'><div class='lkh'><span class='dot {sida}'></span>{E(abbr)}</div>{inre}</div>"
 
 
 def _signaler(r: dict | None, mv: dict) -> list[str]:
@@ -83,7 +140,8 @@ def _signaler(r: dict | None, mv: dict) -> list[str]:
         t = r.get(side) or {}
         lag = t.get("lag", "")
         for s in t.get("signaler", []):
-            out.append(f"{lag}: {s}")
+            if not _om_malvakt(s):            # målvakten har en egen rad i lagrutan
+                out.append(f"{lag}: {s}")
         if t.get("back_to_back"):
             out.append(f"{lag}: spelade igår (back-to-back)")
         for sk in t.get("skador", []):
@@ -156,22 +214,26 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     if m.get("p_marknad") is not None:
         pin = m["p_marknad"]
     kl, dag = _tid(m.get("start", ""))
+    try:      # en match som har börjat ska inte se ut som en kommande
+        t0 = pd.Timestamp(m.get("start"))
+        if (t0.tz_localize("UTC") if t0.tzinfo is None else t0) <= pd.Timestamp.now(tz="UTC"):
+            dag += " · startad"
+    except (ValueError, TypeError):
+        pass
     godk = int(j["godkand"].sum()) if not j.empty else 0
     best = j["ev"].max() if not j.empty else None
     sig = _signaler(r, m.get("malvakter") or {})
     chips = "".join(f"<span class='chip'>{E(s)}</span>" for s in sig)
-    vila = lambda t: ("" if not t else f"vila {t.get('vila_dagar', '–')} d · {t.get('matcher_7d', '–')} matcher senaste 7 d")
     huvud = (f"<div class='tavla'><div class='lag'><span class='abbr h'>{E(h)}</span><div><div class='lagnamn'>"
-             f"{E(m['home'])}</div><div class='rekord'>{E(_rekord(th.get('sasong') or {}))}</div></div></div>"
+             f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div></div></div>"
              f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div></div>"
              f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='rekord'>"
-             f"{E(_rekord(ta.get('sasong') or {}))}</div></div><span class='abbr a'>{E(a)}</span></div></div>")
-    form = (f"<div class='formrad'><div><div class='etikett'>Form, senaste 10 · {E(vila(th))}</div>{_form(th.get('form', []))}"
-            f"</div><div class='hoger'><div class='etikett'>Form, senaste 10 · {E(vila(ta))}</div>{_form(ta.get('form', []))}"
-            "</div></div>") if th or ta else ""
+             f"{_rekord_html(ta.get('sasong') or {})}</div></div><span class='abbr a'>{E(a)}</span></div></div>")
+    mv = m.get("malvakter") or {}
+    lagen = (f"<div class='lagkol'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
     best_txt = "–" if best is None else f"{best:+.1%}"
     status = (f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else
-              f"<span class='bricka'>bästa EV {best_txt}</span>")
+              f"<span class='bricka'>bästa värde hos bolagen {best_txt.replace('.', ',').replace('%', ' %')}</span>")
     rows = []
     for x in j.sort_values(["market", "outcome"]).itertuples() if not j.empty else []:
         bk = json.loads(x.alla_bolag or "{}")
@@ -204,5 +266,6 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
               f"<h4>Tongivande spelare (senaste 10 matcherna)</h4><div class='tva'><div>{_spelartabell(th, 'h')}</div>"
               f"<div>{_spelartabell(ta, 'a')}</div></div>"
               f"<h4>Odds och bedömning</h4><div class='scroll'>{odds}</div><h4>Så räknade vi</h4>{utrakning}</details>")
+    notera = f"<div class='notera'><span class='lke'>Att notera</span><div class='chips'>{chips}</div></div>" if chips else ""
     return (f"<article class='match'>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
-            f"</div></div>{form}{('<div class=chips>' + chips + '</div>') if chips else ''}{detalj}</article>")
+            f"</div></div>{lagen}{notera}{detalj}</article>")

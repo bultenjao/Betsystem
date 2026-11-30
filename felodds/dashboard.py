@@ -458,6 +458,36 @@ a.knapp.liten,label.knapp.liten{background:var(--surface-2);color:var(--text-pri
 .gaps{position:relative;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
 .gaps i{position:absolute;top:0;bottom:0;display:block}.gaps .o{left:0;background:var(--neutral)}
 .gaps .m{background:var(--series-1)}.gaps .m.under{background:var(--axis)}
+/* Matchkortet (plan avsnitt 48): modellen och marknaden som två staplar, och en ruta per lag med samma tre rader. */
+.match{padding:20px 22px;margin:16px 0}
+.mrad{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--grid)}
+.mrad{position:relative}.mrad .mstatus{position:absolute;right:0;bottom:-2px}.vvdom{padding-right:270px}
+.flik,.sektion{scroll-margin-top:84px}
+.vvt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;font-size:.72rem;font-weight:700;letter-spacing:.07em;
+ text-transform:uppercase;color:var(--text-secondary);margin-bottom:10px}
+.vvt .h{color:var(--series-1);padding-left:150px}.vvt .a{color:var(--series-2);text-align:right;padding-right:56px}
+.vvrad{display:grid;grid-template-columns:94px 46px minmax(0,1fr) 46px;gap:10px;align-items:center;margin-top:8px}
+.vvn{font-size:.86rem;color:var(--text-secondary)}.vvrad:first-of-type .vvn{color:var(--text-primary);font-weight:600}
+.vvp{font-family:"Inter Tight","Inter",sans-serif;font-weight:700;font-size:1.02rem;text-align:right}.vvp.b{text-align:left}
+.vvbar{display:flex;gap:3px;height:14px}.vvbar i{display:block;height:100%}
+.vvbar .h{background:var(--series-1);border-radius:7px 2px 2px 7px}.vvbar .a{background:var(--series-2);border-radius:2px 7px 7px 2px}
+.vvrad + .vvrad .vvbar{height:10px;opacity:.6}
+.vvdom{margin-top:12px;font-size:.92rem}
+.lagkol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.lk{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.lkh{display:flex;align-items:center;gap:8px;font-weight:800;font-family:"Inter Tight","Inter",sans-serif;margin-bottom:4px}
+.lkr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--grid);
+ font-size:.9rem}
+.lke{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-secondary);padding-top:3px}
+.lkl{font-size:.78rem;color:var(--text-secondary);margin-top:3px}.formchips{display:flex;flex-wrap:wrap}
+.mvs{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
+ background:var(--surface-1);border:1px solid var(--axis);color:var(--text-secondary)}
+.mvs.ok{border-color:var(--good);color:var(--good-text)}.mvs.kanske{border-color:var(--warning);color:var(--warning)}
+.notera{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start;margin-top:14px}.notera .chips{margin-top:0}
+@media (max-width:640px){.match{padding:16px 14px}.lagkol{grid-template-columns:1fr}.vvrad{grid-template-columns:78px 40px minmax(0,1fr) 40px;gap:8px}
+ .vvt .h{padding-left:126px}.vvt .a{padding-right:48px}.vvt span:nth-child(2){display:none}.vvt{grid-template-columns:1fr 1fr}
+ .notera{grid-template-columns:1fr}.mrad .mstatus{position:static;margin-top:10px}.vvdom{padding-right:0}.rekord .rp{display:none}
+ .tavla .rekord{font-size:.78rem}}
 @media (max-width:640px){nav a.aktiv{background:transparent;box-shadow:none;color:var(--text-primary);font-weight:700}
  nav a.aktiv svg{stroke-width:2.6}}
 @media (max-width:640px){.resultat{grid-template-columns:1fr}.pmid{gap:6px}.pickodds,.pchans,.pvant{font-size:1.5rem}

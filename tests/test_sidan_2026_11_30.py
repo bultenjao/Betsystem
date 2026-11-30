@@ -193,3 +193,39 @@ def test_alla_tider_visas_i_svensk_tid_aldrig_i_utc(tmp_path):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert " UTC" not in html                                                             # inget på sidan anges i UTC
     assert html.count("toLocaleTimeString(") + html.count("toLocaleDateString(") == html.count("Europe/Stockholm'}")
+
+
+def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_lag():
+    """Plan avsnitt 48: bara visning. Målvaktsraderna står i lagrutan, inte som fyra gula brickor."""
+    from felodds.dashboard_matcher import matchkort
+    nu = datetime.now(timezone.utc)
+
+    def lag(namn, start, forra, ettan, extra=None):
+        return dict(lag=namn, sasong=dict(v=14, f=6, fo=6, poang_pct=0.654), vila_dagar=2, back_to_back=False, matcher_7d=3,
+                    form=[dict(datum="2026-11-27", mot="STL", hemma=True, res="V", gm=3, im=1),
+                          dict(datum="2026-11-28", mot="LAK", hemma=False, res="FO", gm=2, im=3)],
+                    malvakter=[dict(namn=ettan, starter=18, raddning=0.914, raddning_5=0.9)],
+                    senaste_starter=[dict(namn=start), dict(namn=forra)], skador=[], spelare=[],
+                    signaler=[f"målvaktsbyte senaste matchen: {start} → {forra}", f"ny målvakt jämfört med förra matchen: {start} (Confirmed)"]
+                    + (extra or []))
+    m = dict(event_id="e1", home="Nashville Predators", away="Ottawa Senators", start=(nu + timedelta(hours=3)).isoformat(),
+             lh=3.1, la=3.0, p_goal=0.48, p_elo=0.46, p_cal=0.47, reg_1x2={"1": 0.37, "X": 0.24, "2": 0.39}, over_55=0.52, over_65=0.42,
+             p_marknad=0.40, malvakter={"NSH": dict(namn="Juuse Saros", status="Confirmed", raddning=0.914),
+                                        "OTT": dict(namn="Samuel <Ersson>", status="Likely", raddning=0.9)},
+             rapport=dict(hemma=lag("NSH", "Juuse Saros", "Justus Annunen", "Juuse Saros", ["spelade igår"]),
+                          borta=lag("OTT", "Samuel <Ersson>", "Linus Ullmark", "Linus Ullmark"), inbordes=[]))
+    html = matchkort(m, pd.DataFrame())
+    assert html.count("class='vvrad'") == 2 and "Vår modell" in html and "Marknaden" in html
+    assert "47 %" in html and "53 %" in html and "40 %" in html and "60 %" in html
+    assert "Modellen tror mer på NSH än marknaden (7 procentenheter)." in html
+    assert html.count("class='lk'") == 2 and "nyast till höger" in html and "2 dagar vila · 3 matcher på 7 dagar" in html
+    assert "<b>Juuse Saros</b> <span class='mvs ok'>bekräftad</span>" in html and "räddar 91,4 %" in html
+    assert "förra matchen stod Justus Annunen" in html and "<span class='mvs kanske'>trolig</span>" in html
+    assert "förra matchen stod Linus Ullmark, lagets förstemålvakt" in html and "förstemålvakt är" not in html
+    assert "Samuel &lt;Ersson&gt;" in html and "<Ersson>" not in html                    # namn ur källan escapas
+    assert "målvaktsbyte senaste matchen" not in html and "ny målvakt jämfört" not in html    # inga dubbla målvaktsbrickor
+    assert "Att notera" in html and "NSH: spelade igår" in html and "startad" not in html
+    nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
+    assert "Modellen och marknaden är nästan överens." in nara and "· startad" in nara
+    utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())
+    assert utan.count("class='vvrad'") == 1 and "Marknadens pris saknas." in utan and "class='lk'" not in utan

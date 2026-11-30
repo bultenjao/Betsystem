@@ -973,3 +973,13 @@ Användaren frågade om systemet kan läsa av vilka matcher det gett speltips p�
 
 Inget av detta ändrar urvalet, sannolikheterna eller pappersböckerna.
 
+## 48. Matchkortet på fliken Matcher (2026-11-30 kväll; användarens önskemål; bara visning)
+
+Användaren tyckte att kortet var otydligt. Ändrat:
+
+- **Vem vinner?** Vår modell och marknaden visas som två staplar under varandra med procenten utskrivna vid båda ändar, i stället för en stapel med en gul markering som måste förklaras. Skillnaden står i ord under: "Modellen tror mer på NSH än marknaden (7 procentenheter)" eller "Modellen och marknaden är nästan överens" (under 2 procentenheter).
+- **En ruta per lag** med samma tre rader: form (senaste tio, nyast till höger), vila och målvakt. Målvakten står en gång, med läget som etikett (bekräftad, trolig, obekräftad), räddningsprocent och vem som stod förra matchen. De fyra gula brickorna om målvaktsbyten är borta; kvar under "Att notera" finns bara det som inte gäller målvakten (spelade igår, tongivande spelare borta).
+- Matcher som har börjat märks "startad". På smal skärm visas bara rekordet i huvudet.
+
+Sannolikheterna och urvalet är oförändrade.
+
