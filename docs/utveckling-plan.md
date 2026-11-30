@@ -918,3 +918,17 @@ Simulering av december genom vakterna (värsta fallet: fotbollen hämtar fem gå
 Användaren bad först om en utvidgning till alla marknader hos spelbolagen och valde sedan att **behålla systemet som det är** under provperioden. Inga nya marknader byggs eller aktiveras före 2026-12-19; reglerna för vad som blir spel ligger fast. Kartläggningen av vad som täcks i dag och vad som saknas står i `docs/for-testperioden.md`. Efter provperioden: utvidgning i prioritetsordning efter datatillgång (hockeyns perioder, fotbollens halvlekar, fouls och räddningar, dubbelchans och handikapp), varje grupp med egen förregistrering, bakom flagga tills den klarat valideringen. För de flesta av dessa marknader finns inga historiska odds, så valideringen kan bara göras mot en basnivå.
 
 **Visning av dagens singlar (2026-11-30, användarens önskemål; ingen regeländring).** Singlarna numreras 1–3 i den ordning de redan väljs (bäst nedre gräns först) och får två rader till: de senaste matchernas värden med snitt och modellens väntade antal, och vid vilket odds värdet tar slut (1,05 ÷ modellens sannolikhet). Ligger modellen minst 15 procentenheter över oddsets chans visas en uppmaning att kolla lagnyheter först. Vilka spel som väljs och vad som läggs i pappersböckerna är oförändrat.
+
+## 44. Startelvan vägs in som information för fotbollens singlar (2026-11-30; användaren öppnade provperioden för den här ändringen)
+
+Användaren påpekade att fotbollens startelva alltid kommer 1–2 timmar före avspark och att fotbollssidan därför måste byggas kring den sista timmen, till skillnad från hockeyn där förmiddagsträningen räcker. Användarens besked: bygg det nu, klart före första avspark kl. 18:30 svensk tid.
+
+**Vad som byggs (bara information; urvalet och pappersböckerna är oförändrade):**
+- Varje molnkörning (alla lägen) kontrollerar de fotbollssinglar vars match börjar inom två timmar och hämtar då lagens startelvor från apifootball.com (gratisplanen, nyckeln `APIFOOTBALL_KEY`): ett anrop per liga för säsongens matcher, som också ger vilka som brukar starta.
+- "Ordinarie" = spelare som startat i minst 60 % av lagets åtta senaste ligamatcher med känd startelva (minst fyra matcher krävs).
+- Bredvid singeln visas en av tre rader: "Startelvan inte ute än", "Startelva: 9 av 10 ordinarie startar" eller "Osäker: bara 6 av 10 ordinarie startar" (färre än 70 % av de ordinarie) med namnen på dem som saknas.
+- Gäller laget som spelet handlar om; för spel på matchens total båda lagen.
+
+**Vad det inte är.** Startelvan ändrar inte modellens sannolikhet och stoppar inget spel. När startelvor prövades i 1X2-modellen gav de ingen mätbar förbättring (avsnitt 35), och mot hörnor och kort är de inte prövade. Raden är ett underlag för användarens eget beslut. Om den senare ska bli en spärr krävs förregistrering och en egen prövning.
+
+**Okänt vid bygget:** om gratiskällan lägger ut startelvan före avspark, och om den har Serie A, Premier League och Bundesliga. Saknas uppgiften visas det som det är ("källan har ingen startelva").

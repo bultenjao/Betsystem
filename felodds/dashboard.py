@@ -1136,7 +1136,7 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
         ut += "<div class='urub'>Dagens singlar</div>"
     for nr, x in enumerate(tips[:3], 1):      # bäst först: rangordnade efter värdets nedre gräns
         marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
-        extra = "".join(f"<div class='sub'>{E(t)}</div>" for t in (form(x), kopvard(x)) if t)
+        extra = "".join(f"<div class='sub'>{E(t)}</div>" for t in (form(x), kopvard(x), x.get("startelva")) if t)
         ut += (f"<div class='ufel'><div><b><span class='rang'>{nr}</span>{E(str(x.get('val', '')))}</b>"
                f"<div class='sub'>{E(str(x.get('match', '')))}"
                f"{' · ' + E(marknad) if marknad else ''} · {E(motivering(x))}</div>{extra}</div>"
@@ -1198,6 +1198,10 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
         farsk = False
     if farsk:
         tips, fkombos = last.get("tips") or [], last.get("kombos") or []
+        from . import startelva_live      # startelvan som information bredvid singeln (plan avsnitt 44)
+        elvor = startelva_live.las(udata)
+        tips = [dict(x, startelva=startelva_live.text(elvor.get(x.get("id"))) or "Startelvan hämtas inom två timmar före avspark")
+                for x in tips]
         res = (f"<div class='ures'><span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
                f"<span class='pill'><i></i><b>{int(last.get('granskade', 0))}</b> spel granskade</span>"
                f"<span class='pill {'gron' if tips else ''}'><i></i><b>{len(tips)}</b> singlar</span>"

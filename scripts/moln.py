@@ -305,6 +305,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
     spara_repo(lage)
+    ny_elva = False
+    try:      # fotbollens startelvor för singlar vars match börjar snart (plan avsnitt 44); bara information
+        from felodds import startelva_live
+        ny_elva = startelva_live.uppdatera(lage)
+        if ny_elva:
+            print("Startelvor hämtade för fotbollens singlar.")
+    except Exception as e:
+        print(f"Startelvorna kunde inte hämtas ({type(e).__name__}).")
     if lage_namn == "spelartest":   # engångstest (3 anrop): sparas i läget men ändrar inte dashboarden
         import spelartest
         kod = spelartest.main(["--utdata", str(lage)])
@@ -345,7 +353,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         nhl_ok = True
