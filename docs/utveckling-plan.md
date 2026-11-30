@@ -964,3 +964,12 @@ Användaren frågade om systemet kan läsa av vilka matcher det gett speltips p�
 
 **Inte prövat mot riktig match vid bygget.** Första provet blir Coventry–Ipswich 2026-12-01 kl. 20:00 UTC. GitHubs schema kan vara sent; då kan elvan missas.
 
+## 47. Färger, stapeln på singelkortet och ny ikon (2026-11-30 kväll; användarens val; bara visning)
+
+- **Trafikljus med lugn bas.** Grönt, gult och rött betyder bara bedömning ("Jämnt underlag", "Avvakta"), utfall (gick in, gick emot), fynd eller status (sidan uppdaterad). Knappar, numreringar, vald flik, vald liga och nästa händelse i tidslinjen är neutralt ljusa; staplar som visar en mängd är blå.
+- **En stapel för oddset mot modellen.** De tre talen på singelkortet står kvar, men oddsets chans och modellens chans visas på samma stapel så att gapet syns, och träffen står som text vid brickorna ("10 av 10 senaste gick in"). Saknas något av talen visas den gamla textraden.
+- **Matchlistorna** ligger kvar öppna under spelen (användarens val).
+- **Ikon.** Användaren valde förslag C av sex: en grön kurva som går uppåt med en ljus punkt, på mörk botten (`felodds/webb/ikon-*.png`; samma bild som märke i sidhuvudet).
+
+Inget av detta ändrar urvalet, sannolikheterna eller pappersböckerna.
+

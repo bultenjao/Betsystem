@@ -196,7 +196,7 @@ def test_fotbollssidans_uppladdning_visar_lankar_resultat_och_forbehall(tmp_path
     assert "the_championship" in html and "ligue_1" in html and "la_liga" in html and "id='ulistaf'" in html
     assert "betoffer/event/5.json" in html and "betoffer/event/6.json" not in html          # startade matcher visas aldrig
     assert "Dagens singlar" in html and "inte mot spelbolaget" in html and "Inga marknader kändes igen" not in html
-    assert "senaste · modellen" in html and "<b>1</b> singlar" in html
+    assert "senaste gick in" in html and "Modellen <b>" in html and "<b>1</b> singlar" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
     tom = dashboard._fotbollsfiler_sektion(tmp_path / "saknas")
     assert "id='ulistaf'" in tom and "matcher lästa" not in tom
@@ -274,7 +274,7 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
                    matcher=10, oddschans=1 / 1.65)])), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
     assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
-    assert "Pastrnak över 2.5 skott" in html and "8 av 10 senaste · modellen 68% · oddset 61%" in html
+    assert "Pastrnak över 2.5 skott" in html and "Oddset <b>61%</b>" in html and "Modellen <b>68%</b>" in html and "8 av 10 senaste gick in" in html
     assert "<b>1</b> singlar" in html and "<b>0</b> kombos" in html and "Dagens singlar" in html
     assert "<span class='rang'>1</span><b>Pastrnak över 2.5 skott</b>" in html and "Värt att ta ned till odds 1,54" in html
     assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Jämnt underlag" in html

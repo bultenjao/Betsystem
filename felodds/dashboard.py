@@ -438,6 +438,28 @@ a.krad{grid-template-columns:76px 92px minmax(0,1fr) 92px}.krad .kt small{text-t
 .dygn .db{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
 .dygn .db i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:5px}
 .dygn .dt{color:var(--text-secondary)}.dygn .dn,.dygn .de{text-align:right;font-weight:600}
+/* Trafikljus med lugn bas (plan avsnitt 47): grönt, gult och rött betyder bara bedömning, utfall eller status.
+   Knappar, siffror, meny och staplar är neutrala, så att färg alltid betyder något. */
+.viz-root.viz-root{background:radial-gradient(1200px 600px at 10% -10%,rgba(148,163,184,.08),transparent 60%),
+ radial-gradient(900px 500px at 100% 0,rgba(56,189,248,.05),transparent 60%),var(--page)}
+.marke::before{box-shadow:none;border:1px solid var(--axis);background:#0f1620 center/cover no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpolyline points='112,352 196,296 262,322 334,222 396,164' fill='none' stroke='%2322c55e' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='396' cy='164' r='40' fill='%23e8eef4'/%3E%3C/svg%3E")}
+nav a.aktiv{background:var(--surface-2);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--axis)}
+a.knapp,label.knapp,form.egetform button,button.lagg{background:var(--text-primary);color:#0a0e13}
+a.knapp.liten,label.knapp.liten{background:var(--surface-2);color:var(--text-primary)}
+.usteg b,ol.steg3 b,.rang{background:var(--surface-2);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--axis)}
+.lv.vald,.sportmeny button.vald{background:var(--text-primary);color:#0a0e13}
+.pick::before{background:var(--axis)}
+.pick.vald{border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary),0 10px 40px rgba(0,0,0,.3)}
+.pbar .fyll,.slar .mater > div,.dygn .db i{background:var(--series-1)}
+.pbarleg .g{color:var(--series-1)}.pbarleg .y{color:var(--text-secondary)}
+.tlh.nasta{border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary)}.tlh.nasta b{color:var(--text-primary)}
+.gap{margin:14px 0 4px}.gapt{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-secondary);margin-bottom:6px}
+.gapt b{color:var(--text-primary);font-family:"Inter Tight","Inter",sans-serif;font-size:1rem;margin-left:2px}
+.gaps{position:relative;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.gaps i{position:absolute;top:0;bottom:0;display:block}.gaps .o{left:0;background:var(--neutral)}
+.gaps .m{background:var(--series-1)}.gaps .m.under{background:var(--axis)}
+@media (max-width:640px){nav a.aktiv{background:transparent;box-shadow:none;color:var(--text-primary);font-weight:700}
+ nav a.aktiv svg{stroke-width:2.6}}
 @media (max-width:640px){.resultat{grid-template-columns:1fr}.pmid{gap:6px}.pickodds,.pchans,.pvant{font-size:1.5rem}
  ul.minalista li{grid-template-columns:1fr auto}}
 """
@@ -1214,7 +1236,21 @@ def _brickor(x: dict) -> str:
         except (ValueError, TypeError):
             continue
     return ("<div class='brickor' role='img' aria-label='De senaste matcherna, nyast till höger. Grön gick in, röd gick emot.'>"
-            + "".join(ut) + "<span>nyast →</span></div>") if ut else ""
+            + "".join(ut) + "</div>") if ut else ""
+
+
+def _gapstapel(x: dict) -> str:
+    """Oddsets chans och modellens chans på samma stapel, så att gapet mellan dem syns (användarens val, plan avsnitt 47)."""
+    try:
+        o, m = float(x["oddschans"]), float(x["p"])
+    except (KeyError, TypeError, ValueError):
+        return ""
+    if not (0 < o < 1 and 0 < m < 1):
+        return ""
+    lag, hog = min(o, m), max(o, m)
+    return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{o:.0%}</b></span><span>Modellen <b>{m:.0%}</b></span></div>"
+            f"<div class='gaps' role='img' aria-label='Oddset {o:.0%}, modellen {m:.0%}'><i class='o' style='width:{lag:.1%}'></i>"
+            f"<i class='m{'' if m >= o else ' under'}' style='left:{lag:.1%};width:{hog - lag:.1%}'></i></div></div>")
 
 
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
@@ -1228,11 +1264,17 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
     under = " · ".join(t for t in (str(x.get("match", "")), _avspark(x.get("start")), marknad) if t)
     kop = " · ".join(t for t in (kopvard(x), f"värde {float(x.get('ev', 0)):+.0%}") if t)
+    stapel, brickor = _gapstapel(x), _brickor(x)
+    t, antal = int(x.get("traff") or 0), int(x.get("matcher") or 0)
+    if stapel:        # de tre talen: oddset och modellen på stapeln, träffen som text vid brickorna
+        traff = f"<div class='sub tkm'>{t} av {antal} senaste gick in{' · nyast till höger' if brickor else ''}</div>" if antal else ""
+        tal = stapel + brickor + traff
+    else:
+        tal = brickor + f"<div class='sub tkm'>{E(motivering(x))}</div>"
     return (f"<article class='tk {farg}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
             f"<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(str(x.get('val', '')))}</b></div>"
-            f"<div class='sub tkm'>{E(under)}</div>{_brickor(x)}"
-            f"<div class='sub tkm'>{E(motivering(x))}</div>"
+            f"<div class='sub tkm'>{E(under)}</div>{tal}"
             + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
             + f"<div class='tkf'>{E(kop)}</div>"
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{E(elva)}</div>" if elva else "")
