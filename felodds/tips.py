@@ -83,6 +83,7 @@ def rad(b: Bet) -> dict:
     return dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
                 traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), start=b.meta.get("start"),
                 senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
+                grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),
                 lagsta_odds=(1 + FELODDS_EV) / float(b.p))       # under det oddset finns inget värde kvar enligt modellen
 
 
@@ -108,12 +109,59 @@ def form(x: dict) -> str:
 
 
 def kopvard(x: dict) -> str:
-    """När spelet slutar vara värt att ta, och en varning när gapet mot oddset är ovanligt stort."""
+    """Vid vilket odds värdet tar slut enligt modellen."""
     p = float(x.get("p") or 0)
     if p <= 0:
         return ""
     lagsta = float(x.get("lagsta_odds") or 0) or 1.05 / p
-    text = f"Värt att ta ned till odds {lagsta:.2f}".replace(".", ",")
-    if p - float(x.get("oddschans") or p) >= STORT_GAP:
-        text += " · stort gap mot oddset: kolla lagnyheter först"
-    return text
+    return f"Värt att ta ned till odds {lagsta:.2f}".replace(".", ",")
+
+
+LANGT_IFRAN = 2.5       # så långt på fel sida om linjen räknas som "långt ifrån" (bara visning)
+_ANTAL = {0: "ingen", 1: "en", 2: "två", 3: "tre", 4: "fyra", 5: "fem", 6: "sex", 7: "sju", 8: "åtta", 9: "nio", 10: "tio"}
+
+
+def _rad_av_tal(v) -> str:
+    t = [_tal(x) for x in v]
+    return t[0] if len(t) == 1 else ", ".join(t[:-1]) + " och " + t[-1]
+
+
+def i_ord(x: dict) -> tuple[str, str]:
+    """(motivering i ord, kort bedömning) ur samma tal som redan visas. Ändrar aldrig vilka spel som väljs.
+
+    Bedömningen: "Avvakta" när minst två av de tre senaste matcherna gick emot spelet, "Svängigt underlag" när minst
+    tre av de senaste låg långt på fel sida om linjen, "Jämnt underlag" när minst åtta av tio gått in, annars "Blandat underlag".
+    """
+    sen, grans = [float(v) for v in (x.get("senaste") or [])], x.get("grans")
+    t, n, delar = int(x.get("traff") or 0), int(x.get("matcher") or 0), []
+    if n:
+        delar.append(f"Har gått in i alla {n} senaste matcherna." if t == n else f"Har gått in i {t} av de {n} senaste matcherna.")
+    emot3, langt = 0, []
+    if sen and grans is not None and x.get("over") is not None:
+        ratt = (lambda v: v > float(grans)) if x["over"] else (lambda v: v < float(grans))
+        tre = sen[:3]
+        emot3 = sum(not ratt(v) for v in tre)
+        if len(tre) == 3:
+            if emot3 == 0:
+                delar.append(f"De tre senaste ({_rad_av_tal(tre)}) låg alla på rätt sida om linjen.")
+            elif emot3 == 1:
+                delar.append(f"En av de tre senaste ({_rad_av_tal(tre)}) gick emot spelet.")
+            else:
+                delar.append(f"Men {_ANTAL[emot3]} av de tre senaste ({_rad_av_tal(tre)}) gick emot spelet.")
+        langt = [v for v in sen if not ratt(v) and abs(v - float(grans)) >= LANGT_IFRAN]
+        if len(langt) >= 3:
+            delar.append(f"{_ANTAL.get(len(langt), len(langt)).capitalize()} av de {len(sen)} senaste låg långt på fel sida "
+                         f"({_rad_av_tal(langt[:4])}): det svänger mycket.")
+    if x.get("vantat") is not None and x.get("linje") is not None:
+        delar.append(f"Modellen väntar {_tal(round(float(x['vantat']), 1))} mot linjen {_tal(float(x['linje']))}.")
+    if float(x.get("p") or 0) - float(x.get("oddschans") or 1) >= STORT_GAP:
+        delar.append("Modellen ligger ovanligt långt från oddset; i sådana lägen har spelbolaget oftare rätt.")
+    if emot3 >= 2:
+        bed = "Avvakta"
+    elif len(langt) >= 3:
+        bed = "Svängigt underlag"
+    elif n and t / n >= 0.8:
+        bed = "Jämnt underlag"
+    else:
+        bed = "Blandat underlag"
+    return " ".join(delar), bed

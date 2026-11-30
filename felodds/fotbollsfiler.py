@@ -205,7 +205,8 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 home=m["home"], away=m["away"], start=m["start"], familj=m["familj"], stat=m["stat"], sida=m["sida"],
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
                 p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
-                senaste=m.get("senaste") or [], vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p))
+                senaste=m.get("senaste") or [], vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
+                grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"))
 
 
 def las_bok(udata: Path) -> list[dict]:

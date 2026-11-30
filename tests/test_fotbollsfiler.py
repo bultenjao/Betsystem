@@ -242,7 +242,21 @@ def test_speltips_kraver_stod_i_statistiken_och_hogst_ett_per_match():
     x = T.rad(rik)
     assert x["senaste"] == [2, 3, 0, 2, 4, 2, 5, 2, 5, 1] and abs(x["lagsta_odds"] - 1.05 / 0.76) < 1e-9
     assert T.form(x) == "Senaste: 2 3 0 2 4 2 5 2 5 1 (snitt 2,6) · modellen väntar 4,1"
-    assert T.kopvard(x) == "Värt att ta ned till odds 1,38 · stort gap mot oddset: kolla lagnyheter först"
+    assert T.kopvard(x) == "Värt att ta ned till odds 1,38"
+    # motivering i ord och en kort bedömning (bara visning)
+    x.update(grans=5.5, over=False)
+    text, bed = T.i_ord(x)
+    assert text.startswith("Har gått in i alla 10 senaste matcherna. De tre senaste (2, 3 och 0) låg alla på rätt sida om linjen.")
+    assert "Modellen väntar 4,1 mot linjen 5,5." in text and "har spelbolaget oftare rätt" in text and bed == "Jämnt underlag"
+    svang = dict(x, traff=7, p=0.69, oddschans=0.60, senaste=[5, 2, 8, 2, 8, 2, 8, 5, 3, 1])
+    text, bed = T.i_ord(svang)
+    assert "En av de tre senaste (5, 2 och 8) gick emot spelet." in text and "(8, 8 och 8): det svänger mycket" in text
+    assert bed == "Svängigt underlag" and "spelbolaget oftare rätt" not in text
+    assert T.i_ord(dict(svang, traff=6, senaste=[7, 6, 3, 2, 4, 2, 5, 2, 6, 7]))[1] == "Avvakta"       # två av tre senaste emot
+    assert T.i_ord(dict(svang, traff=6, senaste=[3, 6, 3, 2, 4, 2, 5, 6, 6, 7]))[1] == "Blandat underlag"
+    over = dict(x, over=True, grans=2.5, linje=2.5, traff=8, senaste=[4, 3, 1, 3, 5, 3, 3, 2, 4, 3], vantat=3.2, p=0.68, oddschans=0.61)
+    assert "En av de tre senaste (4, 3 och 1) gick emot spelet." in T.i_ord(over)[0] and T.i_ord(over)[1] == "Jämnt underlag"
+    assert T.i_ord(dict(traff=0, matcher=0)) == ("", "Blandat underlag")                              # utan underlag: ingen text
     assert T.kopvard(T.rad(bra)) == "Värt att ta ned till odds 1,50" and T.form(T.rad(bra)) == ""      # utan underlag: ingen rad
 
 
@@ -263,6 +277,7 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     assert "Pastrnak över 2.5 skott" in html and "8 av 10 senaste · modellen 68% · oddset 61%" in html
     assert "<b>1</b> singlar" in html and "<b>0</b> kombos" in html and "Dagens singlar" in html
     assert "<span class='rang'>1</span>Pastrnak över 2.5 skott" in html and "Värt att ta ned till odds 1,54" in html
+    assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Jämnt underlag" in html
     assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
     d = json.loads((tmp_path / "senaste_matchdag.json").read_text(encoding="utf-8"))
     ben = [dict(match="A - B", val="Pastrnak över 2.5 skott", odds=1.50, p=0.72, traff=8, matcher=10, oddschans=1 / 1.5),

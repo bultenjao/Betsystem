@@ -178,7 +178,7 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
                 p = pk if yes else 1 - pk
                 hits, n = 0, 0
                 h10, n10 = hit_rate(pin.recent_counts, k - 0.5, over=True, n=10)       # minst k = över k − 0,5
-                meta["traff"] = [h10 if yes else n10 - h10, n10]
+                meta["traff"], meta["grans"] = [h10 if yes else n10 - h10, n10], k - 0.5
                 txt = f"{r.deltagare} {r.kriterium} {r.val_sv}"
             _, mean = count_distribution(pin, stat, params=pp)
             meta["vantat"], meta["senaste"] = float(mean), [float(v) for v in list(pin.recent_counts)[:10]]

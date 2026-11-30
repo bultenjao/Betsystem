@@ -1119,7 +1119,7 @@ ULADDA_FOTBOLL_JS = """<script>
 
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     """Dagens singlar (högst 3) och dagens kombos (högst 2) ur uppladdade filer (plan avsnitt 39–40)."""
-    from .tips import form, kopvard, motivering
+    from .tips import i_ord, kopvard, motivering
 
     def kommande(x) -> bool:      # en match som har startat ska inte se ut som ett spel
         try:
@@ -1136,7 +1136,12 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
         ut += "<div class='urub'>Dagens singlar</div>"
     for nr, x in enumerate(tips[:3], 1):      # bäst först: rangordnade efter värdets nedre gräns
         marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
-        extra = "".join(f"<div class='sub'>{E(t)}</div>" for t in (form(x), kopvard(x), x.get("startelva")) if t)
+        ord_, bed = i_ord(x)
+        if str(x.get("startelva") or "").startswith("Osäker"):
+            bed = "Avvakta"                      # flera ordinarie saknas i startelvan
+        farg = {"Avvakta": "neg", "Svängigt underlag": "", "Blandat underlag": ""}.get(bed, "pos")
+        dom = f"<b class='{farg}'>{E(bed)}</b> · {E(kopvard(x))}" if kopvard(x) else f"<b class='{farg}'>{E(bed)}</b>"
+        extra = "".join(f"<div class='sub'>{t}</div>" for t in (E(ord_), dom, E(x.get("startelva") or "")) if t)
         ut += (f"<div class='ufel'><div><b><span class='rang'>{nr}</span>{E(str(x.get('val', '')))}</b>"
                f"<div class='sub'>{E(str(x.get('match', '')))}"
                f"{' · ' + E(marknad) if marknad else ''} · {E(motivering(x))}</div>{extra}</div>"
