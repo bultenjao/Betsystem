@@ -92,7 +92,7 @@ def test_fotboll_later_hockeyn_ga_fore_och_skanning_tar_ifatt_analysen(api, tmp_
     import fotboll as skript
     nu = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
     assert F.far_hamta(None, nu)[0] and F.far_hamta(500, nu)[0]
-    assert not F.far_hamta(10 + 11 * 31, nu)[0] and F.far_hamta(10 + 11 * 31 + 1, nu)[0]
+    assert not F.far_hamta(10 + 8 * 31, nu)[0] and F.far_hamta(10 + 8 * 31 + 1, nu)[0]      # hockeyns skyddade del: 8 per dag
     # budgeten räcker inte: inga odds hämtas
     monkeypatch.setattr(F, "senaste_kvot", lambda udata: 12)
     assert skript.main(["--utdata", str(tmp_path / "a")]) == 0 and api["fetch"] == []
@@ -323,8 +323,9 @@ def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
     sk = DB.skanningar(con)
     assert len(sk) == 3 and sk["godkand"].sum() == 1                          # Frölunda 2,00 är ett fynd (inom användarens odds)
     html = dashboard.build(ROOT, user_dir=tmp_path)
-    assert "<h2>SHL</h2>" in html and "bevakning, inga spel skapas" in html and "Just nu" in html
-    assert "data-grupp='hockey'" in html and "Höll fynden?" in html
+    # SHL och Liiga är borttagna från sidan och schemat (plan avsnitt 42); koden ovan ligger kvar oanvänd
+    assert "<h2>SHL</h2>" not in html and "data-liga='shl'" not in html and "data-liga='liiga'" not in html
+    assert "data-grupp='hockey'" in html
 
 
 def test_shl_kandidat_kontrolleras_mot_pinnacles_direkta_pris(tmp_path, monkeypatch):

@@ -286,6 +286,10 @@ def mot_pinnacle(lage: Path, filer: list[Path], dag: str, now: datetime | None =
     data = lage / "data"
     con = DB.connect(data / "felodds.db")
     kvar, _ = DB.senaste_hamtning(con)
+    dagstart = f"{speldag(now)}T10:00:00+00:00"            # högst en jämförelse per speldag (plan avsnitt 42)
+    if con.execute("SELECT COUNT(*) FROM hamtningar WHERE syfte = 'unibetfil' AND hamtad >= ?", (dagstart,)).fetchone()[0]:
+        print("Ingen ny jämförelse mot Pinnacle: en är redan gjord den här speldagen.")
+        return None
     if direkt_tillatet(kvar, now, len(U.MARKNADER)) < len(U.MARKNADER):
         print("Ingen jämförelse mot Pinnacle: anropen sparas till dagens analyser.")
         return None

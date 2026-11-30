@@ -4,10 +4,10 @@ Skriven 2026-11-30 (natten före start). Provperioden: **2026-11-30 kl. 12:00 ti
 
 ## Sammanfattning och go/no-go
 
-**GO för en provperiod med papperspengar**, med två villkor som står öppna:
+**GO för en provperiod med papperspengar.** De två frågor som stod öppna är avgjorda av ägaren 2026-11-30:
 
-1. **Anropsbudgeten kräver ett beslut av ägaren** (se B1). Utan beslut slutar fotboll, SHL och Liiga att uppdateras runt 9 december och NHL-skanningarna tunnas ut. Provet kan starta ändå, men blir ofullständigt.
-2. **Sidan är öppen för alla med adressen** (se S1). Ägaren avgör om det är godtagbart.
+1. **Anropsbudgeten (B1):** SHL och Liiga är borttagna och budgeten är omlagd (plan avsnitt 42). En simulering av december genom vakterna visar att kvoten räcker: analys och uppdatering alla dagar, åtta NHL-skanningar per dag hela provperioden och fotboll alla dagar. Jämförelsen mot Pinnacle vid uppladdning får bara plats enstaka dagar.
+2. **Sidan (S1):** ägaren har valt att låta den vara öppen utan lösenord.
 
 Fyra oberoende granskningar är gjorda: kvällens nya kod, säkerhet, robusthet och datakällor, modellernas riktighet. De hittade inga läckta hemligheter, ingen HTML-injektion, inget dataläckage i någon modell och ingen kod som kan lägga spel. Nyckelresultaten gick att återskapa från grunden. De hittade 4 blockerande fel (3 i driften, 1 i spelarspelen) och 8 fel i kvällens kod; alla utom budgeten är rättade och har tester.
 
@@ -26,7 +26,7 @@ Det viktigaste förbehållet gäller inte koden utan modellerna: **inget i syste
 | Modell | Spelarnamn matchas mot rätt spelare | Ett fel rättat (B4) |
 | Modell | Nyckelresultaten återskapade från grunden | Sex skript omkörda: skott 20 av 22, fotbollens antal 43 av 57 och 52 av 62, 1X2-modellen 6 264 matcher, spelare 9 av 9, NHL 1 711 matcher. Avvikelse bara i två gamla resultatfiler (M2) |
 | Data | Hårt stopp för anropskvoten | Finns (stopp under 6 kvar); kvoten kan inte övertrasseras |
-| Data | Budgeten räcker hela månaden | **Nej** (B1), beslut krävs |
+| Data | Budgeten räcker hela månaden | Ja efter omläggningen (simulerad december, test finns) |
 | Data | Gamla odds, saknade bolag, orimliga värden | Orimliga odds och trasiga erbjudanden hoppas över (rättat); tidsgräns ger kontrollerat fel (rättat) |
 | Data | Avbrott hos NHL eller MoneyPuck | Stoppar inte längre oddsloggningen (B2, rättat) |
 | Data | Inget automatiskt mot spelbolag | Bekräftat: bara länkar som ägaren själv öppnar |
@@ -35,7 +35,7 @@ Det viktigaste förbehållet gäller inte koden utan modellerna: **inget i syste
 | Säkerhet | Beroenden | Låsta versioner; pip-audit utan kända sårbarheter |
 | Säkerhet | Uppladdade filer | Storleksgräns, inga sökvägar ur filen, trasiga filer stoppar inte körningen |
 | Säkerhet | HTML-injektion från filer och API-svar | Prövat med 255 nyttolaster: allt escapat |
-| Säkerhet | Åtkomst till sidan | **Öppen för alla med adressen** (S1), beslut krävs |
+| Säkerhet | Åtkomst till sidan | Öppen för alla med adressen (S1); ägarens val |
 | Säkerhet | Inget kan lägga spel; 18+, Spelpaus och Stödlinjen finns | Bekräftat |
 | Säkerhet | Språk om säkra spel | En otillåten formulering borttagen; test bevakar hela koden |
 | Robusthet | Dubbelkörning | En körning i taget; dubbel analys kan ske men ger inga dubbla spel |
@@ -51,7 +51,7 @@ Det viktigaste förbehållet gäller inte koden utan modellerna: **inget i syste
 
 | Nr | Fynd | Status |
 |---|---|---|
-| B1 | **Anropsbudgeten räcker inte.** Behovet är cirka 29 anrop per dag (NHL 11, Pinnacles direkta 1X2 cirka 5, fotboll 5, SHL/Liiga 5, uppladdning 3), alltså cirka 900 per månad mot 500. Med en uppladdning per dag stoppar budgetvakten fotboll, SHL och Liiga runt 9 december och tunnar ut NHL-skanningarna. | **Öppen: ägarens beslut** |
+| B1 | **Anropsbudgeten räcker inte.** Behovet är cirka 29 anrop per dag (NHL 11, Pinnacles direkta 1X2 cirka 5, fotboll 5, SHL/Liiga 5, uppladdning 3), alltså cirka 900 per månad mot 500. Med en uppladdning per dag stoppar budgetvakten fotboll, SHL och Liiga runt 9 december och tunnar ut NHL-skanningarna. | Löst: SHL och Liiga borttagna, budgeten omlagd och simulerad (plan avsnitt 42) |
 | B2 | Ett avbrott hos NHL:s API eller MoneyPuck fick analysen att krascha innan odds hämtats, och varje senare körning kraschade på samma ställe. | Rättat: oddsen loggas ändå och analysen görs vid nästa körning |
 | B3 | `data/odds_snapshots.csv` växte utan gräns (5,7 MB på två dagar) mot GitHubs filgräns på 100 MB; därefter hade inget läge kunnat sparas. | Rättat: rader äldre än 10 dagar tas bort |
 | B4 | **Fel spelare kunde ge sannolikheterna i spelarspel.** En spelare i hemmalaget fick data från en spelare med liknande namn i bortalaget (Leo Carlsson fick Linus Karlssons: poäng 1+ blev 42,6 % i stället för 63,0 %). Fyra sådana namnpar finns i dagens trupper. | Rättat: båda lagen matchas på en gång och en exakt träff skrivs aldrig över |
@@ -73,7 +73,7 @@ Det viktigaste förbehållet gäller inte koden utan modellerna: **inget i syste
 
 | Nr | Fynd | Status |
 |---|---|---|
-| S1 | **Sidan är öppen för alla med adressen** (Render Static Site utan lösenord). Där syns pappersspel, analyser, repots namn och källkoden till lösenordsservern. Inga nycklar eller personuppgifter. | Öppen: ägarens beslut |
+| S1 | **Sidan är öppen för alla med adressen** (Render Static Site utan lösenord). Där syns pappersspel, analyser, repots namn och källkoden till lösenordsservern. Inga nycklar eller personuppgifter. | Ägaren har valt att låta den vara öppen |
 | S2 | Otillåten formulering ("det säkraste tecknet") på sidan. | Rättat |
 | S3 | En trasig NHL-fil stoppade hela dagens analys utan varning. | Rättat |
 | S4 | Nyckelskanningen hittade bara en av nio provade läckformer. | Rättat |
@@ -82,7 +82,7 @@ Det viktigaste förbehållet gäller inte koden utan modellerna: **inget i syste
 | R1 | Ingen säkerhetskopia av grenen `data`, som saknar historik. | Rättat |
 | R2 | Ingen notis när körningar misslyckas; `NTFY_TOPIC` är inte inlagd. | Öppen (kräver att ägaren lägger in ämnet) |
 | R3 | Inkorgen kunde behandlas två gånger när `main` rörde sig under körningen (kostade 6 anrop 29 november). | Rättat: tömningen görs ovanpå det aktuella `main` |
-| R4 | Jämförelsen mot Pinnacle kostar 3 anrop per uppladdning utan tak per dag. | Öppen: hör ihop med B1 |
+| R4 | Jämförelsen mot Pinnacle kostar 3 anrop per uppladdning utan tak per dag. | Rättat: högst en per speldag och bara när budgeten ligger före planen |
 | R5 | Fotbollsresultaten uppdateras bara när fotbollsodds hämtas. Stoppas fotbollen av budgeten rättas inte fotbollsböckerna. | Öppen: hör ihop med B1 |
 | R6 | Rådata rensades efter 14 dagar, före uppföljningen. | Rättat: 35 dagar |
 | R7 | Varje analys laddar ner 137 MB från MoneyPuck (cirka 1 GB den 29 november). Avviker från "låg frekvens" i planen. | Öppen: bör cachas per dygn |
@@ -134,12 +134,10 @@ Det som gått förlorat är hämtningarna mellan kopian och felet (högst ett dy
 
 ## Det här bör ägaren kontrollera själv före start
 
-1. **Budgeten (B1):** välj hur anropen ska räcka.
-2. **Sidan (S1):** avgör om den ska ligga bakom lösenord.
-3. **Actions-fliken på GitHub:** att de senaste körningarna är gröna. Röda körningar är det enda säkra tecknet på att något står still.
-4. **Pillret "Uppdaterad"** överst på sidan: grönt och med dagens tid.
-5. **Notiser:** lägg in `NTFY_TOPIC` (minst 20 slumpade tecken) om notiser önskas. Skriv aldrig ämnet i chatten.
-6. **Uppladdning:** en per dag räcker (19–21 svensk tid); varje uppladdning kostar 3 anrop.
+1. **Actions-fliken på GitHub:** att de senaste körningarna är gröna. Röda körningar är det enda säkra tecknet på att något står still.
+2. **Pillret "Uppdaterad"** överst på sidan: grönt och med dagens tid.
+3. **Notiser:** lägg in `NTFY_TOPIC` (minst 20 slumpade tecken) om notiser önskas. Skriv aldrig ämnet i chatten.
+4. **Uppladdning:** en per dag räcker (19–21 svensk tid). Jämförelsen mot Pinnacle görs högst en gång per speldag och bara när anropen räcker.
 
 ## Marknadstäckning i dag
 

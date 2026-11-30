@@ -894,3 +894,21 @@ Användaren vill ha fler ligor (inte Allsvenskan, som har uppehåll). Två delar
 **Resultat (2026-11-29, version 14 i `docs/backtest-resultat.md`).** 5649 testmatcher. 52 av 62 linjer godkända i de nya ligorna, bland dem matchens hörnor 7,5–12,5 (som inte klarade kraven i de tre första ligorna). Del A är inkopplad: inkorgen tar emot matchfiler för sex ligor, och varje liga använder sina egna godkända linjer (`flagging.VALIDATED_FOTBOLL_EXTRA`).
 
 **Ändrad starttid (2026-11-29 kl. 23:15 svensk tid, användarens beslut, före start).** Provperioden börjar 2026-11-30 kl. 12:00 svensk tid i stället för kl. 00:00, så att dubbelkontrollen hinner bli klar. Slutet är oförändrat: 2026-12-19 kl. 24:00. Spel som registrerats före kl. 12:00 räknas inte.
+
+## 42. SHL och Liiga tas bort; anropsbudgeten läggs om (2026-11-30, före provperiodens start; användarens beslut)
+
+Granskningen inför provperioden visade att behovet var cirka 29 anrop per dag (cirka 900 per månad) mot gratisnivåns 500. Användarens beslut: **SHL och Liiga tas bort helt**, och budgeten läggs efter det. Inga regler för vad som blir spel ändras.
+
+**Borttaget:** de schemalagda körningarna för SHL och Liiga, deras del av den täta skanningen, ligaväljaren och delarna på hockeysidan, och deras rader i "Just nu" och i provperiodens fyndbok. Koden för bevakningen (`scripts/fotboll.py --hockeyligor`) ligger kvar oanvänd och kan tas bort efter provperioden.
+
+**Budget per månad (31 dagar, 500 anrop, 10 i reserv):**
+
+| Del | Per dag | Per månad | Vakt |
+|---|---|---|---|
+| NHL: analys och uppdatering | 2 | 62 | körs alltid (hårt stopp under 5 kvar) |
+| NHL: skanningar | upp till 9 | upp till 279 | `budget.far_hamta`: det som återstår efter fotbollens planerade del, minst viktiga tider stryks först |
+| Fotboll (tre ligor, 1X2) | cirka 5 | cirka 155 | `fotboll.far_hamta`: hockeyns analys, uppdatering och sex skanningar per dag går före |
+| Pinnacles direkta 1X2 | det som blir över | cirka 30 | `budget.direkt_tillatet`: bara när förbrukningen ligger före den raka linjen från 500 ned till reserven vid månadens slut |
+| Jämförelsen mot Pinnacle vid uppladdning (3 anrop) | högst en per speldag | 2–10 | samma linje, och högst en gång per speldag |
+
+Simulering av december genom vakterna (värsta fallet: fotbollen hämtar fem gånger varje dag, `tests/test_granskning_2026_11_29.py`): analys och uppdatering alla dagar, åtta NHL-skanningar per dag till och med 25 december (skanningen kl. 16:00 UTC stryks), fotboll alla dagar, ungefär en direkt 1X2-hämtning per dag, och kvoten tar inte slut. Jämförelsen mot Pinnacle vid uppladdning får plats bara de dagar något blir över (2 gånger i värsta fallet, cirka 10 om inga direkta hämtningar görs); övriga dagar hoppas den över med ett tydligt meddelande. Tät skanning (avsnitt 26) räknar överskottet mot 16 planerade anrop per dag.

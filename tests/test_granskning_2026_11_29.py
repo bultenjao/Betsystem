@@ -200,3 +200,52 @@ def test_spelare_far_aldrig_en_liknande_namnes_data_fran_motstandarlaget():
     assert match_names_tva_lag(["L. Carlson"], hemma, borta) == {"L. Carlson": (0, "Leo Carlsson")}   # bara en rimlig kandidat
     assert match_names_tva_lag(["Josh Anderson"], ["Josh Anderson"], ["Jake Sanderson"]) == {"Josh Anderson": (0, "Josh Anderson")}
     assert match_names_tva_lag(["Sam Reinhart"], ["Sam Reinhart"], ["Sam Reinhart"]) == {}   # samma namn i båda lagen: tvetydigt
+
+
+def simulera_december(uppladdning_per_dag=1, direkta_per_dag=5):
+    """Kör en hel månad genom budgetvakterna (plan avsnitt 42). Returnerar per dag vad som fick köras."""
+    from felodds import budget as B
+    from felodds import fotboll as F
+    kvar, dagar = B.KVOT, []
+    for dag in range(1, 32):
+        d = dict(analys=0, skanningar=0, fotboll=0, direkta=0, jamforelser=0)
+        senaste = f"2026-12-{dag:02d}T05:00"
+        steg = [("analys", 6, 30), ("fotboll", 8, 0), ("fotboll", 8, 1), ("fotboll", 8, 2)]
+        steg += [("skanning", int(t[:2]), int(t[3:])) for t in sorted(B.SKANNINGAR) if int(t[:2]) >= 12]
+        steg += [("uppdatering", 17, 0), ("fotboll", 17, 30), ("fotboll", 17, 31), ("jamforelse", 19, 0)]
+        steg += [("direkt", 22, 30)] * direkta_per_dag
+        steg += [("skanning", int(t[:2]), int(t[3:])) for t in sorted(B.SKANNINGAR) if int(t[:2]) < 12]
+        for vad, h, m in steg:
+            now = datetime(2026, 12, dag, h, m)
+            if vad in ("analys", "uppdatering", "skanning"):
+                if B.far_hamta(vad, kvar, senaste, now)[0]:
+                    kvar -= 1
+                    d["skanningar" if vad == "skanning" else "analys"] += 1
+            elif vad == "fotboll":
+                if F.far_hamta(kvar, now)[0]:
+                    kvar -= 1
+                    d["fotboll"] += 1
+            elif vad == "jamforelse":
+                if d["jamforelser"] < uppladdning_per_dag and B.direkt_tillatet(kvar, now, 3) >= 3:
+                    kvar -= 3
+                    d["jamforelser"] += 1
+            elif B.direkt_tillatet(kvar, now, 1) >= 1:
+                kvar -= 1
+                d["direkta"] += 1
+        dagar.append(d)
+    return kvar, dagar
+
+
+def test_budgeten_racker_hela_december_utan_shl_och_liiga():
+    """Analys och uppdatering varje dag, minst sex skanningar och fotbollen hela månaden, och kvoten tar aldrig slut."""
+    kvar, dagar = simulera_december()
+    assert kvar >= 5
+    assert all(d["analys"] == 2 for d in dagar)
+    assert min(d["skanningar"] for d in dagar[:30]) >= 6 and dagar[30]["skanningar"] >= 4     # sista dagen går mot reserven
+    assert all(d["skanningar"] == 8 for d in dagar[:19])                # hela provperioden: åtta skanningar per dag
+    assert all(d["fotboll"] == 5 for d in dagar[:30]) and dagar[30]["fotboll"] >= 3
+    extra = [d["direkta"] + 3 * d["jamforelser"] for d in dagar]
+    assert 0 < sum(extra) <= 100       # det som blir över går till direkta 1X2 och jämförelsen mot Pinnacle
+    assert sum(1 for x in extra[9:] if x) >= 5      # och det sprids över månaden i stället för att ta slut första veckan
+    # en lugnare månad (fotbollen hämtar mindre): mer blir över till jämförelserna
+    assert sum(d["jamforelser"] for d in simulera_december(direkta_per_dag=0)[1]) >= 5

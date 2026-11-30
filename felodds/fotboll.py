@@ -42,7 +42,8 @@ def far_hamta(kvar: int | None, now: datetime, kostnad: int = 1) -> tuple[bool, 
     """Hockeyn går före: fotbollen hämtar bara om det som blir kvar räcker till hockeyns körningar månaden ut."""
     if kvar is None:
         return True, "kvoten okänd"
-    behov = RESERV + KORNINGAR_PER_DAG * dagar_kvar(now)
+    from .budget import SKYDDADE_SKANNINGAR, VIKTIGA
+    behov = RESERV + (len(VIKTIGA) + SKYDDADE_SKANNINGAR) * dagar_kvar(now)      # plan avsnitt 42
     if kvar - kostnad >= behov:
         return True, f"{kvar} kvar, hockeyn behöver {behov}"
     return False, f"sparar anropen åt hockeyn ({kvar} kvar, hockeyn behöver {behov})"

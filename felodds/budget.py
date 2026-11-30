@@ -14,6 +14,10 @@ VIKTIGA = ("analys", "uppdatering")
 # skanningarnas tider i UTC, viktigast först (närmast nedsläpp för kvällens matcher)
 SKANNINGAR = ("23:45", "00:45", "23:00", "22:00", "01:45", "21:00", "19:30", "18:00", "16:00")
 MAX_DIREKT = 4   # direkta 1X2-hämtningar per körning (avsnitt 17)
+# Månadsplanen (plan avsnitt 42): NHL:s analys och uppdatering, sex skanningar per dag och fotbollens del.
+FOTBOLL_PER_DAG = 5
+SKYDDADE_SKANNINGAR = 6
+PLAN_PER_DAG = len(VIKTIGA) + SKYDDADE_SKANNINGAR + FOTBOLL_PER_DAG
 KORNINGAR_PER_DAG = len(VIKTIGA) + len(SKANNINGAR)
 
 
@@ -43,6 +47,8 @@ def far_hamta(syfte: str, kvar: int | None, senaste: str | None, now: datetime, 
         return True, f"{kvar} kvar"
     per_dag = (kvar - RESERV) / dagar_kvar(now)
     skanningar = int(per_dag // kostnad) - len(VIKTIGA)
+    # de sex viktigaste skanningarna är skyddade; utöver dem tas fotbollens planerade del först (plan avsnitt 42)
+    skanningar = max(min(skanningar, SKYDDADE_SKANNINGAR), skanningar - FOTBOLL_PER_DAG)
     rang = _rang(now)
     if rang < skanningar:
         return True, f"{kvar} kvar, {per_dag:.1f} per dag räcker"
@@ -54,16 +60,19 @@ def direkt_tillatet(kvar: int | None, now: datetime, onskat: int) -> int:
     onskat = min(onskat, MAX_DIREKT)
     if kvar is None:
         return onskat
-    reserv = RESERV + len(VIKTIGA) * dagar_kvar(now)
-    return max(0, min(onskat, kvar - reserv))
+    # Bara när förbrukningen ligger före den raka linjen från hela kvoten ned till reserven vid månadens slut
+    # (plan avsnitt 42). Då sprids det som blir över jämnt över månaden i stället för att ta slut första veckan.
+    dagar = calendar.monthrange(now.year, now.month)[1]
+    linje = RESERV + (KVOT - RESERV) * (dagar - now.day) / dagar      # så mycket ska finnas kvar när dagen är slut
+    return max(0, min(onskat, int(kvar - linje)))
 
 
 # Tät skanning med månadens överskott (plan avsnitt 26): kvoten nollställs vid månadsskiftet.
-PLANERAT_PER_DAG = 30        # allt som redan är planerat per dag: NHL, fotboll, SHL och Liiga
+PLANERAT_PER_DAG = 16        # allt som redan är planerat per dag: NHL (11) och fotboll (5)
 TAT_FONSTER_UTC = (12, 4)    # från 12:00 till 04:00 UTC
 TAT_MIN_INTERVALL = 15       # minuter
 TAT_KOSTNAD = 4              # vanlig kostnad per runda (styr takten)
-TAT_TAK = 12                 # högsta kostnad för en runda: NHL 1 + direkt 1X2 upp till 4, fotboll 3, SHL/Liiga 2 + 2 direkta
+TAT_TAK = 12                 # högsta kostnad för en runda: NHL 1 + direkt 1X2 upp till 4, fotboll 3, marginal 4
 TAT_HORISONT_H = 8           # en sport eller liga hämtas bara om den har match inom så många timmar
 
 

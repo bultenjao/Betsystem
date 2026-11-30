@@ -199,12 +199,11 @@ def hamta_nhl_data():
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
-         "hockeyligor", "apitest", "lineuptest", "lineuphistorik")
+         "apitest", "lineuptest", "lineuphistorik")
 
 
 ORDINARIE = {   # läge -> (databas, schemalagda tider i UTC) för körningar som kan trängas undan av en tät körning
     "skanning": ("felodds.db", ("16:00", "18:00", "19:30", "21:00", "22:00", "23:00", "23:45", "00:45", "01:45")),
-    "hockeyligor": ("hockeyligor.db", ("12:30", "16:30")),
     "fotbollsskanning": ("fotboll.db", ("17:30",)),
 }
 MISSAT_FONSTER_MIN = 40
@@ -283,7 +282,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if lage_namn == "stangning":   # äldre namn
         lage_namn = "skanning"
     if lage_namn not in LAGEN:
-        print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, hockeyligor, tat eller spelartest.")
+        print("Ange analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, tat eller spelartest.")
         return 2
     if lage_namn in ("lineuptest", "lineuphistorik"):   # apifootball.com (plan avsnitt 34–35); inga anrop mot The Odds API
         import apifootball_com_test
@@ -322,10 +321,10 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             lage_namn = missat_ordinarie(lage, nu) or "eftersyn"
             if lage_namn != "eftersyn":
                 print(f"Ordinarie {lage_namn} har inte körts som planerat; den körs nu.")
-    if lage_namn in ("fotboll", "fotbollsskanning", "hockeyligor"):   # egna databaser och regler (plan avsnitt 20, 23)
+    if lage_namn in ("fotboll", "fotbollsskanning"):   # egna databaser och regler (plan avsnitt 20, 23)
         import fotboll
         from felodds import dashboard
-        extra = {"fotbollsskanning": ["--skanning"], "hockeyligor": ["--hockeyligor"]}.get(lage_namn, [])
+        extra = {"fotbollsskanning": ["--skanning"]}.get(lage_namn, [])
         kod = fotboll.main(["--utdata", str(lage)] + extra)
         dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
         publicera_lage(root, lage)
@@ -378,7 +377,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if tat:   # fotboll, SHL och Liiga i samma runda; bara ligor med match inom några timmar
             import fotboll
             from felodds.budget import TAT_HORISONT_H
-            for extra in (["--skanning"], ["--hockeyligor"]):
+            for extra in (["--skanning"],):      # SHL och Liiga är borttagna (plan avsnitt 42)
                 try:
                     fotboll.main(["--utdata", str(lage), "--horisont", str(TAT_HORISONT_H), "--utan-ikapp"] + extra)
                 except Exception as e:   # en sport får aldrig stoppa de andra

@@ -302,7 +302,7 @@ def test_tat_skanning_anvander_bara_overskottet():
     from datetime import datetime, timezone
     from felodds import budget as B
     nu = datetime(2026, 11, 28, 14, 30, tzinfo=timezone.utc)
-    assert B.overskott(477, nu) == 477 - 10 - 30 * 3
+    assert B.overskott(477, nu) == 477 - 10 - 16 * 3
     assert B.fonsterminuter_kvar(nu) == (9 * 60 + 30) + 4 * 60 + 12 * 60 + 4 * 60 + 12 * 60   # lör, sön och mån till midnatt
     ok, _ = B.tat_tillaten(477, "2026-11-28T13:40:00+00:00", nu)
     assert ok
@@ -349,12 +349,12 @@ def test_tat_lage_kor_alla_sporter_eller_ingenting(tmp_path, monkeypatch):
     monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (True, True))
     assert moln.main(["tat"], root=repo, lage=tmp_path / "l2") == 0
     assert len(hockey) == 1 and "--skanning" in hockey[0] and "--om" not in hockey[0]              # aldrig nya spel
-    assert [a[-1] for a in fot] == ["--skanning", "--hockeyligor"] and all("--horisont" in a for a in fot)
+    assert [a[-1] for a in fot] == ["--skanning"] and all("--horisont" in a for a in fot)      # SHL och Liiga är borttagna
     assert _git(remote, "show", "dashboard:index.html").startswith("<!DOCTYPE html>")
     hockey.clear(), fot.clear()
     monkeypatch.setattr(moln, "tat_runda", lambda lage, now: (True, False))            # NHL har ingen match snart
     assert moln.main(["tat"], root=repo, lage=tmp_path / "l3") == 0
-    assert hockey == [] and len(fot) == 2
+    assert hockey == [] and len(fot) == 1
 
 
 def test_granskningens_rattningar_2026_11_29(tmp_path, monkeypatch):
@@ -385,11 +385,12 @@ def test_granskningens_rattningar_2026_11_29(tmp_path, monkeypatch):
     hamtning("felodds.db", "2026-11-29T23:45:30+00:00")
     assert moln.missat_ordinarie(tmp_path / "lage", nu(23, 47)) is None                # nu har den gått
     assert moln.missat_ordinarie(tmp_path / "lage", nu(17, 47)) is None                # fotbollsskanningen 17:30 gjordes 17:31
-    assert moln.missat_ordinarie(tmp_path / "tomt", nu(12, 47)) == "hockeyligor"       # inget hämtat alls sedan 12:30
+    assert moln.missat_ordinarie(tmp_path / "tomt", nu(12, 47)) is None                # SHL och Liiga körs inte längre
+    assert moln.missat_ordinarie(tmp_path / "tomt", nu(17, 47)) == "fotbollsskanning"  # inget hämtat alls sedan 17:30
     assert moln.missat_ordinarie(tmp_path / "lage", nu(14, 27)) is None                # ingen ordinarie tid inom 40 minuter
     # 2. spärren för en tät runda räknar med rundans högsta kostnad
     sen = datetime(2026, 11, 30, 14, 0, tzinfo=timezone.utc)
-    assert budget.overskott(51, sen) == 11 and not budget.tat_tillaten(51, "2026-11-30T10:00:00+00:00", sen)[0]
+    assert budget.overskott(37, sen) == 11 and not budget.tat_tillaten(37, "2026-11-30T10:00:00+00:00", sen)[0]
     assert budget.tat_tillaten(52, "2026-11-30T10:00:00+00:00", sen)[0]
     # 3. Just nu räknas per databas: en senare hämtning i en annan liga döljer inte fyndet
     start = (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=5)).isoformat()

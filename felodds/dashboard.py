@@ -1485,7 +1485,7 @@ def _fynd_sektion(sk: pd.DataFrame, titel: str = "Höll fynden?") -> str:
             + panel("stoppad", "Stoppade av modellen: hade de hållit?"))
 
 
-def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db", "hockeyligor.db")) -> str:
+def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db")) -> str:
     """Provperiodens fyndbok (plan avsnitt 30): 100 kr papperspengar på varje fynd och möjligt fynd."""
     from . import databas as DB
     from . import pappersbok
@@ -1790,13 +1790,11 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     else:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     sk_nhl = _las_skanningar(udata / "felodds.db")
-    hl_html, sk_hl = _hockeyligor_html(udata)
+    hl_html, sk_hl = "", pd.DataFrame()       # SHL och Liiga är borttagna (plan avsnitt 42)
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
     idag.insert(1, _just_nu_html(sk_nhl, sk_hl))
     idag.append("<div class='ligaval' data-grupp='hockey'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
-                "<button type='button' class='lv' data-liga='nhl'>NHL</button>"
-                "<button type='button' class='lv' data-liga='shl'>SHL</button>"
-                "<button type='button' class='lv' data-liga='liiga'>Liiga</button></div>")
+                "<button type='button' class='lv' data-liga='nhl'>NHL</button></div>")
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     idag.append(hl_html)
     idag.append(X12_FORKLARING)

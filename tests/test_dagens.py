@@ -272,8 +272,16 @@ def test_budget_racker_hela_manaden():
     assert B.far_hamta("skanning", None, None, now)[0]                       # okänd kvot: hämta
     assert B.far_hamta("skanning", 480, "2026-11-30T23:00", now)[0]         # ny månad
     assert B.far_hamta("skanning", 434, "2026-12-01T22:00", now)[0]         # 11 per dag räcker
-    assert B.direkt_tillatet(400, now, 9) == B.MAX_DIREKT and B.direkt_tillatet(10 + 2 * 31 + 1, now, 3) == 1
-    assert B.KORNINGAR_PER_DAG == 11 and 11 * 31 + 4 * 31 <= B.KVOT    # plats för direkt 1X2 (avsnitt 17)
+    # direkta 1X2 tas bara ur överskottet utöver månadsplanen på 13 anrop per dag (plan avsnitt 42)
+    plan = B.RESERV + B.PLAN_PER_DAG * 31
+    assert B.PLAN_PER_DAG == 13 and plan <= B.KVOT
+    # 1 december ska minst 10 + 490 × 30/31 = 484,2 anrop finnas kvar när dagen är slut
+    assert B.direkt_tillatet(500, now, 9) == B.MAX_DIREKT and B.direkt_tillatet(486, now, 3) == 1
+    assert B.direkt_tillatet(484, now, 3) == 0 and B.direkt_tillatet(400, now, 9) == 0 and B.direkt_tillatet(None, now, 9) == 4
+    # full kvot: åtta skanningar per dag (den minst viktiga, kl. 16:00, stryks), eftersom fotbollens del räknas bort
+    assert B.far_hamta("skanning", 500, "2026-12-01T09:00", datetime(2026, 12, 1, 18, 0))[0]
+    assert not B.far_hamta("skanning", 500, "2026-12-01T09:00", datetime(2026, 12, 1, 16, 0))[0]
+    assert B.KORNINGAR_PER_DAG == 11
     # ont om anrop: morgonskanningen hoppas över men skanningen nära nedsläpp körs
     lite = 31 * 6 + 10
     assert not B.far_hamta("skanning", lite, "2026-12-01T09:00", datetime(2026, 12, 1, 16, 0))[0]
