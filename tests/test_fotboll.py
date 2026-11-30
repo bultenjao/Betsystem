@@ -123,7 +123,7 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     fot = html[html.index("id='fotboll'"):]
     for namn in ("Championship", "Ligue 1", "La Liga"):
         assert f"<h2>{namn}</h2>" in fot
-    assert "1 fotbollsspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
+    assert "1 systemspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     assert "Ingen match inom 24 timmar" in fot                            # La Liga hade ingen match
     kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]

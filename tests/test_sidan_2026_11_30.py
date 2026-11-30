@@ -1,0 +1,176 @@
+"""Sidans nya ordning (plan avsnitt 45): spelen överst, luftigare singelkort, tidslinje, historik och dolda tomma rutor.
+
+Allt här är visning. Vilka spel som väljs ändras inte.
+"""
+import json
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from felodds import dashboard  # noqa: E402
+from felodds import fotbollsfiler as FF  # noqa: E402
+
+
+def tips(start, **kw) -> dict:
+    return dict(dict(id="1|fb_hornor_lag|5.5|away|OT_UNDER", liga="I1", home="Cagliari", away="Milan", match="Cagliari - AC Milan",
+                     start=start.isoformat(), sida="away", stat="hornor", familj="fb_hornor_lag", linje=5.5, utfallstyp="OT_UNDER",
+                     val="AC Milan under 5.5 hörnor", odds=1.71, p=0.76, ev=0.29, traff=8, matcher=10, oddschans=1 / 1.71,
+                     tips=True, senaste=[2, 0, 3, 2, 8, 2, 5, 2, 7, 1], vantat=4.1, grans=5.5, over=False), **kw)
+
+
+def test_rubriken_raknar_de_spel_som_visas():
+    assert dashboard._rubrik_idag(0, 0, 0, "Inget spel idag") == "Inget spel idag"
+    assert dashboard._rubrik_idag(0, 1, 0, "x") == "1 singel idag"
+    assert dashboard._rubrik_idag(0, 3, 1, "x") == "3 singlar och 1 kombo idag"
+    assert dashboard._rubrik_idag(1, 2, 2, "x") == "1 systemspel, 2 singlar och 2 kombos idag"
+
+
+def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
+    nu = datetime.now(timezone.utc)
+    html = dashboard._listor_html([tips(nu + timedelta(hours=3))], [])
+    assert "<span class='dom gron'>Jämnt underlag</span>" in html and "<article class='tk gron'>" in html
+    # brickorna står äldst till vänster: senaste-listan är nyast först
+    varden = re.findall(r"<i class='(in|ut)'>([\d,]+)</i>", html)
+    assert [v for _, v in varden] == ["1", "7", "2", "5", "2", "8", "2", "3", "0", "2"]
+    assert [k for k, _ in varden].count("ut") == 2                        # 7 och 8 hörnor gick emot ett under 5,5
+    assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Värt att ta ned till odds" in html
+    assert "8 av 10 senaste · modellen 76% · oddset 58%" in html         # de tre talen står kvar (plan avsnitt 39)
+    assert "inte mot spelbolaget" in html                                 # förbehållet följer med singlarna
+    # startelvan osäker: bedömningen blir Avvakta och raden varnar
+    osaker = dashboard._listor_html([tips(nu + timedelta(hours=3), startelva="Osäker: bara 7 av 11 ordinarie startar")], [])
+    assert "<span class='dom rod'>Avvakta</span>" in osaker and "class='tke varn'" in osaker
+    # en startad match ser aldrig ut som ett spel, och utan underlag ritas inga brickor
+    assert dashboard._listor_html([tips(nu - timedelta(minutes=5))], []) == ""
+    utan = dashboard._listor_html([tips(nu + timedelta(hours=1), senaste=None)], [])
+    assert "class='brickor'" not in utan and "AC Milan under 5.5 hörnor" in utan
+    kombo = dict(odds=2.4, p=0.5, ev=0.2, ben=[tips(nu + timedelta(hours=2)), tips(nu + timedelta(hours=4), match="A - B")])
+    assert "<span class='dom'>Kombo</span>" in dashboard._listor_html([], [kombo])
+    assert dashboard._listor_html([], [dict(kombo, ben=[tips(nu - timedelta(hours=1))])]) == ""
+
+
+def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp_path):
+    nu = datetime.now(timezone.utc)
+    (tmp_path / "fotboll_marknad.json").write_text(json.dumps(dict(
+        tid=nu.isoformat(), granskade=120, kombos=[], tips=[tips(nu + timedelta(hours=3))],
+        matcher=[dict(match="Cagliari - AC Milan", start=(nu + timedelta(hours=3)).isoformat(), marknader=120)])), encoding="utf-8")
+    d = dashboard._fotbollsfiler(tmp_path)
+    assert d["inne"] and len(d["tips"]) == 1 and "Dagens singlar" in d["spel"] and "Dagens singlar" not in d["uppladdning"]
+    assert "<details class='uladd'>" in d["uppladdning"] and "Filerna är inne" in d["uppladdning"]
+    assert "id='ulistaf'" in d["uppladdning"]                              # stegen finns kvar bakom raden
+    hel = dashboard._fotbollsfiler_sektion(tmp_path)
+    assert hel.index("Dagens singlar") < hel.index("Hörnor, kort och skott från Unibet")
+    # när alla analyserade matcher har startat visas stegen öppet igen
+    (tmp_path / "fotboll_marknad.json").write_text(json.dumps(dict(
+        tid=nu.isoformat(), granskade=120, kombos=[], tips=[],
+        matcher=[dict(match="Cagliari - AC Milan", start=(nu - timedelta(hours=1)).isoformat(), marknader=120)])), encoding="utf-8")
+    d = dashboard._fotbollsfiler(tmp_path)
+    assert not d["inne"] and "<details" not in d["uppladdning"] and d["spel"] == ""
+    # hockeyn: samma uppdelning
+    idag = "2026-12-01"
+    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(
+        datum=idag, antal_filer=6, antal_granskade=1163, felodds=[],
+        tips=[dict(match="A - B", marknad="Skott", val="Pastrnak över 2.5 skott", odds=1.65, p=0.68, ev=0.12, traff=8, matcher=10,
+                   oddschans=1 / 1.65)])), encoding="utf-8")
+    h = dashboard._hockeyfiler(tmp_path, idag)
+    assert h["inne"] and len(h["tips"]) == 1 and "Pastrnak" in h["spel"] and "Pastrnak" not in h["uppladdning"]
+    assert "<details class='uladd'>" in h["uppladdning"] and "6 matcher · 1163 spel granskade" in h["uppladdning"]
+    assert not dashboard._hockeyfiler(tmp_path, "2026-12-02")["inne"]      # ny speldag: stegen visas öppet
+
+
+def test_tomma_matrutor_visas_inte_forran_det_finns_data():
+    assert dashboard._slar_vi_marknaden(pd.DataFrame()) == ""
+    assert dashboard._fynd_sektion(pd.DataFrame()) == ""
+    html = dashboard._slar_vi_marknaden(pd.DataFrame(dict(clv=[0.01, -0.02, 0.03])))
+    assert "Slår vi marknaden?" in html and "För tidigt att säga" in html and "Mätta ben: 3 av 300" in html
+
+
+def test_tidslinjen_visar_bara_det_narmaste_dygnet_och_samlar_samtidiga_starter():
+    nu = pd.Timestamp.now(tz="UTC")
+    html = dashboard._tidslinje([(nu + pd.Timedelta(hours=1), "Avspark · A - B", "match"), (None, "saknar tid", ""),
+                                 (nu - pd.Timedelta(hours=5), "för länge sedan", ""), (nu + pd.Timedelta(hours=30), "i övermorgon", ""),
+                                 (nu - pd.Timedelta(minutes=30), "Startelvan <b>väntas</b>", "gor")])
+    assert html.index("Startelvan") < html.index("Avspark") and "för länge sedan" not in html and "i övermorgon" not in html
+    assert "&lt;b&gt;väntas" in html and html.count("class='tlh ") == 2 and "data-t='" in html
+    assert dashboard._tidslinje([]) == ""
+    start = nu + pd.Timedelta(hours=4)
+    rader = dashboard._samlade_starter({start: {"NYR–CAR"}, start + pd.Timedelta(minutes=1): {"PIT–CBJ"},
+                                        start + pd.Timedelta(hours=2): {"UTA–MTL"}}, "Nedsläpp")
+    assert [(t, text) for t, text, _ in rader] == [(start, "Nedsläpp · 2 matcher"), (start + pd.Timedelta(hours=2), "Nedsläpp · UTA–MTL")]
+    # fotboll: startelvan väntas en timme före avspark för matcher med spel, och uppladdningen föreslås före första oanalyserade
+    filer = dict(tips=[tips(start.to_pydatetime())], kombos=[], matcher=[], forsta_oanalyserad=nu + pd.Timedelta(hours=6))
+    fot = dashboard._tidslinje_fotboll(filer, pd.DataFrame())
+    assert "Startelvan väntas · Cagliari - AC Milan" in fot and "Avspark · Cagliari - AC Milan" in fot
+    assert "Ladda upp fotbollsfiler" in fot and fot.index("Startelvan väntas") < fot.index("Avspark · Cagliari")
+    hockey = dashboard._tidslinje_hockey([dict(home="New York Rangers", away="Carolina Hurricanes", start=start.isoformat())],
+                                         dict(inne=False), (nu - pd.Timedelta(hours=10)).strftime("%Y-%m-%d"))
+    assert "Nedsläpp" in hockey
+
+
+def test_historiken_visar_hur_singlar_och_kombos_gick(tmp_path):
+    nu = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
+    singel = tips(nu - timedelta(days=1), niva="felodds", registrerad="2026-12-01T10:00:00+00:00", insats=100.0, status="vann",
+                  vinst=71.0, faktiskt=3.0)
+    oppen = tips(nu + timedelta(days=1), id="2|x", val="Ipswich Town under 4.5 hörnor", match="Coventry City - Ipswich Town",
+                 niva="mojligt", registrerad="2026-12-02T10:00:00+00:00", insats=100.0, status="oppen", vinst=None)
+    inte_tips = tips(nu - timedelta(days=1), id="3|x", val="Visas <inte>", tips=False, niva="mojligt", insats=100.0, status="forlorade",
+                     vinst=-100.0)
+    kombo = dict(id="k1", niva="kombo", odds=2.4, insats=100.0, status="forlorade", vinst=-100.0, registrerad="2026-12-01T10:00:00+00:00",
+                 ben=[tips(nu - timedelta(days=1), faktiskt=7.0), tips(nu - timedelta(days=1), match="A - B", val="A under 4.5 hörnor",
+                                                                        faktiskt=2.0)])
+    FF.spara_bok(tmp_path, [singel, oppen, inte_tips, kombo])
+    rader = dashboard._historik_fotboll(tmp_path, [])
+    assert sorted(r["typ"] for r in rader) == ["kombo", "singel", "singel"]          # bara det som visats som tips
+    html = dashboard._historik_html(rader)
+    assert "slutade 3 hörnor" in html and "slutade 7 hörnor · slutade 2 hörnor" in html
+    assert "Visas" not in html and html.index("Ipswich Town") < html.index("AC Milan under 5.5 hörnor")   # nyast först
+    assert "<div class='tal'>1 av 1</div>" in html and "1 väntar" in html and "+71 kr" in html and "−100 kr" in html.replace("-", "−")
+    assert "För få avgjorda spel för att säga något än." in html and "class='hrad vann'" in html and "class='hrad oppen'" in html
+    assert "säkra" not in html.lower() and "garant" not in html.lower()
+    assert "Ingen historik än" in dashboard._historik_html([])
+    # systemets spel räknas med 100 kr per spel
+    system = dashboard._historik_system([dict(id=1, datum="2026-12-01", typ="singel", odds=1.8, odds_eff=1.8, status="vann", start="",
+                                              ben=[dict(match="NYR–CAR", val="Rangers vinner", bolag="Unibet", odds=1.8)])])
+    assert system[0]["typ"] == "system" and abs(system[0]["kr"] - 80.0) < 1e-9 and system[0]["status"] == "vann"
+    # hockeyns filbok: tips och kombos, inte övriga möjliga felodds
+    (tmp_path / "spelbok_mojliga.json").write_text(json.dumps(dict(spel=[
+        dict(tid="2026-12-01T19:30", beskrivning="x", odds=1.6, insats=100.0, utfall=60.0, status="vann", tips=True, match="BOS - NYR",
+             val="Pastrnak över 2.5 skott", start="2026-12-02T00:00:00Z", forklaring="4 skott"),
+        dict(tid="2026-12-01T19:30", beskrivning="y", odds=1.4, insats=100.0, utfall=None, status=None, tips=False, match="BOS - NYR",
+             val="Ej tips"),
+        dict(tid="2026-12-01T19:30", beskrivning="Kombo", odds=2.5, insats=100.0, utfall=None, status=None, niva="kombo",
+             ben=[dict(match="BOS - NYR", val="Ben ett", start="2026-12-02T00:00:00Z"), dict(match="TOR - PHI", val="Ben två")])])),
+        encoding="utf-8")
+    hockey = dashboard._historik_html(dashboard._historik_hockey(tmp_path, []))
+    assert "Pastrnak över 2.5 skott" in hockey and "4 skott" in hockey and "Ben ett + Ben två" in hockey and "Ej tips" not in hockey
+
+
+def test_rattningen_sparar_det_faktiska_antalet(tmp_path):
+    h = pd.DataFrame([dict(liga="I1", home="Cagliari", away="Milan", datum=pd.Timestamp("2026-12-01"), hc=6.0, ac=3.0,
+                           hy=1.0, ay=2.0, hr=0.0, ar=0.0, hs=10.0, as_=8.0, hst=4.0, ast=3.0, hg=1.0, ag=1.0)])
+    start = datetime(2026, 12, 1, 19, 45, tzinfo=timezone.utc)
+    FF.spara_bok(tmp_path, [tips(start, insats=100.0, status="oppen", vinst=None),
+                            tips(start, id="t", sida=None, familj="fb_hornor_total", linje=8.5, utfallstyp="OT_OVER",
+                                 val="Över 8.5 hörnor", odds=1.9, insats=100.0, status="oppen", vinst=None)])
+    assert FF.avgor(tmp_path, h, start + timedelta(days=1)) == 2
+    bok = {s["id"]: s for s in FF.las_bok(tmp_path)}
+    assert bok["1|fb_hornor_lag|5.5|away|OT_UNDER"]["faktiskt"] == 3.0 and bok["1|fb_hornor_lag|5.5|away|OT_UNDER"]["status"] == "vann"
+    assert bok["t"]["faktiskt"] == 9.0 and bok["t"]["status"] == "vann"
+
+
+def test_hela_sidan_har_historikflik_tidslinje_och_ratt_ordning(tmp_path):
+    (tmp_path / "data").mkdir()
+    nu = datetime.now(timezone.utc)
+    (tmp_path / "data" / "fotboll_marknad.json").write_text(json.dumps(dict(
+        tid=nu.isoformat(), granskade=120, kombos=[], tips=[tips(nu + timedelta(hours=3))],
+        matcher=[dict(match="Cagliari - AC Milan", start=(nu + timedelta(hours=3)).isoformat(), marknader=120)])), encoding="utf-8")
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert "href='#historik'" in html and "<div class='flik' id='historik'>" in html and "id='fotbollhist' hidden" in html
+    assert "'historik'].includes(h)" in html and "ritaTidslinje" in html
+    assert "Mätningen har inte börjat" not in html                          # tomma mätrutor är borta
+    assert html.count("id='fotbollhist'") == 1 and html.count("id='unibet'") == 1

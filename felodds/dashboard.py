@@ -313,7 +313,7 @@ footer{text-align:center}
 .fo.nara{border-color:var(--warning)}.fo.nara small{color:var(--warning)}
 .fo.bra{border-color:var(--good);background:rgba(34,197,94,.12)}.fo.bra small{color:var(--good-text);font-weight:700}
 @media (max-width:640px){.fliga .frad{grid-template-columns:1fr;gap:8px}.fodds{justify-content:space-between}
- .fo{flex:1}.sp-fotboll nav{grid-template-columns:repeat(2,1fr)}}
+ .fo{flex:1}.sp-fotboll nav{grid-template-columns:repeat(3,1fr)}}
 .sport{position:relative;margin-left:auto}
 .sportknapp{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;
  background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
@@ -353,6 +353,53 @@ a.knapp.liten,label.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85re
 .urub{margin-top:16px;font-weight:700;font-size:1.02rem}
 .rang{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--good);color:#04140a;font-size:.8rem;font-weight:800}
 .ulankar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.filspel .urub{font-size:1.25rem;letter-spacing:-.01em;margin-top:0}.filspel .urub+.sub{margin:4px 0 0}
+.filspel .tk+.urub,.filspel .panel+.urub{margin-top:26px}
+.tk{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--neutral);border-radius:14px;
+ padding:16px 18px;margin-top:12px;box-shadow:var(--shadow)}
+.tk.gron{border-left-color:var(--good)}.tk.gul{border-left-color:var(--warning)}.tk.rod{border-left-color:var(--neg)}
+.tkh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dom{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;
+ letter-spacing:.07em;text-transform:uppercase;background:var(--surface-2);color:var(--text-primary)}
+.dom.gron{background:var(--good);color:#04140a}.dom.gul{background:var(--warning);color:#1a1400}
+.dom.rod{background:var(--neg);color:#fff}
+.tkn{display:flex;align-items:flex-start;font-size:1.1rem;line-height:1.3}.tkn .rang{flex:0 0 auto;margin-top:1px}
+.sub.tkm{margin:4px 0 0}
+.brickor{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:14px 0 2px}
+.brickor i{font-style:normal;min-width:26px;height:26px;padding:0 5px;border-radius:8px;display:inline-flex;align-items:center;
+ justify-content:center;font-size:.78rem;font-weight:700;border:1px solid transparent}
+.brickor i.in{background:rgba(34,197,94,.16);color:var(--good-text);border-color:rgba(34,197,94,.4)}
+.brickor i.ut{background:rgba(244,63,94,.16);color:var(--neg);border-color:rgba(244,63,94,.45)}
+.brickor span{font-size:.72rem;color:var(--text-secondary);margin-left:4px}
+.tkt{margin:12px 0 0;line-height:1.55;font-size:.94rem}
+.tkf{margin-top:12px;font-weight:600;font-size:.9rem}
+.tke{margin-top:12px;padding-top:10px;border-top:1px solid var(--grid);font-size:.86rem;color:var(--text-secondary)}
+.tke.varn{color:var(--neg);font-weight:600}
+.tkb{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.tkb .num{font-weight:800;font-family:"Inter Tight","Inter",sans-serif}
+.tl{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding:2px 2px 6px;scrollbar-width:none}
+.tl::-webkit-scrollbar{display:none}
+.tlh{flex:0 0 auto;max-width:176px;padding:9px 12px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border)}
+.tlh b{display:block;font-family:"Inter Tight","Inter",sans-serif;font-size:1.05rem}
+.tlh span{display:block;font-size:.76rem;line-height:1.3;color:var(--text-secondary)}
+.tlh.gor span{color:var(--text-primary)}.tlh.klar b::after{content:" ✓";color:var(--good-text)}
+.tlh.forbi{opacity:.42}.tlh.nasta{border-color:var(--good);box-shadow:0 0 0 1px var(--good)}.tlh.nasta b{color:var(--good-text)}
+details.uladd>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+ color:var(--text-secondary);font-size:.9rem}details.uladd>summary::-webkit-details-marker{display:none}
+details.uladd>summary .mer{margin-left:auto;color:var(--text-primary);font-weight:600;font-size:.85rem;padding:6px 14px;
+ border-radius:10px;border:1px solid var(--axis);background:var(--surface-2)}
+details.uladd[open]>summary{margin-bottom:8px}details.uladd[open]>summary .mer{display:none}
+.vantar{margin:28px 0 0;text-align:center}
+.hist{margin-top:16px;padding-top:6px}
+.hdag{margin:16px 0 2px;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-secondary)}
+.hdag:first-child{margin-top:8px}
+.hrad{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;
+ border-bottom:1px solid var(--grid)}.hrad:last-child{border-bottom:none}
+.hst{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;
+ font-size:.85rem;background:var(--surface-2);color:var(--text-secondary)}
+.hrad.vann .hst{background:var(--good);color:#04140a}.hrad.forlorade .hst{background:var(--neg);color:#fff}
+.hho{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.hho .uodds{font-size:1.1rem}
+.hkr{font-size:.82rem;font-weight:700}
 .umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
 .pvalue.noll{background:var(--surface-2);color:var(--text-secondary)}
 .uvarn{margin-top:10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;font-size:.85rem;
@@ -369,7 +416,7 @@ ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color
  .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
   border-bottom:none}.toppin{justify-content:center;padding:14px 12px 0}
  .status-rad{gap:6px}.pill{font-size:.74rem;padding:5px 10px}.pill.info{display:none}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
   background:rgba(10,14,19,.94);backdrop-filter:blur(12px);border-top:1px solid var(--border);
   padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  nav a{flex-direction:column;gap:3px;padding:6px 2px;border-radius:12px;font-size:.68rem;text-align:center}
@@ -948,12 +995,14 @@ if(k){const ef=k.querySelector('.egetform');ef.addEventListener('submit',ev=>{ev
   k.querySelector('.flyttinfo').textContent='Importerat.';}catch(e){k.querySelector('.flyttinfo').textContent='Texten kunde inte läsas.';}});}
 const SPORTER={hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll']};
 function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[v])return v;}catch(e){}return 'hockey';}
-function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','kassa','matcher','system'].includes(h)?h:
- (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll');
- const ff=sp==='fotboll'&&f!=='kassa'?'idag':f;   // fotbollen har bara Dagens spel och Min kassa (kassan är gemensam)
+function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','kassa','matcher','system','historik'].includes(h)?h:
+ (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll'),
+ fh=document.getElementById('fotbollhist');
+ const ff=sp==='fotboll'&&f!=='kassa'&&f!=='historik'?'idag':f;   // fotbollen har Dagens spel, Historik och Min kassa (kassan är gemensam)
  document.querySelectorAll('.flik').forEach(x=>x.hidden=sp==='fotboll'?!(ff==='kassa'&&x.id==='kassa'):x.id!==f);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('aktiv',a.getAttribute('href')==='#'+ff));
- if(fot)fot.hidden=!(sp==='fotboll'&&ff==='idag');document.body.classList.toggle('sp-fotboll',sp==='fotboll');
+ if(fot)fot.hidden=!(sp==='fotboll'&&ff==='idag');if(fh)fh.hidden=!(sp==='fotboll'&&ff==='historik');
+ document.body.classList.toggle('sp-fotboll',sp==='fotboll');ritaTidslinje();
  const k=document.querySelector('.sportknapp');if(k){k.querySelector('.sportikon').textContent=SPORTER[sp][0];
   k.querySelector('.sportnamn').textContent=SPORTER[sp][1];}
  document.querySelectorAll('.sportmeny button').forEach(b=>b.classList.toggle('vald',b.dataset.sport===sp));}
@@ -970,6 +1019,13 @@ function visaLiga(){document.querySelectorAll('.ligaval').forEach(lv=>{const nyc
  lv.parentElement.querySelectorAll('.ligadel').forEach(x=>x.hidden=v!=='alla'&&x.dataset.liga!==v);});}
 document.querySelectorAll('.ligaval .lv').forEach(b=>b.addEventListener('click',()=>{
  try{localStorage.setItem('betsystem-liga-'+(b.closest('.ligaval').dataset.grupp||'x'),b.dataset.liga);}catch(e){}visaLiga();}));
+// Dagens tidslinje: det som har passerat tonas ned och det som står näst på tur markeras (sidan är statisk).
+function ritaTidslinje(){const nu=Date.now();document.querySelectorAll('.tl').forEach(tl=>{let nasta=null;
+ tl.querySelectorAll('.tlh').forEach(e=>{const t=Date.parse(e.dataset.t);const forbi=!(t>nu);
+  e.classList.toggle('forbi',forbi);e.classList.remove('nasta');if(!forbi&&!nasta)nasta=e;});
+ if(nasta){nasta.classList.add('nasta');if(tl.offsetParent&&!tl.dataset.rullad){tl.dataset.rullad='1';
+  tl.scrollLeft=Math.max(0,nasta.offsetLeft-tl.offsetLeft-12);}}});}
+setInterval(ritaTidslinje,60000);
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();ritaKort();ritaKassa();
 }</script>"""
 
@@ -1117,50 +1173,103 @@ ULADDA_FOTBOLL_JS = """<script>
 </script>"""
 
 
+def _kommande(x) -> bool:
+    """En match som har startat ska inte se ut som ett spel. Saknas starttiden (äldre filer) visas raden."""
+    try:
+        t = pd.Timestamp(x.get("start"))
+        if pd.isna(t):
+            return True
+        return (t.tz_localize("UTC") if t.tzinfo is None else t) > pd.Timestamp.now(tz="UTC")
+    except (ValueError, TypeError):
+        return True
+
+
+def _visade(tips: list, kombos: list) -> tuple[list, list]:
+    """De singlar (högst 3) och kombos (högst 2) som visas: bara matcher som inte har startat."""
+    return ([x for x in tips if _kommande(x)][:3],
+            [c for c in kombos if all(_kommande(b) for b in c.get("ben", []))][:2])
+
+
+def _avspark(start) -> str:
+    """Starttid i svensk tid: "20:45" om matchen går idag, annars "tis 20:45". Tomt om tiden saknas."""
+    from .dashboard_matcher import DAGAR, STHLM
+    t = _ts(start)
+    if t is None:
+        return ""
+    t = t.tz_convert(STHLM)
+    return f"{t:%H:%M}" if t.date() == pd.Timestamp.now(tz=STHLM).date() else f"{DAGAR[t.weekday()]} {t:%H:%M}"
+
+
+def _brickor(x: dict) -> str:
+    """De senaste matchernas värden som brickor, äldst till vänster: grön = gick in, röd = gick emot spelet."""
+    from .tips import _tal
+    sen, grans, over = x.get("senaste") or [], x.get("grans"), x.get("over")
+    if not sen or grans is None or over is None:
+        return ""
+    ut = []
+    for v in reversed(sen[:20]):                 # senaste ligger nyast först
+        try:
+            ratt = float(v) > float(grans) if over else float(v) < float(grans)
+            ut.append(f"<i class='{'in' if ratt else 'ut'}'>{E(_tal(float(v)))}</i>")
+        except (ValueError, TypeError):
+            continue
+    return ("<div class='brickor' role='img' aria-label='De senaste matcherna, nyast till höger. Grön gick in, röd gick emot.'>"
+            + "".join(ut) + "<span>nyast →</span></div>") if ut else ""
+
+
+def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
+    """Ett singelkort: bedömningen som färgad etikett överst, oddset till höger, sedan underlaget i bild och ord."""
+    from .tips import i_ord, kopvard, motivering
+    ord_, bed = i_ord(x)
+    elva = str(x.get("startelva") or "")
+    if elva.startswith("Osäker"):
+        bed = "Avvakta"                      # flera ordinarie saknas i startelvan
+    farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
+    marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
+    under = " · ".join(t for t in (str(x.get("match", "")), _avspark(x.get("start")), marknad) if t)
+    kop = " · ".join(t for t in (kopvard(x), f"värde {float(x.get('ev', 0)):+.0%}") if t)
+    return (f"<article class='tk {farg}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
+            f"<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></div>"
+            f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(str(x.get('val', '')))}</b></div>"
+            f"<div class='sub tkm'>{E(under)}</div>{_brickor(x)}"
+            f"<div class='sub tkm'>{E(motivering(x))}</div>"
+            + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
+            + f"<div class='tkf'>{E(kop)}</div>"
+            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{E(elva)}</div>" if elva else "")
+            + "</article>")
+
+
+def _kombokort(c: dict) -> str:
+    from .tips import motivering
+    ben = "".join(f"<div class='tkb'><div><b>{E(str(b.get('val', '')))}</b><div class='sub tkm'>"
+                  f"{E(' · '.join(t for t in (str(b.get('match', '')), _avspark(b.get('start')), motivering(b)) if t))}"
+                  f"</div></div><span class='num'>{float(b.get('odds', 0)):.2f}</span></div>" for b in c.get("ben", []))
+    return (f"<article class='tk'><div class='tkh'><span class='dom'>Kombo</span>"
+            f"<span class='uodds'>{float(c.get('odds', 0)):.2f}</span></div>{ben}"
+            f"<div class='tkf'>Går in ungefär {float(c.get('p', 0)):.0%} av gångerna enligt modellen · "
+            f"värde {float(c.get('ev', 0)):+.0%}</div></article>")
+
+
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     """Dagens singlar (högst 3) och dagens kombos (högst 2) ur uppladdade filer (plan avsnitt 39–40)."""
-    from .tips import i_ord, kopvard, motivering
-
-    def kommande(x) -> bool:      # en match som har startat ska inte se ut som ett spel
-        try:
-            t = pd.Timestamp(x.get("start"))
-            if pd.isna(t):                # starttid saknas (äldre filer): visa raden
-                return True
-            return (t.tz_localize("UTC") if t.tzinfo is None else t) > pd.Timestamp.now(tz="UTC")
-        except (ValueError, TypeError):
-            return True
-    tips = [x for x in tips if kommande(x)]
-    kombos = [c for c in kombos if all(kommande(b) for b in c.get("ben", []))]
+    tips, kombos = _visade(tips, kombos)
     ut = ""
     if tips:
-        ut += "<div class='urub'>Dagens singlar</div>"
-    for nr, x in enumerate(tips[:3], 1):      # bäst först: rangordnade efter värdets nedre gräns
-        marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
-        ord_, bed = i_ord(x)
-        if str(x.get("startelva") or "").startswith("Osäker"):
-            bed = "Avvakta"                      # flera ordinarie saknas i startelvan
-        farg = {"Avvakta": "neg", "Svängigt underlag": "", "Blandat underlag": ""}.get(bed, "pos")
-        dom = f"<b class='{farg}'>{E(bed)}</b> · {E(kopvard(x))}" if kopvard(x) else f"<b class='{farg}'>{E(bed)}</b>"
-        extra = "".join(f"<div class='sub'>{t}</div>" for t in (E(ord_), dom, E(x.get("startelva") or "")) if t)
-        ut += (f"<div class='ufel'><div><b><span class='rang'>{nr}</span>{E(str(x.get('val', '')))}</b>"
-               f"<div class='sub'>{E(str(x.get('match', '')))}"
-               f"{' · ' + E(marknad) if marknad else ''} · {E(motivering(x))}</div>{extra}</div>"
-               f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
-               f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+        ut += ("<div class='urub'>Dagens singlar</div><p class='sub'>Ur filerna du laddat upp. Prövat mot en enkel "
+               "basnivå, inte mot spelbolaget.</p>")
+    ut += "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1))   # bäst först: värdets nedre gräns
     if kombos:
         ut += "<div class='urub'>Dagens kombos</div>"
-    for c in kombos[:2]:
-        ben = "<br>".join(f"<b>{E(str(b.get('val', '')))}</b> {float(b.get('odds', 0)):.2f} · {E(str(b.get('match', '')))} · "
-                          f"{E(motivering(b))}" for b in c.get("ben", []))
-        ut += (f"<div class='ufel'><div><div class='sub'>{ben}</div><div class='sub'>går in ungefär "
-               f"{float(c.get('p', 0)):.0%} av gångerna enligt modellen</div></div>"
-               f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
-               f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
+    ut += "".join(_kombokort(c) for c in kombos)
     return ut
 
 
-def _fotbollsfiler_sektion(udata: Path) -> str:
-    """Hörnor, kort, skott och skott på mål ur Unibet-filer som användaren själv laddar upp (plan avsnitt 38 F)."""
+def _fotbollsfiler(udata: Path) -> dict:
+    """Hörnor, kort, skott och skott på mål ur Unibet-filer som användaren själv laddar upp (plan avsnitt 38 F).
+
+    Returnerar delarna var för sig: spel (dagens singlar och kombos, visas överst på sidan), uppladdning (stegen och
+    matchlänkarna, hopfälld när dagens filer är inne), tips och kombos (det som visas) samt inne.
+    """
     from . import fotbollsfiler as FF
     from .dashboard_matcher import _tid
     repo = ""
@@ -1172,7 +1281,7 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
              "Ladda upp</a>") if repo and re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "<span class='sub'>ladda upp i mappen inkorg</span>"
     mapp = udata / "odds_fotboll"
     klara = {f.stem for f in mapp.glob("20*/*.json")} if mapp.exists() else set()
-    nu, rader = pd.Timestamp.now(tz="UTC"), []
+    nu, rader, forsta = pd.Timestamp.now(tz="UTC"), [], None
     for m in sorted((_read_json(udata / "unibet_fotboll_matcher.json") or {}).get("matcher", []), key=lambda x: str(x.get("start", ""))):
         try:
             start = pd.Timestamp(m.get("start"))
@@ -1183,6 +1292,8 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
         if start <= nu:
             continue
         kl, dag = _tid(m.get("start", ""))
+        if str(mid) not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
+            forsta = start                 # första matchen det närmaste dygnet som inte är uppladdad (för tidslinjen)
         hoger = ("<span class='bricka vann'>analyserad</span>" if str(mid) in klara else
                  f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
         dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_FOTBOLL_H) else ""
@@ -1196,7 +1307,7 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
             f"<div id='ulokalf'></div>"
             f"<div class='usteg'><b>3</b><span>Spara de matcher du vill och ladda upp alla filer på en gång</span>{ladda}</div>"
             + ULADDA_FOTBOLL_JS.replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_FOTBOLL_H)))
-    last, res = _read_json(udata / FF.RESULTAT) or {}, ""
+    last, res, spel, tips, fkombos = _read_json(udata / FF.RESULTAT) or {}, "", "", [], []
     try:
         farsk = bool(last) and nu - pd.Timestamp(last.get("tid")) <= pd.Timedelta(hours=36)
     except (ValueError, TypeError):
@@ -1207,11 +1318,12 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
         elvor = startelva_live.las(udata)
         tips = [dict(x, startelva=startelva_live.text(elvor.get(x.get("id"))) or "Startelvan hämtas inom två timmar före avspark")
                 for x in tips]
+        tips, fkombos = _visade(tips, fkombos)
         res = (f"<div class='ures'><span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
                f"<span class='pill'><i></i><b>{int(last.get('granskade', 0))}</b> spel granskade</span>"
                f"<span class='pill {'gron' if tips else ''}'><i></i><b>{len(tips)}</b> singlar</span>"
                f"<span class='pill {'gron' if fkombos else ''}'><i></i><b>{len(fkombos)}</b> kombos</span></div>")
-        res += _listor_html(tips, fkombos)
+        spel = _listor_html(tips, fkombos)
         if not tips:
             res += "<div class='sub' style='margin-top:8px'>Inget speltips i filerna. Det är ett giltigt svar.</div>"
         varn = [str(x) for x in (last.get("avvisade") or [])[:6]]
@@ -1219,13 +1331,31 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
             varn.append("Inga marknader kändes igen i filerna. Säg till, så rättas läsaren.")
         if varn:
             res += "<div class='uvarn'>" + "<br>".join(E(v) for v in varn) + "</div>"
-    return ("<section class='sektion' id='fotbollsfiler'><div class='sekhuvud'><h2>Hörnor, kort och skott från Unibet</h2>"
-            "<p class='sub'>Du sparar filerna, systemet läser dem. Prövat mot en enkel basnivå, inte mot spelbolaget.</p></div>"
-            f"<div class='panel'>{steg}{''.join(rader)}{res}</div></section>")
+    inne = farsk and any(_kommande(m) for m in (last.get("matcher") or []) if isinstance(m, dict))   # en analyserad match återstår
+    inre = f"{steg}{''.join(rader)}{res}"
+    if inne:      # dagens filer är inne: uppladdningen fälls ihop till en rad
+        inre = (f"<details class='uladd'><summary><span class='pill gron'><i></i><b>Filerna är inne</b></span> "
+                f"{len(last.get('matcher') or [])} matcher · {int(last.get('granskade', 0))} spel granskade"
+                f"<span class='mer'>Ladda upp fler</span></summary>{inre}</details>")
+    uppladdning = ("<section class='sektion' id='fotbollsfiler'><div class='sekhuvud'><h2>Hörnor, kort och skott från Unibet</h2>"
+                   "<p class='sub'>Du sparar filerna, systemet läser dem. Prövat mot en enkel basnivå, inte mot spelbolaget.</p></div>"
+                   f"<div class='panel'>{inre}</div></section>")
+    spel = f"<section class='sektion filspel'>{spel}</section>" if spel else ""
+    return dict(spel=spel, uppladdning=uppladdning, tips=tips, kombos=fkombos, inne=inne, forsta_oanalyserad=forsta,
+                matcher=(last.get("matcher") or []) if farsk else [])
 
 
-def _unibet_sektion(udata: Path, idag: str) -> str:
-    """Hela marknaden från Unibet-filer som användaren själv laddar upp i inkorg/ (plan avsnitt 18)."""
+def _fotbollsfiler_sektion(udata: Path) -> str:
+    """Dagens singlar och kombos följda av uppladdningen, som en del (används fristående och i tester)."""
+    d = _fotbollsfiler(udata)
+    return d["spel"] + d["uppladdning"]
+
+
+def _hockeyfiler(udata: Path, idag: str) -> dict:
+    """Hela marknaden från Unibet-filer som användaren själv laddar upp i inkorg/ (plan avsnitt 18).
+
+    Returnerar delarna var för sig, som _fotbollsfiler: spel, uppladdning, tips, kombos och inne.
+    """
     from .dashboard_matcher import _tid
     repo = ""
     try:
@@ -1274,42 +1404,60 @@ def _unibet_sektion(udata: Path, idag: str) -> str:
             + ULADDA_JS.replace("__LAG__", json.dumps(sorted(FULLNAME_TO_ABBR), ensure_ascii=False))
                        .replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_MATCHER_H)))
     last = _read_json(udata / "senaste_matchdag.json") or {}
-    res = ""
-    if last.get("datum") == idag and last.get("antal_filer"):
+    res, spel, tipsen, tkombos = "", "", [], []
+    inne = last.get("datum") == idag and bool(last.get("antal_filer"))
+    if inne:
         fel = last.get("felodds") or []
+        tipsen, tkombos = _visade(last.get("tips") or [], last.get("tipskombos") or [])
         res = (f"<div class='ures'><span class='pill gron'><i></i><b>{last.get('antal_filer')}</b> matcher lästa</span>"
                f"<span class='pill'><i></i><b>{last.get('antal_granskade', 0)}</b> spel granskade</span>"
                f"<span class='pill {'gron' if fel else ''}'><i></i><b>{len(fel)}</b> felodds</span>"
-               f"<span class='pill {'gron' if last.get('tips') else ''}'><i></i><b>{len(last.get('tips') or [])}</b> singlar</span>"
-               f"<span class='pill {'gron' if last.get('tipskombos') else ''}'><i></i><b>{len(last.get('tipskombos') or [])}</b> kombos</span></div>")
+               f"<span class='pill {'gron' if tipsen else ''}'><i></i><b>{len(tipsen)}</b> singlar</span>"
+               f"<span class='pill {'gron' if tkombos else ''}'><i></i><b>{len(tkombos)}</b> kombos</span></div>")
+        rader_fel = ""
         for x in fel[:6]:
-            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
-                    f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
-                    f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
-                    f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+            rader_fel += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
+                          f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
+                          f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
+                          f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
         for c in (last.get("kombos") or [])[:3]:
             ben = " + ".join(f"{E(str(b.get('val', '')))} ({float(b.get('odds', 0)):.2f})" for b in c.get("ben", []))
-            res += (f"<div class='ufel'><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
-                    f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
-                    f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
-        tipsen, tkombos = last.get("tips") or [], last.get("tipskombos") or []
-        res += _listor_html(tipsen, tkombos, med_marknad=True)
+            rader_fel += (f"<div class='ufel'><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
+                          f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
+                          f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
+        if rader_fel:
+            spel += f"<div class='urub'>Felodds i filerna</div><div class='panel'>{rader_fel}</div>"
+        spel += _listor_html(tipsen, tkombos, med_marknad=True)
         if not fel and not tipsen:
             res += "<div class='sub' style='margin-top:8px'>Inget speltips i filerna. Det är ett giltigt svar.</div>"
     mp = _read_json(udata / "unibet_marknad.json") or {}
     if mp.get("datum") == idag:   # vinnare, totalmål och handikapp mot Pinnacle (plan avsnitt 24)
         res += (f"<div class='umot'><div class='dtitel'>Mot Pinnacle: vinnare, totalmål och handikapp</div>"
                 f"<div class='ures'><span class='pill'><i></i><b>{int(mp.get('jamforda', 0))}</b> utfall jämförda</span>"
-                f"<span class='pill {'gron' if mp.get('fynd') else ''}'><i></i><b>{int(mp.get('fynd', 0))}</b> fynd</span></div>")
+                f"<span class='pill {'gron' if mp.get('fynd') else ''}'><i></i><b>{int(mp.get('fynd', 0))}</b> fynd</span></div></div>")
+        rader_p = ""
         for x in [x for x in (mp.get("rader") or []) if x.get("godkand")][:6]:   # bara fynd listas (plan avsnitt 39 A)
-            klass = "pvalue"
-            res += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))}"
-                    f" · rättvist {float(x.get('rattvist', 0)):.2f}</div></div><div class='uodds'>"
-                    f"{float(x.get('odds', 0)):.2f}</div><div class='{klass}'>{float(x.get('ev', 0)):+.1%}</div></div>")
-        res += "</div>"
-    return ("<section class='sektion' id='unibet'><div class='sekhuvud'><h2>Hela marknaden från Unibet</h2>"
-            "<p class='sub'>Spelarspel och alla andra marknader. Du sparar filerna, systemet läser dem.</p></div>"
-            f"<div class='panel'>{steg}{''.join(rader)}{res}</div></section>")
+            rader_p += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))}"
+                        f" · rättvist {float(x.get('rattvist', 0)):.2f}</div></div><div class='uodds'>"
+                        f"{float(x.get('odds', 0)):.2f}</div><div class='pvalue'>{float(x.get('ev', 0)):+.1%}</div></div>")
+        if rader_p:
+            spel += f"<div class='urub'>Fynd mot Pinnacle</div><div class='panel'>{rader_p}</div>"
+    inre = f"{steg}{''.join(rader)}{res}"
+    if inne:      # dagens filer är inne: uppladdningen fälls ihop till en rad
+        inre = (f"<details class='uladd'><summary><span class='pill gron'><i></i><b>Filerna är inne</b></span> "
+                f"{last.get('antal_filer')} matcher · {last.get('antal_granskade', 0)} spel granskade"
+                f"<span class='mer'>Ladda upp fler</span></summary>{inre}</details>")
+    uppladdning = ("<section class='sektion' id='unibet'><div class='sekhuvud'><h2>Hela marknaden från Unibet</h2>"
+                   "<p class='sub'>Spelarspel och alla andra marknader. Du sparar filerna, systemet läser dem.</p></div>"
+                   f"<div class='panel'>{inre}</div></section>")
+    spel = f"<section class='sektion filspel'>{spel}</section>" if spel else ""
+    return dict(spel=spel, uppladdning=uppladdning, tips=tipsen, kombos=tkombos, inne=inne)
+
+
+def _unibet_sektion(udata: Path, idag: str) -> str:
+    """Dagens singlar och kombos följda av uppladdningen, som en del (används fristående och i tester)."""
+    d = _hockeyfiler(udata, idag)
+    return d["spel"] + d["uppladdning"]
 
 
 MAL_BEN = 300   # förregistrerat: minst så många ben innan något sägs om metoden (plan avsnitt 11)
@@ -1319,7 +1467,7 @@ def _slar_vi_marknaden(clv: pd.DataFrame) -> str:
     """En enda tydlig mätare: slår spelen slutpriset (CLV), och hur långt har mätningen kommit?"""
     n = 0 if clv is None or clv.empty else len(clv)
     if n == 0:
-        dom, farg, tal, under = "Mätningen har inte börjat", "", "–", "Första spelen mäts mot slutpriset före matchstart."
+        return ""          # rutan visas först när det finns något att mäta (användarens val 2026-11-30)
     else:
         from .evaluate import bootstrap_ci
         m, lo, hi = bootstrap_ci(clv["clv"].to_numpy())
@@ -1361,6 +1509,8 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
     t = pd.to_datetime(d["hamtad"], utc=True).dt.tz_convert(ZoneInfo("Europe/Stockholm")).dt.floor("15min")
     d = d.assign(tid=t.dt.strftime("%H:%M"))
     per = d.groupby("tid").agg(godk=("godkand", "sum"), n=("hamtad", "nunique"), basta=("ev", "max")).sort_index()
+    if not per["godk"].sum():     # inga godkända ben än: tabellen vore bara nollor
+        return ""
     per["snitt"] = per["godk"] / per["n"]
     top = max(float(per["snitt"].max()), 1.0)
     rader = []
@@ -1606,6 +1756,220 @@ def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
             f"</div><div class='panel fliga'>{_x12_rader(d)}</div></section>")
 
 
+VANTAR_MATNING = ("<p class='sub vantar'>Mätningen mot slutpriset visas här när de första spelen har stängt.</p>")
+
+
+def _ts(x):
+    """Tidpunkt som UTC, eller None."""
+    try:
+        t = pd.Timestamp(x)
+        if pd.isna(t):
+            return None
+        return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    except (ValueError, TypeError):
+        return None
+
+
+def _rubrik_idag(system: int, singlar: int, kombos: int, tomt: str) -> str:
+    """Sidans rubrik: hur många spel som visas idag (systemets egna, singlar och kombos ur filerna)."""
+    delar = [t for t in (f"{system} systemspel" if system else "",
+                         "1 singel" if singlar == 1 else f"{singlar} singlar" if singlar else "",
+                         "1 kombo" if kombos == 1 else f"{kombos} kombos" if kombos else "") if t]
+    if not delar:
+        return tomt
+    return (", ".join(delar[:-1]) + " och " + delar[-1] if len(delar) > 1 else delar[0]) + " idag"
+
+
+def _tidslinje(handelser: list) -> str:
+    """Dagens tidslinje: [(tid, text, klass)] från två timmar bakåt till ett dygn framåt, högst tolv. Bara visning.
+
+    Sidan är statisk, så webbläsaren avgör vad som har passerat och vad som står näst på tur (KASSA_JS, ritaTidslinje).
+    """
+    from .dashboard_matcher import STHLM
+    nu = pd.Timestamp.now(tz="UTC")
+    rader = []
+    for t, text, klass in sorted((h for h in handelser if h[0] is not None), key=lambda h: h[0]):
+        if not (nu - pd.Timedelta(hours=2) <= t <= nu + pd.Timedelta(hours=24)):
+            continue
+        rader.append(f"<div class='tlh {E(klass)}' data-t='{E(t.isoformat())}'><b>{t.tz_convert(STHLM):%H:%M}</b>"
+                     f"<span>{E(text)}</span></div>")
+    return f"<div class='tl' aria-label='Dagens tidslinje'>{''.join(rader[:12])}</div>" if rader else ""
+
+
+def _samlade_starter(starter: dict, ord_: str) -> list:
+    """Matcher som börjar inom 20 minuter från varandra blir en händelse: [(tid, text, "match")]."""
+    ut, grupp = [], []
+    for t in sorted(starter):
+        if grupp and t - grupp[0] > pd.Timedelta(minutes=20):
+            ut.append(grupp)
+            grupp = []
+        grupp.append(t)
+    if grupp:
+        ut.append(grupp)
+    rader = []
+    for g in ut:
+        namn = [m for t in g for m in sorted(starter[t])]
+        rader.append((g[0], f"{ord_} · {namn[0]}" if len(namn) == 1 else f"{ord_} · {len(namn)} matcher", "match"))
+    return rader
+
+
+def _korningar_idag(tider: tuple, text: str) -> list:
+    """Schemalagda körningar (timme, minut i UTC) det närmaste halvdygnet, så att raden inte fylls av morgondagen."""
+    nu = pd.Timestamp.now(tz="UTC")
+    ut = []
+    for d in (0, 1):
+        for tim, minut in tider:
+            t = nu.normalize() + pd.Timedelta(days=d, hours=tim, minutes=minut)
+            if t <= nu + pd.Timedelta(hours=12):
+                ut.append((t, text, ""))
+    return ut
+
+
+def _tidslinje_hockey(matcher: list, filer: dict, idag: str) -> str:
+    from .dashboard_matcher import STHLM
+    h = _korningar_idag(((6, 30),), "Morgonens analys") + _korningar_idag(((17, 0),), "Dagens spel uppdateras")
+    try:      # bästa tiden att ladda upp NHL-filerna: 19–21 svensk tid samma kväll
+        t = pd.Timestamp(f"{idag} 19:00").tz_localize(STHLM).tz_convert("UTC")
+        h.append((t, "Filerna är inne" if filer.get("inne") else "Ladda upp NHL-filer, 19–21",
+                  "klar" if filer.get("inne") else "gor"))
+    except (ValueError, TypeError):
+        pass
+    starter: dict = {}
+    for m in matcher:
+        t = _ts(m.get("start"))
+        if t is not None:
+            starter.setdefault(t, []).append(_abbr_match(m["home"], m["away"]))
+    return _tidslinje(h + _samlade_starter(starter, "Nedsläpp"))
+
+
+def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
+    h = _korningar_idag(((8, 0), (17, 30)), "Fotbollsodds hämtas")
+    if filer.get("forsta_oanalyserad") is not None:     # fotbollsfilerna laddas bäst upp ungefär en timme före avspark
+        h.append((filer["forsta_oanalyserad"] - pd.Timedelta(minutes=75), "Ladda upp fotbollsfiler", "gor"))
+    med_spel = {}
+    for x in list(filer.get("tips") or []) + [b for c in (filer.get("kombos") or []) for b in c.get("ben", [])]:
+        t = _ts(x.get("start"))
+        if t is not None:
+            med_spel[(t, str(x.get("match", "")))] = True
+    for t, match in med_spel:
+        h.append((t - pd.Timedelta(minutes=60), f"Startelvan väntas · {match}", "gor"))
+        h.append((t, f"Avspark · {match}", "match"))
+    ovriga: dict = {}
+    for m in filer.get("matcher") or []:
+        t = _ts(m.get("start")) if isinstance(m, dict) else None
+        if t is not None and (t, str(m.get("match", ""))) not in med_spel:
+            ovriga.setdefault(t, set()).add(str(m.get("match", "")))
+    if jf is not None and not jf.empty and "start" in jf.columns:
+        for match, start in jf.drop_duplicates("event_id")[["match", "start"]].itertuples(index=False):
+            t = _ts(start)
+            if t is not None and not any(t == k for k, _ in med_spel) and t not in ovriga:
+                ovriga.setdefault(t, set()).add(str(match))
+    return _tidslinje(h + _samlade_starter(ovriga, "Avspark"))
+
+
+def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "") -> dict:
+    return dict(typ=typ, titel=titel, under=under, odds=float(odds or 0), kr=kr, tid=_ts(tid), detalj=detalj,
+                status={"vann": "vann", "forlorade": "forlorade", "ogiltigt": "ogiltigt"}.get(str(status or ""), "oppen"))
+
+
+def _historik_hockey(udata: Path, picks: list) -> list[dict]:
+    """Hockeyns historik: singlar och kombos ur filboken (bara de som visats som tips) och systemets spel."""
+    rader = []
+    try:
+        bok = Spelbok.load(udata / "spelbok_mojliga.json").spel if (udata / "spelbok_mojliga.json").exists() else []
+    except Exception:
+        bok = []
+    for x in bok:
+        if x.get("niva") == "kombo":
+            ben = x.get("ben") or []
+            rader.append(_historikrad("kombo", " + ".join(str(b.get("val", "")) for b in ben),
+                                      " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
+                                      x.get("status"), x.get("utfall"),
+                                      min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("tid")),
+                                      str(x.get("forklaring") or "")))
+        elif x.get("tips"):
+            rader.append(_historikrad("singel", str(x.get("val") or x.get("beskrivning") or ""), str(x.get("match", "")),
+                                      x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
+                                      str(x.get("forklaring") or "")))
+    return rader + _historik_system(picks)
+
+
+def _historik_system(picks: list) -> list[dict]:
+    """Systemets egna spel (Dagens spel) som historikrader; 100 kr papperspengar per spel."""
+    rader = []
+    for p in picks:
+        kr = {"vann": 100 * (float(p.get("odds_eff") or p["odds"]) - 1), "forlorade": -100.0, "ogiltigt": 0.0}.get(p.get("status"))
+        rader.append(_historikrad("system", " + ".join(str(b["val"]) for b in p["ben"]),
+                                  " · ".join(dict.fromkeys(str(b["match"]) for b in p["ben"])), p["odds"], p.get("status"), kr,
+                                  p.get("start") or p.get("datum")))
+    return rader
+
+
+def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
+    """Fotbollens historik: singlar och kombos ur fotbollsfilernas bok och systemets fotbollsspel."""
+    from . import antalsmodell as A
+    from . import fotbollsfiler as FF
+    from .tips import _tal
+
+    def slut(b) -> str:
+        if b.get("faktiskt") is None:
+            return ""
+        return f"slutade {_tal(float(b['faktiskt']))} {A.NAMN.get(b.get('stat'), '')}".strip()
+    rader = []
+    for x in FF.las_bok(udata):
+        if x.get("niva") == "kombo":
+            ben = x.get("ben") or []
+            rader.append(_historikrad("kombo", " + ".join(str(b.get("val", "")) for b in ben),
+                                      " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
+                                      x.get("status"), x.get("vinst"),
+                                      min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
+                                      " · ".join(t for t in (slut(b) for b in ben) if t)))
+        elif x.get("tips"):
+            rader.append(_historikrad("singel", str(x.get("val", "")), str(x.get("match", "")), x.get("odds"), x.get("status"),
+                                      x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x)))
+    return rader + _historik_system(picks)
+
+
+def _historik_html(rader: list[dict]) -> str:
+    """Historik: hur singlarna, kombosarna och systemets spel gick. Nyast först. Papperspengar, 100 kr per spel."""
+    from .dashboard_matcher import DAGAR, MAN, STHLM
+    if not rader:
+        return ("<div class='tomt stort'><div class='tomikon'>🗂</div><b>Ingen historik än</b>"
+                "Singlar och kombos hamnar här så fort de har visats på sidan.</div>")
+    kort, avgjorda = "", 0
+    for typ, namn in (("singel", "Singlar"), ("kombo", "Kombos"), ("system", "Systemets spel")):
+        d = [r for r in rader if r["typ"] == typ]
+        if not d:
+            continue
+        klara = [r for r in d if r["status"] in ("vann", "forlorade")]
+        avgjorda += len(klara)
+        kr = sum(float(r["kr"] or 0) for r in klara)
+        vantar = sum(r["status"] == "oppen" for r in d)
+        under = " · ".join(t for t in ((f"<span class='{'pos' if kr > 0 else 'neg' if kr < 0 else ''}'>{_fmt_kr(kr)} kr</span>"
+                                        if klara else ""), f"{vantar} väntar" if vantar else "") if t)
+        kort += _kort(namn, f"{sum(r['status'] == 'vann' for r in klara)} av {len(klara)}" if klara else "–",
+                      "gick in" if klara else "inga avgjorda än", f"<div class='sub'>{under}</div>" if under else "")
+    tecken = {"vann": "✓", "forlorade": "✕", "ogiltigt": "–", "oppen": "…"}
+    ord_ = {"vann": "gick in", "forlorade": "gick inte in", "ogiltigt": "ogiltigt", "oppen": "väntar"}
+    typnamn = {"singel": "Singel", "kombo": "Kombo", "system": "Systemspel"}
+    ut, dag_nu = [], None
+    forst = pd.Timestamp("1970-01-01", tz="UTC")
+    for r in sorted(rader, key=lambda r: r["tid"] if r["tid"] is not None else forst, reverse=True):
+        t = None if r["tid"] is None else r["tid"].tz_convert(STHLM)
+        dag = "" if t is None else f"{DAGAR[t.weekday()]} {t.day} {MAN[t.month - 1]}"
+        if dag != dag_nu:
+            ut.append(f"<div class='hdag'>{E(dag or 'Okänd dag')}</div>")
+            dag_nu = dag
+        kr = "" if r["kr"] is None or r["status"] == "oppen" else \
+            f"<span class='hkr {'pos' if r['kr'] > 0 else 'neg' if r['kr'] < 0 else ''}'>{_fmt_kr(float(r['kr']))} kr</span>"
+        under = " · ".join(x for x in (typnamn[r["typ"]], r["under"], ord_[r["status"]], r["detalj"]) if x)
+        ut.append(f"<div class='hrad {r['status']}'><span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
+                  f"<div><b>{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div></div>"
+                  f"<div class='hho'><span class='uodds'>{r['odds']:.2f}</span>{kr}</div></div>")
+    not_ = "Papperspengar, 100 kr per spel." + (" För få avgjorda spel för att säga något än." if avgjorda < 30 else "")
+    return (f"<p class='sub'>{not_}</p><div class='kpi'>{kort}</div><div class='panel hist'>{''.join(ut)}</div>")
+
+
 FOTBOLL_TOM = ("<div class='tomt stort'><div class='tomikon'>⚽</div><b>Här kommer fotbollen</b>"
                "Första hämtningen görs vid nästa körning.</div>")
 
@@ -1624,7 +1988,9 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     dbp = udata / DB_NAMN
     if not dbp.exists():
         return (huvud + "<div class='hero'><h1>Fotboll</h1><div class='status-rad'><span class='pill gul'><i></i>"
-                "<b>Inte igång än</b></span></div></div>" + FOTBOLL_TOM + f"<div class='ligor'>{ligachips}</div></div>"), []
+                "<b>Inte igång än</b></span></div></div>" + FOTBOLL_TOM + f"<div class='ligor'>{ligachips}</div></div>"
+                "<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
+                f"{_historik_html(_historik_fotboll(udata, []))}</div>"), []
     con = DB.connect(dbp)
     try:
         an = con.execute("SELECT datum, jamforda, godkanda_ben, spel FROM dagens_analys ORDER BY datum DESC LIMIT 1").fetchone()
@@ -1643,7 +2009,9 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         clv = DB.alla_clv_alla(con)
     finally:
         con.close()
-    rubrik = "Ingen analys körd än" if not an else (f"{an[3]} fotbollsspel idag" if an[3] else "Inget fotbollsspel idag")
+    filer = _fotbollsfiler(udata)
+    rubrik = _rubrik_idag(int(an[3]) if an else 0, len(filer["tips"]), len(filer["kombos"]),
+                          "Inget fotbollsspel idag" if an else "Ingen analys körd än")
     pills = []
     if senast:
         try:
@@ -1656,7 +2024,8 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     har_modell = not jf.empty and "p_modell" in jf.columns and jf["p_modell"].notna().any()
     pills.append("<span class='pill gron'><i></i>Egen modell som kontroll</span>" if har_modell else
                  "<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
-    ut = [huvud, f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div></div>"]
+    ut = [huvud, f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
+                 f"{_tidslinje_fotboll(filer, jf)}</div>"]
     # alla fotbollsspel till papperskassan (status sätts när matcherna finns i resultatkällan)
     def _pk(x):
         st = resultat.get(x["id"], (None, None))[0]
@@ -1672,10 +2041,10 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         ut.append("<ol class='steg3'><li><b>1</b>Välj ett spel</li><li><b>2</b>Tryck <i>Lägg 100 kr</i></li>"
                   "<li><b>3</b>Följ resultatet i <a href='#kassa'>Min kassa</a></li></ol>")
         ut.append("<div class='picks'>" + "".join(kort) + "</div>")
-    elif an:
+    elif an and not filer["spel"]:
         ut.append("<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                   "Systemet kollar igen vid nästa körning.</div>")
-    ut.append(_fotbollsfiler_sektion(udata))
+    ut.append(filer["spel"])                 # dagens singlar och kombos ur filerna visas överst (användarens val)
     # ligaväljare: en del per liga
     kommande = ("Premier League", "Serie A", "Bundesliga", "Allsvenskan")
     sk_fot = _las_skanningar(dbp)
@@ -1693,8 +2062,9 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                   f"<p class='sub'>{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben</p></div>"
                   f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
     ut.append(X12_FORKLARING)
-    ut.append(_slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1))
-    ut.append(_fynd_sektion(sk_fot))
+    ut.append(filer["uppladdning"])
+    matning = _slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1) + _fynd_sektion(sk_fot)
+    ut.append(matning or VANTAR_MATNING)
     if alla_spel:
         vinst = sum(v for _, v in resultat.values())
         vunna = sum(1 for st, _ in resultat.values() if st == "vann")
@@ -1705,6 +2075,8 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                   + _kort("Spel", str(len(alla_spel)), f"{len(alla_spel) - len(resultat)} öppna · {len(resultat)} avgjorda")
                   + _kort("Träff", f"{vunna / len(resultat):.0%}" if resultat else "–", f"{vunna} vunna") + "</div></section>")
     ut.append("</div>")
+    ut.append("<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
+              f"{_historik_html(_historik_fotboll(udata, kassaspel))}</div>")
     return "".join(ut), kassaspel
 
 
@@ -1745,10 +2117,11 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         "idag": "<path d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z'/>",
         "kassa": "<rect x='2' y='6' width='20' height='14' rx='3'/><path d='M16 13h2M2 10h20'/>",
         "matcher": "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3v18'/>",
-        "system": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>"}
+        "system": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
+        "historik": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>"}
     nav = "".join(f"<a href='#{a}'><svg viewBox='0 0 24 24' aria-hidden='true'>{ikon[a]}</svg><span>{t}</span></a>"
-                  for a, t in (("idag", "Dagens spel"), ("kassa", "Min kassa"), ("matcher", "Matcher"),
-                               ("system", "Statistik")))
+                  for a, t in (("idag", "Dagens spel"), ("historik", "Historik"), ("kassa", "Min kassa"),
+                               ("matcher", "Matcher"), ("system", "Statistik")))
     nu = datetime.now(ZoneInfo("Europe/Stockholm"))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'>"
@@ -1774,12 +2147,11 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         m, lo, hi = bootstrap_ci(alla_clv["clv"].to_numpy())
         clv_txt, clv_sub = f"{m:+.1%}", f"{len(alla_clv)} ben, KI {lo:+.1%} till {hi:+.1%}"
     an = db["analys"]
-    if an and an[3]:
-        rubrik = f"{an[3]} spel klarar kraven idag"
-    elif an:
-        rubrik = "Inget spel idag"
-    else:
-        rubrik = "Ingen analys körd än"
+    from datetime import timedelta   # NHL-speldagen byter 10:00 UTC, så nattens matcher hör till kvällen före
+    speldag = (datetime.now(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d")
+    filer = _hockeyfiler(udata, speldag)
+    rubrik = _rubrik_idag(int(an[3]) if an else 0, len(filer["tips"]), len(filer["kombos"]),
+                          "Inget spel idag" if an or filer["inne"] else "Ingen analys körd än")
     dagar = sb.per_dag()
     igar = f" · senaste dagen {_fmt_kr(dagar[-1]['resultat'])} kr" if dagar else ""
     idag_spel = [x for x in _picks_data(db, sb) if an and x["datum"] == an[0]]
@@ -1792,16 +2164,18 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if db["kvar"] is not None:
         pills.append(f"<span class='pill info {'gul' if db['kvar'] < 60 else ''}'><i></i><b>{db['kvar']}</b> anrop kvar"
                      "</span>")
-    idag = [f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div></div>"]
+    idag = [f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
+            f"{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
     if idag_spel:
         idag.append("<ol class='steg3'><li><b>1</b>Välj ett spel</li><li><b>2</b>Tryck <i>Lägg 100 kr</i></li>"
                     "<li><b>3</b>Följ resultatet i <a href='#kassa'>Min kassa</a></li></ol>")
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
-    elif an:
+    elif an and not filer["spel"]:
         idag.append(f"<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                     f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
-    else:
+    elif not an:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
+    idag.append(filer["spel"])               # dagens singlar och kombos ur filerna visas överst (användarens val)
     sk_nhl = _las_skanningar(udata / "felodds.db")
     hl_html, sk_hl = "", pd.DataFrame()       # SHL och Liiga är borttagna (plan avsnitt 42)
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
@@ -1811,8 +2185,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     idag.append(hl_html)
     idag.append(X12_FORKLARING)
-    from datetime import timedelta   # NHL-speldagen byter 10:00 UTC, så nattens matcher hör till kvällen före
-    idag.append(_unibet_sektion(udata, (datetime.now(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d")))
+    idag.append(filer["uppladdning"])
     system.append(f"<div class='hero'><h1>Statistik</h1>{_korlogg(udata)}</div>")
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar
@@ -1827,9 +2200,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
     system.append(_provperiod_html(udata))
-    system.append(_slar_vi_marknaden(alla_clv))
-    system.append(_fynd_sektion(sk_hockey))
-    system.append(_varde_under_dygnet(udata))
+    system.append((_slar_vi_marknaden(alla_clv) + _fynd_sektion(sk_hockey) + _varde_under_dygnet(udata)) or VANTAR_MATNING)
 
     # ---- dagens spel
     ds = _dagens_spel(udata, sb)
@@ -1883,8 +2254,9 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                         f"<td class='num {kl}'>{ut}</td></tr>")
         senaste = ("<div class='panel'><table><tr><th>Dag</th><th>Spel</th><th class='num'>Odds</th><th>Status</th>"
                    "<th class='num'>Resultat</th></tr>" + "".join(rows) + "</table></div>")
-    system.append(_sektion("systemkassa", "Systemets spel", "Alla föreslagna spel à 100 kr.",
-                           f"<div class='rad'>{kort}</div>{kassa_grid}{senaste}"))
+    if sb.spel:          # tomma kurvor visas inte förrän systemet har haft ett spel
+        system.append(_sektion("systemkassa", "Systemets spel", "Alla föreslagna spel à 100 kr.",
+                               f"<div class='rad'>{kort}</div>{kassa_grid}{senaste}"))
 
     # ---- mätning
     mat = _matning(udata).replace("<h2 id='matning'>Mätning: slår vi marknaden?</h2>", "", 1)
@@ -1956,6 +2328,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     data_js = json.dumps({"picks": _picks_data(db, sb) + fotbollsspel}, ensure_ascii=False).replace("</", "<\\/")
     p.append(f"<div class='flik' id='idag'>{''.join(idag)}</div>")
     p.append(f"<div class='flik' id='kassa'><div class='hero'><h1>Min kassa</h1></div>{MIN_KASSA_HTML}</div>")
+    p.append(f"<div class='flik' id='historik'><div class='hero'><h1>Historik</h1></div>"
+             f"{_historik_html(_historik_hockey(udata, _picks_data(db, sb)))}</div>")
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
     system.append("<details class='mer'><summary>Mer detaljer</summary>" + "".join(system_mer) + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
