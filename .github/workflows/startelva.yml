@@ -1,0 +1,44 @@
+# Bevakar startelvan inför matcher som systemet har gett fotbollssinglar på (plan avsnitt 46).
+# GitHub kan inte starta en körning vid ett valt klockslag. Den här körningen startar därför varje timme, tittar om
+# någon singel har avspark inom 80 minuter och väntar i så fall in matchen. Annars avslutas den på några sekunder.
+# När källan har elvan startas den vanliga körningen (läget inkorg), som sparar elvan och bygger om sidan.
+# Hämtar inga odds och lägger aldrig några spel. Kräver hemligheten APIFOOTBALL_KEY.
+name: Startelva
+
+on:
+  schedule:
+    - cron: "5 10-20 * * *"    # 11:05–21:05 svensk vintertid: täcker avspark 12:30–22:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write               # får starta den vanliga körningen när elvan är ute
+
+concurrency:
+  group: startelva
+  cancel-in-progress: false
+
+jobs:
+  vakt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Finns en singel att bevaka?
+        id: kolla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/startelva_vakt.py kolla >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.kolla.outputs.bevaka == 'ja'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+        if: steps.kolla.outputs.bevaka == 'ja'
+      - name: Vänta in matchen och hämta startelvan
+        if: steps.kolla.outputs.bevaka == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+        run: python3 scripts/startelva_vakt.py vakta

@@ -33,6 +33,7 @@ on:
 
 permissions:
   contents: write
+  actions: write      # får starta bevakningen av startelvan (startelva.yml) när en singel har avspark snart
 
 concurrency:
   group: felodds
@@ -57,6 +58,7 @@ jobs:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GH_TOKEN: ${{ github.token }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
           GIT_AUTHOR_NAME: felodds-bot
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

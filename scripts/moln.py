@@ -313,6 +313,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Startelvor hämtade för fotbollens singlar.")
     except Exception as e:
         print(f"Startelvorna kunde inte hämtas ({type(e).__name__}).")
+    try:      # en singel med avspark snart och utan startelva: starta bevakningen, som väntar in matchen (plan avsnitt 46)
+        import startelva_vakt
+        if startelva_vakt.be_om_vakt(lage):
+            print("Bevakningen av startelvan är startad.")
+    except Exception as e:
+        print(f"Bevakningen av startelvan kunde inte startas ({type(e).__name__}).")
     if lage_namn == "spelartest":   # engångstest (3 anrop): sparas i läget men ändrar inte dashboarden
         import spelartest
         kod = spelartest.main(["--utdata", str(lage)])

@@ -951,3 +951,16 @@ Inget här ändrar vilka spel som väljs, sannolikheterna eller pappersböckerna
 
 Inte valt och därför inte byggt: kompakta kort som fälls ut, samma flikar i fotboll som i hockey, kortare förklaringar.
 
+## 46. Bevakning av startelvan inför matcher med singlar (2026-11-30 kväll; användarens önskemål; bara information)
+
+Användaren frågade om systemet kan läsa av vilka matcher det gett speltips på och skapa en körning inför varje match. GitHub kan inte starta en körning vid ett valt klockslag, men en körning kan vänta. Byggt:
+
+- **Eget arbetsflöde** `.github/workflows/startelva.yml` (`scripts/startelva_vakt.py`): startar varje timme 10:05–20:05 UTC och när en vanlig körning ser en singel med avspark inom 80 minuter som saknar startelva (`startelva_vakt.be_om_vakt`, anropas i `moln.py`).
+- Finns ingen sådan singel avslutas körningen på några sekunder. Annars väntar den till 32 minuter före avspark och frågar sedan källan var fjärde minut tills elvan finns eller två minuter återstår.
+- När elvan finns startar den den vanliga körningen i läget `inkorg` (inga oddsanrop), som sparar elvan och bygger om sidan. Bevakningen skriver själv ingenting till grenarna `data` och `dashboard`, så de två flödena kan inte skriva över varandra.
+- Hämtar inga odds, lägger inga spel och ändrar inte urvalet. Rättigheter: läsa repot och starta körningar.
+
+**Kostnad.** GitHubs gratisminuter (2 000 per månad för privata repon): elva korta starter per dag (cirka 11 minuter) plus väntetiden de dagar det finns en singel (upp till ungefär en timme per avsparkstid). Förbrukningen går inte att se härifrån; användaren ser den under Settings → Billing.
+
+**Inte prövat mot riktig match vid bygget.** Första provet blir Coventry–Ipswich 2026-12-01 kl. 20:00 UTC. GitHubs schema kan vara sent; då kan elvan missas.
+
