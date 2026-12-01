@@ -278,8 +278,10 @@ def notistest(amne: str | None = None, oppna=None, spara: Path | None = None) ->
     else:
         ok = fynd.skicka(amne, "Betsystem: testnotis", "Notiserna fungerar. Nya singlar, kombos, startelvor och "
                          "avgjorda tips kommer hit under dina tider.", *([oppna] if oppna else []))
+        import hashlib      # kontrollsumma och längd, så att stavningen kan jämföras utan att ämnet sparas
         status = dict(tid=tid, ok=ok, orsak="" if ok else (fynd.SENASTE_FEL or "okänt fel"),
-                      token=bool(os.environ.get("NTFY_TOKEN", "").strip()))
+                      token=bool(os.environ.get("NTFY_TOKEN", "").strip()), langd=len(amne),
+                      kontroll=hashlib.sha256(amne.encode("utf-8")).hexdigest()[:10])
         print("Testnotisen skickades." if ok else f"Testnotisen kunde inte skickas ({status['orsak']}).")
     if spara is not None:
         spara.parent.mkdir(parents=True, exist_ok=True)

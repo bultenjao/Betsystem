@@ -162,7 +162,7 @@ def test_ntfy_konto_och_tak_syns_i_resultatet(tmp_path, monkeypatch, capsys):
     assert moln.notistest(AMNE, tak, spara=fil) == 1
     assert rubriker[-1]["Authorization"] == f"Bearer {token}"
     sparat = json.loads(fil.read_text(encoding="utf-8"))
-    assert sparat["ok"] is False and "429" in sparat["orsak"] and sparat["token"] is True
+    assert sparat["ok"] is False and "429" in sparat["orsak"] and sparat["token"] is True and sparat["langd"] == len(AMNE)
     assert AMNE not in fil.read_text(encoding="utf-8") and token not in fil.read_text(encoding="utf-8")
     out = capsys.readouterr().out
     assert AMNE not in out and token not in out
