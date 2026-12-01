@@ -1,3 +1,3 @@
-notistest 2026-12-01T15:56:43Z
+notistest 2026-12-01T15:59:26Z
 Ändra första ordet till ett läge (analys, uppdatering, skanning, inkorg, eftersyn, fotboll, fotbollsskanning, tat, lineuptest)
 och pusha till main, så startar den körningen. Filen används av Claude för att starta körningar.
