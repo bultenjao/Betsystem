@@ -191,6 +191,12 @@ def _tom_ovanpa_main(root: Path, namn: list[str]) -> bool:
     return False
 
 
+def har_sparad_nhl_data(root: Path) -> bool:
+    """Finns NHL-data från en tidigare körning (GitHubs cache, plan avsnitt 52)? Då kan Unibet-filerna analyseras ändå."""
+    raw = Path(root) / "data" / "raw"
+    return (raw / "moneypuck").is_dir() and any(raw.glob("nhl_games_*.json"))
+
+
 def hamta_nhl_data():
     import hamta_nhl
     s, y = sasong(datetime.now(timezone.utc))
@@ -358,6 +364,15 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if res["behandlade"]:
         print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
               f"{len(res.get('fotbollsfiler', []))} fotbollsfiler, {len(res['avvisade'])} avvisade.")
+    vantar: dict = {}
+    try:      # NHL-filer som sparats men inte analyserats (t.ex. när NHL-datan inte gick att hämta): görs om nu
+        inkorg.ordna_speldagar(lage)
+        vantar = {d: f for d, f in inkorg.ej_analyserade(lage).items()
+                  if not res["matchfiler"] or d not in {x.parent.name for x in res["matchfiler"]}}
+        if vantar:
+            print(f"NHL-filer som inte analyserats än: {', '.join(f'{d} ({len(f)} filer)' for d, f in vantar.items())}.")
+    except Exception as e:
+        print(f"Kontrollen av oanalyserade NHL-filer misslyckades ({type(e).__name__}).")
     try:
         eff = lage_namn
         if lage_namn in ("skanning", "inkorg", "eftersyn") and har_nyckel:
@@ -365,11 +380,11 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
-        nhl_ok = True
-        if eff in ("analys", "uppdatering") or res["matchfiler"]:
+        nhl_ok = nhl_filer_ok = True
+        if eff in ("analys", "uppdatering") or res["matchfiler"] or vantar:
             try:
                 hamta_nhl_data()
             except BaseException as e:      # NHL eller MoneyPuck svarar inte: oddsen ska ändå loggas
@@ -377,16 +392,23 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                     raise
                 nhl_ok = False
                 print(f"NHL-data kunde inte hämtas ({type(e).__name__}: {str(e)[:150]}).")
+                nhl_filer_ok = bool((res["matchfiler"] or vantar) and har_sparad_nhl_data(root))
+                if nhl_filer_ok:      # Unibet-filerna analyseras ändå, med NHL-datan från en tidigare körning
+                    print("Unibet-filerna analyseras med senast sparade NHL-data.")
                 if eff in ("analys", "uppdatering"):
                     print(f"Dagens {eff} görs vid nästa körning; nu loggas bara oddsen.")
                     eff = "skanning" if har_nyckel else "inkorg"
-        if res["matchfiler"] and not nhl_ok:
-            print("Unibet-filerna är sparade men analyseras först när NHL-data går att hämta (ladda upp igen senare).")
-        if res["matchfiler"] and nhl_ok:
-            try:   # Unibet-filerna: hela marknaden (inga anrop)
-                inkorg.analysera(lage, res)
-            except Exception as e:   # får aldrig stoppa dagens spel
-                print(f"Analysen av Unibet-filerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
+        if (res["matchfiler"] or vantar) and not nhl_filer_ok:
+            print("Unibet-filerna är sparade och analyseras automatiskt vid nästa körning när NHL-datan går att hämta.")
+        if (res["matchfiler"] or vantar) and nhl_filer_ok:
+            dagar = {d: [] for d in vantar}
+            for f in res["matchfiler"]:
+                dagar.setdefault(f.parent.name, []).append(f)
+            for dag in sorted(dagar):
+                try:   # Unibet-filerna: hela marknaden (inga anrop); nya filer sparas som ögonblicksbild
+                    inkorg.analysera(lage, dict(res, datum=dag, matchfiler=dagar[dag] or vantar.get(dag, [])))
+                except Exception as e:   # får aldrig stoppa dagens spel
+                    print(f"Analysen av Unibet-filerna ({dag}) misslyckades: {type(e).__name__}: {str(e)[:200]}")
         idag_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")      # dagens fotbollsfiler körs om när sidan byggs om
         om_fotboll = lage_namn == "inkorg" and any(f.parent.name == idag_utc for f in inkorg.fotbollsfiler(lage))
         if res.get("fotbollsfiler") or om_fotboll:

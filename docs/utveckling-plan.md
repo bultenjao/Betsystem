@@ -1015,3 +1015,14 @@ Det som visas tonas in (flikar, sporter, matchrapportens delar, utfällda rutor)
 
 **Om något klarar kraven.** Levande körning: A använder Unibets 1X2 och över/under 2,5 mål ur samma uppladdade fil (utan marginal); saknas de används dagens modell för den matchen. B kräver apifootball-statistik för lagens senaste matcher (ett anrop per liga, gratisnivån) och gäller bara de tre ligorna. Pappersböckerna får fältet `modell` så att provperiodens resultat redovisas för sig före och efter bytet. Kortet visar matchbilden i ord. Klarar inget kraven ändras inget, och det sägs rakt ut.
 
+## 52. Uppladdade filer analyseras direkt, och görs om om något går fel (2026-12-01; fel som rättas)
+
+Nio NHL-filer som laddades upp kl. 09:10 svensk tid analyserades aldrig: körningen sparade dem men hämtningen av NHL-datan (troligen MoneyPuck) gick inte, och inget försökte igen. Dessutom sparades filerna under gårdagens speldag (speldagen räknades från uppladdningen, och den byter först kl. 10 UTC), så att de efter kl. 11 svensk tid inte heller hade visats. Användaren vill att allt analyseras direkt när det skickas in. Rättat:
+
+- **Speldagen** för en NHL-fil avgörs av matchens start, inte av när filen laddades upp (`inkorg.behandla`). Filer som redan ligger fel flyttas (`inkorg.ordna_speldagar`).
+- **Nytt försök:** varje körning letar efter kommande NHL-filer som inte ingår i den senaste analysen (`inkorg.ej_analyserade`; analysen sparar nu vilka filer den gjorde, fältet `filer`) och analyserar dem.
+- **Reserv för NHL-datan:** GitHubs cache sparar NHL-datan från dagens första körning (`actions/cache` i `dagens.yml`). Går hämtningen fel analyseras Unibet-filerna med den (`moln.har_sparad_nhl_data`).
+- **Sidan** visar analysen för den kommande speldagen även före kl. 10 UTC.
+
+Ingen regel för vilka spel som väljs ändras.
+

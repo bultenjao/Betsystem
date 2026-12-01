@@ -120,8 +120,8 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
                 ut = mal / f"{int(d['events'][0]['id'])}.json"
                 shutil.copyfile(p, ut)
                 res["fotbollsfiler"].append(ut)
-            elif typ == "match":
-                mal = data / "odds" / dag
+            elif typ == "match":       # speldagen avgörs av matchens start, inte av när filen laddades upp
+                mal = data / "odds" / speldag(_tid(d["events"][0]["start"]))
                 mal.mkdir(parents=True, exist_ok=True)
                 ut = mal / f"{int(d['events'][0]['id'])}.json"
                 shutil.copyfile(p, ut)
@@ -131,6 +131,8 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
         except Exception as e:
             res["avvisade"].append(f"{p.name}: {type(e).__name__}")
         res["behandlade"].append(p)
+    if res["matchfiler"]:     # NHL-filerna analyseras på sin egen speldag (före kl. 10 UTC är det kvällen som kommer)
+        res["datum"] = min(f.parent.name for f in res["matchfiler"])
     if fotbollslista:   # behåll tidigare sparade kommande matcher: ligornas översikter kan komma en i taget
         try:
             gamla = json.loads((data / FOTBOLLSLISTA).read_text(encoding="utf-8")).get("matcher", [])
@@ -203,6 +205,48 @@ def analysera_fotboll(lage: Path, now: datetime | None = None, lagg_i_bok: bool 
           f"{len(ut['mojliga'])} möjliga, {ut['nya_i_boken']} nya i pappersboken"
           + (f", {len(ut['okanda'])} okända marknadsnamn" if ut["okanda"] else "")
           + (f", avvisade: {'; '.join(ut['avvisade'])}" if ut["avvisade"] else "") + ".")
+    return ut
+
+
+def ordna_speldagar(lage: Path, now: datetime | None = None) -> int:
+    """Flyttar kommande matchfiler som ligger under fel speldag (uppladdade före kl. 10 UTC innan rättelsen 2026-12-01)."""
+    now = now or datetime.now(timezone.utc)
+    rot, flyttade = lage / "data" / "odds", 0
+    grans = speldag(now - timedelta(days=1))
+    for kat in sorted(rot.glob("20*")) if rot.exists() else []:
+        if not kat.is_dir() or kat.name < grans:
+            continue
+        for f in sorted(kat.glob("*.json")):
+            typ, d = las(f, now)
+            if typ != "match":
+                continue
+            ratt = speldag(_tid(d["events"][0]["start"]))
+            if ratt != kat.name:
+                mal = rot / ratt / f.name
+                mal.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(f), str(mal))
+                flyttade += 1
+    return flyttade
+
+
+def ej_analyserade(lage: Path, now: datetime | None = None) -> dict[str, list[Path]]:
+    """{speldag: filer} med kommande NHL-matchfiler som inte ingår i den senaste analysen (t.ex. när NHL-datan inte gick
+    att hämta vid uppladdningen). Tomt när allt är analyserat."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        last = json.loads((lage / "data" / "senaste_matchdag.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        last = {}
+    ut = {}
+    for dag in (speldag(now), speldag(now + timedelta(days=1))):
+        filer = dagens_matchfiler(lage, dag, now)
+        if not filer:
+            continue
+        gjorda = set(last.get("filer") or []) if last.get("datum") == dag else set()
+        if last.get("datum") == dag and "filer" not in last and int(last.get("antal_filer") or 0) >= len(filer):
+            continue                    # analys från före fältet filer fanns: räknas som gjord om antalet räcker
+        if {f.stem for f in filer} - gjorda:
+            ut[dag] = filer
     return ut
 
 

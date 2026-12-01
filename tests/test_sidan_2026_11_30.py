@@ -243,13 +243,14 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     nu = datetime.now(timezone.utc).replace(microsecond=0)
     iso = lambda t: t.isoformat().replace("+00:00", "Z")      # noqa: E731
     anrop = []
+    kvall = datetime.combine(nu.date() + timedelta(days=1), datetime.min.time(), timezone.utc) + timedelta(minutes=30)   # natt UTC
 
     def events(key, sport):
         anrop.append(sport)
         assert key == "nyckel"
         if sport == K.NHL:
-            return [dict(commence_time=iso(nu + timedelta(hours=3)), home_team="New York Rangers", away_team="Carolina Hurricanes"),
-                    dict(commence_time=iso(nu + timedelta(hours=4)), home_team="Montréal Canadiens", away_team="Utah Mammoth"),
+            return [dict(commence_time=iso(kvall), home_team="New York Rangers", away_team="Carolina Hurricanes"),
+                    dict(commence_time=iso(kvall + timedelta(hours=1)), home_team="Montréal Canadiens", away_team="Utah Mammoth"),
                     dict(commence_time=iso(nu + timedelta(hours=60)), home_team="A", away_team="B"),            # för långt fram
                     dict(commence_time=iso(nu - timedelta(hours=1)), home_team="C", away_team="D")]             # har startat
         if sport == "soccer_italy_serie_a":
@@ -269,7 +270,7 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
         (data / mapp / "2026-12-01").mkdir(parents=True, exist_ok=True)
         (data / mapp / "2026-12-01" / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
             homeName=home, awayName=away, start=iso(start))])), encoding="utf-8")
-    fil("odds", "1", "NY Rangers", "Carolina Hurricanes", nu + timedelta(hours=3))          # Unibet skriver kortare namn
+    fil("odds", "1", "NY Rangers", "Carolina Hurricanes", kvall)          # Unibet skriver kortare namn
     fil("odds_fotboll", "2", "Cagliari", "Milan", nu + timedelta(hours=5))
     fil("odds_fotboll", "3", "Bologna", "Lazio", nu + timedelta(hours=6))                   # fel motståndare: inte samma match
     x = K.las(data)

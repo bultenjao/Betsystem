@@ -52,6 +52,15 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Dagens datum
+        id: dag
+        run: echo "dag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # NHL-datan från en tidigare körning (plan avsnitt 52): går hämtningen fel analyseras Unibet-filerna ändå
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: nhl-raw-${{ steps.dag.outputs.dag }}
+          restore-keys: nhl-raw-
       - name: Kör
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

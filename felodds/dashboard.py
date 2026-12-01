@@ -1401,9 +1401,9 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
     if not d:
         return ""
     if sport == "hockey":      # en grupp per speldag: nattens matcher hör till kvällen före
-        from .dashboard_matcher import STHLM
-        dag = lambda x: (pd.Timestamp(x).tz_convert(STHLM) - pd.Timedelta(hours=12)).date()     # noqa: E731
-        idag = (pd.Timestamp.now(tz=STHLM) - pd.Timedelta(hours=12)).date()
+        # NHL:s speldag byter kl. 10 UTC (nattens matcher hör till kvällen före); "ikväll" är speldagen med dagens datum
+        dag = lambda x: (pd.Timestamp(x).tz_convert("UTC") - pd.Timedelta(hours=10)).date()     # noqa: E731
+        idag = pd.Timestamp.now(tz="UTC").date()
         nhl = d.get("nhl") or []
         grupper = [(f"NHL {'ikväll' if dagen == idag else 'i morgon' if (dagen - idag).days == 1 else str(dagen)}",
                     [m for m in nhl if dag(m["start"]) == dagen]) for dagen in sorted({dag(m["start"]) for m in nhl})]
@@ -1681,7 +1681,7 @@ def _hockeyfiler(udata: Path, idag: str) -> dict:
         rader.append(f"<div class='urad dagens' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
                      f"</span><span class='um'>{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
     status = _read_json(udata / "inkorg_status.json") or {}
-    if status.get("datum") == idag and status.get("avvisade"):
+    if str(status.get("datum") or "") >= idag and status.get("avvisade"):
         rader.append("<div class='uvarn'>" + "<br>".join(E(str(x)) for x in status["avvisade"][:6]) + "</div>")
     # Snabbflödet (plan avsnitt 29, punkt d): översiktsfilen läses i webbläsaren, så matchlänkarna visas direkt
     # och alla filer kan laddas upp på en gång. Inget hämtas automatiskt; användaren öppnar och sparar varje fil själv.
@@ -1696,7 +1696,7 @@ def _hockeyfiler(udata: Path, idag: str) -> dict:
                        .replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_MATCHER_H)))
     last = _read_json(udata / "senaste_matchdag.json") or {}
     res, spel, tipsen, tkombos = "", "", [], []
-    inne = last.get("datum") == idag and bool(last.get("antal_filer"))
+    inne = str(last.get("datum") or "") >= idag and bool(last.get("antal_filer"))
     if inne:
         fel = last.get("felodds") or []
         tipsen, tkombos = _visade(last.get("tips") or [], last.get("tipskombos") or [])
@@ -1722,7 +1722,7 @@ def _hockeyfiler(udata: Path, idag: str) -> dict:
         if not fel and not tipsen:
             res += "<div class='sub' style='margin-top:8px'>Inget speltips i filerna. Det är ett giltigt svar.</div>"
     mp = _read_json(udata / "unibet_marknad.json") or {}
-    if mp.get("datum") == idag:   # vinnare, totalmål och handikapp mot Pinnacle (plan avsnitt 24)
+    if str(mp.get("datum") or "") >= idag:   # vinnare, totalmål och handikapp mot Pinnacle (plan avsnitt 24)
         res += (f"<div class='umot'><div class='dtitel'>Mot Pinnacle: vinnare, totalmål och handikapp</div>"
                 f"<div class='ures'><span class='pill'><i></i><b>{int(mp.get('jamforda', 0))}</b> utfall jämförda</span>"
                 f"<span class='pill {'gron' if mp.get('fynd') else ''}'><i></i><b>{int(mp.get('fynd', 0))}</b> fynd</span></div></div>")
