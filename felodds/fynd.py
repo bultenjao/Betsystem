@@ -117,12 +117,24 @@ def skicka(amne: str, titel: str, text: str, oppna=urllib.request.urlopen) -> bo
     sida = os.environ.get("DASHBOARD_URL", "").strip()          # tryck på notisen öppnar sidan (valfritt)
     if re.fullmatch(r"https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/#-]*)?", sida):
         rubriker["Click"] = sida
+    token = os.environ.get("NTFY_TOKEN", "").strip()          # konto hos ntfy.sh: gränsen räknas då på kontot, inte på
+    if re.fullmatch(r"tk_[A-Za-z0-9]{20,64}", token):          # GitHubs delade IP-adresser (som ofta har nått dagens tak)
+        rubriker["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"https://ntfy.sh/{amne}", data=text.encode("utf-8"), method="POST", headers=rubriker)
+    global SENASTE_FEL
+    SENASTE_FEL = ""
     try:
         with oppna(req, timeout=15):
             return True
-    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
+    except urllib.error.HTTPError as e:
+        SENASTE_FEL = f"HTTP {e.code}" + (" (dagens tak hos ntfy.sh är nått)" if e.code == 429 else "")
         return False
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
+        SENASTE_FEL = type(e).__name__
+        return False
+
+
+SENASTE_FEL = ""        # orsaken när senaste notisen inte gick fram (aldrig ämnet eller nyckeln)
 
 
 def notisrad(r) -> str:

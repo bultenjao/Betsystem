@@ -143,3 +143,29 @@ def test_testnotisen_skickas_utan_att_amnet_skrivs_ut(capsys):
     assert moln.notistest(AMNE, oppna) == 0 and "Notiserna fungerar" in fangat[-1]
     assert moln.notistest("kort", oppna) == 1 and len(fangat) == 1
     assert AMNE not in capsys.readouterr().out
+
+
+def test_ntfy_konto_och_tak_syns_i_resultatet(tmp_path, monkeypatch, capsys):
+    import io
+    import urllib.error
+    from felodds import fynd
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import moln
+    rubriker = []
+
+    def tak(req, timeout=None):
+        rubriker.append(dict(req.header_items()))
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, io.BytesIO(b""))
+    token = "tk_" + "a" * 29
+    monkeypatch.setenv("NTFY_TOKEN", token)
+    fil = tmp_path / "notistest.json"
+    assert moln.notistest(AMNE, tak, spara=fil) == 1
+    assert rubriker[-1]["Authorization"] == f"Bearer {token}"
+    sparat = json.loads(fil.read_text(encoding="utf-8"))
+    assert sparat["ok"] is False and "429" in sparat["orsak"] and sparat["token"] is True
+    assert AMNE not in fil.read_text(encoding="utf-8") and token not in fil.read_text(encoding="utf-8")
+    out = capsys.readouterr().out
+    assert AMNE not in out and token not in out
+    monkeypatch.setenv("NTFY_TOKEN", "inte en nyckel")
+    assert moln.notistest(AMNE, tak) == 1 and "Authorization" not in rubriker[-1]
+    assert moln.notistest("", tak, spara=fil) == 1 and json.loads(fil.read_text())["orsak"] == "NTFY_TOPIC saknas"

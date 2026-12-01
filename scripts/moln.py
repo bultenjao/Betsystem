@@ -16,6 +16,7 @@ Nyckeln läses från miljövariabeln ODDS_API_KEY (en krypterad hemlighet i GitH
 from __future__ import annotations
 
 import io
+import json
 import os
 import subprocess
 import sys
@@ -262,18 +263,28 @@ def tat_runda(lage: Path, now: datetime) -> tuple[bool, bool]:
     return True, nhl
 
 
-def notistest(amne: str | None = None, oppna=None) -> int:
-    """Skickar en testnotis till ämnet i NTFY_TOPIC, oavsett tid på dygnet. Ämnet skrivs aldrig ut."""
+def notistest(amne: str | None = None, oppna=None, spara: Path | None = None) -> int:
+    """Skickar en testnotis till ämnet i NTFY_TOPIC, oavsett tid på dygnet. Ämnet och nyckeln skrivs aldrig ut.
+
+    Resultatet sparas (utan ämne) i data/notistest.json på grenen data, så att det går att läsa utan Actions-loggen.
+    """
     from felodds import fynd
     amne = amne if amne is not None else os.environ.get("NTFY_TOPIC", "").strip()
+    tid = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not fynd._giltigt_amne(amne):
-        print("NTFY_TOPIC saknas eller är ogiltigt (20–64 tecken: bokstäver A–Z, siffror, _ och -). "
+        status = dict(tid=tid, ok=False, orsak="NTFY_TOPIC saknas eller är ogiltigt" if amne else "NTFY_TOPIC saknas")
+        print(f"{status['orsak']} (20–64 tecken: bokstäver A–Z, siffror, _ och -). "
               "Lägg det som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
-        return 1
-    ok = fynd.skicka(amne, "Betsystem: testnotis", "Notiserna fungerar. Nya singlar, kombos, startelvor och "
-                     "avgjorda tips kommer hit under dina tider.", *([oppna] if oppna else []))
-    print("Testnotisen skickades." if ok else "Testnotisen kunde inte skickas (ntfy svarade inte).")
-    return 0 if ok else 1
+    else:
+        ok = fynd.skicka(amne, "Betsystem: testnotis", "Notiserna fungerar. Nya singlar, kombos, startelvor och "
+                         "avgjorda tips kommer hit under dina tider.", *([oppna] if oppna else []))
+        status = dict(tid=tid, ok=ok, orsak="" if ok else (fynd.SENASTE_FEL or "okänt fel"),
+                      token=bool(os.environ.get("NTFY_TOKEN", "").strip()))
+        print("Testnotisen skickades." if ok else f"Testnotisen kunde inte skickas ({status['orsak']}).")
+    if spara is not None:
+        spara.parent.mkdir(parents=True, exist_ok=True)
+        spara.write_text(json.dumps(status, ensure_ascii=False), encoding="utf-8")
+    return 0 if status["ok"] else 1
 
 
 def lage_fran_push(root: Path) -> str:
@@ -312,8 +323,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
         return kod
-    if lage_namn == "notistest":   # en testnotis via ntfy (plan avsnitt 53); inga anrop, ändrar ingenting
-        return notistest()
+    if lage_namn == "notistest":   # en testnotis via ntfy (plan avsnitt 53); inga anrop mot The Odds API
+        aterstall(lage, root=root)
+        kod = notistest(spara=lage / "data" / "notistest.json")
+        if commit_katalog(root, lage, "data", historik=False):
+            push(root, "data")
+        return kod
     if lage_namn == "apitest":   # engångstest av API-Football (högst 5 anrop mot den tjänsten, inga mot The Odds API)
         import apifotboll_test
         aterstall(lage, root=root)
