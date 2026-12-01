@@ -44,8 +44,16 @@ def _ts(x):
 
 
 def _tal(v) -> str:
-    """Decimalkomma, som på sidan."""
-    return str(v).replace(".", ",")
+    """Odds med två decimaler och decimalkomma, som på sidan."""
+    return f"{float(v or 0):.2f}".replace(".", ",")
+
+
+def _ben(b: dict) -> str:
+    return f"{_rubrik(b)} ({b.get('match')})"
+
+
+def _kr(v: float) -> str:
+    return f"{v:+.0f} kr".replace("-", "−")
 
 
 def _rubrik(x: dict) -> str:
@@ -102,13 +110,13 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
             t = _ts(x.get("start"))
             if t is not None and t > nu:
                 ut.append(dict(nyckel=f"singel|{x.get('match')}|{x.get('val')}", titel=f"Ny singel ({sport})",
-                               text=f"{_rubrik(x)} till {float(x.get('odds', 0)):.2f}. {x.get('match')}, avspark "
-                                    f"{t.tz_convert(STHLM):%H:%M}. Ta ned till {float(x.get('lagsta_odds', 0)):.2f}."))
+                               text=f"{_rubrik(x)} till {_tal(x.get('odds'))}. {x.get('match')}, avspark "
+                                    f"{t.tz_convert(STHLM):%H:%M}. Ta ned till {_tal(x.get('lagsta_odds'))}."))
         for c in d.get(kombonyckel) or []:
             ben = c.get("ben") or []
             if ben and all((_ts(b.get("start")) or nu) > nu for b in ben):
                 ut.append(dict(nyckel="kombo|" + "|".join(f"{b.get('match')}|{b.get('val')}" for b in ben), titel=f"Ny kombo ({sport})",
-                               text=f"{' + '.join(_rubrik(b) for b in ben)} till {float(c.get('odds', 0)):.2f}."))
+                               text=f"{' + '.join(_ben(b) for b in ben)} till {_tal(c.get('odds'))}."))
     # startelvan är ute för en fotbollssingel
     fm = {x.get("id"): x for x in (_json(udata / "fotboll_marknad.json") or {}).get("tips") or []}
     for nyckel, st in startelva_live.las(udata).items():
@@ -116,11 +124,11 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
         x = fm.get(nyckel)
         if x and lag and all(y.get("ute") for y in lag) and (_ts(x.get("start")) or nu) > nu:
             ut.append(dict(nyckel=f"elva|{nyckel}", titel="Startelvan är ute",
-                           text=f"{_rubrik(x)}: {startelva_live.text(st)}"))
+                           text=f"{_rubrik(x)}. {startelva_live.text(st).replace('Startelva ', '')}"))
     # avgjorda tips
     for b in _bocker(udata):
         ut.append(dict(nyckel=f"avgjord|{b['id']}", titel="Gick in" if b["vann"] else "Gick inte in",
-                       text=f"{b['titel']}: {'gick in' if b['vann'] else 'gick inte in'} ({b['kr']:+.0f} kr, papperspengar)."))
+                       text=f"{b['titel']}: {'gick in' if b['vann'] else 'gick inte in'} ({_kr(b['kr'])}, papperspengar)."))
     # påminnelse att ladda upp kvällens NHL-filer
     kvar, alla, fot = _att_ladda(udata, now)
     if lokal.hour >= PAMINN_TIMME and kvar:
@@ -132,7 +140,7 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
         gar = [b for b in _bocker(udata) if _ts(b.get("start")) is not None and _ts(b["start"]).tz_convert(STHLM).date() == igar]
         delar = []
         if gar:
-            delar.append(f"I går: {sum(b['vann'] for b in gar)} av {len(gar)} tips gick in ({sum(b['kr'] for b in gar):+.0f} kr).")
+            delar.append(f"I går: {sum(b['vann'] for b in gar)} av {len(gar)} tips gick in ({_kr(sum(b['kr'] for b in gar))}).")
         if alla:
             delar.append(f"I kväll: {alla} NHL-matcher, {kvar} kvar att ladda upp.")
         if fot:
@@ -176,3 +184,41 @@ def kor(udata: Path, now: datetime | None = None, amne: str | None = None, oppna
     skickat += [h["nyckel"] for h in nya]
     fil.write_text(json.dumps(dict(skickat=skickat[-600:]), ensure_ascii=False), encoding="utf-8")
     return len(nya)
+
+
+def exempel(now: datetime | None = None) -> list[tuple[str, str]]:
+    """Ett exempel på varje sorts notis, byggt med samma kod som de riktiga ur påhittade spel (märks "Exempel")."""
+    import tempfile
+    from types import SimpleNamespace
+    from .fynd import notisrad
+    now = now or datetime(2026, 12, 2, 18, 30, tzinfo=timezone.utc)        # onsdag 19:30 svensk tid
+    iso = lambda t: t.isoformat().replace("+00:00", "Z")                    # noqa: E731
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        fot = dict(id="ex1", match="Coventry City - Ipswich Town", val="Ipswich Town under 4.5 hörnor", odds=1.68,
+                   lagsta_odds=1.49, start=iso(now + timedelta(hours=2)))
+        hock = dict(match="Anaheim Ducks - Minnesota Wild", val="Under 27.5", odds=1.77, lagsta_odds=1.59,
+                    marknad="Antal skott på mål av Minnesota Wild - Inklusive förlängning", start=iso(now + timedelta(hours=8)))
+        ben2 = dict(match="Edmonton Oilers - Buffalo Sabres", val="Över 58.5", odds=1.45,
+                    marknad="Antal skott på mål - Inklusive förlängning", start=iso(now + timedelta(hours=7)))
+        (d / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[hock], tipskombos=[dict(odds=2.57, ben=[hock, ben2])])),
+                                                 encoding="utf-8")
+        (d / "fotboll_marknad.json").write_text(json.dumps(dict(tips=[fot], kombos=[])), encoding="utf-8")
+        (d / "fotboll_startelva.json").write_text(json.dumps(dict(spel={"ex1": dict(lag=[
+            dict(lag="Ipswich Town", ute=True, ordinarie=10, startar=9, saknas=["Leif Davis"]),
+            dict(lag="Coventry City", ute=True, ordinarie=11, startar=11, saknas=[])])})), encoding="utf-8")
+        igar = now - timedelta(hours=20)
+        (d / "spelbok_fotboll.json").write_text(json.dumps(dict(spel=[
+            dict(id="1", tips=True, val="AC Milan under 5.5 hörnor", status="forlorade", vinst=-100.0, start=iso(igar)),
+            dict(id="2", tips=True, val="Atalanta under 5.5 hörnor", status="vann", vinst=66.0, start=iso(igar))])),
+            encoding="utf-8")
+        (d / "kommande.json").write_text(json.dumps(dict(tid=iso(now), fotboll={}, nhl=[
+            dict(home="Anaheim Ducks", away="Minnesota Wild", start=iso(now + timedelta(hours=8))),
+            dict(home="Edmonton Oilers", away="Buffalo Sabres", start=iso(now + timedelta(hours=7)))])), encoding="utf-8")
+        alla = handelser(d, now)
+    ut = [(h["titel"], h["text"]) for h in alla]
+    rad = SimpleNamespace(godkand=False, price=1.62, p_fair=0.648, match="Leeds - Derby", val="Leeds vinner",
+                          bookmaker="leovegas_se", ev=0.05, p_modell=0.66)
+    ut.append(("Betsystem: 1 fynd (fotboll)", notisrad(rad)))
+    ut.append((f"Betsystem: {len(alla)} nyheter", "\n".join(f"{h['titel']}: {h['text']}" for h in alla[:MAX_RADER])))
+    return ut

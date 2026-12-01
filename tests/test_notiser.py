@@ -45,7 +45,7 @@ def test_forsta_gangen_skickas_inget_gammalt_och_sedan_bara_nytt(tmp_path):
         lagsta_odds=1.53, start=iso(NU + timedelta(hours=3)))], kombos=[])), encoding="utf-8")
     assert notiser.kor(d, NU, AMNE, oppna) == 1
     rubriker, text = skickade[-1]
-    assert "Under 4,5 kort i matchen till 1.62" in text and "Ta ned till 1.53" in text
+    assert "Under 4,5 kort i matchen till 1,62" in text and "Ta ned till 1,53" in text
     assert rubriker["Title"].startswith("Ny singel") and AMNE not in text
     assert notiser.kor(d, NU, AMNE, oppna) == 0                                      # redan skickad
     # utanför användarens tider väntar notisen
@@ -169,3 +169,24 @@ def test_ntfy_konto_och_tak_syns_i_resultatet(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("NTFY_TOKEN", "inte en nyckel")
     assert moln.notistest(AMNE, tak) == 1 and "Authorization" not in rubriker[-1]
     assert moln.notistest("", tak, spara=fil) == 1 and json.loads(fil.read_text())["orsak"] == "NTFY_TOPIC saknas"
+
+
+def test_exempel_pa_varje_sorts_notis():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import moln
+    titlar = [t for t, _ in notiser.exempel()]
+    for t in ("Ny singel (Hockey)", "Ny kombo (Hockey)", "Ny singel (Fotboll)", "Startelvan är ute", "Gick in", "Gick inte in",
+              "Dags att ladda upp", "God morgon"):
+        assert t in titlar
+    assert any("fynd" in t for t in titlar) and any("nyheter" in t for t in titlar)
+    fangat = []
+
+    def oppna(req, timeout=None):
+        fangat.append(dict(req.header_items()))
+        class Svar:
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        return Svar()
+    assert moln.notisexempel(AMNE, oppna) == 0 and len(fangat) == len(titlar) and "notisexempel" in moln.LAGEN

@@ -206,7 +206,7 @@ def hamta_nhl_data():
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
-         "apitest", "lineuptest", "lineuphistorik", "notistest")
+         "apitest", "lineuptest", "lineuphistorik", "notistest", "notisexempel")
 
 
 ORDINARIE = {   # läge -> (databas, schemalagda tider i UTC) för körningar som kan trängas undan av en tät körning
@@ -261,6 +261,19 @@ def tat_runda(lage: Path, now: datetime) -> tuple[bool, bool]:
     if not nhl:
         print(f"NHL: ingen match inom {budget.TAT_HORISONT_H} timmar, inget anrop.")
     return True, nhl
+
+
+def notisexempel(amne: str | None = None, oppna=None) -> int:
+    """Skickar ett exempel på varje sorts notis, så att användaren ser hur de ser ut. Ändrar ingenting."""
+    from felodds import fynd, notiser
+    amne = amne if amne is not None else os.environ.get("NTFY_TOPIC", "").strip()
+    if not fynd._giltigt_amne(amne):
+        print("NTFY_TOPIC saknas eller är ogiltigt.")
+        return 1
+    ok = sum(fynd.skicka(amne, f"Exempel · {titel}", text, *([oppna] if oppna else []))
+             for titel, text in notiser.exempel())
+    print(f"{ok} exempelnotiser skickade.")
+    return 0 if ok else 1
 
 
 def notistest(amne: str | None = None, oppna=None, spara: Path | None = None) -> int:
@@ -325,6 +338,8 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
         return kod
+    if lage_namn == "notisexempel":   # ett exempel på varje sorts notis, märkt "Exempel" (påhittade spel)
+        return notisexempel()
     if lage_namn == "notistest":   # en testnotis via ntfy (plan avsnitt 53); inga anrop mot The Odds API
         aterstall(lage, root=root)
         kod = notistest(spara=lage / "data" / "notistest.json")
