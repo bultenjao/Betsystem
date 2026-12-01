@@ -68,10 +68,15 @@ def _form(form: list[dict]) -> str:
     return "".join(cells)
 
 
+def _pct(p: float) -> str:
+    """Procent med decimalkomma, som i rutan vid muspekaren: 39,4 %."""
+    return f"{p * 100:.1f} %".replace(".", ",")
+
+
 def _vvrad(namn: str, ph: float, h: str, a: str, vem: str) -> str:
     return (f"<div class='vvrad'><span class='vvn'>{E(namn)}</span><span class='vvp'>{ph * 100:.0f} %</span>"
-            f"<div class='vvbar'><i class='h' style='width:{ph * 100:.1f}%' data-tip='{ph:.1%}|{E(vem)}: {E(h)} vinner'></i>"
-            f"<i class='a' style='width:{(1 - ph) * 100:.1f}%' data-tip='{1 - ph:.1%}|{E(vem)}: {E(a)} vinner'></i></div>"
+            f"<div class='vvbar'><i class='h' style='width:{ph * 100:.1f}%' data-tip='{_pct(ph)}|{E(vem)}: {E(h)} vinner'></i>"
+            f"<i class='a' style='width:{(1 - ph) * 100:.1f}%' data-tip='{_pct(1 - ph)}|{E(vem)}: {E(a)} vinner'></i></div>"
             f"<span class='vvp b'>{(1 - ph) * 100:.0f} %</span></div>")
 
 

@@ -570,6 +570,13 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
  nav a.aktiv svg{stroke-width:2.6}}
 @media (max-width:640px){.resultat{grid-template-columns:1fr}.pmid{gap:6px}.pickodds,.pchans,.pvant{font-size:1.5rem}
  ul.minalista li{grid-template-columns:1fr auto}}
+/* Tydlig ruta vid muspekaren (2026-12-01): rutan ligger utanför .viz-root och får egna färger och typsnitt */
+.tip{background:#0f1724;border:1px solid #3a4658;color:#c9d2de;border-radius:10px;padding:9px 13px;font-size:13px;
+ font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.55);
+ max-width:260px}
+.tip strong{font-family:"Inter Tight","Inter",system-ui,sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:2px}
+.vvbar i,.fbar span,.fr{cursor:default;transition:filter .15s ease,transform .15s ease}
+.vvbar i:hover,.fbar span:hover{filter:brightness(1.3)}.fr:hover{filter:brightness(1.3);transform:translateY(-1px)}
 """
 
 
