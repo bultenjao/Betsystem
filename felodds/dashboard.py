@@ -541,6 +541,12 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
  .perrad{grid-template-columns:minmax(0,1fr) 56px 70px}.perrad .perbar{display:none}
  form.egetform{grid-template-columns:1fr 1fr}.nydata{bottom:calc(86px + env(safe-area-inset-bottom))}
  .algh{grid-template-columns:minmax(0,1fr) auto}.algh .albar{grid-column:1/-1}.alh .knapp{margin-left:0}}
+/* Plan avsnitt 53 */
+details.elva>summary{cursor:pointer;list-style:none}details.elva>summary::-webkit-details-marker{display:none}
+details.elva>summary::after{content:" ▾"}details.elva[open]>summary::after{content:" ▴"}
+details.elva>div{margin-top:6px;color:var(--text-secondary);line-height:1.5}
+.morgon{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border);font-size:.92rem}
+.al.dags{border-color:var(--warning);box-shadow:0 0 0 1px var(--warning)}
 /* Mjuka övergångar (plan avsnitt 49). Allt som visas tonas in; knappar och flikar byter färg mjukt. */
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes intona{from{opacity:0}to{opacity:1}}
@@ -1234,7 +1240,12 @@ function ritaAttLadda(){const nu=Date.now();document.querySelectorAll('.al').for
   g.hidden=!n;kvar+=k;alla+=n;const a=g.querySelector('.alant');if(a)a.textContent=(n-k)+' av '+n+' inne';
   const f=g.querySelector('.albar i');if(f)f.style.width=(n?(n-k)/n*100:0)+'%';g.classList.toggle('klar',n>0&&!k);});
  const sek=al.closest('.attladda');if(sek)sek.hidden=!alla;const sum=al.querySelector('.alsum');
- if(sum){sum.textContent=kvar?(kvar===1?'1 match kvar':kvar+' matcher kvar'):'Allt är inne';sum.classList.toggle('klar',!kvar);}});}
+ // påminnelse: NHL efter kl. 18 svensk tid, fotboll när en match som inte är inne börjar inom två timmar
+ const tim=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',hour12:false}));
+ const snart=[...al.querySelectorAll('.alc:not(.klar):not([hidden])')].some(c=>Date.parse(c.dataset.start)-nu<72e5);
+ const dags=kvar>0&&(al.dataset.sport==='hockey'?tim>=18:snart);al.classList.toggle('dags',dags);
+ if(sum){sum.textContent=kvar?(dags?'Dags att ladda upp · ':'')+(kvar===1?'1 match kvar':kvar+' matcher kvar'):'Allt är inne';
+  sum.classList.toggle('klar',!kvar);}});}
 setInterval(ritaAttLadda,60000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tillmal]');if(!b)return;const m=document.getElementById(b.dataset.tillmal);
  if(!m)return;m.querySelectorAll('details.uladd').forEach(d=>d.open=true);m.scrollIntoView({block:'start',behavior:RORELSE?'smooth':'auto'});});
@@ -1391,6 +1402,35 @@ ULADDA_FOTBOLL_JS = """<script>
 </script>"""
 
 
+def _morgonrad(rader: list[dict], udata: Path, sport: str) -> str:
+    """En rad överst: hur gårdagens tips gick och vad som finns att ladda upp i dag (användarens val, plan avsnitt 53)."""
+    from . import kommande as K
+    from .dashboard_matcher import STHLM
+    igar = (pd.Timestamp.now(tz=STHLM) - pd.Timedelta(days=1)).date()
+    gar = [r for r in rader if r["typ"] in ("singel", "kombo") and r["tid"] is not None and r["tid"].tz_convert(STHLM).date() == igar]
+    klara = [r for r in gar if r["status"] in ("vann", "forlorade")]
+    delar = []
+    if klara:
+        kr = sum(float(r["kr"] or 0) for r in klara)
+        delar.append(f"I går: <b>{sum(r['status'] == 'vann' for r in klara)} av {len(klara)}</b> tips gick in "
+                     f"<span class='{'pos' if kr > 0 else 'neg' if kr < 0 else ''}'>{_fmt_kr(kr)} kr</span>")
+    elif gar:
+        delar.append(f"I går: {len(gar)} tips, inte avgjorda än")
+    d = K.las(udata)
+    nu = pd.Timestamp.now(tz="UTC")
+    if sport == "hockey":
+        kvar = [m for m in d.get("nhl") or [] if not m["inne"] and (pd.Timestamp(m["start"]) - pd.Timedelta(hours=10)).date() == nu.date()]
+    else:
+        kvar = [m for v in (d.get("fotboll") or {}).values() for m in v
+                if not m["inne"] and pd.Timestamp(m["start"]) <= nu + pd.Timedelta(hours=24)]
+    kvar = [m for m in kvar if pd.Timestamp(m["start"]) > nu]
+    if kvar:
+        delar.append(f"I dag: <b>{len(kvar)}</b> {'match' if len(kvar) == 1 else 'matcher'} att ladda upp")
+    elif d:
+        delar.append("I dag: allt är uppladdat")
+    return f"<div class='morgon'>{' · '.join(delar)}</div>" if delar else ""
+
+
 def _att_ladda_upp(udata: Path, sport: str) -> str:
     """Vilka matcher som finns att ladda upp det närmaste dygnet och vilka som redan är inne (plan avsnitt 50).
 
@@ -1423,7 +1463,8 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
             f"{E(_abbr_match(m['home'], m['away']) if sport == 'hockey' else m['home'] + ' – ' + m['away'])}</span>" for m in matcher)
         rader.append(f"<div class='algrupp'><div class='algh'><span class='alliga'>{E(namn)}</span><span class='alant'></span>"
                      f"<span class='albar'><i></i></span></div><div class='alm'>{chips}</div></div>")
-    return (f"<section class='sektion attladda'><div class='al'><div class='alh'><b>Att ladda upp</b><span class='alsum'></span>"
+    return (f"<section class='sektion attladda'><div class='al' data-sport='{sport}'><div class='alh'><b>Att ladda upp</b>"
+            f"<span class='alsum'></span>"
             f"<button type='button' class='knapp liten' data-tillmal='{mal}'>Till uppladdningen</button></div>"
             f"{''.join(rader)}</div></section>")
 
@@ -1453,6 +1494,29 @@ def _avspark(start) -> str:
         return ""
     t = t.tz_convert(STHLM)
     return f"{t:%H:%M}" if t.date() == pd.Timestamp.now(tz=STHLM).date() else f"{DAGAR[t.weekday()]} {t:%H:%M}"
+
+
+def _komma(text: str) -> str:
+    """Svenskt decimalkomma i tal som 4.5 och 27.5 (odds visas som förut)."""
+    return re.sub(r"(\d)\.(\d)", r"\1,\2", str(text))
+
+
+def _rubrik(x: dict) -> str:
+    """Spelets rubrik i klartext: "Minnesota Wild under 27,5 skott på mål" i stället för bara "Under 27.5" (plan avsnitt 53)."""
+    val = str(x.get("val") or x.get("beskrivning") or "")
+    m = re.fullmatch(r"(Över|Under) (\d+(?:\.\d+)?)", val.strip())
+    if m:
+        marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad") or ""), flags=re.I).strip()
+        sida, linje = m.group(1).lower(), m.group(2)
+        a = re.fullmatch(r"Antal (.+?) (?:av|för) (.+)", marknad)
+        b = re.fullmatch(r"(?:Totalt )?[Aa]ntal (.+)", marknad)
+        if a:
+            val = f"{a.group(2)} {sida} {linje} {a.group(1)}"
+        elif b:
+            val = f"{m.group(1)} {linje} {b.group(1)} i matchen"
+        elif marknad:
+            val = f"{val} · {marknad}"
+    return _komma(val)
 
 
 def _nedr(start) -> str:
@@ -1492,6 +1556,20 @@ def _gapstapel(x: dict) -> str:
             f"<i class='m{'' if m >= o else ' under'}' style='left:{lag:.1%};width:{hog - lag:.1%}'></i></div></div>")
 
 
+def _elvarad(elva: str) -> str:
+    """Startelvans rad: listan "Brukar starta" fälls ihop till antalet spelare och visas vid tryck (plan avsnitt 53)."""
+    delar = []
+    for d in str(elva).split(" · "):
+        m = re.fullmatch(r"(.*?): startelvan inte ute än\. Brukar starta: (.+)", d)
+        if m:
+            namn = [n.strip() for n in m.group(2).split(",") if n.strip()]
+            delar.append(f"<details class='elva'><summary>{E(m.group(1))}: startelvan inte ute än · brukar starta "
+                         f"<b>{len(namn)} spelare</b></summary><div>{E(', '.join(namn))}</div></details>")
+        else:
+            delar.append(f"<div>{E(d)}</div>")
+    return "".join(delar)
+
+
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     """Ett singelkort: bedömningen som färgad etikett överst, oddset till höger, sedan underlaget i bild och ord."""
     from .tips import i_ord, kopvard, motivering
@@ -1521,18 +1599,18 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
         tal = brickor + f"<div class='sub tkm'>{E(motivering(x))}</div>"
     return (f"<article class='tk {farg}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
             f"<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></div>"
-            f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(str(x.get('val', '')))}</b></div>"
+            f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
             f"<div class='sub tkm'>{E(under)}{nedr}</div>{tal}"
             + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
             + (f"<div class='sub tkm'>{E(matchbild_txt)}</div>" if matchbild_txt else "")
             + f"<div class='tkf'>{E(kop)}</div>"
-            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{E(elva)}</div>" if elva else "")
+            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{_elvarad(elva)}</div>" if elva else "")
             + "</article>")
 
 
 def _kombokort(c: dict) -> str:
     from .tips import motivering
-    ben = "".join(f"<div class='tkb'><div><b>{E(str(b.get('val', '')))}</b><div class='sub tkm'>"
+    ben = "".join(f"<div class='tkb'><div><b>{E(_rubrik(b))}</b><div class='sub tkm'>"
                   f"{E(' · '.join(t for t in (str(b.get('match', '')), _avspark(b.get('start')), motivering(b)) if t))}{_nedr(b.get('start'))}"
                   f"</div></div><span class='num'>{float(b.get('odds', 0)):.2f}</span></div>" for b in c.get("ben", []))
     return (f"<article class='tk'><div class='tkh'><span class='dom'>Kombo</span>"
@@ -2173,13 +2251,13 @@ def _historik_hockey(udata: Path, picks: list) -> list[dict]:
     for x in bok:
         if x.get("niva") == "kombo":
             ben = x.get("ben") or []
-            rader.append(_historikrad("kombo", " + ".join(str(b.get("val", "")) for b in ben),
+            rader.append(_historikrad("kombo", " + ".join(_rubrik(b) for b in ben),
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("utfall"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("tid")),
                                       str(x.get("forklaring") or "")))
         elif x.get("tips"):
-            rader.append(_historikrad("singel", str(x.get("val") or x.get("beskrivning") or ""), str(x.get("match", "")),
+            rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")),
                                       x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
                                       str(x.get("forklaring") or "")))
     return rader + _historik_system(picks)
@@ -2210,13 +2288,13 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
     for x in FF.las_bok(udata):
         if x.get("niva") == "kombo":
             ben = x.get("ben") or []
-            rader.append(_historikrad("kombo", " + ".join(str(b.get("val", "")) for b in ben),
+            rader.append(_historikrad("kombo", " + ".join(_rubrik(b) for b in ben),
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("vinst"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
                                       " · ".join(t for t in (slut(b) for b in ben) if t)))
         elif x.get("tips"):
-            rader.append(_historikrad("singel", str(x.get("val", "")), str(x.get("match", "")), x.get("odds"), x.get("status"),
+            rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
                                       x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x)))
     return rader + _historik_system(picks)
 
@@ -2325,6 +2403,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     pills.append("<span class='pill gron'><i></i>Egen modell som kontroll</span>" if har_modell else
                  "<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
     ut = [huvud, f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
+                 f"{_morgonrad(_historik_fotboll(udata, []), udata, 'fotboll')}"
                  f"{_tidslinje_fotboll(filer, jf)}</div>"]
     # alla fotbollsspel till papperskassan (status sätts när matcherna finns i resultatkällan)
     def _pk(x):
@@ -2347,22 +2426,20 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     ut.append(filer["spel"])                 # dagens singlar och kombos ur filerna visas överst (användarens val)
     ut.append(_att_ladda_upp(udata, "fotboll"))
     # ligaväljare: en del per liga
-    kommande = ("Premier League", "Serie A", "Bundesliga", "Allsvenskan")
     sk_fot = _las_skanningar(dbp)
     ut.insert(2, _just_nu_html(sk_fot))
-    ut.append("<div class='ligaval' data-grupp='fotboll'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
-              + "".join(f"<button type='button' class='lv' data-liga='{E(k)}'>{E(n)}</button>" for k, (_, n) in LIGOR.items())
-              + "".join(f"<span class='chip2' title='Inte igång än'>{E(n)}</span>" for n in kommande) + "</div>")
-    for liga, (_, namn) in LIGOR.items():
-        d = jf[jf["event_id"].map(liga_for) == liga] if not jf.empty else jf
-        if d.empty:
-            ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2></div>"
-                      "<div class='panel'><div class='sub'>Ingen match inom 24 timmar.</div></div></section>")
-            continue
+    # bara ligor med matcher visas (användarens val, plan avsnitt 53); ligor som inte används finns inte i väljaren
+    med = [(k, n) for k, (_, n) in LIGOR.items() if not jf.empty and (jf["event_id"].map(liga_for) == k).any()]
+    if len(med) > 1:
+        ut.append("<div class='ligaval' data-grupp='fotboll'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
+                  + "".join(f"<button type='button' class='lv' data-liga='{E(k)}'>{E(n)}</button>" for k, n in med) + "</div>")
+    for liga, namn in med:
+        d = jf[jf["event_id"].map(liga_for) == liga]
         ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2>"
                   f"<p class='sub'>{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben</p></div>"
                   f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
-    ut.append(X12_FORKLARING)
+    if med:
+        ut.append(X12_FORKLARING)
     ut.append(filer["uppladdning"])
     matning = _slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1) + _fynd_sektion(sk_fot)
     ut.append(matning or VANTAR_MATNING)
@@ -2467,7 +2544,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         pills.append(f"<span class='pill info {'gul' if db['kvar'] < 60 else ''}'><i></i><b>{db['kvar']}</b> anrop kvar"
                      "</span>")
     idag = [f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
-            f"{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
+            f"{_morgonrad(_historik_hockey(udata, []), udata, 'hockey')}{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
     if idag_spel:
         idag.append("<ol class='steg3'><li><b>1</b>Välj ett spel</li><li><b>2</b>Tryck <i>Lägg 100 kr</i></li>"
                     "<li><b>3</b>Följ resultatet i <a href='#kassa'>Min kassa</a></li></ol>")

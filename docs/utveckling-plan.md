@@ -1026,3 +1026,15 @@ Nio NHL-filer som laddades upp kl. 09:10 svensk tid analyserades aldrig: körnin
 
 Ingen regel för vilka spel som väljs ändras.
 
+
+## 53. Enklare sida och notiser till telefonen (2026-12-01; användarens val; bara visning och information)
+
+Användaren valde fyra ändringar av utseendet och tre automatiseringar. Inget av det ändrar vilka spel som väljs eller hur de räknas.
+
+- **Tydliga rubriker på singlarna** (`dashboard._rubrik`): lagets eller spelarens namn, sida, linje med decimalkomma och statistik, t.ex. "Minnesota Wild under 27,5 skott på mål" i stället för "Under 27.5" under marknadens långa namn. Används på singel- och kombokorten, i historiken och i notiserna.
+- **Kortare startelva-rad** (`dashboard._elvarad`): "startelvan inte ute än · brukar starta 11 spelare", där namnen fälls ut vid tryck. Varningar ("Osäker: …") visas som förut.
+- **Ligor som inte används är borta** (Allsvenskan, och chippen för ligor utan automatiska odds), och **ligor utan match döljs** på fotbollssidan. Ligaväljaren visas bara när fler än en liga har match.
+- **Notiser till telefonen** (`felodds/notiser.py`, via ntfy och hemligheten `NTFY_TOPIC`, som förut bara användes för fynd): nya singlar och kombos efter en uppladdning (med lägsta odds), startelvan ute för en fotbollssingel, ett tips avgjort (papperspengar), påminnelse kl. 19 svensk tid om kvällens NHL-matcher inte är uppladdade, och en morgonsammanfattning efter kl. 10 (gårdagens tips, kvällens matcher, fotboll att ladda upp). Flera händelser i samma körning blir en notis. Bara under användarens tider (`fynd.notistid`); det som uppstår utanför väntar. Första körningen bokför det som redan finns utan att skicka. Utan ämne bokförs händelserna, så att en senare inkoppling inte skickar gamla. Titlar med å, ä, ö skickas kodade (RFC 2047).
+- **Påminnelse och morgonrad på sidan:** "Att ladda upp" blir markerat ("Dags att ladda upp") efter kl. 18 för NHL och två timmar före avspark för fotboll; överst på båda sporterna står gårdagens tips i en rad ("I går: 2 av 3 tips gick in · +41 kr").
+
+Kända gränser: notiserna kommer bara när en körning går (schemat, en uppladdning eller bevakningen av startelvan), så de kan komma upp till en timme efter händelsen. En notis kostar inga anrop hos The Odds API.

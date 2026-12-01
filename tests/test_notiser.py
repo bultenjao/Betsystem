@@ -1,0 +1,115 @@
+"""Notiser till telefonen och sidans nya delar (plan avsnitt 53). Bara information."""
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from felodds import dashboard, notiser  # noqa: E402
+
+AMNE = "testamne_" + "x" * 20
+NU = datetime(2026, 12, 2, 18, 30, tzinfo=timezone.utc)          # onsdag 19:30 svensk tid: inom användarens tider
+
+
+def iso(t):
+    return t.isoformat().replace("+00:00", "Z")
+
+
+def lage(tmp_path):
+    d = tmp_path
+    (d / "fotboll_marknad.json").write_text(json.dumps(dict(tips=[dict(
+        id="1|fb_hornor_lag|4.5|away|OT_UNDER", match="Coventry City - Ipswich Town", val="Ipswich Town under 4.5 hörnor",
+        odds=1.68, lagsta_odds=1.49, start=iso(NU + timedelta(hours=2)))], kombos=[])), encoding="utf-8")
+    (d / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[dict(
+        match="Anaheim Ducks - Minnesota Wild", val="Under 27.5", marknad="Antal skott på mål av Minnesota Wild - Inklusive förlängning",
+        odds=1.77, lagsta_odds=1.59, start=iso(NU + timedelta(hours=8)))], tipskombos=[])), encoding="utf-8")
+    return d
+
+
+def test_forsta_gangen_skickas_inget_gammalt_och_sedan_bara_nytt(tmp_path):
+    d, skickade = lage(tmp_path), []
+
+    def oppna(req, timeout=None):
+        skickade.append((dict(req.header_items()), req.data.decode("utf-8")))
+        class Svar:
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        return Svar()
+    assert notiser.kor(d, NU, AMNE, oppna) == 0 and skickade == []                 # första gången: bokförs bara
+    (d / "fotboll_marknad.json").write_text(json.dumps(dict(tips=[dict(
+        id="2|fb_kort_total|4.5||OT_UNDER", match="Manchester City - Leeds", val="Under 4.5 kort i matchen", odds=1.62,
+        lagsta_odds=1.53, start=iso(NU + timedelta(hours=3)))], kombos=[])), encoding="utf-8")
+    assert notiser.kor(d, NU, AMNE, oppna) == 1
+    rubriker, text = skickade[-1]
+    assert "Under 4,5 kort i matchen till 1.62" in text and "Ta ned till 1.53" in text
+    assert rubriker["Title"].startswith("Ny singel") and AMNE not in text
+    assert notiser.kor(d, NU, AMNE, oppna) == 0                                      # redan skickad
+    # utanför användarens tider väntar notisen
+    (d / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[dict(match="A - B", val="Pastrnak över 2.5 skott", marknad="x",
+                                                                        odds=1.6, lagsta_odds=1.5, start=iso(NU + timedelta(hours=9)))])),
+                                             encoding="utf-8")
+    natt = datetime(2026, 12, 3, 1, 0, tzinfo=timezone.utc)
+    assert notiser.kor(d, natt, AMNE, oppna) == 0 and notiser.kor(d, NU, AMNE, oppna) == 1
+    # ingen notis inkopplad: händelserna bokförs så att en senare inkoppling inte skickar gamla
+    (d / "fotboll_marknad.json").write_text(json.dumps(dict(tips=[dict(id="3", match="C - D", val="Över 3.5 hörnor", odds=1.5,
+                                                                       lagsta_odds=1.4, start=iso(NU + timedelta(hours=1)))])),
+                                            encoding="utf-8")
+    n = len(skickade)
+    assert notiser.kor(d, NU, "", oppna) == 1 and len(skickade) == n and notiser.kor(d, NU, AMNE, oppna) == 0
+
+
+def test_avgjorda_tips_paminnelse_och_morgonsammanfattning(tmp_path):
+    d = lage(tmp_path)
+    assert notiser.handelser(d, NU)                         # nya singlar finns
+    (d / "spelbok_fotboll.json").write_text(json.dumps(dict(spel=[
+        dict(id="1", tips=True, val="Ipswich Town under 4.5 hörnor", status="vann", vinst=68.0, start=iso(NU - timedelta(hours=20))),
+        dict(id="2", tips=False, val="Inte tips", status="forlorade", vinst=-100.0, start=iso(NU - timedelta(hours=20)))])), encoding="utf-8")
+    (d / "kommande.json").write_text(json.dumps(dict(tid=iso(NU), nhl=[
+        dict(home="Anaheim Ducks", away="Minnesota Wild", start=iso(datetime(2026, 12, 3, 3, 0, tzinfo=timezone.utc)))], fotboll={})),
+        encoding="utf-8")
+    h = {x["nyckel"].split("|")[0]: x for x in notiser.handelser(d, NU)}
+    assert "Ipswich Town under 4,5 hörnor: gick in (+68 kr" in h["avgjord"]["text"] and "Inte tips" not in json.dumps(h)
+    assert "1 av kvällens 1 NHL-matcher" in h["paminn"]["text"]                       # 19:30 svensk tid, inget uppladdat
+    assert "I går: 1 av 1 tips gick in (+68 kr)" in h["morgon"]["text"]
+    tidigt = datetime(2026, 12, 2, 7, 0, tzinfo=timezone.utc)                          # 08:00 svensk tid
+    assert not {x["nyckel"].split("|")[0] for x in notiser.handelser(d, tidigt)} & {"paminn", "morgon"}
+
+
+def test_titeln_skickas_med_svenska_tecken(monkeypatch):
+    from felodds import fynd
+    fangat = []
+
+    def oppna(req, timeout=None):
+        fangat.append(dict(req.header_items()))
+        class Svar:
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        return Svar()
+    assert fynd.skicka(AMNE, "Startelvan är ute", "text", oppna)
+    assert fangat[-1]["Title"].startswith("=?UTF-8?B?")
+    assert fynd.skicka(AMNE, "Betsystem", "text", oppna) and fangat[-1]["Title"] == "Betsystem"
+
+
+def test_sidan_rubriker_elva_ligor_och_morgonrad(tmp_path):
+    x = dict(val="Under 27.5", marknad="Antal skott på mål av Minnesota Wild - Inklusive förlängning")
+    assert dashboard._rubrik(x) == "Minnesota Wild under 27,5 skott på mål"
+    assert dashboard._rubrik(dict(val="Över 58.5", marknad="Antal skott på mål - Inklusive förlängning")) == "Över 58,5 skott på mål i matchen"
+    assert dashboard._rubrik(dict(val="Ipswich Town under 4.5 hörnor")) == "Ipswich Town under 4,5 hörnor"
+    elva = dashboard._elvarad("Ipswich: startelvan inte ute än. Brukar starta: A, B, C")
+    assert "brukar starta <b>3 spelare</b>" in elva and "<details class='elva'>" in elva and "A, B, C" in elva
+    assert dashboard._elvarad("Osäker: bara 7 av 11 ordinarie startar") == "<div>Osäker: bara 7 av 11 ordinarie startar</div>"
+    nu = datetime.now(timezone.utc)
+    rader = [dashboard._historikrad("singel", "X", "A - B", 1.7, "vann", 70.0, nu - timedelta(days=1)),
+             dashboard._historikrad("singel", "Y", "C - D", 1.6, "forlorade", -100.0, nu - timedelta(days=1))]
+    rad = dashboard._morgonrad(rader, tmp_path, "fotboll")
+    assert "I går: <b>1 av 2</b> tips gick in" in rad and "−30 kr" in rad.replace("-", "−")
+    (tmp_path / "data").mkdir()
+    html = dashboard.build(ROOT, user_dir=tmp_path)
+    assert "Allsvenskan" not in html and "Ingen match inom 24 timmar" not in html
+    assert "al.dataset.sport==='hockey'?tim>=18" in html

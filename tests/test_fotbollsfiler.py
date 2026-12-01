@@ -274,9 +274,9 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
                    matcher=10, oddschans=1 / 1.65)])), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
     assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
-    assert "Pastrnak över 2.5 skott" in html and "Oddset <b>61%</b>" in html and "Modellen <b>68%</b>" in html and "8 av 10 senaste gick in" in html
+    assert "Pastrnak över 2,5 skott" in html and "Oddset <b>61%</b>" in html and "Modellen <b>68%</b>" in html and "8 av 10 senaste gick in" in html
     assert "<b>1</b> singlar" in html and "<b>0</b> kombos" in html and "Dagens singlar" in html
-    assert "<span class='rang'>1</span><b>Pastrnak över 2.5 skott</b>" in html and "Värt att ta ned till odds 1,54" in html
+    assert "<span class='rang'>1</span><b>Pastrnak över 2,5 skott</b>" in html and "Värt att ta ned till odds 1,54" in html
     assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Jämnt underlag" in html
     assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
     d = json.loads((tmp_path / "senaste_matchdag.json").read_text(encoding="utf-8"))

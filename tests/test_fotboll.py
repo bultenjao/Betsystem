@@ -121,11 +121,11 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     assert skript.main(["--utdata", str(tmp_path)]) == 0
     html = dashboard.build(ROOT, user_dir=tmp_path)
     fot = html[html.index("id='fotboll'"):]
-    for namn in ("Championship", "Ligue 1", "La Liga"):
+    for namn in ("Championship", "Ligue 1"):
         assert f"<h2>{namn}</h2>" in fot
+    assert "<h2>La Liga</h2>" not in fot                                   # ligor utan match döljs (plan avsnitt 53)
     assert "1 systemspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
-    assert "Ingen match inom 24 timmar" in fot                            # La Liga hade ingen match
     kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]
     assert "pickfot" in kort and "Leeds vinner" in kort and "data-id='f" in kort   # fotbollsspel går att lägga
     assert '"id": "f' in html                                             # och finns i papperskassans data

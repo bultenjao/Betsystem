@@ -52,7 +52,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     # en startad match ser aldrig ut som ett spel, och utan underlag ritas inga brickor
     assert dashboard._listor_html([tips(nu - timedelta(minutes=5))], []) == ""
     utan = dashboard._listor_html([tips(nu + timedelta(hours=1), senaste=None)], [])
-    assert "class='brickor'" not in utan and "AC Milan under 5.5 hörnor" in utan
+    assert "class='brickor'" not in utan and "AC Milan under 5,5 hörnor" in utan
     kombo = dict(odds=2.4, p=0.5, ev=0.2, ben=[tips(nu + timedelta(hours=2)), tips(nu + timedelta(hours=4), match="A - B")])
     assert "<span class='dom'>Kombo</span>" in dashboard._listor_html([], [kombo])
     assert dashboard._listor_html([], [dict(kombo, ben=[tips(nu - timedelta(hours=1))])]) == ""
@@ -132,7 +132,7 @@ def test_historiken_visar_hur_singlar_och_kombos_gick(tmp_path):
     assert sorted(r["typ"] for r in rader) == ["kombo", "singel", "singel"]          # bara det som visats som tips
     html = dashboard._historik_html(rader)
     assert "slutade 3 hörnor" in html and "slutade 7 hörnor · slutade 2 hörnor" in html
-    assert "Visas" not in html and html.index("Ipswich Town") < html.index("AC Milan under 5.5 hörnor")   # nyast först
+    assert "Visas" not in html and html.index("Ipswich Town") < html.index("AC Milan under 5,5 hörnor")   # nyast först
     assert "<div class='tal'>1 av 1</div>" in html and "1 väntar" in html and "+71 kr" in html and "−100 kr" in html.replace("-", "−")
     assert "För få avgjorda spel för att säga något än." in html and "class='hrad vann'" in html and "class='hrad oppen'" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
@@ -151,7 +151,7 @@ def test_historiken_visar_hur_singlar_och_kombos_gick(tmp_path):
              ben=[dict(match="BOS - NYR", val="Ben ett", start="2026-12-02T00:00:00Z"), dict(match="TOR - PHI", val="Ben två")])])),
         encoding="utf-8")
     hockey = dashboard._historik_html(dashboard._historik_hockey(tmp_path, []))
-    assert "Pastrnak över 2.5 skott" in hockey and "4 skott" in hockey and "Ben ett + Ben två" in hockey and "Ej tips" not in hockey
+    assert "Pastrnak över 2,5 skott" in hockey and "4 skott" in hockey and "Ben ett + Ben två" in hockey and "Ej tips" not in hockey
 
 
 def test_rattningen_sparar_det_faktiska_antalet(tmp_path):

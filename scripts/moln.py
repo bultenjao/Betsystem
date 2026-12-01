@@ -364,6 +364,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if res["behandlade"]:
         print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
               f"{len(res.get('fotbollsfiler', []))} fotbollsfiler, {len(res['avvisade'])} avvisade.")
+    ny_notis = 0
+    try:      # notiser till telefonen (plan avsnitt 53): morgonsammanfattning, påminnelse, startelva, avgjorda tips
+        from felodds import notiser
+        ny_notis = notiser.kor(lage / "data")
+        if ny_notis:
+            print(f"Notiser: {ny_notis} skickade.")
+    except Exception as e:
+        print(f"Notiserna kunde inte skickas ({type(e).__name__}).")
     vantar: dict = {}
     try:      # NHL-filer som sparats men inte analyserats (t.ex. när NHL-datan inte gick att hämta): görs om nu
         inkorg.ordna_speldagar(lage)
@@ -380,7 +388,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         nhl_ok = nhl_filer_ok = True
@@ -434,6 +442,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             from felodds import dashboard
             dashboard.write(lage / "rapporter" / "dashboard.html", dashboard.build(root, user_dir=lage))
             kod = 0
+        try:      # nya singlar och kombos från den här körningen aviseras direkt (plan avsnitt 53)
+            from felodds import notiser
+            if notiser.kor(lage / "data"):
+                print("Notiser om nya spel skickade.")
+        except Exception as e:
+            print(f"Notiserna kunde inte skickas ({type(e).__name__}).")
         publicera_lage(root, lage)
     finally:
         tom_inkorg(root, res)   # även efter ett fel, så att en trasig fil aldrig blockerar nästa uppladdning
