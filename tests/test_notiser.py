@@ -113,3 +113,14 @@ def test_sidan_rubriker_elva_ligor_och_morgonrad(tmp_path):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "Allsvenskan" not in html and "Ingen match inom 24 timmar" not in html
     assert "al.dataset.sport==='hockey'?tim>=18" in html
+
+
+def test_fotbollssidan_sager_inte_att_modellen_saknas_nar_inget_jamforts(tmp_path):
+    from felodds import databas as DB
+    from felodds.fotboll import DB_NAMN
+    con = DB.connect(tmp_path / DB_NAMN)
+    con.execute("INSERT INTO dagens_analys VALUES (?,?,?,?,?,?)", ("2026-12-01", 1, 0, 0, 0, ""))
+    con.commit()
+    con.close()
+    html, _ = dashboard._fotboll_html(tmp_path)
+    assert "Modellen saknas" not in html and "<b>0</b> utfall jämförda" in html

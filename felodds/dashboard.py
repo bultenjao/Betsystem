@@ -2400,8 +2400,10 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     if an:
         pills.append(f"<span class='pill info'><i></i><b>{an[1]}</b> utfall jämförda</span>")
     har_modell = not jf.empty and "p_modell" in jf.columns and jf["p_modell"].notna().any()
-    pills.append("<span class='pill gron'><i></i>Egen modell som kontroll</span>" if har_modell else
-                 "<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
+    if har_modell:
+        pills.append("<span class='pill gron'><i></i>Egen modell som kontroll</span>")
+    elif not jf.empty:      # utan jämförelser finns inget att kontrollera; då sägs inget om modellen
+        pills.append("<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
     ut = [huvud, f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
                  f"{_morgonrad(_historik_fotboll(udata, []), udata, 'fotboll')}"
                  f"{_tidslinje_fotboll(filer, jf)}</div>"]
