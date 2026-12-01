@@ -313,28 +313,50 @@ def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
     return bool(over) if rad["utfallstyp"] in ("OT_OVER", "OT_YES") else not bool(over)
 
 
-def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None) -> int:
-    """Rättar bokens öppna spel mot historiken. Returnerar antal nyrättade."""
+def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla: str = "football-data") -> int:
+    """Rättar bokens öppna spel mot historiken. Returnerar antal nyrättade (och omrättade).
+
+    `kalla="apifootball"` är den snabba rättningen direkt efter matchen (`snabbrattning`). football-data är facit: när
+    dess statistik finns kontrolleras snabbrättade spel en gång, och skiljer sig utfallet rättas spelet om (`omrattad`).
+    """
     spel = las_bok(udata)
     if not spel:
         return 0
     h, n = A.las_statistik(historik), 0
+    tid = (nu or datetime.now(timezone.utc)).isoformat(timespec="seconds")
     for s in spel:
-        if s.get("status", "oppen") != "oppen":
+        kontroll = (s.get("status", "oppen") != "oppen" and kalla == "football-data" and s.get("kalla") == "apifootball"
+                    and not s.get("kontrollerad"))
+        if s.get("status", "oppen") != "oppen" and not kontroll:
             continue
         if s.get("ben"):           # kombo: ett förlorat ben avgör direkt, annars väntar den på alla ben
             delar = [utfall(b, h) for b in s["ben"]]
             res = False if any(x is False for x in delar) else None if any(x is None for x in delar) else True
+            if kontroll and any(x is None for x in delar):
+                continue           # facit ska ha alla ben innan kontrollen räknas
             for b in s["ben"]:     # det faktiska antalet per ben, bara för visning i historiken
-                b["faktiskt"] = faktiskt(b, h)
+                f = faktiskt(b, h)
+                if f is not None or not kontroll:
+                    b["faktiskt"] = f
         else:
             res = utfall(s, h)
-            s["faktiskt"] = faktiskt(s, h)
+            f = faktiskt(s, h)
+            if f is not None or not kontroll:
+                s["faktiskt"] = f
         if res is None:
             continue
-        s["status"] = "vann" if res else "forlorade"
+        status = "vann" if res else "forlorade"
+        if kontroll:
+            s["kontrollerad"] = True
+            if status == s["status"]:
+                n += 1             # bokförs (kontrollen sparas), men räknas inte som ändrad i notiserna
+                continue
+            s["omrattad"] = tid    # football-data gav ett annat utfall än den snabba rättningen
+        else:
+            s["kalla"] = kalla
+        s["status"] = status
         s["vinst"] = s["insats"] * (s["odds"] - 1) if res else -s["insats"]
-        s["avgjord"] = (nu or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+        s["avgjord"] = tid
         n += 1
     if n:
         spara_bok(udata, spel)

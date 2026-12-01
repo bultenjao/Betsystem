@@ -69,7 +69,7 @@ def _bocker(udata: Path) -> list[dict]:
         if (x.get("tips") or x.get("niva") == "kombo") and x.get("status") in ("vann", "forlorade"):
             titel = " + ".join(_rubrik(b) for b in x.get("ben") or []) if x.get("niva") == "kombo" else _rubrik(x)
             ut.append(dict(id=f"f|{x.get('id')}", titel=titel, vann=x["status"] == "vann", kr=float(x.get("vinst") or 0),
-                           avgjord=x.get("avgjord"), start=x.get("start")))
+                           avgjord=x.get("avgjord"), start=x.get("start"), omrattad=x.get("omrattad")))
     hock = (_json(udata / "spelbok_mojliga.json") or {}).get("spel") or []
     for x in hock:
         if (x.get("tips") or x.get("niva") == "kombo") and x.get("status") in ("vann", "forlorade"):
@@ -129,6 +129,12 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
     for b in _bocker(udata):
         ut.append(dict(nyckel=f"avgjord|{b['id']}", titel="Gick in" if b["vann"] else "Gick inte in",
                        text=f"{b['titel']}: {'gick in' if b['vann'] else 'gick inte in'} ({_kr(b['kr'])}, papperspengar)."))
+    # football-data (facit) gav ett annat utfall än den snabba rättningen (plan avsnitt 54)
+    for b in _bocker(udata):
+        if b.get("omrattad"):
+            ut.append(dict(nyckel=f"omrattad|{b['id']}", titel="Rättat i efterhand",
+                           text=f"{b['titel']}: {'gick in' if b['vann'] else 'gick inte in'} enligt football-data "
+                                f"({_kr(b['kr'])}, papperspengar)."))
     # påminnelse att ladda upp kvällens NHL-filer
     kvar, alla, fot = _att_ladda(udata, now)
     if lokal.hour >= PAMINN_TIMME and kvar:

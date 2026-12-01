@@ -367,6 +367,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Startelvor hämtade för fotbollens singlar.")
     except Exception as e:
         print(f"Startelvorna kunde inte hämtas ({type(e).__name__}).")
+    ny_ratt = 0
+    try:      # fotbollens spel rättas direkt efter matchen mot apifootball.com (plan avsnitt 54); football-data är facit
+        from felodds import snabbrattning
+        ny_ratt = snabbrattning.uppdatera(lage)
+        if ny_ratt:
+            print(f"Fotboll: {ny_ratt} spel rättade direkt efter matchen.")
+    except Exception as e:
+        print(f"Den snabba rättningen misslyckades ({type(e).__name__}).")
     ny_komm = False
     try:      # kommande matcher att ladda upp (plan avsnitt 50): gratislistan hos The Odds API, högst varannan timme
         from felodds import kommande
@@ -436,7 +444,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis and not ny_ratt:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         nhl_ok = nhl_filer_ok = True

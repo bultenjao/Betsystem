@@ -1038,3 +1038,14 @@ Användaren valde fyra ändringar av utseendet och tre automatiseringar. Inget a
 - **Påminnelse och morgonrad på sidan:** "Att ladda upp" blir markerat ("Dags att ladda upp") efter kl. 18 för NHL och två timmar före avspark för fotboll; överst på båda sporterna står gårdagens tips i en rad ("I går: 2 av 3 tips gick in · +41 kr").
 
 Kända gränser: notiserna kommer bara när en körning går (schemat, en uppladdning eller bevakningen av startelvan), så de kan komma upp till en timme efter händelsen. En notis kostar inga anrop hos The Odds API.
+
+## 54. Fotbollsspelen rättas direkt efter matchen (2026-12-01; användarens önskemål; rättningens källa, inga regler)
+
+Spelen ur de uppladdade fotbollsfilerna rättades mot football-data, som publicerar matchstatistiken först dagen efter (de första spelen rättades kl. 11:23 dagen efter). apifootball.com (hemligheten `APIFOOTBALL_KEY`, redan i bruk för startelvorna) har hörnor, kort, skott och skott på mål direkt efter slutsignalen.
+
+- `felodds/snabbrattning.py` körs först i varje molnkörning (alla lägen) och rättar öppna spel vars match började för minst 110 minuter sedan och högst 48 timmar sedan. Ett anrop per liga, bara när något väntar. Kräver att källan säger "Finished" och har statistik; annars väntar spelet. Kort = gula + röda, som i football-datas rättning.
+- Spelen märks `kalla="apifootball"`. **football-data är facit:** när dess statistik kommer kontrolleras varje snabbrättat spel en gång (`kontrollerad`), och skiljer sig utfallet rättas spelet om (`omrattad`) och en notis "Rättat i efterhand" skickas. Vid uppföljningen redovisas hur många som omrättades. Statistiken som användes sparas i `data/fotboll_snabbresultat.json` (en vecka).
+- Rättningen sker vid nästa körning efter slutsignalen. Med dagens schema (bland annat 17:00, 18:00, 19:00, 20:30, 22:00, 23:00 och 24:00 svensk tid) blir det normalt inom en timme; notisen "Gick in" kommer då direkt, eller nästa morgon om matchen slutar utanför användarens tider.
+- Hockeyn ändras inte: NHL:s matcher slutar mellan ungefär 03:00 och 07:00 svensk tid och rättas vid analysen 07:30, före användarens tider.
+
+Ändrar inte vilka spel som väljs, sannolikheterna eller oddsen. Risk att säga: källorna kan räkna olika (t.ex. skott); därför är football-data facit.
