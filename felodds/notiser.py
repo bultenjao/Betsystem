@@ -110,7 +110,7 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
             t = _ts(x.get("start"))
             if t is not None and t > nu:
                 ut.append(dict(nyckel=f"singel|{x.get('match')}|{x.get('val')}", titel=f"Ny singel ({sport})",
-                               text=f"{_rubrik(x)} till {_tal(x.get('odds'))}. {x.get('match')}, avspark "
+                               text=f"{_rubrik(x)} till {_tal(x.get('odds'))}. {x.get('match')}, {'nedsläpp' if sport == 'Hockey' else 'avspark'} "
                                     f"{t.tz_convert(STHLM):%H:%M}. Ta ned till {_tal(x.get('lagsta_odds'))}."))
         for c in d.get(kombonyckel) or []:
             ben = c.get("ben") or []

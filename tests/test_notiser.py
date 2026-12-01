@@ -190,3 +190,9 @@ def test_exempel_pa_varje_sorts_notis():
                 return False
         return Svar()
     assert moln.notisexempel(AMNE, oppna) == 0 and len(fangat) == len(titlar) and "notisexempel" in moln.LAGEN
+
+
+def test_nedslapp_i_hockeyn_och_avspark_i_fotbollen():
+    texter = dict(notiser.exempel())
+    assert "nedsläpp 03:30" in texter["Ny singel (Hockey)"] and "avspark" not in texter["Ny singel (Hockey)"]
+    assert "avspark 21:30" in texter["Ny singel (Fotboll)"]
