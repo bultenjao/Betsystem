@@ -205,7 +205,7 @@ def hamta_nhl_data():
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
-         "apitest", "lineuptest", "lineuphistorik")
+         "apitest", "lineuptest", "lineuphistorik", "notistest")
 
 
 ORDINARIE = {   # läge -> (databas, schemalagda tider i UTC) för körningar som kan trängas undan av en tät körning
@@ -262,6 +262,20 @@ def tat_runda(lage: Path, now: datetime) -> tuple[bool, bool]:
     return True, nhl
 
 
+def notistest(amne: str | None = None, oppna=None) -> int:
+    """Skickar en testnotis till ämnet i NTFY_TOPIC, oavsett tid på dygnet. Ämnet skrivs aldrig ut."""
+    from felodds import fynd
+    amne = amne if amne is not None else os.environ.get("NTFY_TOPIC", "").strip()
+    if not fynd._giltigt_amne(amne):
+        print("NTFY_TOPIC saknas eller är ogiltigt (20–64 tecken: bokstäver A–Z, siffror, _ och -). "
+              "Lägg det som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
+        return 1
+    ok = fynd.skicka(amne, "Betsystem: testnotis", "Notiserna fungerar. Nya singlar, kombos, startelvor och "
+                     "avgjorda tips kommer hit under dina tider.", *([oppna] if oppna else []))
+    print("Testnotisen skickades." if ok else "Testnotisen kunde inte skickas (ntfy svarade inte).")
+    return 0 if ok else 1
+
+
 def lage_fran_push(root: Path) -> str:
     """Vilket läge en push till main ska köra.
 
@@ -298,6 +312,8 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         if commit_katalog(root, lage, "data", historik=False):
             push(root, "data")
         return kod
+    if lage_namn == "notistest":   # en testnotis via ntfy (plan avsnitt 53); inga anrop, ändrar ingenting
+        return notistest()
     if lage_namn == "apitest":   # engångstest av API-Football (högst 5 anrop mot den tjänsten, inga mot The Odds API)
         import apifotboll_test
         aterstall(lage, root=root)

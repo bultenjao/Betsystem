@@ -124,3 +124,22 @@ def test_fotbollssidan_sager_inte_att_modellen_saknas_nar_inget_jamforts(tmp_pat
     con.close()
     html, _ = dashboard._fotboll_html(tmp_path)
     assert "Modellen saknas" not in html and "<b>0</b> utfall jämförda" in html
+
+
+def test_testnotisen_skickas_utan_att_amnet_skrivs_ut(capsys):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import moln
+    fangat = []
+
+    def oppna(req, timeout=None):
+        fangat.append(req.data.decode("utf-8"))
+        class Svar:
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        return Svar()
+    assert "notistest" in moln.LAGEN
+    assert moln.notistest(AMNE, oppna) == 0 and "Notiserna fungerar" in fangat[-1]
+    assert moln.notistest("kort", oppna) == 1 and len(fangat) == 1
+    assert AMNE not in capsys.readouterr().out
