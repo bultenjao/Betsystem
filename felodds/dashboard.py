@@ -1506,9 +1506,26 @@ def _kommande(x) -> bool:
 
 
 def _visade(tips: list, kombos: list) -> tuple[list, list]:
-    """De singlar (högst 3) och kombos (högst 2) som visas: bara matcher som inte har startat."""
-    return ([x for x in tips if _kommande(x)][:3],
-            [c for c in kombos if all(_kommande(b) for b in c.get("ben", []))][:2])
+    """De singlar (högst 3) och kombos (högst 2) per speldag som visas: bara matcher som inte har startat.
+
+    Speldagen räknas som i NHL (start minus 10 timmar, UTC), så kvällens tips och morgondagens visas båda.
+    """
+    def dag(x) -> str:
+        t = _ts(x.get("start"))
+        return str((t - pd.Timedelta(hours=10)).date()) if t is not None else ""
+
+    def per_dag(rader, nyckel, tak):
+        antal, ut = {}, []
+        for r in rader:
+            d = nyckel(r)
+            if antal.get(d, 0) < tak:
+                antal[d] = antal.get(d, 0) + 1
+                ut.append(r)
+        return ut
+    ts = per_dag([x for x in tips if _kommande(x)], dag, 3)
+    ks = per_dag([c for c in kombos if c.get("ben") and all(_kommande(b) for b in c["ben"])],
+                 lambda c: min(dag(b) for b in c["ben"]), 2)
+    return ts, ks
 
 
 def _avspark(start) -> str:

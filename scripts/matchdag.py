@@ -258,6 +258,11 @@ def main(argv=None):
         print(f"DailyFaceoff: {len(a.dailyfaceoff)} filer, startmålvakter använda för {len(uppst['malvakter'])} lag, "
               f"{len(uppst['uteslutna'])} spelare inte granskade (skadade eller utanför uppställningen).")
     udata.mkdir(parents=True, exist_ok=True)
+    try:      # kvällens tips ligger kvar när morgondagens filer analyseras (så länge matchen inte har startat)
+        gammal = json.loads((udata / "senaste_matchdag.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        gammal = None
+    last = TIPS.behall_tidigare(gammal, last)
     (udata / "senaste_matchdag.json").write_text(json.dumps(last, ensure_ascii=False, indent=1, default=float))
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))
     print(f"Granskade {cl['antal_granskade']} marknader; felodds {len(cl['felodds'])}, bevakning {len(cl['bevakning'])}, "

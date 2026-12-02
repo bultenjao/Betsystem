@@ -194,3 +194,34 @@ def i_ord(x: dict) -> tuple[str, str]:
     else:
         bed = "Blandat underlag"
     return " ".join(delar), bed
+
+
+def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
+    """Tar med singlar och kombos ur den förra analysen vars matcher inte har startat och inte ingår i den nya.
+
+    Utan det försvann kvällens tips från sidan när morgondagens filer laddades upp (2026-12-02, Pittsburgh). Bara
+    visning: urvalet i varje analys är oförändrat, och spelen ligger redan i filboken.
+    """
+    import pandas as pd
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
+
+    def kommande(x) -> bool:
+        try:
+            t = pd.Timestamp(x.get("start"))
+            return (t.tz_localize("UTC") if t.tzinfo is None else t) > nu
+        except (ValueError, TypeError):
+            return False
+    analyserade = {k: v for k, v in ((gammal or {}).get("analyserade") or {}).items()}
+    if (gammal or {}).get("datum") and (gammal or {}).get("filer") is not None:
+        analyserade.setdefault(gammal["datum"], gammal["filer"])
+    if ny.get("datum"):
+        analyserade[ny["datum"]] = sorted(set(ny.get("filer") or []))
+    ny = dict(ny, analyserade={k: analyserade[k] for k in sorted(analyserade)[-4:]})   # analyserade filer per speldag
+    if not gammal:
+        return ny
+    nya_matcher = set(ny.get("matcher") or []) | {x.get("match") for x in ny.get("tips") or []}
+    gamla = [x for x in gammal.get("tips") or [] if kommande(x) and x.get("match") not in nya_matcher]
+    gkombos = [c for c in gammal.get("tipskombos") or []
+               if c.get("ben") and all(kommande(b) and b.get("match") not in nya_matcher for b in c["ben"])]
+    return dict(ny, tips=gamla + list(ny.get("tips") or []), tipskombos=gkombos + list(ny.get("tipskombos") or []))

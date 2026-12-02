@@ -242,7 +242,8 @@ def ej_analyserade(lage: Path, now: datetime | None = None) -> dict[str, list[Pa
         filer = dagens_matchfiler(lage, dag, now)
         if not filer:
             continue
-        gjorda = set(last.get("filer") or []) if last.get("datum") == dag else set()
+        gjorda = set((last.get("analyserade") or {}).get(dag) or [])        # per speldag (kvällens och morgondagens)
+        gjorda |= set(last.get("filer") or []) if last.get("datum") == dag else set()
         if last.get("datum") == dag and "filer" not in last and int(last.get("antal_filer") or 0) >= len(filer):
             continue                    # analys från före fältet filer fanns: räknas som gjord om antalet räcker
         if {f.stem for f in filer} - gjorda:
