@@ -584,6 +584,7 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
 .upin{width:100%;max-width:420px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--page);
  color:var(--text-primary);font:inherit;font-size:16px}
 .uprad{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.tkv{color:var(--text-secondary);font-size:.92em;margin-top:-4px}
 """
 
 
@@ -1586,11 +1587,12 @@ def _elvarad(elva: str) -> str:
 
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     """Ett singelkort: bedömningen som färgad etikett överst, oddset till höger, sedan underlaget i bild och ord."""
-    from .tips import i_ord, kopvard, motivering
+    from .tips import i_ord, kopvard, motivering, varfor
     ord_, bed = i_ord(x)
     elva = str(x.get("startelva") or "")
     if elva.startswith("Osäker"):
         bed = "Avvakta"                      # flera ordinarie saknas i startelvan
+    skal = varfor(x, bed, elva.startswith("Osäker"))
     farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
     marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
     under = " · ".join(t for t in (str(x.get("match", "")), _avspark(x.get("start")), marknad) if t)
@@ -1616,6 +1618,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
             f"<div class='sub tkm'>{E(under)}{nedr}</div>{tal}"
             + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
+            + (f"<p class='tkt tkv'>{E(skal)}</p>" if skal else "")
             + (f"<div class='sub tkm'>{E(matchbild_txt)}</div>" if matchbild_txt else "")
             + f"<div class='tkf'>{E(kop)}</div>"
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{_elvarad(elva)}</div>" if elva else "")

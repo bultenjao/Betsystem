@@ -126,6 +126,34 @@ def _rad_av_tal(v) -> str:
     return t[0] if len(t) == 1 else ", ".join(t[:-1]) + " och " + t[-1]
 
 
+def varfor(x: dict, bed: str, elva_osaker: bool = False) -> str:
+    """En mening om varför kortet fick sin bedömning (bara visning; bedömningen påverkar inte vilka spel som väljs)."""
+    sen, grans = [float(v) for v in (x.get("senaste") or [])], x.get("grans")
+    t, n = int(x.get("traff") or 0), int(x.get("matcher") or 0)
+    missar, langt = [], []
+    if sen and grans is not None and x.get("over") is not None:
+        ratt = (lambda v: v > float(grans)) if x["over"] else (lambda v: v < float(grans))
+        missar = [v for v in sen if not ratt(v)]
+        langt = [v for v in missar if abs(v - float(grans)) >= LANGT_IFRAN]
+    sida = "under" if x.get("over") else "över"
+    if bed == "Avvakta":
+        if elva_osaker:
+            return "Avvakta: flera ordinarie spelare saknas i startelvan."
+        return f"Avvakta: {_ANTAL[sum(not (v > float(grans) if x['over'] else v < float(grans)) for v in sen[:3])]} av de tre senaste matcherna gick emot spelet."
+    if bed == "Svängigt underlag":
+        return (f"Svängigt underlag: {_ANTAL.get(len(langt), len(langt))} av missarna ({_rad_av_tal(langt[:4])}) låg minst "
+                f"{_tal(LANGT_IFRAN)} {sida} linjen, så utfallen sprider sig mycket.")
+    if bed == "Jämnt underlag":
+        return f"Jämnt underlag: {t} av {n} senaste gick in (minst 8 av 10 krävs för den här bedömningen)."
+    if not n:
+        return "Blandat underlag: för få tidigare matcher för att säga mer."
+    rest = f" Missarna: {_rad_av_tal(missar)}." if missar else ""
+    if langt:
+        rest += f" {_rad_av_tal(langt).capitalize()} låg långt {sida} linjen." if len(langt) > 1 else \
+                f" {_tal(langt[0])} låg långt {sida} linjen."
+    return f"Blandat underlag: {t} av {n} senaste gick in, och jämnt underlag kräver minst 8 av 10.{rest}"
+
+
 def i_ord(x: dict) -> tuple[str, str]:
     """(motivering i ord, kort bedömning) ur samma tal som redan visas. Ändrar aldrig vilka spel som väljs.
 

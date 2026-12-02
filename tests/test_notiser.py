@@ -208,3 +208,20 @@ def test_uppladdning_fran_sidan_med_egen_nyckel(tmp_path):
     assert "github_pat_" in html and "ghp_" + "A" * 10 not in html             # bara mönstret, aldrig någon nyckel
     assert "upload/main/inkorg" in html                                         # GitHubs egen uppladdning finns kvar
     assert dashboard._uppladdare("inte ett repo") == "<span class='sub'>ladda upp i mappen inkorg</span>"
+
+
+def test_bedomningen_far_ett_skal_i_ord():
+    from felodds.tips import i_ord, varfor
+    pit = dict(traff=7, matcher=10, senaste=[41, 29, 28, 33, 27, 33, 17, 36, 33, 19], grans=27.5, over=True)
+    _, bed = i_ord(pit)
+    assert bed == "Blandat underlag"
+    assert varfor(pit, bed) == ("Blandat underlag: 7 av 10 senaste gick in, och jämnt underlag kräver minst 8 av 10. "
+                                "Missarna: 27, 17 och 19. 17 och 19 låg långt under linjen.")
+    jamn = dict(traff=9, matcher=10, senaste=[4, 6, 2, 3, 4, 1, 3, 2, 4, 3], grans=4.5, over=False)
+    assert varfor(jamn, i_ord(jamn)[1]).startswith("Jämnt underlag: 9 av 10")
+    sv = dict(traff=7, matcher=10, senaste=[30, 31, 29, 35, 20, 18, 33, 40, 19, 32], grans=27.5, over=True)
+    assert varfor(sv, i_ord(sv)[1]).startswith("Svängigt underlag: tre av missarna (20, 18 och 19)")
+    assert varfor(pit, "Avvakta", elva_osaker=True) == "Avvakta: flera ordinarie spelare saknas i startelvan."
+    kort = dashboard._tipskort(1, dict(pit, match="St Louis Blues - Pittsburgh Penguins", odds=1.92, p=0.64, oddschans=0.52,
+                                       val="Över 27.5", marknad="Antal skott på mål av Pittsburgh Penguins - Inklusive förlängning"))
+    assert "<p class='tkt tkv'>Blandat underlag: 7 av 10" in kort
