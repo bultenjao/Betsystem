@@ -143,15 +143,16 @@ def varfor(x: dict, bed: str, elva_osaker: bool = False) -> str:
     if bed == "Svängigt underlag":
         return (f"Svängigt underlag: {_ANTAL.get(len(langt), len(langt))} av missarna ({_rad_av_tal(langt[:4])}) låg minst "
                 f"{_tal(LANGT_IFRAN)} {sida} linjen, så utfallen sprider sig mycket.")
+    krav = "8 av 10" if n == 10 else f"{-(-4 * n // 5)} av {n}"         # 80 % av matcherna (matchens total räknar båda lagens)
     if bed == "Jämnt underlag":
-        return f"Jämnt underlag: {t} av {n} senaste gick in (minst 8 av 10 krävs för den här bedömningen)."
+        return f"Jämnt underlag: {t} av {n} senaste gick in (minst {krav} krävs för den här bedömningen)."
     if not n:
         return "Blandat underlag: för få tidigare matcher för att säga mer."
     rest = f" Missarna: {_rad_av_tal(missar)}." if missar else ""
     if langt:
         rest += f" {_rad_av_tal(langt).capitalize()} låg långt {sida} linjen." if len(langt) > 1 else \
                 f" {_tal(langt[0])} låg långt {sida} linjen."
-    return f"Blandat underlag: {t} av {n} senaste gick in, och jämnt underlag kräver minst 8 av 10.{rest}"
+    return f"Blandat underlag: {t} av {n} senaste gick in, och jämnt underlag kräver minst {krav}.{rest}"
 
 
 def i_ord(x: dict) -> tuple[str, str]:

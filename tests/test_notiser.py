@@ -225,3 +225,13 @@ def test_bedomningen_far_ett_skal_i_ord():
     kort = dashboard._tipskort(1, dict(pit, match="St Louis Blues - Pittsburgh Penguins", odds=1.92, p=0.64, oddschans=0.52,
                                        val="Över 27.5", marknad="Antal skott på mål av Pittsburgh Penguins - Inklusive förlängning"))
     assert "<p class='tkt tkv'>Blandat underlag: 7 av 10" in kort
+
+
+def test_fotbollens_matchtotal_far_kravet_i_sin_egen_skala_och_ny_data_syns():
+    from felodds.tips import i_ord, varfor
+    kort = dict(traff=14, matcher=20, senaste=[], grans=4.5, over=False)
+    assert varfor(kort, i_ord(kort)[1]) == "Blandat underlag: 14 av 20 senaste gick in, och jämnt underlag kräver minst 16 av 20."
+    rs = dict(traff=8, matcher=10, senaste=[2, 14, 7, 8, 2, 5, 7, 5, 9, 7], grans=3.5, over=True)
+    assert varfor(rs, i_ord(rs)[1]).startswith("Jämnt underlag: 8 av 10")
+    html = dashboard.build(ROOT, user_dir=ROOT / "tests" / "_finns_inte")
+    assert "<b>Ny data finns</b><small>Tryck för att uppdatera sidan</small>" in html and "setInterval(kolla,12e4)" in html

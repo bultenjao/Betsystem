@@ -517,8 +517,16 @@ details.rapport > summary::after{content:"▾";color:var(--text-secondary)}detai
 .pers{color:var(--text-secondary);text-align:right}
 form.egetform{grid-template-columns:minmax(0,1fr) 90px 100px 110px 130px auto}
 form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
-.nydata{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;font:inherit;font-weight:700;cursor:pointer;
- padding:12px 22px;border-radius:999px;border:0;background:var(--text-primary);color:#0a0e13;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.nydata{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;cursor:pointer;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;width:min(92vw,420px);
+ display:flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:16px;border:0;text-align:left;
+ background:#22c55e;color:#04140a;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 3px rgba(34,197,94,.25);
+ animation:nyin .35s cubic-bezier(.2,.7,.2,1),nypuls 2.2s ease-in-out .4s infinite;}
+.nydata .nyik{font-size:1.5rem;line-height:1;font-weight:800}
+.nydata b{display:block;font-size:1.02rem}.nydata small{display:block;font-size:.86rem;opacity:.85;font-weight:600}
+@keyframes nyin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes nypuls{0%,100%{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 3px rgba(34,197,94,.25)}
+ 50%{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 9px rgba(34,197,94,.12)}}
+@media (prefers-reduced-motion:reduce){.nydata{animation:none}}
 body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
 body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
 @keyframes svepv{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
@@ -539,7 +547,7 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 .alc[hidden]{display:none}
 @media (max-width:640px){.vrad{grid-template-columns:70px minmax(0,1fr) 70px;gap:8px}.vrad .vtxt{grid-column:1/-1;order:5;font-size:.8rem}
  .perrad{grid-template-columns:minmax(0,1fr) 56px 70px}.perrad .perbar{display:none}
- form.egetform{grid-template-columns:1fr 1fr}.nydata{bottom:calc(86px + env(safe-area-inset-bottom))}
+ form.egetform{grid-template-columns:1fr 1fr}.nydata{top:calc(10px + env(safe-area-inset-top))}
  .algh{grid-template-columns:minmax(0,1fr) auto}.algh .albar{grid-column:1/-1}.alh .knapp{margin-left:0}}
 /* Plan avsnitt 53 */
 details.elva>summary{cursor:pointer;list-style:none}details.elva>summary::-webkit-details-marker{display:none}
@@ -1235,9 +1243,11 @@ document.querySelectorAll('.hlada').forEach(ritaHist);
  const kolla=()=>{if(!v||location.protocol.indexOf('http')!==0||document.hidden||document.querySelector('.nydata'))return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.text():'').then(t=>{
    const m=/name='felodds-byggd' content='([^']+)'/.exec(t||'');if(m&&m[1]>v&&!document.querySelector('.nydata')){
-    const b=el('button','nydata','Ny data · tryck för att uppdatera');b.type='button';b.addEventListener('click',()=>location.reload());
+    const b=el('button','nydata');b.type='button';b.setAttribute('aria-live','polite');
+    b.innerHTML="<span class='nyik'>↻</span><span><b>Ny data finns</b><small>Tryck för att uppdatera sidan</small></span>";
+    b.addEventListener('click',()=>{b.querySelector('b').textContent='Uppdaterar …';location.reload();});
     document.body.append(b);}}).catch(()=>{});};
- setInterval(kolla,3e5);document.addEventListener('visibilitychange',kolla);}
+ setInterval(kolla,12e4);document.addEventListener('visibilitychange',kolla);}
 // Svep mellan flikarna på telefonen (plan avsnitt 50)
 {let x0=null,y0=0,t0=0;const hinder='.tl,.rmeny,.hfilter,.scroll,table,input,textarea,select,.ligaval,.ulankar,.brickor,svg,.alm,.tlh';
  const main=document.querySelector('main');
