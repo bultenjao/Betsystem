@@ -1049,3 +1049,11 @@ Spelen ur de uppladdade fotbollsfilerna rättades mot football-data, som publice
 - Hockeyn ändras inte: NHL:s matcher slutar mellan ungefär 03:00 och 07:00 svensk tid och rättas vid analysen 07:30, före användarens tider.
 
 Ändrar inte vilka spel som väljs, sannolikheterna eller oddsen. Risk att säga: källorna kan räkna olika (t.ex. skott); därför är football-data facit.
+
+## 55. Uppladdning direkt från sidan, även på iPhone (2026-12-02; användarens önskemål; bara uppladdningen)
+
+GitHubs egen uppladdning är krånglig på telefonen. Under steg 3 i uppladdningen finns nu "Välj filer och skicka" (`dashboard._uppladdare`, `UPLOAD_JS`): filerna väljs i Filer-appen, läses i webbläsaren, kontrolleras (Unibets format: `events` eller `betOffers`; annat hoppas över) och läggs i `inkorg/` på `main` med GitHubs API i en enda commit (blobbar, träd, commit, flytta `main` utan tvång; har `main` flyttats under tiden görs det om, högst tre gånger). Pushen startar den vanliga körningen (läget inkorg), som förut.
+
+Det kräver en egen nyckel från GitHub (fine-grained, bara repot Betsystem, Contents: Read and write, gärna med utgångsdatum). Den skrivs in på sidan och sparas bara i den webbläsaren (localStorage `betsystem-gh-nyckel`), aldrig i sidan, repot eller loggarna; "Glöm nyckeln" tar bort den. Risk att säga: sidan är öppen utan lösenord, och ett fel som lät någon köra eget skript på sidan skulle kunna läsa nyckeln. Därför bara det här repot och bara innehållsbehörighet. Länken till GitHubs egen uppladdning finns kvar.
+
+Ingenting hämtas från spelbolagen; användaren sparar filerna själv, som förut. Prövat i en emulerad iPhone mot ett låtsat GitHub-API, inte mot riktig telefon eller riktigt API än.
