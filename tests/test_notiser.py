@@ -198,18 +198,6 @@ def test_nedslapp_i_hockeyn_och_avspark_i_fotbollen():
     assert "avspark 21:30" in texter["Ny singel (Fotboll)"]
 
 
-def test_uppladdning_fran_sidan_med_egen_nyckel(tmp_path):
-    (tmp_path / "data").mkdir()
-    (tmp_path / "data" / "repo.txt").write_text("agare/Betsystem\n", encoding="utf-8")
-    html = dashboard.build(ROOT, user_dir=tmp_path)
-    assert "class='upbox' data-repo='agare/Betsystem'" in html and "class='upfil' multiple" in html
-    assert html.count("var K = 'betsystem-gh-nyckel'") == 1                    # skriptet finns en gång per sida
-    assert "git/refs/heads/main" in html and "force: false" in html            # en commit, aldrig med tvång
-    assert "github_pat_" in html and "ghp_" + "A" * 10 not in html             # bara mönstret, aldrig någon nyckel
-    assert "upload/main/inkorg" in html                                         # GitHubs egen uppladdning finns kvar
-    assert dashboard._uppladdare("inte ett repo") == "<span class='sub'>ladda upp i mappen inkorg</span>"
-
-
 def test_bedomningen_far_ett_skal_i_ord():
     from felodds.tips import i_ord, varfor
     pit = dict(traff=7, matcher=10, senaste=[41, 29, 28, 33, 27, 33, 17, 36, 33, 19], grans=27.5, over=True)

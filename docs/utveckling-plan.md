@@ -1065,3 +1065,6 @@ Hockeyns enda tips (Minnesota Wild under 27,5 skott på mål, nedsläpp 04:00 sv
 Rättat i `scripts/hamta_nhl.py`: svarar statistik-API:t med ett fel hämtas grundserien vecka för vecka ur NHL:s öppna `api-web.nhle.com/v1/schedule/{datum}` (cirka 30 anrop) och skrivs i exakt samma form som förut (`fran_schema`, `fetch_nhl_web`). Kontrollerat mot den sparade filen: alla 1 344 matcher finns, och ingen skillnad i de cirka 400 färdigspelade (datum, resultat, förlängning/straffar, lag, starttid). Med de nya resultaten rättas tipset: Minnesota hade 29 skott, så under 27,5 gick inte in. Lagstatistik och målvaktsstarter hämtas fortfarande ur statistik-API:t, som svarar som vanligt för dem.
 
 Inga regler ändras. Modellens indata (Elo, form) har under 1–2 december saknat de senaste matchernas resultat; det rättar sig vid nästa analys.
+
+
+Tillägg 2026-12-02: uppladdningen från sidan (avsnitt 55) är borttagen på användarens begäran. Länken till GitHubs egen uppladdning är tillbaka som förut.

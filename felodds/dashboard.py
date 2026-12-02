@@ -585,13 +585,6 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
 .tip strong{font-family:"Inter Tight","Inter",system-ui,sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:2px}
 .vvbar i,.fbar span,.fr{cursor:default;transition:filter .15s ease,transform .15s ease}
 .vvbar i:hover,.fbar span:hover{filter:brightness(1.3)}.fr:hover{filter:brightness(1.3);transform:translateY(-1px)}
-/* Uppladdning från sidan (plan avsnitt 55) */
-.upbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:4px 0 12px 40px}
-.upstatus:empty{display:none}.upstatus{color:var(--text-primary)}
-.upnyckel{width:100%;margin-top:2px}.upnyckel p{margin:6px 0}
-.upin{width:100%;max-width:420px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--page);
- color:var(--text-primary);font:inherit;font-size:16px}
-.uprad{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .tkv{color:var(--text-secondary);font-size:.92em;margin-top:-4px}
 """
 
@@ -1678,104 +1671,11 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
 
 
 def _uppladdare(repo: str) -> str:
-    """Uppladdning direkt från sidan, även på iPhone (plan avsnitt 55).
-
-    Filerna väljs i telefonens Filer-app, läses i webbläsaren och läggs i mappen inkorg/ på main med GitHubs API, i en
-    enda commit. Det kräver en egen nyckel från GitHub (fine-grained, bara det här repot, Contents: read and write), som
-    sparas bara i den här webbläsaren (localStorage) och aldrig i sidan, repot eller loggarna. Utan nyckel finns länken
-    till GitHubs egen uppladdning kvar. Hämtar aldrig något från spelbolagen.
-    """
+    """Länken till GitHubs egen uppladdning i mappen inkorg/."""
     if not (repo and re.fullmatch(r"[\w.-]+/[\w.-]+", repo)):
         return "<span class='sub'>ladda upp i mappen inkorg</span>"
-    return (f"<div class='upbox' data-repo='{E(repo)}'><label class='knapp'>Välj filer och skicka"
-            "<input type='file' class='upfil' multiple accept='.json,application/json,text/plain' hidden></label>"
-            "<div class='upstatus sub' aria-live='polite'></div>"
-            "<details class='upnyckel'><summary>Nyckel för uppladdning från den här enheten</summary>"
-            "<p class='sub'>Skapa en nyckel på GitHub: Settings → Developer settings → Fine-grained tokens → Generate. "
-            "Välj bara repot Betsystem och behörigheten Contents: Read and write. Klistra in den här. Den sparas bara i "
-            "den här webbläsaren, aldrig på sidan eller i repot.</p>"
-            "<input type='password' class='upin' autocomplete='off' placeholder='github_pat_…'>"
-            "<div class='uprad'><button type='button' class='knapp liten upspara'>Spara</button>"
-            "<button type='button' class='knapp liten upglom'>Glöm nyckeln</button><span class='upst sub'></span></div>"
-            "</details>"
-            f"<a class='sub' target='_blank' rel='noopener' href='https://github.com/{E(repo)}/upload/main/inkorg'>"
-            "eller ladda upp via GitHub</a></div>")
-
-
-UPLOAD_JS = """<script>
-(function(){
-  var K = 'betsystem-gh-nyckel', MAX = 40;
-  function nyckel() { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } }
-  function visa() {
-    document.querySelectorAll('.upnyckel .upst').forEach(function(st) {
-      st.textContent = nyckel() ? 'Nyckel sparad på den här enheten.' : 'Ingen nyckel sparad.';
-    });
-  }
-  document.querySelectorAll('.upnyckel').forEach(function(box) {
-    var inp = box.querySelector('.upin');
-    box.querySelector('.upspara').addEventListener('click', function() {
-      var v = (inp.value || '').trim();
-      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,255}$/.test(v)) { box.querySelector('.upst').textContent = 'Det ser inte ut som en nyckel från GitHub.'; return; }
-      try { localStorage.setItem(K, v); } catch (e) {}
-      inp.value = ''; visa();
-    });
-    box.querySelector('.upglom').addEventListener('click', function() { try { localStorage.removeItem(K); } catch (e) {} visa(); });
-  });
-  visa();
-  async function api(repo, tok, metod, sokvag, kropp) {
-    var r = await fetch('https://api.github.com/repos/' + repo + '/' + sokvag, {method: metod, cache: 'no-store',
-      headers: {'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
-      body: kropp ? JSON.stringify(kropp) : undefined});
-    if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
-    return r.json();
-  }
-  // Unibets filer (Kambi): en match har events och betOffers, en översikt har events. Annat skickas inte.
-  function giltig(d) { return d && typeof d === 'object' && (Array.isArray(d.events) || Array.isArray(d.betOffers)); }
-  async function skicka(repo, tok, filer) {
-    for (var forsok = 0; forsok < 3; forsok++) {      // main kan ha flyttats under tiden: försök igen ovanpå den nya
-      var ref = await api(repo, tok, 'GET', 'git/ref/heads/main'), bas = ref.object.sha;
-      var c = await api(repo, tok, 'GET', 'git/commits/' + bas), tree = [];
-      for (var i = 0; i < filer.length; i++) {
-        var b = await api(repo, tok, 'POST', 'git/blobs', {content: filer[i].text, encoding: 'utf-8'});
-        tree.push({path: 'inkorg/' + filer[i].namn, mode: '100644', type: 'blob', sha: b.sha});
-      }
-      var t = await api(repo, tok, 'POST', 'git/trees', {base_tree: c.tree.sha, tree: tree});
-      var nc = await api(repo, tok, 'POST', 'git/commits', {message: 'Uppladdning från sidan: ' + filer.length + ' filer', tree: t.sha, parents: [bas]});
-      try { await api(repo, tok, 'PATCH', 'git/refs/heads/main', {sha: nc.sha, force: false}); return; }
-      catch (e) { if (e.status !== 422 || forsok === 2) throw e; }
-    }
-  }
-  document.querySelectorAll('.upbox').forEach(function(box) {
-    var fil = box.querySelector('.upfil'), st = box.querySelector('.upstatus'), repo = box.getAttribute('data-repo');
-    fil.addEventListener('change', async function() {
-      var valda = Array.prototype.slice.call(fil.files || []).slice(0, MAX), tok = nyckel();
-      fil.value = '';
-      if (!valda.length) return;
-      if (!tok) { st.textContent = 'Lägg in en nyckel först (rutan nedanför).'; box.querySelector('.upnyckel').open = true; return; }
-      st.textContent = 'Läser filerna …';
-      var ok = [], fel = [], stamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
-      for (var i = 0; i < valda.length; i++) {
-        try {
-          var text = await valda[i].text(), d = JSON.parse(text);
-          if (!giltig(d)) throw new Error('inte en fil från Unibet');
-          var bas = (valda[i].name || 'fil').replace(/\\.[^.]*$/, '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'fil';
-          ok.push({namn: 'upp' + stamp + '-' + i + '-' + bas + '.json', text: text});
-        } catch (e) { fel.push(valda[i].name); }
-      }
-      if (!ok.length) { st.textContent = 'Inga giltiga filer. ' + (fel.length ? 'Hoppade över: ' + fel.join(', ') : ''); return; }
-      st.textContent = 'Skickar …';
-      try {
-        await skicka(repo, tok, ok);
-        st.textContent = 'Skickat: ' + ok.length + (ok.length === 1 ? ' fil' : ' filer') + '. Analysen syns om 2–4 minuter.' + (fel.length ? ' Hoppade över: ' + fel.join(', ') : '');
-      } catch (e) {
-        st.textContent = e.status === 401 || e.status === 403 || e.status === 404
-          ? 'GitHub nekade (' + e.message + '). Kontrollera att nyckeln gäller repot med Contents: Read and write, och att den inte gått ut.'
-          : 'Det gick inte att skicka (' + e.message + '). Försök igen om en stund.';
-      }
-    });
-  });
-})();
-</script>"""
+    return (f"<a class='knapp' target='_blank' rel='noopener' href='https://github.com/{E(repo)}/upload/main/inkorg'>"
+            "Ladda upp</a>")
 
 
 def _fotbollsfiler(udata: Path) -> dict:
@@ -1818,7 +1718,7 @@ def _fotbollsfiler(udata: Path) -> dict:
             f"<div class='usteg'><b>2</b><span>Välj filerna du sparade</span><label class='knapp liten'>Välj"
             f"<input type='file' id='ulistaf' accept='.json,application/json' multiple hidden></label></div>"
             f"<div id='ulokalf'></div>"
-            f"<div class='usteg'><b>3</b><span>Spara de matcher du vill och skicka alla filer på en gång</span></div>{ladda}"
+            f"<div class='usteg'><b>3</b><span>Spara de matcher du vill och ladda upp alla filer på en gång</span>{ladda}</div>"
             + ULADDA_FOTBOLL_JS.replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_FOTBOLL_H)))
     last, res, spel, tips, fkombos = _read_json(udata / FF.RESULTAT) or {}, "", "", [], []
     try:
@@ -1912,7 +1812,7 @@ def _hockeyfiler(udata: Path, idag: str) -> dict:
             f"<div class='usteg'><b>2</b><span>Välj filen du sparade</span><label class='knapp liten'>Välj"
             f"<input type='file' id='ulista' accept='.json,application/json' hidden></label></div>"
             f"<div id='ulokal'></div>"
-            f"<div class='usteg'><b>3</b><span>Spara varje match och skicka alla filer på en gång</span></div>{ladda}"
+            f"<div class='usteg'><b>3</b><span>Spara varje match och ladda upp alla filer på en gång</span>{ladda}</div>"
             + ULADDA_JS.replace("__LAG__", json.dumps(sorted(FULLNAME_TO_ABBR), ensure_ascii=False))
                        .replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_MATCHER_H)))
     last = _read_json(udata / "senaste_matchdag.json") or {}
@@ -2862,7 +2762,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append("<footer>Papperspengar · ingen fördel mot marknaden är bevisad än · 18+ · Spelpaus.se · "
              "Stödlinjen 020-81 91 00<br><small>Data: MoneyPuck.com, NHL.com, The Odds API, football-data.co.uk, DailyFaceoff</small> · "
              "<a href='/logout'>Logga ut</a></footer>")
-    p.append(f"</main></div><script type='application/json' id='fdata'>{data_js}</script>{G.JS}{KASSA_JS}{UPLOAD_JS}"
+    p.append(f"</main></div><script type='application/json' id='fdata'>{data_js}</script>{G.JS}{KASSA_JS}"
              "</body></html>")
     return "\n".join(p)
 
