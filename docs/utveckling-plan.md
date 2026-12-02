@@ -1057,3 +1057,11 @@ GitHubs egen uppladdning är krånglig på telefonen. Under steg 3 i uppladdning
 Det kräver en egen nyckel från GitHub (fine-grained, bara repot Betsystem, Contents: Read and write, gärna med utgångsdatum). Den skrivs in på sidan och sparas bara i den webbläsaren (localStorage `betsystem-gh-nyckel`), aldrig i sidan, repot eller loggarna; "Glöm nyckeln" tar bort den. Risk att säga: sidan är öppen utan lösenord, och ett fel som lät någon köra eget skript på sidan skulle kunna läsa nyckeln. Därför bara det här repot och bara innehållsbehörighet. Länken till GitHubs egen uppladdning finns kvar.
 
 Ingenting hämtas från spelbolagen; användaren sparar filerna själv, som förut. Prövat i en emulerad iPhone mot ett låtsat GitHub-API, inte mot riktig telefon eller riktigt API än.
+
+## 56. NHL:s resultat ur api-web när statistik-API:t slutade svara (2026-12-02; fel som rättas)
+
+Hockeyns enda tips (Minnesota Wild under 27,5 skott på mål, nedsläpp 04:00 svensk tid 2 december) stod fortfarande öppet på kvällen. Orsaken: NHL:s statistik-API (`api.nhle.com/stats/rest/en/game`) svarar sedan omkring 1 december "HTTP 400 Invalid filter" på alla anrop, även utan filter. Hämtningen av resultaten avbröts därför, molnet föll tillbaka på gamla sparade resultat (avsnitt 52), och inga NHL-spel rättades. Troligen var det samma fel som stoppade analysen morgonen den 1 december.
+
+Rättat i `scripts/hamta_nhl.py`: svarar statistik-API:t med ett fel hämtas grundserien vecka för vecka ur NHL:s öppna `api-web.nhle.com/v1/schedule/{datum}` (cirka 30 anrop) och skrivs i exakt samma form som förut (`fran_schema`, `fetch_nhl_web`). Kontrollerat mot den sparade filen: alla 1 344 matcher finns, och ingen skillnad i de cirka 400 färdigspelade (datum, resultat, förlängning/straffar, lag, starttid). Med de nya resultaten rättas tipset: Minnesota hade 29 skott, så under 27,5 gick inte in. Lagstatistik och målvaktsstarter hämtas fortfarande ur statistik-API:t, som svarar som vanligt för dem.
+
+Inga regler ändras. Modellens indata (Elo, form) har under 1–2 december saknat de senaste matchernas resultat; det rättar sig vid nästa analys.

@@ -24,7 +24,9 @@ import argparse
 import json
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
 
 BASE = "https://api.nhle.com/stats/rest/en/game"
@@ -68,6 +70,58 @@ def fetch_nhl(season: str) -> list:
         return json.loads(r.read())["data"]
 
 
+WEB_SCHEDULE = "https://api-web.nhle.com/v1/schedule/{datum}"
+TILLSTAND = {"OFF": 7, "FINAL": 6, "LIVE": 3, "CRIT": 3, "PRE": 1, "FUT": 1}
+PERIOD = {"REG": 3, "OT": 4, "SO": 5}
+
+
+def fran_schema(vecka: dict) -> list[dict]:
+    """Matcher ur api-web.nhle.com/v1/schedule i samma form som statistik-API:ts /stats/rest/en/game."""
+    ut = []
+    for dag in vecka.get("gameWeek") or []:
+        for g in dag.get("games") or []:
+            if g.get("gameType") != 2:
+                continue
+            hemma, borta = g.get("homeTeam") or {}, g.get("awayTeam") or {}
+            tillstand = TILLSTAND.get(str(g.get("gameState")), 1)
+            per = (g.get("periodDescriptor") or {}).get("number") or 1
+            if tillstand in (6, 7):
+                per = PERIOD.get((g.get("gameOutcome") or {}).get("lastPeriodType"), per)
+            start = datetime.fromisoformat(str(g["startTimeUTC"]).replace("Z", "+00:00"))
+            off = str(g.get("easternUTCOffset") or "-05:00")
+            tim, mn = int(off[:3]), int(off[0] + off[4:6])
+            ost = (start + timedelta(hours=tim, minutes=mn)).replace(tzinfo=None)
+            ut.append(dict(id=g["id"], easternStartTime=ost.isoformat(timespec="seconds"), gameDate=dag.get("date"),
+                           gameNumber=int(g["id"]) % 10000, gameScheduleStateId=1 if g.get("gameScheduleState") == "OK" else 2,
+                           gameStateId=tillstand, gameType=2, homeScore=int(hemma.get("score") or 0),
+                           homeTeamId=hemma.get("id"), period=int(per), season=g.get("season"),
+                           visitingScore=int(borta.get("score") or 0), visitingTeamId=borta.get("id")))
+    return ut
+
+
+def fetch_nhl_web(season: str, hamta=None) -> list:
+    """Hela grundserien vecka för vecka ur NHL:s öppna api-web (cirka 30 anrop per säsong).
+
+    Används sedan statistik-API:ts /game slutade svara (HTTP 400 "Invalid filter", upptäckt 2026-12-02).
+    """
+    def _hamta(url):
+        req = urllib.request.Request(url, headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    hamta = hamta or _hamta
+    datum, slut, alla, varv = f"{season[:4]}-09-20", None, {}, 0
+    while datum and varv < 60:
+        vecka = hamta(WEB_SCHEDULE.format(datum=datum))
+        slut = slut or vecka.get("regularSeasonEndDate")
+        for g in fran_schema(vecka):
+            alla[g["id"]] = g
+        datum, varv = vecka.get("nextStartDate"), varv + 1
+        if not datum or (slut and datum > slut):
+            break
+        time.sleep(0.3)
+    return sorted(alla.values(), key=lambda g: g["id"])
+
+
 def hamta_nhl(seasons: list[str], forny: bool) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     current = max(seasons)
@@ -76,7 +130,11 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
         if target.exists() and not (forny and s == current):
             print(f"NHL {s}: finns redan i cache")
             continue
-        data = fetch_nhl(s)
+        try:
+            data = fetch_nhl(s)
+        except urllib.error.HTTPError as e:      # statistik-API:t svarar 400 sedan december 2026: läs schemat i stället
+            print(f"NHL {s}: statistik-API:t svarade {e.code}; hämtar schemat från api-web i stället")
+            data = fetch_nhl_web(s)
         target.write_text(json.dumps(data))
         klara = sum(1 for g in data if g.get("gameStateId") in (6, 7))
         print(f"NHL {s}: {len(data)} matcher sparade ({klara} färdigspelade)")
