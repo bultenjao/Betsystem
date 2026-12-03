@@ -62,7 +62,9 @@ def rad(e: dict, b: dict) -> dict | None:
     if "hc" not in varden:                        # ingen statistik än: vänta
         return None
     kort = [k for k in e.get("cards") or [] if isinstance(k, dict)]
-    if "hy" not in varden and kort:               # gula kort saknas ibland i statistiken (cirka 5 %): räkna korten i listan
+    # Gula kort saknas i statistiken i cirka 5 % av matcherna. Då räknas korten i kortlistan; är den tom har matchen
+    # i de fall vi kontrollerat haft noll kort (Man City–Leeds 2026-12-02). football-data kontrollerar det i efterhand.
+    if "hy" not in varden:
         def antal(sort, sida):
             return float(sum(1 for k in kort if sort in str(k.get("card", "")).lower() and k.get(f"{sida}_fault")))
         varden.update(hy=antal("yellow", "home"), ay=antal("yellow", "away"))

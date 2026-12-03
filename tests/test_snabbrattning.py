@@ -99,4 +99,4 @@ def test_gula_kort_ur_kortlistan_nar_statistiken_saknar_dem():
     r = SR.rad(e, spel())
     assert (r["hy"], r["ay"], r["hr"], r["ar"]) == (1.0, 2.0, 1.0, 0.0)
     utan = SR.rad(event(statistics=[{"type": "Corners", "home": "5", "away": "5"}], cards=[]), spel())
-    assert "hy" not in utan                      # inga kort alls i listan: okänt, väntar på football-data
+    assert (utan["hy"], utan["ay"], utan["hr"], utan["ar"]) == (0.0, 0.0, 0.0, 0.0)   # tom lista: noll kort (football-data kontrollerar)
