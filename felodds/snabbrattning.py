@@ -61,6 +61,13 @@ def rad(e: dict, b: dict) -> dict | None:
                 pass
     if "hc" not in varden:                        # ingen statistik än: vänta
         return None
+    kort = [k for k in e.get("cards") or [] if isinstance(k, dict)]
+    if "hy" not in varden and kort:               # gula kort saknas ibland i statistiken (cirka 5 %): räkna korten i listan
+        def antal(sort, sida):
+            return float(sum(1 for k in kort if sort in str(k.get("card", "")).lower() and k.get(f"{sida}_fault")))
+        varden.update(hy=antal("yellow", "home"), ay=antal("yellow", "away"))
+        if "hr" not in varden:
+            varden.update(hr=antal("red", "home"), ar=antal("red", "away"))
     varden.setdefault("hr", 0.0)
     varden.setdefault("ar", 0.0)
     try:

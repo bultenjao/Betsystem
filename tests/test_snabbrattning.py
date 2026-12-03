@@ -90,3 +90,13 @@ def test_football_data_ar_facit_och_omrattning_aviseras(tmp_path):
 def test_molnet_rattar_i_varje_korning():
     text = (ROOT / "scripts" / "moln.py").read_text(encoding="utf-8")
     assert "snabbrattning.uppdatera(lage)" in text and "not ny_ratt" in text
+
+
+def test_gula_kort_ur_kortlistan_nar_statistiken_saknar_dem():
+    e = event(statistics=[{"type": "Corners", "home": "5", "away": "5"}],
+              cards=[dict(card="yellow card", home_fault="A", away_fault=""), dict(card="yellow card", home_fault="", away_fault="B"),
+                     dict(card="yellow card", home_fault="", away_fault="C"), dict(card="red card", home_fault="D", away_fault="")])
+    r = SR.rad(e, spel())
+    assert (r["hy"], r["ay"], r["hr"], r["ar"]) == (1.0, 2.0, 1.0, 0.0)
+    utan = SR.rad(event(statistics=[{"type": "Corners", "home": "5", "away": "5"}], cards=[]), spel())
+    assert "hy" not in utan                      # inga kort alls i listan: okänt, väntar på football-data
