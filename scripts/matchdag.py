@@ -273,10 +273,24 @@ def main(argv=None):
 FILBOK = "spelbok_mojliga.json"
 
 
+def nhl_lagskott(game_id: int) -> tuple[float, float] | None:
+    """(hemma, borta) skott på mål ur NHL:s öppna matchstatistik, bara när matchen är officiell (gameState OFF)."""
+    import urllib.request
+    req = urllib.request.Request(f"https://api-web.nhle.com/v1/gamecenter/{int(game_id)}/boxscore",
+                                 headers={"User-Agent": "felodds-privat-analys/0.1"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        d = json.loads(r.read())
+    if d.get("gameState") != "OFF":
+        return None
+    return float(d["homeTeam"]["sog"]), float(d["awayTeam"]["sog"])
+
+
 def settle_open(sb: Spelbok) -> list:
-    """Avgör öppna övningsspel mot NHL:s resultat och MoneyPucks spelarloggar (om de finns)."""
+    """Avgör öppna övningsspel mot NHL:s resultat, NHL:s matchstatistik (lagens skott) och MoneyPucks spelarloggar."""
     if not sb.oppna():
         return []
+    import felodds.avgorande as AV
+    AV.BOXSKOTT = nhl_lagskott
     results = load_results(ROOT / "data" / "raw")
     logs, _ = load_player_logs(datetime.now().strftime("%Y-%m-%d")) if (ROOT / "data" / "raw" / "moneypuck").exists() \
         else (None, {})

@@ -49,6 +49,28 @@ def _side_home(spel: dict) -> bool:
     return spel.get("utfallstyp") == "OT_ONE" or (spel.get("deltagare") or "") == spel.get("home")
 
 
+BOXSKOTT = None            # (game_id) -> (hemma, borta) skott på mål ur NHL:s matchstatistik; sätts av matchdag.settle_open
+VANTA_EFTER_START = pd.Timedelta(hours=3)   # en NHL-match tar 2,5–3 timmar: rättas tidigast 3 timmar efter nedsläpp
+
+
+def _nhl_lagskott(spel: dict, g) -> tuple[float, float] | None:
+    """Lagens skott på mål ur NHL:s officiella matchstatistik (rättas 2026-12-03 direkt mot NHL i stället för MoneyPuck).
+
+    Används först när matchen är markerad som officiell (OFF) och minst VANTA_EFTER_START har gått sedan nedsläpp, så
+    att NHL hunnit rätta statistiken (användarens önskemål: 15–30 minuter efter matchen). Annars None.
+    """
+    if BOXSKOTT is None:
+        return None
+    try:
+        start = pd.Timestamp(spel.get("start"))
+        start = start.tz_localize("UTC") if start.tzinfo is None else start
+        if pd.Timestamp.now(tz="UTC") < start + VANTA_EFTER_START:
+            return None
+        return BOXSKOTT(int(g["game_id"]))
+    except Exception:
+        return None
+
+
 def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None = None) -> tuple[str | None, str]:
     """(status, förklaring). status None = kan inte avgöras än (eller inte automatiskt)."""
     fam = spel.get("familj")
@@ -80,18 +102,20 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
         pick = spel.get("utfallstyp")
         return (VANN if res == pick else FORLORADE), score
     # spelarmarknader
-    if player_logs is None or player_logs.empty:
-        return None, "spelarloggar saknas (kör scripts/hamta_nhl.py)"
-    from .spelarlogg import match_names
-    gl = player_logs[player_logs["gameId"] == g["game_id"]]
-    if gl.empty:
-        return None, "MoneyPuck har inte matchen än"
-    if fam in ("shots_team", "shots_total"):   # lagens skott på mål = summan av spelarnas (plan avsnitt 33)
-        from .ingest import MONEYPUCK_TEAM_CODES
-        per_lag = gl.assign(team=gl["team"].replace(MONEYPUCK_TEAM_CODES)).groupby("team")["skott"].sum()
-        if g["home"] not in per_lag or g["away"] not in per_lag:
-            return None, "skott saknas för något av lagen"
-        hs, as_ = float(per_lag[g["home"]]), float(per_lag[g["away"]])
+    if fam in ("shots_team", "shots_total"):
+        skott, kalla = _nhl_lagskott(spel, g), "NHL"
+        if skott is None:                      # NHL:s statistik saknas: summan av spelarnas skott hos MoneyPuck (avsnitt 33)
+            if player_logs is None or player_logs.empty:
+                return None, "spelarloggar saknas (kör scripts/hamta_nhl.py)"
+            gl = player_logs[player_logs["gameId"] == g["game_id"]]
+            if gl.empty:
+                return None, "MoneyPuck har inte matchen än"
+            from .ingest import MONEYPUCK_TEAM_CODES
+            per_lag = gl.assign(team=gl["team"].replace(MONEYPUCK_TEAM_CODES)).groupby("team")["skott"].sum()
+            if g["home"] not in per_lag or g["away"] not in per_lag:
+                return None, "skott saknas för något av lagen"
+            skott, kalla = (float(per_lag[g["home"]]), float(per_lag[g["away"]])), "MoneyPuck"
+        hs, as_ = skott
         marknad = str(spel.get("marknad") or "")          # laget står i marknadens namn ("... av <lag> - ...")
         lag = spel.get("lag") if spel.get("lag") in ("home", "away") else None
         if lag is None:                                    # äldre spel: hitta laget i marknadens namn, även förkortat
@@ -106,7 +130,13 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
             return None, "laget kunde inte identifieras"
         line = float(spel.get("marknadslinje") if spel.get("marknadslinje") is not None else spel.get("linje"))
         over = spel.get("utfallstyp") == "OT_OVER"
-        return (VANN if (val > line) == over else FORLORADE), f"{val:.0f} skott på mål ({score})"
+        return (VANN if (val > line) == over else FORLORADE), f"{val:.0f} skott på mål ({score}; {kalla})"
+    if player_logs is None or player_logs.empty:
+        return None, "spelarloggar saknas (kör scripts/hamta_nhl.py)"
+    from .spelarlogg import match_names
+    gl = player_logs[player_logs["gameId"] == g["game_id"]]
+    if gl.empty:
+        return None, "MoneyPuck har inte matchen än"
     name = spel.get("deltagare") or ""
     m = match_names([name], list(gl["namn"]))
     if name not in m:
