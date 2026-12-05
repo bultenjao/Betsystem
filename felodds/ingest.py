@@ -146,6 +146,26 @@ def nhl_stats_games(games_rows: list[dict], teams_rows: list[dict]) -> pd.DataFr
     return pd.DataFrame(rows).drop_duplicates("game_id").sort_values("date").reset_index(drop=True)
 
 
+def nhl_score_rader(d: dict) -> list[dict]:
+    """Färdigspelade grundseriematcher i ett svar från /v1/schedule/{datum} eller /v1/score/{datum}."""
+    rows = []
+    games = d.get("games") or [g for day in d.get("gameWeek", []) for g in day.get("games", [])]
+    for g in games:
+        if g.get("gameType") != 2 or g.get("gameState") not in ("OFF", "FINAL"):
+            continue
+        hs, as_ = g["homeTeam"].get("score"), g["awayTeam"].get("score")
+        if hs is None or as_ is None:
+            continue
+        ptype = (g.get("gameOutcome") or {}).get("lastPeriodType", "REG")
+        home_win = hs > as_
+        # resultat i ordinarie tid: förlängning/straffar gav vinnaren ett mål
+        hg_reg, ag_reg = (hs, as_) if ptype == "REG" else ((hs - 1, as_) if home_win else (hs, as_ - 1))
+        rows.append(dict(game_id=g["id"], date=pd.to_datetime(g.get("gameDate") or g["startTimeUTC"][:10]),
+                         season=g.get("season"), home=g["homeTeam"]["abbrev"], away=g["awayTeam"]["abbrev"],
+                         hg=hs, ag=as_, hg_reg=hg_reg, ag_reg=ag_reg, outcome=ptype, home_win=home_win))
+    return rows
+
+
 def nhl_schedule_games(json_paths: list[str | Path]) -> pd.DataFrame:
     """Läser sparade svar från NHL:s API (/v1/schedule/{datum} eller /v1/score/{datum}).
 
@@ -153,17 +173,5 @@ def nhl_schedule_games(json_paths: list[str | Path]) -> pd.DataFrame:
     """
     rows = []
     for p in json_paths:
-        d = json.loads(Path(p).read_text())
-        games = d.get("games") or [g for day in d.get("gameWeek", []) for g in day.get("games", [])]
-        for g in games:
-            if g.get("gameType") != 2 or g.get("gameState") not in ("OFF", "FINAL"):
-                continue
-            hs, as_ = g["homeTeam"].get("score"), g["awayTeam"].get("score")
-            ptype = (g.get("gameOutcome") or {}).get("lastPeriodType", "REG")
-            home_win = hs > as_
-            # resultat i ordinarie tid: förlängning/straffar gav vinnaren ett mål
-            hg_reg, ag_reg = (hs, as_) if ptype == "REG" else ((hs - 1, as_) if home_win else (hs, as_ - 1))
-            rows.append(dict(game_id=g["id"], date=pd.to_datetime(g.get("gameDate") or g["startTimeUTC"][:10]),
-                             season=g.get("season"), home=g["homeTeam"]["abbrev"], away=g["awayTeam"]["abbrev"],
-                             hg=hs, ag=as_, hg_reg=hg_reg, ag_reg=ag_reg, outcome=ptype, home_win=home_win))
+        rows += nhl_score_rader(json.loads(Path(p).read_text()))
     return pd.DataFrame(rows).drop_duplicates("game_id")

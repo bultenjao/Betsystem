@@ -375,6 +375,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print(f"Fotboll: {ny_ratt} spel rättade direkt efter matchen.")
     except Exception as e:
         print(f"Den snabba rättningen misslyckades ({type(e).__name__}).")
+    try:      # hockeyns lagspel rättas cirka en halvtimme efter matchen direkt mot NHL (2026-12-05)
+        from felodds import nhl_snabb
+        n_nhl = nhl_snabb.uppdatera(lage)
+        if n_nhl:
+            print(f"NHL: {n_nhl} spel rättade direkt efter matchen.")
+        ny_ratt += n_nhl
+    except Exception as e:
+        print(f"Den snabba NHL-rättningen misslyckades ({type(e).__name__}).")
     ny_komm = False
     try:      # kommande matcher att ladda upp (plan avsnitt 50): gratislistan hos The Odds API, högst varannan timme
         from felodds import kommande
