@@ -100,3 +100,54 @@ def test_gula_kort_ur_kortlistan_nar_statistiken_saknar_dem():
     assert (r["hy"], r["ay"], r["hr"], r["ar"]) == (1.0, 2.0, 1.0, 0.0)
     utan = SR.rad(event(statistics=[{"type": "Corners", "home": "5", "away": "5"}], cards=[]), spel())
     assert (utan["hy"], utan["ay"], utan["hr"], utan["ar"]) == (0.0, 0.0, 0.0, 0.0)   # tom lista: noll kort (football-data kontrollerar)
+
+
+# --- Framflyttade och inställda matcher (2026-12-05, Manchester United–Coventry flyttades) ---
+
+def test_framflyttad_match_ger_ogiltigt_och_stryks_ur_kombon(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    leeds = spel(id="2|x", home="Leeds", away="Burnley", match="Leeds - Burnley", odds=1.5, linje=4.5,
+                 start="2026-12-01T17:00:00Z")
+    FF.spara_bok(data, [spel(), spel(id="k", niva="kombo", odds=2.52, ben=[spel(), leeds])])
+    leeds_ev = event(match_id="78", match_hometeam_name="Leeds", match_awayteam_name="Burnley", hornor=("5", "2"))
+    anropa, _ = anropare([event(status="Postponed"), leeds_ev])
+    SR.uppdatera(tmp_path, START + timedelta(minutes=130), anropa, "nyckel")
+    bok = FF.las_bok(data)
+    assert bok[0]["status"] == "ogiltigt" and bok[0]["vinst"] == 0.0 and "Postponed" in bok[0]["ogiltig_orsak"]
+    k = bok[1]
+    assert k["ben"][0]["status"] == "ogiltigt"
+    assert k["status"] == "vann" and abs(k["vinst"] - 50.0) < 1e-9 and k["odds_eff"] == 1.5   # bara Leeds-benet räknas
+    ogiltiga = json.loads((data / FF.OGILTIGA).read_text(encoding="utf-8"))
+    assert ogiltiga[0]["home"] == "Coventry" and ogiltiga[0]["dag"] == "2026-12-01"
+    # football-data senare: ändrar inget på ogiltiga spel
+    assert FF.avgor(data, pd.DataFrame(columns=["liga", "home", "away", "datum", "hy", "ay", "hr", "ar"]),
+                    START + timedelta(days=1)) == 0
+
+
+def test_bara_framflyttad_match_i_kallan_rattas_utan_statistik(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    FF.spara_bok(data, [spel()])
+    anropa, _ = anropare([event(status="Postponed", statistics=[])])
+    assert SR.uppdatera(tmp_path, START + timedelta(minutes=130), anropa, "nyckel") == 1
+    assert FF.las_bok(data)[0]["status"] == "ogiltigt"
+
+
+def test_inget_resultat_efter_fem_dygn_ger_ogiltigt_bara_mot_facit(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    FF.spara_bok(data, [spel()])
+    tom = pd.DataFrame(columns=["liga", "home", "away", "datum", "hy", "ay", "hr", "ar"])
+    assert FF.avgor(data, tom, START + timedelta(days=4)) == 0                          # väntar fortfarande
+    assert FF.avgor(data, tom, START + timedelta(days=6), kalla="apifootball") == 0     # snabbkällan avgör aldrig så
+    assert FF.avgor(data, tom, START + timedelta(days=6)) == 1
+    s = FF.las_bok(data)[0]
+    assert s["status"] == "ogiltigt" and s["ogiltig_orsak"].startswith("inget resultat")
+    assert FF.sammanfatta(FF.las_bok(data))["ogiltiga"] == 1
+
+
+def test_avbruten_och_installd_kanns_igen():
+    assert SR.ej_spelad({"match_status": "Postponed"}) and SR.ej_spelad({"match_status": "Cancelled"})
+    assert SR.ej_spelad({"match_status": "Abandoned"})
+    assert SR.ej_spelad({"match_status": "Finished"}) is None and SR.ej_spelad({"match_status": "80"}) is None

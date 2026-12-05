@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -22,6 +22,8 @@ from .tips import kombos as tipskombos, traff, valj
 
 BOK = "spelbok_fotboll.json"
 RESULTAT = "fotboll_marknad.json"
+OGILTIGA = "fotboll_ogiltiga.json"   # framflyttade och inställda matcher (snabbrattning skriver, avgor läser)
+VANTA_RESULTAT = timedelta(days=5)   # inget resultat så här länge efter avspark: matchen räknas som inte spelad
 INSATS = 100.0
 MIN_LAGMATCHER = 5          # båda lagen ska ha så många matcher i datan
 LIGANAMN = {"E1": "Championship", "F1": "Ligue 1", "SP1": "La Liga", "E0": "Premier League", "I1": "Serie A", "D1": "Bundesliga"}
@@ -279,6 +281,8 @@ def spara_bok(udata: Path, spel: list[dict]) -> None:
 def _matchvarden(rad: dict, historik: pd.DataFrame) -> tuple[float, float] | None:
     """(hemma, borta) för spelets statistik i den spelade matchen; None om matchen eller statistiken saknas än."""
     d = historik[(historik["liga"] == rad["liga"]) & (historik["home"] == rad["home"]) & (historik["away"] == rad["away"])]
+    if d.empty:
+        return None
     t = pd.Timestamp(_tid(rad["start"])).tz_convert(None).normalize()
     d = d[(d["datum"] - t).abs() <= pd.Timedelta(days=2)]
     if d.empty:
@@ -313,37 +317,88 @@ def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
     return bool(over) if rad["utfallstyp"] in ("OT_OVER", "OT_YES") else not bool(over)
 
 
+def las_ogiltiga(udata: Path) -> list[dict]:
+    try:
+        d = json.loads((Path(udata) / OGILTIGA).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [x for x in d if isinstance(x, dict)] if isinstance(d, list) else []
+
+
+def _ogiltig(rad: dict, h: pd.DataFrame, ogiltiga: list[dict], nu: datetime, facit: bool) -> tuple[bool | str | None, str]:
+    """Spelets (eller benets) läge: True/False när det är avgjort, None när det väntar, "ogiltig" när matchen inte spelades.
+
+    En match som källan anger som framflyttad eller inställd räknas som inte spelad, som hos spelbolagen (insatsen
+    tillbaka). Har football-data (facit) inget resultat VANTA_RESULTAT efter avspark gäller samma sak.
+    """
+    dag = str(rad.get("start", ""))[:10]
+    for o in ogiltiga:
+        if (o.get("liga"), o.get("home"), o.get("away"), o.get("dag")) == (rad.get("liga"), rad.get("home"), rad.get("away"), dag):
+            return "ogiltig", str(o.get("orsak") or "matchen spelades inte")
+    u = utfall(rad, h)
+    if u is None and facit:
+        try:
+            if _tid(rad["start"]) < nu - VANTA_RESULTAT:
+                return "ogiltig", "inget resultat fem dygn efter avspark"
+        except (KeyError, ValueError, TypeError):
+            pass
+    return u, ""
+
+
 def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla: str = "football-data") -> int:
     """Rättar bokens öppna spel mot historiken. Returnerar antal nyrättade (och omrättade).
 
     `kalla="apifootball"` är den snabba rättningen direkt efter matchen (`snabbrattning`). football-data är facit: när
     dess statistik finns kontrolleras snabbrättade spel en gång, och skiljer sig utfallet rättas spelet om (`omrattad`).
+    Framflyttade och inställda matcher (`OGILTIGA`) ger "ogiltigt" och insatsen tillbaka; i en kombo stryks benet och
+    oddset räknas på resten, som hos spelbolagen.
     """
     spel = las_bok(udata)
     if not spel:
         return 0
-    h, n = A.las_statistik(historik), 0
-    tid = (nu or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+    nu = nu or datetime.now(timezone.utc)
+    h, n, andrat = A.las_statistik(historik), 0, False
+    ogiltiga, facit = las_ogiltiga(udata), kalla == "football-data"
+    tid = nu.isoformat(timespec="seconds")
     for s in spel:
-        kontroll = (s.get("status", "oppen") != "oppen" and kalla == "football-data" and s.get("kalla") == "apifootball"
+        kontroll = (s.get("status", "oppen") != "oppen" and facit and s.get("kalla") == "apifootball"
                     and not s.get("kontrollerad"))
         if s.get("status", "oppen") != "oppen" and not kontroll:
             continue
+        odds = float(s["odds"])
         if s.get("ben"):           # kombo: ett förlorat ben avgör direkt, annars väntar den på alla ben
-            delar = [utfall(b, h) for b in s["ben"]]
-            res = False if any(x is False for x in delar) else None if any(x is None for x in delar) else True
+            lagen = [_ogiltig(b, h, ogiltiga, nu, facit) for b in s["ben"]]
+            for b, (u, orsak) in zip(s["ben"], lagen):
+                if u == "ogiltig" and b.get("status") != "ogiltigt":
+                    b["status"], b["ogiltig_orsak"], andrat = "ogiltigt", orsak, True
+            delar = [u for u, _ in lagen if u != "ogiltig"]
+            if not delar:
+                res = "ogiltig"
+            else:
+                res = False if any(x is False for x in delar) else None if any(x is None for x in delar) else True
             if kontroll and any(x is None for x in delar):
                 continue           # facit ska ha alla ben innan kontrollen räknas
             for b in s["ben"]:     # det faktiska antalet per ben, bara för visning i historiken
                 f = faktiskt(b, h)
                 if f is not None or not kontroll:
                     b["faktiskt"] = f
+            if len(delar) < len(s["ben"]) and delar:
+                odds = math.prod(float(b["odds"]) for b, (u, _) in zip(s["ben"], lagen) if u != "ogiltig")
+                s["odds_eff"] = round(odds, 4)
         else:
-            res = utfall(s, h)
+            res, orsak = _ogiltig(s, h, ogiltiga, nu, facit)
             f = faktiskt(s, h)
             if f is not None or not kontroll:
                 s["faktiskt"] = f
         if res is None:
+            continue
+        if res == "ogiltig":       # matchen spelades inte: insatsen tillbaka
+            if kontroll:
+                continue
+            s.update(status="ogiltigt", vinst=0.0, avgjord=tid, kalla="ogiltig")
+            if not s.get("ben"):
+                s["ogiltig_orsak"] = orsak
+            n += 1
             continue
         status = "vann" if res else "forlorade"
         if kontroll:
@@ -355,10 +410,10 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
         else:
             s["kalla"] = kalla
         s["status"] = status
-        s["vinst"] = s["insats"] * (s["odds"] - 1) if res else -s["insats"]
+        s["vinst"] = s["insats"] * (odds - 1) if res else -s["insats"]
         s["avgjord"] = tid
         n += 1
-    if n:
+    if n or andrat:
         spara_bok(udata, spel)
     return n
 
@@ -440,7 +495,8 @@ def sammanfatta(spel: list[dict], fran: str | None = None, till: str | None = No
         insatt = sum(float(x["insats"]) for x in klara)
         res = sum(float(x["vinst"]) for x in klara)
         return dict(spel=len(rader), avgjorda=len(klara), vunna=sum(x["status"] == "vann" for x in klara), resultat=res,
-                    insatt=insatt, roi=res / insatt if insatt else None)
+                    insatt=insatt, roi=res / insatt if insatt else None,
+                    ogiltiga=sum(x.get("status") == "ogiltigt" for x in rader))
     alla = [x for x in spel if inom(x)]
     urval = [x for x in alla if x.get("niva") != "kombo"]      # kombos redovisas för sig
     ut = del_(urval)

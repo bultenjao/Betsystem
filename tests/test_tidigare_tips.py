@@ -42,7 +42,11 @@ def test_ingen_omanalys_fram_och_tillbaka(tmp_path):
 
 
 def test_sidan_visar_upp_till_tre_singlar_per_speldag():
-    tips = [dict(PIT, match=f"M{i} - X", start="2026-12-04T01:00:00Z") for i in range(4)] + \
-           [dict(PIT, match=f"N{i} - X", start="2026-12-05T01:00:00Z") for i in range(2)]
+    # datum framåt i tiden (matcher som startat visas aldrig), så att testet inte blir inaktuellt
+    from datetime import datetime, timedelta, timezone
+    d1 = (datetime.now(timezone.utc) + timedelta(days=2)).strftime("%Y-%m-%dT01:00:00Z")
+    d2 = (datetime.now(timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%dT01:00:00Z")
+    tips = [dict(PIT, match=f"M{i} - X", start=d1) for i in range(4)] + \
+           [dict(PIT, match=f"N{i} - X", start=d2) for i in range(2)]
     ts, _ = dashboard._visade(tips, [])
     assert [x["match"] for x in ts] == ["M0 - X", "M1 - X", "M2 - X", "N0 - X", "N1 - X"]

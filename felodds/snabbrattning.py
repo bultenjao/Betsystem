@@ -8,11 +8,15 @@ molnkörning (alla lägen) rättar därför spel vars match slutade för minst S
 football-data är fortfarande facit: när dess statistik kommer kontrolleras varje snabbrättat spel
 (`fotbollsfiler.avgor`), och skiljer sig utfallet rättas spelet om och märks `omrattad`. Antalet omrättade redovisas
 vid uppföljningen. Ändrar aldrig vilka spel som väljs. Nyckeln APIFOOTBALL_KEY skrivs aldrig ut.
+
+Anger källan att matchen är framflyttad, inställd eller avbruten sparas den i `fotboll_ogiltiga.json`, och spelen på
+den blir "ogiltigt" med insatsen tillbaka (`fotbollsfiler.avgor`), som hos spelbolagen.
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -26,6 +30,13 @@ FONSTER_H = 48              # äldre matcher väntar på football-data
 FIL = "fotboll_snabbresultat.json"
 STAT = {"Corners": ("hc", "ac"), "Yellow Cards": ("hy", "ay"), "Red Cards": ("hr", "ar"), "Shots Total": ("hs", "as_"),
         "Shots On Goal": ("hst", "ast")}
+EJ_SPELAD = re.compile(r"postp|cancel|canc\.|abandon|aband\.|awarded", re.I)   # apifootball.coms match_status
+
+
+def ej_spelad(e: dict) -> str | None:
+    """Orsaken om källan anger att matchen inte spelas klart (framflyttad, inställd, avbruten), annars None."""
+    st = str(e.get("match_status", "")).strip()
+    return f"matchen spelades inte ({st})" if EJ_SPELAD.search(st) else None
 
 
 def _ben(s: dict) -> list[dict]:
@@ -95,7 +106,7 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
     ben = {(b.get("liga"), b.get("home"), b.get("away"), str(b.get("start"))[:10]): b for s in kandidater for b in _ben(s)}
-    rader, per_liga = [], {}
+    rader, per_liga, ogiltiga = [], {}, []
     for (liga, _h, _a, dag), b in ben.items():
         if liga not in per_liga:
             dagar = [k[3] for k in ben if k[0] == liga]
@@ -108,11 +119,24 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         traff = [e for e in per_liga[liga] if isinstance(e, dict) and _nara(e.get("match_date"), dag)
                  and _samma_lag(str(e.get("match_hometeam_name")), hemma, b.get("home"))
                  and _samma_lag(str(e.get("match_awayteam_name")), borta, b.get("away"))]
+        orsak = ej_spelad(traff[-1]) if traff else None
+        if orsak:
+            ogiltiga.append(dict(liga=liga, home=b.get("home"), away=b.get("away"), dag=dag, orsak=orsak,
+                                 hamtad=now.isoformat(timespec="seconds")))
+            continue
         r = rad(traff[-1], b) if traff else None
         if r:
             rader.append(r)
+    if ogiltiga:
+        kanda = FF.las_ogiltiga(data)
+        nycklar = {(o["liga"], o["home"], o["away"], o["dag"]) for o in ogiltiga}
+        grans = (now - timedelta(days=30)).strftime("%Y-%m-%d")
+        kanda = [o for o in kanda if (o.get("liga"), o.get("home"), o.get("away"), o.get("dag")) not in nycklar
+                 and str(o.get("dag")) >= grans]
+        (data / FF.OGILTIGA).write_text(json.dumps(kanda + ogiltiga, ensure_ascii=False, indent=1), encoding="utf-8")
     if not rader:
-        return 0
+        tom = pd.DataFrame(columns=["liga", "home", "away", "datum", "hy", "ay", "hr", "ar"])
+        return FF.avgor(data, tom, now, kalla="apifootball") if ogiltiga else 0
     n = FF.avgor(data, pd.DataFrame(rader), now, kalla="apifootball")
     try:      # sparas för uppföljningen (jämförelse med football-data), högst en vecka bakåt
         gamla = json.loads((data / FIL).read_text(encoding="utf-8"))
