@@ -1,0 +1,248 @@
+"""Statistiksidan (2026-12-06, användarens val): träffar modellen, och uppdelningar per marknad, över/under och liga.
+
+Bara visning: läser pappersböckerna och räknar, ändrar inget. Spelen räknas från provperiodens start
+(`pappersbok.PROVPERIOD_START`), och båda sporterna redovisas var för sig.
+
+Träffbilden jämför hur många singlar som gick in med hur många modellen väntade sig (summan av modellens chans) och hur
+många oddset väntade sig (summan av 1/odds, med spelbolagets marginal kvar). Flera linjer i samma match räknas var för
+sig och vinner ofta ihop, så den verkliga osäkerheten är större än intervallet visar.
+"""
+from __future__ import annotations
+
+import math
+from html import escape as E
+from pathlib import Path
+
+import pandas as pd
+
+from . import pappersbok
+
+KLASSER = ((0.0, 0.65, "under 65 %"), (0.65, 0.70, "65–70 %"), (0.70, 0.75, "70–75 %"), (0.75, 0.80, "75–80 %"),
+           (0.80, 1.01, "80 % och mer"))
+HOCKEYMARKNAD = {"shots_total": "Skott på mål i matchen", "shots_team": "Lagets skott på mål",
+                 "player_shots": "Spelarens skott", "player_points": "Spelarens poäng", "player_assists": "Spelarens assist",
+                 "player_goal": "Spelarmål", "ml": "Vinnare", "reg_1x2": "1X2", "dnb_reg": "Insatsen tillbaka vid oavgjort"}
+FOTBOLLSTAT = {"hornor": "Hörnor", "kort": "Kort", "skott": "Skott", "sot": "Skott på mål", "mal": "Mål"}
+
+
+def _period() -> tuple[pd.Timestamp, pd.Timestamp]:
+    t0 = pd.Timestamp(pappersbok.PROVPERIOD_START)
+    return t0, t0 + pd.Timedelta(days=pappersbok.PROVPERIOD_DAGAR)
+
+
+def _utc(x) -> pd.Timestamp | None:
+    try:
+        t = pd.Timestamp(x)
+    except (ValueError, TypeError):
+        return None
+    if pd.isna(t):
+        return None
+    return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+
+
+def _sida(val: str, utfallstyp: str = "") -> bool | None:
+    v, u = str(val or "").lower(), str(utfallstyp or "").upper()
+    if "OVER" in u or v.startswith("över") or " över " in f" {v} ":
+        return True
+    if "UNDER" in u or v.startswith("under") or " under " in f" {v} ":
+        return False
+    return None
+
+
+def hockeyrader(udata: Path) -> list[dict]:
+    """Hockeyns pappersböcker (filboken och systemets spel) som enhetliga rader."""
+    import json
+    t0, t1 = _period()
+    ut = []
+    for fil, bok in (("spelbok_mojliga.json", "Unibet-filerna"), ("spelbok.json", "Systemets spel")):
+        try:
+            d = json.loads((Path(udata) / fil).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for x in (d.get("spel") if isinstance(d, dict) else d) or []:
+            t = _utc(x.get("tid"))
+            if t is None or not (t0 <= t < t1):
+                continue
+            st = x.get("status") or "oppen"
+            p = x.get("p_modell", x.get("p"))
+            fam = str(x.get("familj") or "")
+            kombo = x.get("niva") == "kombo"
+            ut.append(dict(sport="hockey", bok=bok, kombo=kombo, tips=bool(x.get("tips")),
+                           p=float(p) if p is not None else None, odds=float(x.get("odds") or 0), status=st,
+                           kr=float(x["utfall"]) if x.get("utfall") is not None else None,
+                           marknad="Kombos" if kombo else HOCKEYMARKNAD.get(fam, str(x.get("marknad") or "Övrigt").split(" - ")[0]),
+                           over=None if kombo else _sida(x.get("val"), x.get("utfallstyp")), liga=None if kombo else "NHL"))
+    return ut
+
+
+def fotbollsrader(udata: Path) -> list[dict]:
+    """Fotbollsfilernas bok som enhetliga rader."""
+    from . import fotbollsfiler as FF
+    from .kommande import FOTBOLL
+    t0, t1 = _period()
+    ut = []
+    for x in FF.las_bok(udata):
+        t = _utc(x.get("registrerad"))
+        if t is None or not (t0 <= t < t1):
+            continue
+        kombo = x.get("niva") == "kombo"
+        stat = FOTBOLLSTAT.get(str(x.get("stat") or ""), "Övrigt")
+        typ = "i matchen" if str(x.get("familj") or "").endswith("_total") else "för laget"
+        over = x.get("over") if x.get("over") is not None else _sida(x.get("val"), x.get("utfallstyp"))
+        ut.append(dict(sport="fotboll", bok="Fotbollsfilerna", kombo=kombo, tips=bool(x.get("tips")),
+                       p=float(x["p"]) if x.get("p") is not None else None, odds=float(x.get("odds") or 0),
+                       status=x.get("status") or "oppen", kr=float(x["vinst"]) if x.get("vinst") is not None else None,
+                       marknad="Kombos" if kombo else f"{stat} {typ}", over=None if kombo else over,
+                       liga=None if kombo else FOTBOLL.get(x.get("liga"), (None, x.get("liga") or "Okänd liga"))[1]))
+    return ut
+
+
+def _wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if not n:
+        return 0.0, 1.0
+    p = k / n
+    m = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    return max(0.0, c - m), min(1.0, c + m)
+
+
+def _avgjorda(rader: list[dict]) -> list[dict]:
+    return [r for r in rader if r["status"] in ("vann", "forlorade")]
+
+
+def traffbild(rader: list[dict]) -> dict:
+    """Avgjorda singlar: faktiskt antal träffar mot modellens och oddsets väntade antal, totalt och per chansklass."""
+    s = [r for r in _avgjorda(rader) if not r["kombo"] and r["p"] is not None and r["odds"] > 1]
+    n, k = len(s), sum(r["status"] == "vann" for r in s)
+    lo, hi = _wilson(k, n)
+    klasser = []
+    for a, b, namn in KLASSER:
+        d = [r for r in s if a <= r["p"] < b]
+        if d:
+            klasser.append(dict(namn=namn, n=len(d), vunna=sum(r["status"] == "vann" for r in d),
+                                modell=sum(r["p"] for r in d) / len(d), odds=sum(1 / r["odds"] for r in d) / len(d)))
+    return dict(n=n, vunna=k, modell=sum(r["p"] for r in s), odds=sum(1 / r["odds"] for r in s), lag=lo, hog=hi,
+                klasser=klasser)
+
+
+def uppdelning(rader: list[dict], nyckel) -> list[dict]:
+    """Per grupp: antal, avgjorda, vunna, modellens väntade träff, kronor och avkastning. Störst först."""
+    grupper: dict = {}
+    for r in rader:
+        g = nyckel(r)
+        if g is not None:
+            grupper.setdefault(g, []).append(r)
+    ut = []
+    for g, d in grupper.items():
+        a = _avgjorda(d)
+        kr = sum(r["kr"] or 0 for r in a)
+        mp = [r["p"] for r in a if r["p"] is not None]
+        ut.append(dict(namn=g, spel=len(d), avgjorda=len(a), vunna=sum(r["status"] == "vann" for r in a), kr=kr,
+                       roi=kr / (100 * len(a)) if a else None, modell=sum(mp) / len(mp) if mp else None))
+    return sorted(ut, key=lambda x: (-x["avgjorda"], -x["spel"], str(x["namn"])))
+
+
+# ---- visning -----------------------------------------------------------------------------------------------------------
+
+MIN_FOR_DOM = 30       # färre avgjorda singlar än så: ingen dom, bara siffrorna
+SIDA = {True: "Över", False: "Under"}
+
+
+def _pct(x: float) -> str:
+    return f"{x * 100:.0f} %"
+
+
+def _kr(x: float) -> str:
+    return f"{x:+,.0f}".replace(",", " ").replace("-", "−")
+
+
+def _stapel(namn: str, andel: float, klass: str, band: tuple[float, float] | None = None) -> str:
+    b = "" if band is None else (f"<i class='stband' style='left:{band[0] * 100:.1f}%;width:{(band[1] - band[0]) * 100:.1f}%'>"
+                                 "</i>")
+    return (f"<div class='strad'><span class='stnamn'>{E(namn)}</span><div class='stbar'>{b}"
+            f"<i class='stfyll {klass}' style='width:{min(max(andel, 0), 1) * 100:.1f}%'></i></div>"
+            f"<b class='stpct'>{_pct(andel)}</b></div>")
+
+
+def dom(t: dict) -> tuple[str, str, str]:
+    """(etikett, färgklass, mening) för träffbilden. Ingen dom under MIN_FOR_DOM avgjorda singlar."""
+    n = t["n"]
+    if not n:
+        return "Inget avgjort än", "neutral", "Träffbilden visas när de första spelen är avgjorda."
+    fakt, mod = t["vunna"] / n, t["modell"] / n
+    if n < MIN_FOR_DOM:
+        return ("För tidigt", "neutral", f"Bara {n} avgjorda spel. Slumpen kan flytta träffen ±{(t['hog'] - t['lag']) * 50:.0f} "
+                "procentenheter, så det går inte att säga om modellen träffar. Första domen kräver minst "
+                f"{MIN_FOR_DOM}, en säker dom flera hundra.")
+    if t["lag"] <= mod <= t["hog"]:
+        return ("I linje med modellen", "gron", f"{_pct(fakt)} gick in mot modellens {_pct(mod)}. Skillnaden ryms inom "
+                "slumpen; det betyder inte att modellen är bevisat rätt.")
+    if mod > t["hog"]:
+        return ("Modellen för optimistisk", "rod", f"Bara {_pct(fakt)} gick in mot modellens {_pct(mod)}. Skillnaden är "
+                "större än slumpen brukar ge: modellen har överskattat chansen.")
+    return ("Fler gick in än väntat", "gul", f"{_pct(fakt)} gick in mot modellens {_pct(mod)}. Det är mer än slumpen brukar "
+            "ge åt det hållet, men bra utfall i början brukar jämna ut sig.")
+
+
+def traff_html(rader: list[dict]) -> str:
+    t = traffbild(rader)
+    etikett, farg, mening = dom(t)
+    ut = [f"<section class='sektion sttraffar'><div class='sekhuvud'><h2>Träffar modellen?</h2>"
+          "<p class='sub'>Avgjorda singlar i pappersböckerna sedan provperiodens start.</p></div><div class='panel sttraff'>"]
+    ut.append(f"<div class='sttopp'><div class='sttal'><b>{t['vunna']}</b> av {t['n']} gick in</div>"
+              f"<span class='dom {farg}'>{E(etikett)}</span></div>")
+    if t["n"]:
+        n = t["n"]
+        ut.append(_stapel("Gick in", t["vunna"] / n, "fakt", (t["lag"], t["hog"]))
+                  + _stapel("Modellen väntade", t["modell"] / n, "mod")
+                  + _stapel("Oddset väntade", t["odds"] / n, "odds"))
+        ut.append(f"<p class='stdom'>{E(mening)}</p>")
+        tips = traffbild([r for r in rader if r["tips"]])
+        if tips["n"]:
+            vantat = f"{tips['modell']:.1f}".replace(".", ",")
+            ut.append(f"<p class='sub'>Varav visade som dagens singlar: {tips['vunna']} av {tips['n']} gick in, modellen "
+                      f"väntade {vantat}.</p>")
+        if t["klasser"]:
+            rad = "".join(f"<tr><td>{E(k['namn'])}</td><td class='num'>{k['n']}</td>"
+                          f"<td class='num'><b>{_pct(k['vunna'] / k['n'])}</b></td><td class='num'>{_pct(k['modell'])}</td>"
+                          f"<td class='num'>{_pct(k['odds'])}</td></tr>" for k in t["klasser"])
+            ut.append("<details class='stklass'><summary>Per chans enligt modellen</summary><table><tr><th>Modellens chans</th>"
+                      "<th class='num'>Spel</th><th class='num'>Gick in</th><th class='num'>Modellen</th>"
+                      f"<th class='num'>Oddset</th></tr>{rad}</table></details>")
+        ut.append("<p class='sub stfot'>Det ljusa fältet är osäkerheten (95 %). Flera linjer i samma match vinner eller "
+                  "förlorar ihop, så den verkliga osäkerheten är större. Oddsets chans har spelbolagets marginal kvar.</p>")
+    ut.append("</div></section>")
+    return "".join(ut)
+
+
+def _tabell(titel: str, grupper: list[dict], namn=lambda g: str(g)) -> str:
+    if not grupper:
+        return ""
+    rad = []
+    for g in grupper:
+        kl = "pos" if g["kr"] > 0 else "neg" if g["kr"] < 0 else ""
+        traff = f"{g['vunna']} av {g['avgjorda']}" if g["avgjorda"] else "–"
+        roi = "" if g["roi"] is None else f"{g['roi'] * 100:+.0f} %".replace("-", "−")
+        rad.append(f"<tr><td>{E(namn(g['namn']))}<div class='stspel'>{g['spel']} spel"
+                   + (f" · {g['spel'] - g['avgjorda']} öppna" if g["spel"] > g["avgjorda"] else "") + "</div></td>"
+                   f"<td class='num'>{traff}</td>"
+                   f"<td class='num'>{'–' if g['modell'] is None else _pct(g['modell'])}</td>"
+                   f"<td class='num {kl}'>{_kr(g['kr']) + ' kr' if g['avgjorda'] else '–'}"
+                   f"<div class='stspel'>{roi}"
+                   "</div></td></tr>")
+    return (f"<div class='panel stdel'><h3>{E(titel)}</h3><table><tr><th></th><th class='num'>Gick in</th>"
+            f"<th class='num'>Modellen</th><th class='num'>Resultat</th></tr>{''.join(rad)}</table></div>")
+
+
+def uppdelning_html(rader: list[dict]) -> str:
+    if not rader:
+        return ""
+    delar = [_tabell("Per marknad", uppdelning(rader, lambda r: r["marknad"])),
+             _tabell("Över mot under", uppdelning([r for r in rader if r["over"] is not None], lambda r: r["over"]),
+                     lambda g: SIDA.get(g, str(g)))]
+    ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
+    if len(ligor) > 1:
+        delar.append(_tabell("Per liga", ligor))
+    return ("<section class='sektion'><div class='sekhuvud'><h2>Uppdelat</h2><p class='sub'>Alla spel i pappersböckerna "
+            "à 100 kr. \"Modellen\" är modellens snittchans på de avgjorda.</p></div>"
+            f"<div class='stgrid'>{''.join(delar)}</div></section>")
