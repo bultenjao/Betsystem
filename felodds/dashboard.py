@@ -690,13 +690,12 @@ details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85
 .stdel td.num{font-variant-numeric:tabular-nums}
 @media (max-width:520px){.strad{grid-template-columns:104px 1fr 42px;font-size:.82rem}}
 /* Pågår och avgjort, veckan, Sammanfattning, glöd och lagfärger (2026-12-06; bara visning) */
-.pa{margin-top:22px}.pagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
-.pk{position:relative;overflow:hidden;background:linear-gradient(115deg,color-mix(in srgb,var(--h1,transparent) 11%,var(--surface-1)) 0%,
- var(--surface-1) 42%,var(--surface-1) 58%,color-mix(in srgb,var(--h2,transparent) 11%,var(--surface-1)) 100%);
- border:1px solid var(--border);border-left:4px solid var(--neutral);border-radius:14px;padding:14px 16px;
+.pa{margin-top:22px}.pagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
+.pk{position:relative;overflow:hidden;background:var(--surface-1);
+ border:1px solid var(--border);border-left:3px solid var(--neutral);border-radius:14px;padding:14px 16px;
  transition:border-color .5s,box-shadow .5s,background-color .5s}
-.pk.vann,.pk.livein{border-left-color:var(--good);box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 40%,transparent),0 10px 30px -12px rgba(34,197,94,.35)}
-.pk.forlorade,.pk.liveut{border-left-color:var(--neg);box-shadow:0 0 0 1px color-mix(in srgb,var(--neg) 35%,transparent)}
+.pk.vann,.pk.livein{border-left-color:var(--good)}
+.pk.forlorade,.pk.liveut{border-left-color:var(--neg)}
 .pk.ogiltigt{opacity:.75}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .pkst{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;
@@ -720,23 +719,44 @@ details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85
 .pk.forlorade .pkfyll,.pk.liveut .pkfyll,.pkben.forlorade .pkfyll{background:var(--neg)}
 .pklinje{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text-primary);border-radius:2px;opacity:.85}
 .pktxt{margin-top:7px;font-size:.88rem;color:var(--text-secondary)}.pktxt b{color:var(--text-primary)}
-.pkben{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--surface-2) 70%,transparent);
- border-left:3px solid var(--neutral)}
-.pkben.vann{border-left-color:var(--good)}.pkben.forlorade{border-left-color:var(--neg)}
+.pkben{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.pkm{margin-top:3px;font-size:.86rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pkbh{display:flex;align-items:center;gap:8px}.pkbh b{flex:1}.pkben.vann .pkikon{color:var(--good-text)}.pkben.forlorade .pkikon{color:var(--neg)}
 /* avslöjandet när ett spel just har rättats: kortet vänds från neutralt till grönt eller rött */
 .pk.avsloja{animation:avsloja 1.1s cubic-bezier(.2,.7,.2,1) both}
 .pk.avsloja .pkst{animation:stamp .6s .45s cubic-bezier(.2,1.6,.4,1) both}
+.pk.parad.avsloja{animation:radin .7s cubic-bezier(.2,.7,.2,1) both}.pk.parad.avsloja .parikon{animation:stamp .6s .25s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes radin{from{opacity:.4;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @keyframes avsloja{0%{border-left-color:var(--neutral);box-shadow:none;transform:translateY(6px) scale(.985);opacity:.6}
  60%{transform:none;opacity:1}100%{}}
 @keyframes stamp{0%{transform:scale(1.6);opacity:0}100%{transform:none;opacity:1}}
-.pkben.livein{border-left-color:var(--good)}.pkben.liveut{border-left-color:var(--neg)}
 .pkben.livein .pkfyll{background:var(--good)}.pkben.liveut .pkfyll{background:var(--neg)}
 .pktal.nytt{animation:bump .7s cubic-bezier(.2,1.6,.4,1)}@keyframes bump{0%{transform:scale(1.35);color:#f43f5e}100%{transform:none}}
 .pktal{display:inline-block;transform-origin:left bottom}
 .pk .tklag{margin-top:6px}.pk .tklag .lmrad{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .pk .tklag .lmsep{display:inline;color:var(--text-secondary)}.pk .tklag .lm.logga.nhl{--s:24px;margin-right:0}
-.pa.kompakt .tklag{display:none}.pa.kompakt .pk{padding:12px 14px}.pa.kompakt .pktal{font-size:1.6rem}
+.pa.kompakt .pk{padding:12px 14px}.pa.kompakt .pktal{font-size:1.6rem}
+/* Avgjort: en lugn lista, en rad per tips (2026-12-06, användaren tyckte korten såg hafsiga ut) */
+.parub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:18px}
+.parsum{font-size:.88rem;color:var(--text-secondary)}.parsum b.pos{color:var(--good-text)}.parsum b.neg{color:var(--neg)}
+.palista{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface-1);overflow:hidden}
+.pk.parad{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:start;border:0;border-radius:0;
+ border-top:1px solid var(--border);padding:12px 16px;background:transparent;overflow:visible}
+.pk.parad:first-child{border-top:0}
+.parikon{font-style:normal;font-weight:900;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;
+ justify-content:center;font-size:.8rem;background:var(--surface-2);color:var(--text-secondary);margin-top:1px}
+.pk.parad.vann .parikon{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good-text)}
+.pk.parad.forlorade .parikon{background:color-mix(in srgb,var(--neg) 18%,transparent);color:var(--neg)}
+.parn{font-weight:650;line-height:1.3}
+.pars{margin-top:3px;font-size:.85rem;color:var(--text-secondary)}.pars .parut{display:block;margin-top:2px}
+.parut{color:var(--text-secondary);white-space:nowrap}.parut b{color:var(--text-primary);font-weight:700}
+.parben{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;margin-top:5px;font-size:.85rem;color:var(--text-secondary)}
+.parben i{font-style:normal;font-weight:900}.parben.vann i{color:var(--good-text)}.parben.forlorade i{color:var(--neg)}
+.parben>span:nth-child(2){color:var(--text-primary);min-width:0}
+.parhoger{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+.parhoger .pkkr{font-size:1rem}.parhoger .pkkr.pos{color:var(--good-text)}.parhoger .pkkr.neg{color:var(--neg)}
+.parodds{font-size:.82rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+@media (max-width:520px){.parben{grid-template-columns:16px minmax(0,1fr);gap:0 8px}.parben .parut{grid-column:2;margin-top:1px}}
 /* veckan */
 .vkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:16px}
 .vk{background:linear-gradient(160deg,color-mix(in srgb,var(--series-1) 10%,var(--surface-1)),var(--surface-1) 55%);
@@ -774,12 +794,10 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
  animation:glod 4s ease-in-out infinite}
 @keyframes glod{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 60%,transparent),0 0 44px -8px rgba(34,197,94,.7)}}
 /* lagens färger svagt i kortens bakgrund */
-article.tk[style*='--h1'],.kben[style*='--h1']{background:linear-gradient(115deg,color-mix(in srgb,var(--h1) 12%,var(--surface-1)) 0%,
- var(--surface-1) 40%,var(--surface-1) 60%,color-mix(in srgb,var(--h2) 12%,var(--surface-1)) 100%)}
 /* staplar som växer fram och tal som räknas upp när en flik öppnas */
 .vx{animation:vaxa .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
 @keyframes vaxa{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,article.tk.glod,.pk.pagar .pkikon,.tslive::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,.pk.parad.avsloja .parikon,article.tk.glod,.pk.pagar .pkikon,.tslive::before{animation:none}}
 """
 
 
@@ -1904,7 +1922,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     else:
         tal = f"<div class='tksek'><div class='tkl'>Underlag</div>{brickor}<div class='sub tkm'>{E(motivering(x))}</div></div>"
     utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
-    return (f"<article class='tk {farg}{_glod(x)}'{_lagfarg(str(x.get('match', '')))}><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
+    return (f"<article class='tk {farg}{_glod(x)}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
             f"<span class='tko'>{_vardechip(x.get('ev'))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
             f"<div class='tklag'>{LM.matchrad(str(x.get('match', '')))}</div>"
@@ -1965,7 +1983,7 @@ def _kombokort(c: dict) -> str:
         if antal:
             tal.append(f"<b>{t} av {antal}</b> senaste")
         rutor.append(
-            f"<div class='kben'{_lagfarg(str(b.get('match', '')))}><div class='kbh'><span class='knr'>{n}</span><b class='kbt'>{E(_rubrik(b))}</b>"
+            f"<div class='kben'><div class='kbh'><span class='knr'>{n}</span><b class='kbt'>{E(_rubrik(b))}</b>"
             f"<span class='kbo'>{float(b.get('odds', 0)):.2f}</span></div>"
             f"<div class='tklag'>{LM.matchrad(str(b.get('match', '')))}</div>"
             f"<div class='sub tkm'>{E(_avspark(b.get('start')))}{_nedr(b.get('start'))}</div>"
@@ -1984,14 +2002,6 @@ def _kombokort(c: dict) -> str:
 
 
 # ------------------------------------------------------------------ pågår och avgjort (2026-12-06; bara visning)
-def _lagfarg(match: str) -> str:
-    """Lagens färger som CSS-variabler, för en svag ton i kortets bakgrund (användarens önskemål 2026-12-06)."""
-    hemma, sep, borta = str(match or "").partition(" - ")
-    if not sep:
-        return ""
-    return f" style='--h1:{LM.info(hemma.strip())['farg']};--h2:{LM.info(borta.strip())['farg']}'"
-
-
 def _skala(linje, fakt) -> float:
     """Stapelns maximum: gott om plats över linjen, och alltid plats för det faktiska antalet."""
     l = float(linje or 0)
@@ -2037,7 +2047,7 @@ def _pk_etikett(status: str, start: str, sport: str) -> str:
 
 
 def _pkkort(p: dict) -> str:
-    """Ett kort i "Pågår och avgjort": en singel eller en kombo med varje ben för sig."""
+    """Ett kort under "Pågår": en singel eller en kombo, med räknare mot linjen som webbläsaren uppdaterar."""
     st = p["status"]
     kr = (f"<span class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</span>"
           if p.get("kr") is not None else "")
@@ -2045,26 +2055,67 @@ def _pkkort(p: dict) -> str:
              f"<span class='tko'>{kr}<span class='uodds'>{float(p['odds']):.2f}</span></span></div>")
     attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sport='{p['sport']}'"
     if p["typ"] == "singel":
-        return (f"<article class='pk {st}' {attr}{_lagfarg(p['match'])}>{huvud}<div class='pkn'><b>{E(p['titel'])}</b></div>"
-                f"<div class='tklag'>{LM.matchrad(p['match'])}</div>{_livedel(p)}</article>")
+        return (f"<article class='pk {st}' {attr}>{huvud}<div class='pkn'><b>{E(p['titel'])}</b></div>"
+                f"<div class='pkm'>{E(p['match'])}</div>{_livedel(p)}</article>")
     ben = "".join(
         f"<div class='pkben {b['status']}' data-st='{b['status']}'><div class='pkbh'><i class='pkikon'>{PK_ETIKETT[b['status']][0]}</i>"
         f"<b>{E(b['titel'])}</b><span class='kbo'>{float(b['odds']):.2f}</span></div>"
-        f"<div class='sub tkm'>{E(b['match'])}</div>{_livedel(b, True)}</div>" for b in p["ben"])
+        f"<div class='pkm'>{E(b['match'])}</div>{_livedel(b, True)}</div>" for b in p["ben"])
     return f"<article class='pk kombo {st}' {attr}>{huvud}<div class='pkn'><b>Kombo · {len(p['ben'])} spel</b></div>{ben}</article>"
 
 
-def _pagar_html(poster: list[dict], kompakt: bool = False) -> str:
-    """Pågår och avgjort: tips vars match startat det senaste dygnet. Tom om inget finns.
+def _utfall_text(b: dict) -> str:
+    """"13 hörnor · linje 10,5" när antalet är känt, annars bara linjen."""
+    from .tips import _tal
+    l, f = b.get("linje"), b.get("faktiskt")
+    lin = f"linje {_komma(_tal(float(l)))}" if l is not None else ""
+    if f is None:
+        return lin
+    return f"<b>{E(_tal(f))}</b> {E(b.get('enhet') or '')}" + (f" · {lin}" if lin else "")
 
-    kompakt (Sammanfattning): utan lagrader, de öppna först och högst åtta kort.
+
+def _pkrad(p: dict) -> str:
+    """En rad under "Avgjort": status, spelet och matchen till vänster, kronor och odds till höger."""
+    st = p["status"]
+    tecken = PK_ETIKETT[st][0]
+    kr = (f"<b class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</b>"
+          if p.get("kr") is not None else "<b class='pkkr'>–</b>")
+    attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sport='{p['sport']}'"
+    if p["typ"] == "singel":
+        mitt = (f"<div class='parn'>{E(p['titel'])}</div>"
+                f"<div class='pars'>{E(p['match'])}<span class='parut'>{_utfall_text(p)}</span></div>")
+    else:
+        ben = "".join(f"<div class='parben {b['status']}'><i>{PK_ETIKETT[b['status']][0]}</i><span>{E(b['titel'])}</span>"
+                      f"<span class='parut'>{E(b['match'])} · {_utfall_text(b)}</span></div>" for b in p["ben"])
+        mitt = f"<div class='parn'>Kombo · {len(p['ben'])} spel</div>{ben}"
+    return (f"<div class='pk parad {st}' {attr}><i class='parikon'>{tecken}</i><div class='parmitt'>{mitt}</div>"
+            f"<div class='parhoger'>{kr}<span class='parodds'>{float(p['odds']):.2f}</span></div></div>")
+
+
+def _pagar_html(poster: list[dict], kompakt: bool = False) -> str:
+    """Pågår (kort med räknare) och Avgjort (en lugn lista) för tips vars match startat det senaste dygnet.
+
+    kompakt (Sammanfattning): de pågående först och högst åtta sammanlagt.
     """
     if not poster:
         return ""
     if kompakt:
         poster = sorted(poster, key=lambda p: p["status"] != "oppen")[:8]
-    return (f"<section class='pa{' kompakt' if kompakt else ''}'><div class='urub'>Pågår och avgjort</div><div class='pagrid'>"
-            + "".join(_pkkort(p) for p in poster) + "</div></section>")
+    oppna = [p for p in poster if p["status"] == "oppen"]
+    klara = [p for p in poster if p["status"] != "oppen"]
+    ut = f"<section class='pa{' kompakt' if kompakt else ''}'>"
+    if oppna:
+        ut += ("<div class='urub'>Pågår</div><div class='pagrid'>" + "".join(_pkkort(p) for p in oppna) + "</div>")
+    if klara:
+        vunna = sum(p["status"] == "vann" for p in klara)
+        avg = [p for p in klara if p["status"] in ("vann", "forlorade")]
+        summa = sum(float(p.get("kr") or 0) for p in avg)
+        krk = "pos" if summa > 0 else "neg" if summa < 0 else ""
+        sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
+              if avg else "")
+        ut += (f"<div class='parub'><span class='urub'>Avgjort</span>{sm}</div>"
+               f"<div class='palista'>" + "".join(_pkrad(p) for p in klara) + "</div>")
+    return ut + "</section>"
 
 
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
