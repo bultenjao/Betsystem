@@ -54,7 +54,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     utan = dashboard._listor_html([tips(nu + timedelta(hours=1), senaste=None)], [])
     assert "class='brickor'" not in utan and "AC Milan under 5,5 hörnor" in utan
     kombo = dict(odds=2.4, p=0.5, ev=0.2, ben=[tips(nu + timedelta(hours=2)), tips(nu + timedelta(hours=4), match="A - B")])
-    assert "<span class='dom'>Kombo · 2 spel</span>" in dashboard._listor_html([], [kombo])
+    assert "<span class='dom'>Kombination (2)</span>" in dashboard._listor_html([], [kombo])
     assert dashboard._listor_html([], [dict(kombo, ben=[tips(nu - timedelta(hours=1))])]) == ""
 
 

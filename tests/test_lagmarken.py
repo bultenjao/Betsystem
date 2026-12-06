@@ -46,7 +46,9 @@ def test_kombokortet_visar_benen_uträkningen_och_utbetalningen():
                   dict(match="Tottenham - Arsenal", val="Under 6.5", marknad="Antal hörnor av Arsenal", odds=1.32,
                        p=0.82, oddschans=0.76, traff=8, matcher=10, start="2026-12-06T16:30:00Z")])
     html = D._kombokort(c)
-    assert "Båda spelen måste gå in" in html and html.count("class='kben'") == 2
+    assert "Alla spel måste gå in" in html and html.count("class='kben'") == 2
+    assert "<b class='kbt'>Under 4.5</b>" in html and "<div class='kbm'>Totalt antal kort</div>" in html   # som Unibets kupong
+    assert "Totalt odds" in html and "Möjlig utbetalning, 100 kr" in html
     assert "1.83 × 1.32" in html and "242 kr" in html and "Modellen <b>59%</b>" in html
 
 

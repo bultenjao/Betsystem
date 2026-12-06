@@ -674,6 +674,23 @@ article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255
 .ostreck{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text-primary);border-radius:1px;opacity:.8}
 .ksum .kut{margin-top:10px}
 .tavla .lag{gap:14px}
+
+/* Kombon som kupong (2026-12-06, användarens önskemål: som Unibets kupong) */
+.klista{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.kombo .kben{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;background:none;border:0;border-radius:0;
+ padding:12px 14px;border-top:1px solid var(--grid)}
+.kombo .kben:first-child{border-top:0}
+.kombo .kbh{display:flex;align-items:baseline;gap:10px}.kombo .kbt{flex:1;font-size:1.05rem;line-height:1.25}
+.kombo .kbo{font:800 1.1rem/1.2 "Inter Tight","Inter",sans-serif;font-variant-numeric:tabular-nums}
+.kbm{color:var(--text-secondary);font-size:.86rem;margin-top:2px}
+.kbmatch{margin-top:8px;font-size:.9rem}.kbmatch .lmrad{font-weight:500;gap:4px 6px}.kbmatch .lm{--s:20px}
+.kbtid{margin-top:4px;color:var(--text-secondary);font-size:.84rem;display:flex;align-items:center;gap:8px}
+.kombo .kbtal{padding-left:0;margin-top:6px}
+.kombo .knr{margin-top:2px}
+.ktot{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:.95rem;color:var(--text-secondary)}
+.ktot>span:first-child{flex:1}.ktot b{color:var(--text-primary);font:800 1.1rem "Inter Tight","Inter",sans-serif;font-variant-numeric:tabular-nums}
+.ktot .kratt{font-size:.85rem;display:inline}
+.ksum .lp,.ksum .tksek{margin-top:12px}
 """
 
 
@@ -1807,9 +1824,21 @@ def _chansstapel(etikett: str, p, o=None) -> str:
             + (f"<span><i class='lp o'></i>Oddset <b>{float(o):.0%}</b></span>" if streck else "") + "</div></div>")
 
 
+def _kupongval(b: dict) -> str:
+    """Utfallet så som det står på Unibets kupong: "Under 4.5", "Över 27.5". Annars rubriken."""
+    g = b.get("grans", b.get("linje"))
+    if isinstance(b.get("over"), bool) and isinstance(g, (int, float)):
+        return f"{'Över' if b['over'] else 'Under'} {float(g):g}"
+    m = re.search(r"(över|under)\s+(\d+(?:[.,]\d+)?)", str(b.get("val", "")), re.I)
+    if m:
+        return f"{m.group(1).capitalize()} {m.group(2).replace(',', '.')}"
+    return _rubrik(b)
+
+
 def _kombokort(c: dict) -> str:
-    """Kombon (2026-12-06, användarens önskemål: tydligare): varje ben i en egen ruta med nummer och eget odds, ett
-    gångertecken mellan benen, uträkningen av det sammanlagda oddset, chansen att båda går in och vad 100 kr ger."""
+    """Kombon som en kupong (2026-12-06, användarens önskemål: som Unibets kupong): varje rad visar utfallet, marknaden
+    med Unibets namn, matchen och oddset, så att spelet går att föra över rakt av. Sist totalt odds, uträkningen, chansen
+    att båda går in och möjlig utbetalning för 100 kr."""
     ben_l = list(c.get("ben", []))
     rutor = []
     for n, b in enumerate(ben_l, 1):
@@ -1819,23 +1848,26 @@ def _kombokort(c: dict) -> str:
             tal.append(f"oddset <b>{float(b['oddschans']):.0%}</b>")
         if antal:
             tal.append(f"<b>{t} av {antal}</b> senaste")
+        marknad = str(b.get("marknad") or "")
         rutor.append(
-            f"<div class='kben'><div class='kbh'><span class='knr'>{n}</span><b class='kbt'>{E(_rubrik(b))}</b>"
-            f"<span class='kbo'>{float(b.get('odds', 0)):.2f}</span></div>"
-            f"<div class='tklag'>{LM.matchrad(str(b.get('match', '')))}</div>"
-            f"<div class='sub tkm'>{E(_avspark(b.get('start')))}{_nedr(b.get('start'))}</div>"
-            f"<div class='kbtal'>{' · '.join(tal)}</div></div>")
-    mellan = "<div class='kx' aria-hidden='true'><span>×</span></div>"
+            f"<div class='kben'><span class='knr'>{n}</span><div class='kbinre'>"
+            f"<div class='kbh'><b class='kbt'>{E(_kupongval(b))}</b><span class='kbo'>{float(b.get('odds', 0)):.2f}</span></div>"
+            + (f"<div class='kbm'>{E(marknad)}</div>" if marknad else "")
+            + f"<div class='kbmatch'>{LM.matchrad(str(b.get('match', '')), 'liten')}</div>"
+            f"<div class='kbtid'>{E(_avspark(b.get('start')))}{_nedr(b.get('start'))}</div>"
+            f"<div class='kbtal'>{' · '.join(tal)}</div></div></div>")
     odds = float(c.get("odds", 0))
     rakning = " × ".join(f"{float(b.get('odds', 0)):.2f}" for b in ben_l)
     utbet = f"{100 * odds:,.0f}".replace(",", " ")
-    return (f"<article class='tk kombo'><div class='tkh'><span class='dom'>Kombo · {len(ben_l)} spel</span>"
+    return (f"<article class='tk kombo'><div class='tkh'><span class='dom'>Kombination ({len(ben_l)})</span>"
             f"<span class='tko'>{_vardechip(c.get('ev'))}<span class='uodds'>{odds:.2f}</span></span></div>"
-            f"<p class='kinfo'>Båda spelen måste gå in för att kombon ska vinna.</p>"
-            + mellan.join(rutor)
-            + f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
-            + _chansstapel("Chans att båda går in", c.get("p"), 1 / odds if odds > 1 else None)
-            + f"<div class='kut'>100 kr ger <b>{utbet} kr</b> om båda går in</div></div></article>")
+            f"<p class='kinfo'>Alla spel måste gå in för att kombon ska vinna.</p>"
+            f"<div class='klista'>{''.join(rutor)}</div>"
+            f"<div class='ksum'><div class='ktot'><span>Totalt odds</span><span class='kratt'>{E(rakning)} =</span>"
+            f"<b>{odds:.2f}</b></div>"
+            f"<div class='ktot'><span>Möjlig utbetalning, 100 kr</span><b>{utbet} kr</b></div>"
+            + _chansstapel("Chans att alla går in", c.get("p"), 1 / odds if odds > 1 else None)
+            + "</div></article>")
 
 
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
