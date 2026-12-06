@@ -734,6 +734,16 @@ details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85
 .pk .tklag{margin-top:6px}.pk .tklag .lmrad{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .pk .tklag .lmsep{display:inline;color:var(--text-secondary)}.pk .tklag .lm.logga.nhl{--s:24px;margin-right:0}
 .pa.kompakt .pk{padding:12px 14px}.pa.kompakt .pktal{font-size:1.6rem}
+/* Dagens spel i fyra delar med samma rubrik: Pågår just nu, Dagens singlar/kombos, Avgjort, Att ladda upp (2026-12-06) */
+.blkh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:40px 0 14px}
+.blkrub{display:flex;align-items:center;gap:10px;margin:0;font-family:"Inter Tight","Inter",sans-serif;font-size:1.35rem;
+ font-weight:700;letter-spacing:-.01em;color:var(--text-primary)}
+.blkn{min-width:28px;height:28px;padding:0 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
+ display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--text-primary)}
+.blkpuls{width:10px;height:10px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
+.blkmellan{height:4px}.blksub{margin:-8px 0 14px;font-size:.84rem;color:var(--text-secondary)}.pa.blk{margin-top:0}.pa .pagrid{margin-top:0}
+.filspel .blkh:first-child{margin-top:40px}.filspel{margin-top:0}
+@media (prefers-reduced-motion:reduce){.blkpuls{animation:none}}
 /* Pågår och Avgjort: samma kort, jämna höjder, siffran och stapeln längst ned (2026-12-06 kväll) */
 .parub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:22px}
 .parsum{font-size:.88rem;color:var(--text-secondary)}.parsum b.pos{color:var(--good-text)}.parsum b.neg{color:var(--neg)}
@@ -2056,20 +2066,29 @@ def _pkkort(p: dict) -> str:
     return f"<article class='pk kombo {st}' {attr}>{huvud}<div class='pkn'><b>Kombo · {len(p['ben'])} spel</b></div>{ben}</article>"
 
 
-def _pagar_html(poster: list[dict], kompakt: bool = False) -> str:
+def _blockrub(titel: str, hoger: str = "", live: bool = False) -> str:
+    """Rubriken för en huvuddel på Dagens spel: samma utseende överallt (2026-12-06, användaren: "otroligt enkelt")."""
+    prick = "<i class='blkpuls'></i>" if live else ""
+    return f"<div class='blkh'><h2 class='blkrub'>{prick}{E(titel)}</h2>{hoger}</div>"
+
+
+def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada") -> str:
     """Pågår och Avgjort, var för sig, för tips vars match startat det senaste dygnet. Samma kort i båda delarna.
 
-    kompakt (Sammanfattning): de pågående först och högst åtta sammanlagt.
+    delar: "pagar", "avgjort" eller "bada". kompakt (Sammanfattning): de pågående först och högst åtta sammanlagt.
     """
     if not poster:
         return ""
     if kompakt:
         poster = sorted(poster, key=lambda p: p["status"] != "oppen")[:8]
-    oppna = [p for p in poster if p["status"] == "oppen"]
-    klara = [p for p in poster if p["status"] != "oppen"]
-    ut = f"<section class='pa{' kompakt' if kompakt else ''}'>"
+    oppna = [p for p in poster if p["status"] == "oppen"] if delar != "avgjort" else []
+    klara = [p for p in poster if p["status"] != "oppen"] if delar != "pagar" else []
+    if not oppna and not klara:
+        return ""
+    ut = f"<section class='pa blk{' kompakt' if kompakt else ''}'>"
     if oppna:
-        ut += ("<div class='urub'>Pågår</div><div class='pagrid'>" + "".join(_pkkort(p) for p in oppna) + "</div>")
+        ut += (_blockrub("Pågår just nu", f"<span class='blkn'>{len(oppna)}</span>", live=True)
+               + "<div class='pagrid'>" + "".join(_pkkort(p) for p in oppna) + "</div>")
     if klara:
         vunna = sum(p["status"] == "vann" for p in klara)
         avg = [p for p in klara if p["status"] in ("vann", "forlorade")]
@@ -2077,8 +2096,8 @@ def _pagar_html(poster: list[dict], kompakt: bool = False) -> str:
         krk = "pos" if summa > 0 else "neg" if summa < 0 else ""
         sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
               if avg else "")
-        ut += (f"<div class='parub'><span class='urub'>Avgjort</span>{sm}</div>"
-               f"<div class='pagrid'>" + "".join(_pkkort(p) for p in klara) + "</div>")
+        ut += (("<div class='blkmellan'></div>" if oppna else "") + _blockrub("Avgjort", sm)
+               + "<div class='pagrid'>" + "".join(_pkkort(p) for p in klara) + "</div>")
     return ut + "</section>"
 
 
@@ -2087,11 +2106,11 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     tips, kombos = _visade(tips, kombos)
     ut = ""
     if tips:
-        ut += ("<div class='urub'>Dagens singlar</div><p class='sub'>Ur filerna du laddat upp. Prövat mot en enkel "
-               "basnivå, inte mot spelbolaget.</p>")
+        ut += (_blockrub("Dagens singlar", f"<span class='blkn'>{len(tips)}</span>")
+               + "<p class='blksub'>Prövat mot en enkel basnivå, inte mot spelbolaget.</p>")
     ut += "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1))   # bäst först: värdets nedre gräns
     if kombos:
-        ut += "<div class='urub'>Dagens kombos</div>"
+        ut += _blockrub("Dagens kombos", f"<span class='blkn'>{len(kombos)}</span>")
     ut += "".join(_kombokort(c) for c in kombos)
     return ut
 
@@ -2964,8 +2983,8 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                  f"{_tidslinje_fotboll(filer, jf)}</div>"]
     from . import livelage as LL
     from . import statistik as ST
-    ut.append(_pagar_html(LL.poster(udata, "fotboll")))
-    ut.append(_mandagskort(ST.fotbollsrader(udata), "Fotboll"))
+    f_poster = LL.poster(udata, "fotboll")
+    ut.append(_pagar_html(f_poster, delar="pagar"))            # 1. pågår just nu
     # alla fotbollsspel till papperskassan (status sätts när matcherna finns i resultatkällan)
     def _pk(x):
         st = resultat.get(x["id"], (None, None))[0]
@@ -2982,11 +3001,12 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     elif an and not filer["spel"]:
         ut.append("<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                   "Systemet kollar igen vid nästa körning.</div>")
-    ut.append(filer["spel"])                 # dagens singlar och kombos ur filerna visas överst (användarens val)
-    ut.append(_att_ladda_upp(udata, "fotboll"))
-    # ligaväljare: en del per liga
+    ut.append(filer["spel"])                 # 2. dagens spel: systemets spel, singlar och kombos
     sk_fot = _las_skanningar(dbp)
-    ut.insert(2, _just_nu_html(sk_fot))
+    ut.append(_just_nu_html(sk_fot))
+    ut.append(_pagar_html(f_poster, delar="avgjort"))          # 3. avgjort
+    ut.append(_mandagskort(ST.fotbollsrader(udata), "Fotboll"))
+    # ligaväljare: en del per liga
     # bara ligor med matcher visas (användarens val, plan avsnitt 53); ligor som inte används finns inte i väljaren
     med = [(k, n) for k, (_, n) in LIGOR.items() if not jf.empty and (jf["event_id"].map(liga_for) == k).any()]
     if len(med) > 1:
@@ -2999,18 +3019,22 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                   f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
     if med:
         ut.append(X12_FORKLARING)
+    ut.append(_att_ladda_upp(udata, "fotboll"))                # 4. att ladda upp, precis ovanför uppladdningen
     ut.append(filer["uppladdning"])
+    # mätningarna ligger hopfällda sist (2026-12-06, användaren: enkelt att förstå)
     matning = _slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1) + _fynd_sektion(sk_fot)
-    ut.append(matning or VANTAR_MATNING)
+    mer = [matning]
     if alla_spel:
         vinst = sum(v for _, v in resultat.values())
         vunna = sum(1 for st, _ in resultat.values() if st == "vann")
         kl = "pos" if vinst > 0 else "neg" if vinst < 0 else ""
-        ut.append("<section class='sektion'><div class='sekhuvud'><h2>Systemets fotbollsspel</h2><p class='sub'>Alla "
-                  "föreslagna spel à 100 kr.</p></div><div class='rad'>"
-                  + _kort("Resultat", f"<span class='{kl}'>{_fmt_kr(vinst)} kr</span>", "")
-                  + _kort("Spel", str(len(alla_spel)), f"{len(alla_spel) - len(resultat)} öppna · {len(resultat)} avgjorda")
-                  + _kort("Träff", f"{vunna / len(resultat):.0%}" if resultat else "–", f"{vunna} vunna") + "</div></section>")
+        mer.append("<section class='sektion'><div class='sekhuvud'><h2>Systemets fotbollsspel</h2><p class='sub'>Alla "
+                   "föreslagna spel à 100 kr.</p></div><div class='rad'>"
+                   + _kort("Resultat", f"<span class='{kl}'>{_fmt_kr(vinst)} kr</span>", "")
+                   + _kort("Spel", str(len(alla_spel)), f"{len(alla_spel) - len(resultat)} öppna · {len(resultat)} avgjorda")
+                   + _kort("Träff", f"{vunna / len(resultat):.0%}" if resultat else "–", f"{vunna} vunna") + "</div></section>")
+    if "".join(mer):
+        ut.append(f"<details class='mer'><summary>Mätningar mot marknaden</summary>{''.join(mer)}</details>")
     ut.append("</div>")
     ut.append("<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
               f"{_historik_html(_historik_fotboll(udata, kassaspel))}</div>")
@@ -3111,26 +3135,27 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     from . import vecka as VK
     h_poster = LL.poster(udata, "hockey")
     hrader = ST.hockeyrader(udata)
-    idag.append(_pagar_html(h_poster))
-    idag.append(_mandagskort(hrader, "Hockey"))
-    if idag_spel:
+    idag.append(_pagar_html(h_poster, delar="pagar"))          # 1. pågår just nu
+    if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
     elif an and not filer["spel"]:
         idag.append(f"<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                     f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
     elif not an:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
-    idag.append(filer["spel"])               # dagens singlar och kombos ur filerna visas överst (användarens val)
-    idag.append(_att_ladda_upp(udata, "hockey"))
+    idag.append(filer["spel"])
     sk_nhl = _las_skanningar(udata / "felodds.db")
     hl_html, sk_hl = "", pd.DataFrame()       # SHL och Liiga är borttagna (plan avsnitt 42)
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
-    idag.insert(1, _just_nu_html(sk_nhl, sk_hl))
+    idag.append(_just_nu_html(sk_nhl, sk_hl))
+    idag.append(_pagar_html(h_poster, delar="avgjort"))       # 3. avgjort
+    idag.append(_mandagskort(hrader, "Hockey"))
     idag.append("<div class='ligaval' data-grupp='hockey'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
                 "<button type='button' class='lv' data-liga='nhl'>NHL</button></div>")
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     idag.append(hl_html)
     idag.append(X12_FORKLARING)
+    idag.append(_att_ladda_upp(udata, "hockey"))               # 4. att ladda upp, precis ovanför uppladdningen
     idag.append(filer["uppladdning"])
     # Statistik (2026-12-06): veckan och träffar modellen först, tekniken hopfälld längst ned
     system.append("<div class='hero'><h1>Statistik</h1></div>")
