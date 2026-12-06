@@ -1252,7 +1252,8 @@ function ritaHist(w){const f=w.dataset.filter||'alla';let dag=null,synligaIDag=0
   fy.style.width=((x.n?x.in/x.n:0)*100)+'%';bar.append(fy);
   r.append(el('span','vnamn','Vecka '+Number(v.split('-')[1])),bar,
    el('span','vtxt',(x.n?x.in+' av '+x.n+' gick in':'inga avgjorda')+(x.vant?' · '+x.vant+' väntar':'')),
-   el('span','vkr '+(x.kr>0?'pos':x.kr<0?'neg':''),x.n?pm(x.kr):''));box.append(r);}}
+   el('span','vkr '+(x.kr>0?'pos':x.kr<0?'neg':''),x.n?pm(x.kr)+' ('+pc(x.kr/(100*x.n))+')':''));box.append(r);}}
+function pc(a){const v=Math.round(a*100);return v===0?'0 %':(v>0?'+':'')+v+' %';}
 document.addEventListener('click',e=>{const b=e.target.closest('.hfilter button');if(!b)return;const w=b.closest('.hlada');
  w.dataset.filter=b.dataset.hf;w.querySelectorAll('.hfilter button').forEach(x=>x.classList.toggle('vald',x===b));ritaHist(w);});
 document.querySelectorAll('.hlada').forEach(ritaHist);
