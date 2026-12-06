@@ -101,8 +101,7 @@ def kort_html(s: dict, titel: str, sport: str = "", klass: str = "") -> str:
     oppna = f" · {s['oppna']} väntar" if s["oppna"] else ""
     return (f"<article class='vk {E(klass)}'><div class='vkh'><span class='vkt'>{E(titel)}</span><span class='vkd'>{under}</span></div>"
             f"<div class='vkmitt'><div>{tal}</div><div class='vkkr {krk}'><b class='rakna'>{_kr(s['kr'])}</b>"
-            f"<small>{s['avgjorda']} avgjorda{oppna}</small></div></div><div class='vkrader'>{''.join(rader)}</div>"
-            "<p class='vkfot'>Papperspengar, 100 kr per spel. En vecka säger lite om modellen.</p></article>")
+            f"<small>{s['avgjorda']} avgjorda{oppna}</small></div></div><div class='vkrader'>{''.join(rader)}</div></article>")
 
 
 def veckokort(rader: list[dict], sport: str = "", nu: datetime | None = None, bada: bool = False) -> str:

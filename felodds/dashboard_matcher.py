@@ -90,11 +90,10 @@ def _sannolikhet(m: dict, pin_hem: float | None, h: str, a: str) -> str:
         dom = "Marknadens pris saknas."
     else:
         rader += _vvrad("Marknaden", pin_hem, h, a, "Marknaden (Pinnacle utan marginal)")
-        skillnad = round((ph - pin_hem) * 100)
-        dom = ("Modellen och marknaden är nästan överens." if abs(skillnad) < 2 else
-               f"Modellen tror mer på {E(h if skillnad > 0 else a)} än marknaden ({abs(skillnad)} procentenheter).")
+        dom = ""      # meningen om skillnaden är borttagen på användarens begäran (2026-12-06)
+    dom = f"<div class='vvdom'>{dom}</div>" if dom else ""
     return (f"<div class='vv'><div class='vvt'><span class='h'>{E(h)}</span><span>Vem vinner? Inklusive förlängning</span>"
-            f"<span class='a'>{E(a)}</span></div>{rader}<div class='vvdom'>{dom}</div></div>")
+            f"<span class='a'>{E(a)}</span></div>{rader}{dom}</div>")
 
 
 MALVAKT_STATUS = {"confirmed": ("bekräftad", "ok"), "likely": ("trolig", "kanske"), "expected": ("trolig", "kanske"),

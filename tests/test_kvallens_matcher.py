@@ -62,7 +62,39 @@ def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
     assert "const baslinje=st.sist<0||nu-st.tid>6e4;" in js and "if(!f||kvLage(g).kl==='kommer')continue;" in js
     # samma Matchstatistik och samma ställe efter omladdning
     assert "sessionStorage.setItem(KVMINNE" in js and "window.scrollTo(0,KVSTART.y||0)" in js
-    assert "'för '+s+' s sedan'" in js
+    assert "function kvKl(t)" in js
     # utvisningarna med engelska namn
     assert "'cross-checking':'Cross-checking'" in js and "Fällning" not in js and "Hög klubba" not in js
     assert ".hmal .nlhand" in D.CSS and ".laddaom{position:relative;flex:none;width:34px;height:34px;border:0;" in D.CSS
+
+
+def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
+    from felodds import dashboard as D
+    js = D._kassa_js()
+    assert "st.k===k)st.dir=-st.dir;else{st.k=k;st.dir=k==='namn'?1:-1;}" in js      # mest först, sedan minst först
+    assert "KVSORT[nyck]||(KVSORT[nyck]=mv?{k:'',dir:-1}:{k:'p',dir:-1})" in js     # standard: poäng, mest först
+    assert "const TVPAUS=120;" in js and "' · TV-timeout'" in js and "dd.secondaryReason==='tv-timeout'" in js
+    assert "function kvTidslinje()" in js and "k.classList.toggle('harrapport',!!kvArtikel(g))" in js
+    assert "'Live · uppdaterad '+kvKl(t)" in js and "kvSedan" not in js
+    assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in D.CSS
+    assert "'historik','system','matcher'].includes(f)" in js
+
+
+def test_fotbollens_matchflik_visar_matcher_per_liga_med_1x2_och_kommande(tmp_path):
+    import json
+    import pandas as pd
+    from felodds import dashboard as D
+    nu = pd.Timestamp.now(tz="UTC")
+    start = (nu + pd.Timedelta(hours=5)).isoformat()
+    jf = pd.DataFrame([
+        dict(event_id="e1", match="Getafe - Valencia", start=start, outcome="Getafe", p_modell=0.41, p_fair=0.38),
+        dict(event_id="e1", match="Getafe - Valencia", start=start, outcome="Draw", p_modell=0.30, p_fair=0.31),
+        dict(event_id="e1", match="Getafe - Valencia", start=start, outcome="Valencia", p_modell=0.29, p_fair=0.31)])
+    (tmp_path / "kommande.json").write_text(json.dumps({"tid": "", "nhl": [], "fotboll": {
+        "I1": [{"home": "Venezia", "away": "Sassuolo", "start": (nu + pd.Timedelta(hours=20)).isoformat()}],
+        "SP1": [{"home": "Getafe", "away": "Valencia", "start": start}]}}), encoding="utf-8")
+    html = D._fotboll_matcher(tmp_path, jf, {"e1": "laliga"})
+    assert html.startswith("<div id='fotbollmatch' hidden>") and "La Liga" in html and "Serie A" in html
+    assert html.count("class='fmk'") == 2           # Getafe–Valencia en gång trots att den finns i båda källorna
+    assert "41 %" in html and "38 %" in html and "Vår modell" in html and "Marknaden" in html
+    assert "Venezia" in html and "Sassuolo" in html

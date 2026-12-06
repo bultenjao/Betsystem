@@ -263,6 +263,7 @@ def main(argv=None):
     except (OSError, ValueError):
         gammal = None
     last = TIPS.behall_tidigare(gammal, last)
+    last["granskad"] = pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")   # visas som klockslag på sidan
     (udata / "senaste_matchdag.json").write_text(json.dumps(last, ensure_ascii=False, indent=1, default=float))
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))
     print(f"Granskade {cl['antal_granskade']} marknader; felodds {len(cl['felodds'])}, bevakning {len(cl['bevakning'])}, "

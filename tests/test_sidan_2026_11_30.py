@@ -134,7 +134,7 @@ def test_historiken_visar_hur_singlar_och_kombos_gick(tmp_path):
     assert "slutade 3 hörnor" in html and "slutade 7 hörnor · slutade 2 hörnor" in html
     assert "Visas" not in html and html.index("Ipswich Town") < html.index("AC Milan under 5,5 hörnor")   # nyast först
     assert "<div class='tal'>1 av 1</div>" in html and "1 väntar" in html and "+71 kr" in html and "−100 kr" in html.replace("-", "−")
-    assert "För få avgjorda spel för att säga något än." in html and "class='hrad vann'" in html and "class='hrad oppen'" in html
+    assert "För få avgjorda spel" not in html and "class='hrad vann'" in html and "class='hrad oppen'" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
     assert "Ingen historik än" in dashboard._historik_html([])
     # systemets spel räknas med 100 kr per spel
@@ -218,7 +218,7 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     html = matchkort(m, pd.DataFrame())
     assert html.count("class='vvrad'") == 2 and "Vår modell" in html and "Marknaden" in html
     assert "47 %" in html and "53 %" in html and "40 %" in html and "60 %" in html
-    assert "Modellen tror mer på NSH än marknaden (7 procentenheter)." in html
+    assert "tror mer på" not in html and "procentenheter)" not in html
     assert html.count("class='lk'") == 2 and "nyast till höger" in html and "2 dagar vila · 3 matcher på 7 dagar" in html
     assert "<b>Juuse Saros</b> <span class='mvs ok'>bekräftad</span>" in html and "räddar 91,4 %" in html
     assert "förra matchen stod Justus Annunen" in html and "<span class='mvs kanske'>trolig</span>" in html
@@ -232,7 +232,7 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 4
     assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
-    assert "Modellen och marknaden är nästan överens." in nara and "· startad" in nara
+    assert "nästan överens" not in nara and "· startad" in nara
     utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())
     assert utan.count("class='vvrad'") == 1 and "Marknadens pris saknas." in utan and "class='lk'" not in utan
 
