@@ -219,5 +219,5 @@ def matchrad(match: str, storlek: str = "") -> str:
     hemma, sep, borta = str(match or "").partition(" - ")
     if not sep:
         return html.escape(str(match or ""))
-    return (f"<span class='lmrad'>{marke(hemma, storlek)}<span>{html.escape(hemma.strip())}</span>"
-            f"<span class='lmsep'>–</span>{marke(borta, storlek)}<span>{html.escape(borta.strip())}</span></span>")
+    return (f"<span class='lmrad'><span class='lmlag'>{marke(hemma, storlek)}<span>{html.escape(hemma.strip())}</span></span>"
+            f"<span class='lmsep'>–</span><span class='lmlag'>{marke(borta, storlek)}<span>{html.escape(borta.strip())}</span></span></span>")

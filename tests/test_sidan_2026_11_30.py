@@ -278,9 +278,9 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")
     hockey = dashboard._att_ladda_upp(data, "hockey")
     assert "Att ladda upp" in hockey and "data-tillmal='unibet'" in hockey and hockey.count("class='alc") == 2
-    assert hockey.count("class='alc klar'") == 1 and "NYR–CAR" in hockey and "NHL ikväll" in hockey
+    assert hockey.count("class='alc klar'") == 1 and "<span>NYR</span>" in hockey and "<span>CAR</span>" in hockey and ("NHL ikväll" in hockey or "NHL i morgon" in hockey)
     fot = dashboard._att_ladda_upp(data, "fotboll")
-    assert "Serie A" in fot and "Cagliari – AC Milan" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
+    assert "Serie A" in fot and "<span>Cagliari</span>" in fot and "<span>AC Milan</span>" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
     assert dashboard._att_ladda_upp(tmp_path / "saknas", "hockey") == ""
 
 

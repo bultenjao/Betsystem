@@ -540,22 +540,34 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 @keyframes sveph{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .attladda{margin-top:22px}.attladda[hidden]{display:none}
 .al{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
-.alh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.alh b{font-size:1.1rem}
-.alsum{padding:3px 12px;border-radius:999px;font-size:.8rem;font-weight:700;background:rgba(250,204,21,.16);color:var(--warning)}
-.alsum:empty{display:none}.alsum.klar{background:rgba(34,197,94,.14);color:var(--good-text)}.alh .knapp{margin-left:auto}
-.algrupp{padding:12px 0 4px;border-top:1px solid var(--grid);margin-top:12px}.algrupp[hidden]{display:none}
-.algh{display:grid;grid-template-columns:minmax(0,1fr) auto 90px;gap:12px;align-items:center}
-.alliga{font-weight:700}.alant{font-size:.82rem;color:var(--text-secondary)}
-.albar{height:6px;border-radius:3px;background:var(--grid);overflow:hidden}.albar i{display:block;height:100%;background:var(--good);border-radius:3px}
-.alm{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.alc{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;font-size:.84rem;
- background:var(--surface-2);border:1px solid var(--axis)}.alc b{font-family:"Inter Tight","Inter",sans-serif}
-.alc.klar{border-color:rgba(34,197,94,.45);color:var(--text-secondary)}.alc.klar::after{content:"✓";color:var(--good-text);font-weight:800}
+.alh{display:flex;align-items:center;gap:10px}.alh b{font-size:1.1rem}
+.alsum{padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(250,204,21,.16);color:var(--warning);white-space:nowrap}
+.alsum:empty{display:none}.alsum.klar{background:rgba(34,197,94,.14);color:var(--good-text)}
+.alknapp{margin-left:auto;background:none;border:0;color:var(--text-primary);font:600 .88rem "Inter",sans-serif;cursor:pointer;padding:6px 0;white-space:nowrap}
+.alknapp:hover{text-decoration:underline}
+.algrupp{border-top:1px solid var(--grid);margin-top:12px;padding-top:4px}.algrupp[hidden]{display:none}
+.algh{display:grid;grid-template-columns:minmax(0,1fr) 64px 40px 14px;gap:10px;align-items:center;cursor:pointer;list-style:none;padding:8px 0}
+.algh::-webkit-details-marker{display:none}
+.alliga{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alant{font-size:.82rem;color:var(--text-secondary);text-align:right;font-variant-numeric:tabular-nums}
+.algrupp.klar .alant{color:var(--good-text)}
+.albar{height:5px;border-radius:3px;background:var(--grid);overflow:hidden}.albar i{display:block;height:100%;background:var(--good);border-radius:3px}
+.alpil{width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.algrupp[open] .alpil{transform:rotate(-135deg);margin-top:4px}
+.alm{display:flex;flex-direction:column;margin:2px 0 6px}
+.alc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;font-size:.88rem;border-top:1px solid rgba(255,255,255,.04)}
+.alc:first-child{border-top:0}
+.alt{font:700 .84rem "Inter Tight","Inter",sans-serif;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alpar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-width:0}
+.allag{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}.allag>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.allag .lm{--s:20px}
+.alsep{color:var(--text-secondary)}
+.alst{font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(250,204,21,.14);color:var(--warning)}
+.alc.klar .alst{background:none;padding:0 4px;font-size:0;color:var(--good-text)}.alc.klar .alst::before{content:'✓';font-size:1rem;font-weight:800}.alc.klar .alpar{color:var(--text-secondary)}
 .alc[hidden]{display:none}
 @media (max-width:640px){.vrad{grid-template-columns:70px minmax(0,1fr) 70px;gap:8px}.vrad .vtxt{grid-column:1/-1;order:5;font-size:.8rem}
  .perrad{grid-template-columns:minmax(0,1fr) 56px 70px}.perrad .perbar{display:none}
  form.egetform{grid-template-columns:1fr 1fr}.nydata{top:calc(10px + env(safe-area-inset-top))}
- .algh{grid-template-columns:minmax(0,1fr) auto}.algh .albar{grid-column:1/-1}.alh .knapp{margin-left:0}}
+ .algh{grid-template-columns:minmax(0,1fr) 48px 36px 14px}}
 /* Plan avsnitt 53 */
 details.elva>summary{cursor:pointer;list-style:none}details.elva>summary::-webkit-details-marker{display:none}
 details.elva>summary::after{content:" ▾"}details.elva[open]>summary::after{content:" ▴"}
@@ -613,6 +625,8 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
 .lmrad{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--text-primary);font-weight:600}
 .lmrad .lmsep{color:var(--text-secondary);font-weight:400;margin:0 2px}
 .tklag{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
+.tklag .lmrad{flex-direction:column;align-items:flex-start;gap:6px}.tklag .lmsep{display:none}
+.lmlag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.tklag .lmlag{gap:8px}
 .fnamn span{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;padding:2px;overflow:visible}.fnamn span.b{justify-content:flex-end}.fnamn em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm{min-width:0}
 .hlm{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-4px}.hlm .lm{vertical-align:0;--s:24px}
 details.tkmer{margin-top:12px;border-top:1px solid var(--grid);padding-top:10px}
@@ -1362,8 +1376,11 @@ if('ResizeObserver' in window){const RO=new ResizeObserver(es=>{for(const e of e
 function ritaAttLadda(){const nu=Date.now();document.querySelectorAll('.al').forEach(al=>{let kvar=0,alla=0;
  al.querySelectorAll('.algrupp').forEach(g=>{let k=0,n=0;g.querySelectorAll('.alc').forEach(c=>{const ute=!(Date.parse(c.dataset.start)>nu);
    c.hidden=ute;if(ute)return;n++;if(!c.classList.contains('klar'))k++;});
-  g.hidden=!n;kvar+=k;alla+=n;const a=g.querySelector('.alant');if(a)a.textContent=(n-k)+' av '+n+' inne';
-  const f=g.querySelector('.albar i');if(f)f.style.width=(n?(n-k)/n*100:0)+'%';g.classList.toggle('klar',n>0&&!k);});
+  g.hidden=!n;kvar+=k;alla+=n;const a=g.querySelector('.alant');if(a)a.textContent=(n-k)+'/'+n;
+  const f=g.querySelector('.albar i');if(f)f.style.width=(n?(n-k)/n*100:0)+'%';g.classList.toggle('klar',n>0&&!k);
+  if(!g.dataset.init){g.dataset.init='1';g.open=!!k;}      // ligor där allt är inne fälls ihop
+  if(g.dataset.dag){const sd=new Date(nu-36e6).toISOString().slice(0,10),dd=Math.round((Date.parse(g.dataset.dag)-Date.parse(sd))/864e5);
+   const l=g.querySelector('.alliga');if(l&&(dd===0||dd===1))l.textContent='NHL '+(dd?'i morgon':'ikväll');}});
  const sek=al.closest('.attladda');if(sek)sek.hidden=!alla;const sum=al.querySelector('.alsum');
  // påminnelse: NHL efter kl. 18 svensk tid, fotboll när en match som inte är inne börjar inom två timmar
  const tim=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',hour12:false}));
@@ -1565,32 +1582,49 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
     d = K.las(udata)
     if not d:
         return ""
+    from .dashboard_matcher import DAGAR
+    from .livemodel import FULLNAME_TO_ABBR
     if sport == "hockey":      # en grupp per speldag: nattens matcher hör till kvällen före
-        # NHL:s speldag byter kl. 10 UTC (nattens matcher hör till kvällen före); "ikväll" är speldagen med dagens datum
+        # NHL:s speldag byter kl. 10 UTC; webbläsaren skriver om rubriken till "ikväll"/"i morgon" efter sin klocka
         dag = lambda x: (pd.Timestamp(x).tz_convert("UTC") - pd.Timedelta(hours=10)).date()     # noqa: E731
-        idag = pd.Timestamp.now(tz="UTC").date()
+        idag = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=10)).date()
         nhl = d.get("nhl") or []
-        grupper = [(f"NHL {'ikväll' if dagen == idag else 'i morgon' if (dagen - idag).days == 1 else str(dagen)}",
-                    [m for m in nhl if dag(m["start"]) == dagen]) for dagen in sorted({dag(m["start"]) for m in nhl})]
+
+        def rubrik(dagen) -> str:
+            if dagen == idag:
+                return "NHL ikväll"
+            if (dagen - idag).days == 1:
+                return "NHL i morgon"
+            return f"NHL {DAGAR[dagen.weekday()]} {dagen.day}/{dagen.month}"
+        grupper = [(rubrik(dagen), [m for m in nhl if dag(m["start"]) == dagen], str(dagen))
+                   for dagen in sorted({dag(m["start"]) for m in nhl})]
         mal = "unibet"
     else:
-        grupper = [(namn, (d.get("fotboll") or {}).get(kod) or []) for kod, (_, namn) in K.FOTBOLL.items()]
+        grupper = [(namn, (d.get("fotboll") or {}).get(kod) or [], "") for kod, (_, namn) in K.FOTBOLL.items()]
         mal = "fotbollsfiler"
-    grupper = [(n, m) for n, m in grupper if m]
+    grupper = [g for g in grupper if g[1]]
     if not grupper:
         return ""
     if sport != "hockey":      # ligor med matcher kvar först; hockeyns speldagar i tidsordning
         grupper.sort(key=lambda g: (all(x["inne"] for x in g[1]), g[1][0]["start"]))
+
+    def lag(namn: str) -> str:
+        kort = FULLNAME_TO_ABBR.get(namn, namn) if sport == "hockey" else namn
+        return f"<span class='allag'>{LM.marke(namn, 'liten')}<span>{E(kort)}</span></span>"
     rader = []
-    for namn, matcher in grupper:
-        chips = "".join(
-            f"<span class='alc{' klar' if m['inne'] else ''}' data-start='{E(m['start'])}'><b>{E(_avspark(m['start']))}</b>"
-            f"{E(_abbr_match(m['home'], m['away']) if sport == 'hockey' else m['home'] + ' – ' + m['away'])}</span>" for m in matcher)
-        rader.append(f"<div class='algrupp'><div class='algh'><span class='alliga'>{E(namn)}</span><span class='alant'></span>"
-                     f"<span class='albar'><i></i></span></div><div class='alm'>{chips}</div></div>")
+    for namn, matcher, dagen in grupper:
+        rad = "".join(
+            f"<div class='alc{' klar' if m['inne'] else ''}' data-start='{E(m['start'])}'>"
+            f"<span class='alt'>{E(_avspark(m['start']))}</span>"
+            f"<span class='alpar'>{lag(m['home'])}<span class='alsep'>–</span>{lag(m['away'])}</span>"
+            f"<span class='alst'>{'Inne' if m['inne'] else 'Saknas'}</span></div>" for m in matcher)
+        rader.append(f"<details class='algrupp' open{f' data-dag={chr(39)}{dagen}{chr(39)}' if dagen else ''}>"
+                     f"<summary class='algh'><span class='alliga'>{E(namn)}</span><span class='albar'><i></i></span>"
+                     f"<span class='alant'></span><span class='alpil' aria-hidden='true'></span></summary>"
+                     f"<div class='alm'>{rad}</div></details>")
     return (f"<section class='sektion attladda'><div class='al' data-sport='{sport}'><div class='alh'><b>Att ladda upp</b>"
             f"<span class='alsum'></span>"
-            f"<button type='button' class='knapp liten' data-tillmal='{mal}'>Till uppladdningen</button></div>"
+            f"<button type='button' class='alknapp' data-tillmal='{mal}'>Ladda upp →</button></div>"
             f"{''.join(rader)}</div></section>")
 
 
