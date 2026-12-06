@@ -16,7 +16,8 @@ def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
     assert "@@NHLF@@" not in js and '"PIT": "#FCB514"' in js
     for bit in ("'/score/'+dag", "'right-rail','landing','boxscore','play-by-play'", "kvRitaAndra", "'Matchstatistik'",
                 "['oversikt','Översikt'],['lag','Lag'],['spelare','Spelare'],['malvakter','Målvakter']", "'Skott utanför mål'",
-                "'Målvaktsräddningar'", "'Boxplay'", "Paus efter", "efter förlängning", "12*36e5", "BORTA_EFTER=9*36e5"):
+                "'Målvaktsräddningar'", "'Boxplay'", "Paus efter", "efter förlängning", "12*36e5", "BORTA_EFTER=9*36e5",
+                "' startar om '+mmss(kvar)", "setInterval(kvTick,1e3)", "'Uppdateras var 10:e sekund · senast '"):
         assert bit in js, bit
     # NHL:s förkortningar och namn skrivs som text; bara den fasta puckbilden sätts som HTML
     del_ = js.split("const NHLF=", 1)[1].split("kvRita();uppdateraKvall()", 1)[0]

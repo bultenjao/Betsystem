@@ -846,6 +846,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
  transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .nlmer[open]>summary::after{transform:translateY(2px) rotate(-135deg)}.nlmer[open]>summary{color:var(--text-primary)}
 .nlmer .rmeny{margin:2px 0 12px}.nlmer .rinnehall{padding-bottom:6px}
+.kvupd{font-size:.74rem;color:var(--text-secondary);text-align:right;padding:4px 0 6px;font-variant-numeric:tabular-nums}
 .nltom{color:var(--text-secondary);font-size:.86rem;padding:6px 0 10px;margin:0}
 /* Översikt: händelse för händelse, hemmalaget till vänster och bortalaget till höger */
 .nlperh{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;margin:12px -4px 4px;border-radius:8px;
@@ -1555,7 +1556,7 @@ function lagNorm(s){return String(s||'').normalize('NFKD').replace(/[\\u0300-\\u
 function sammaLag(a,kand){const na=lagNorm(a);return !!na&&kand.some(nb=>na===nb||nb.split(' ').includes(na)||na.split(' ').includes(nb)||
  na.startsWith(nb+' ')||nb.startsWith(na+' '));}
 function nhlNorm(d){return ((d&&d.games)||[]).map(g=>({id:g.id,state:g.gameState,period:g.period||0,ptyp:(g.periodDescriptor||{}).periodType||'',
- klocka:(g.clock||{}).timeRemaining||'',paus:!!(g.clock||{}).inIntermission,start:g.startTimeUTC,ha:g.homeTeam.abbrev,aa:g.awayTeam.abbrev,
+ klocka:(g.clock||{}).timeRemaining||'',paus:!!(g.clock||{}).inIntermission,pausSek:Number((g.clock||{}).secondsRemaining)||0,last:Date.now(),start:g.startTimeUTC,ha:g.homeTeam.abbrev,aa:g.awayTeam.abbrev,
  hm:g.homeTeam.score,am:g.awayTeam.score,hs:g.homeTeam.sog,as_:g.awayTeam.sog}));}
 function boxNorm(d){const ut=[],s=(d&&d.playerByGameStats)||{};for(const [sida,k] of [['home','homeTeam'],['away','awayTeam']])
  for(const gr of ['forwards','defense'])for(const p of ((s[k]||{})[gr]||[]))ut.push({namn:(p.name||{}).default||'',sida,sog:p.sog,goals:p.goals,
@@ -1572,7 +1573,7 @@ function benLage(d){const nu=Date.now(),st=Date.parse(d.start);
   else if(d.typ==='mal'||d.typ==='res')v=(g.hm??0)+(g.am??0);
   else if(d.typ.startsWith('p_')){const p=spelare(LV.box[g.id],d.namn);if(p)v=p[{p_sog:'sog',p_points:'points',p_assists:'assists',p_goals:'goals'}[d.typ]];}
   const per=g.period>3?(g.ptyp==='SO'?'Straffar':'Förl.'):'P'+g.period;
-  const kl=klar?'Slut':g.paus?'Paus efter '+per:per+' '+g.klocka;let andel=null;
+  const kl=klar?'Slut':g.paus?kvPaus(g):per+' '+g.klocka;let andel=null;
   if(!klar&&g.period>=1&&g.period<=3){const [mm,ss]=String(g.klocka).split(':').map(Number);andel=((g.period-1)*20+(20-(mm+(ss||0)/60)))/60;}
   return {klar,live:!klar,varde:v,klocka:kl,andel,res:d.typ==='res'?(g.ha+' '+(g.hm??0)+'–'+(g.am??0)+' '+g.aa):''};}
  const m=LV.fb.find(m=>sammaLag(m.home,d.hn)&&sammaLag(m.away,d.an));if(!m)return null;
@@ -1685,15 +1686,19 @@ function perNamn(n,typ){return typ==='SO'?'Straffar':(typ==='OT'||n>3)?'Förl.':
 function perRubrik(n,typ){return typ==='SO'?'Straffar':(typ==='OT'||n>3)?'Förlängning':n+':a perioden';}
 function kvNorm(d){return ((d&&d.games)||[]).map(g=>{const pd=g.periodDescriptor||{},c=g.clock||{},h=g.homeTeam||{},a=g.awayTeam||{};
  return {id:Number(g.id)||0,state:String(g.gameState||''),sched:String(g.gameScheduleState||''),period:g.period||0,ptyp:pd.periodType||'',
-  klocka:String(c.timeRemaining||''),paus:!!c.inIntermission,start:g.startTimeUTC,ha:ab(h.abbrev),aa:ab(a.abbrev),hn:nm(h.name),an:nm(a.name),
+  klocka:String(c.timeRemaining||''),paus:!!c.inIntermission,pausSek:Number(c.secondsRemaining)||0,last:Date.now(),start:g.startTimeUTC,ha:ab(h.abbrev),aa:ab(a.abbrev),hn:nm(h.name),an:nm(a.name),
   hm:h.score,am:a.score,hs:h.sog,as_:a.sog,sista:String((g.gameOutcome||{}).lastPeriodType||''),
   mal:(g.goals||[]).map(m=>({per:(m.periodDescriptor||{}).number||m.period||0,ptyp:(m.periodDescriptor||{}).periodType||'',tid:String(m.timeInPeriod||''),
    namn:nm(m.name),lag:ab(m.teamAbbrev),ass:(m.assists||[]).map(x=>nm(x.name)).filter(Boolean),
    styrka:String(m.strength||''),mod:String(m.goalModifier||''),hs:m.homeScore,as_:m.awayScore}))};}).filter(g=>g.id&&g.ha&&g.aa);}
+function mmss(sek){sek=Math.max(0,Math.round(sek));return Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0');}
+function kvPaus(g){const nasta=g.period>=3?(g.ptyp==='OT'||g.period>3?'Straffar':'Förlängningen'):'P'+(g.period+1);
+ const kvar=g.pausSek?g.pausSek-(Date.now()-g.last)/1000:0;
+ return kvar>0?'Paus · '+nasta+' startar om '+mmss(kvar):'Paus efter '+perNamn(g.period,g.ptyp)+' · '+nasta+' startar strax';}
 function kvLage(g){const slut=g.state==='OFF'||g.state==='FINAL',live=g.state==='LIVE'||g.state==='CRIT';
  if(g.sched==='PPD'||g.sched==='CNCL')return {kl:'kommer',txt:g.sched==='PPD'?'Uppskjuten':'Inställd'};
  if(slut)return {kl:'slut',txt:'Slut'+(g.sista==='OT'?' efter förlängning':g.sista==='SO'?' efter straffar':'')};
- if(live){const p=perNamn(g.period,g.ptyp);return {kl:'live',txt:g.paus?'Paus efter '+p:g.ptyp==='SO'?'Straffar':p+' · '+g.klocka};}
+ if(live){const p=perNamn(g.period,g.ptyp);return {kl:'live',txt:g.paus?kvPaus(g):g.ptyp==='SO'?'Straffar':p+' · '+g.klocka};}
  return {kl:'kommer',txt:'Nedsläpp '+new Date(g.start).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'})};}
 function kvSynlig(g,l){const nu=Date.now(),t=Date.parse(g.start);if(l.kl==='slut')return nu-t<BORTA_EFTER;
  if(l.kl==='live')return true;return t-nu<=12*36e5;}
@@ -1724,7 +1729,7 @@ function kvStatistik(id){const det=document.createElement('details');det.classNa
  [['oversikt','Översikt'],['lag','Lag'],['spelare','Spelare'],['malvakter','Målvakter']].forEach(([n,t],i)=>{
   const b=el('button',i?'':'vald',t);b.type='button';b.dataset.rd=n;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(!i));meny.append(b);
   const p=el('div','rdel');p.dataset.rd=n;p.hidden=!!i;inn.append(p);});
- det.append(sum,meny,inn);det.addEventListener('toggle',()=>{if(det.open){kvRitaDet(det);kvDetaljer(id);}});return det;}
+ det.append(sum,meny,inn,el('div','kvupd'));det.addEventListener('toggle',()=>{if(det.open){kvRitaDet(det);kvDetaljer(id);}});return det;}
 const PUCK="<svg viewBox='0 0 24 16' aria-hidden='true'><ellipse cx='12' cy='10' rx='10' ry='4.5'/><path d='M2 6v4c0 2.5 4.5 4.5 10 4.5s10-2 10-4.5V6'/><ellipse cx='12' cy='6' rx='10' ry='4.5'/></svg>";
 function kvHandelse(sida,tid,bricka,rader){const r=el('div','nlev '+sida);const t=el('span','nlevt',tid),txt=el('div','nlevx');
  rader.forEach(x=>txt.append(x));if(sida==='h')r.append(t,bricka,txt);else r.append(txt,bricka,t);return r;}
@@ -1777,7 +1782,7 @@ function kvLag(p,g,d){const rr=d.rr||{},ts=rr.teamGameStats||[],pbp=d.pbp,bx=((d
  for(const x of rader){const r=el('div','nljr');const m=el('div','nljm');m.append(el('span','',x.rub));const b=el('div','nljb');
   const s=x.hn+x.an,ih=el('i','h'),ia=el('i','a');ih.style.width=(s?x.hn/s*100:50)+'%';ia.style.width=(s?x.an/s*100:50)+'%';
   b.append(ih,ia);m.append(b);r.append(el('b','h',x.hv),m,el('b','a',x.av));p.append(r);}}
-function kvSpelare(p,g,d,mv){const bx=((d.box||{}).playerByGameStats)||null;p.replaceChildren();
+function kvSpelare(p,g,d,mv){const bx=((d.box||{}).playerByGameStats)||null;const lage=[...p.querySelectorAll('.scroll')].map(x=>x.scrollLeft);p.replaceChildren();
  if(!bx){p.append(el('p','nltom','Hämtar …'));return;}
  for(const [sida,lagab] of [['homeTeam',g.ha],['awayTeam',g.aa]]){const s=bx[sida]||{};const h=el('div','nllag');h.append(nhlLogga(lagab),el('span','',lagab));p.append(h);
   const t=el('table','nlsp'),hr=el('tr');
@@ -1789,12 +1794,14 @@ function kvSpelare(p,g,d,mv){const bx=((d.box||{}).playerByGameStats)||null;p.re
    for(const x of (s.goalies||[])){if(!x.toi||x.toi==='00:00')continue;const r=el('tr','nlpo');
     r.append(el('td','',vand(nm(x.name))),el('td','',(x.saves??'–')+' av '+(x.shotsAgainst??'–')),
      el('td','',x.savePctg!=null?String(Math.round(Number(x.savePctg)*1000)/10).replace('.',',')+' %':'–'),el('td','',String(x.goalsAgainst??'–')),el('td','',String(x.toi)));t.append(r);}}
-  const w=el('div','scroll');w.append(t);p.append(w);}}
+  const w=el('div','scroll');w.append(t);p.append(w);w.scrollLeft=lage.shift()||0;}}
 function kvRitaDet(det){const id=Number(det.dataset.id),g=KV.g.find(x=>x.id===id);if(!g)return;const d=KV.det[id]||{},l=kvLage(g);
  const p=n=>det.querySelector('.rdel[data-rd='+n+']');
  kvOversikt(p('oversikt'),g,d,l);
  if(d.rr||d.box)kvLag(p('lag'),g,d);else p('lag').replaceChildren(el('p','nltom','Hämtar …'));
- kvSpelare(p('spelare'),g,d,false);kvSpelare(p('malvakter'),g,d,true);}
+ kvSpelare(p('spelare'),g,d,false);kvSpelare(p('malvakter'),g,d,true);
+ const upd=det.querySelector('.kvupd');if(upd){const t=KV.detTid[id];
+  upd.textContent=!t?'Hämtar …':l.kl==='slut'?'Slutstatistik':'Uppdateras var 10:e sekund · senast '+new Date(t).toLocaleTimeString('sv-SE',{timeZone:'Europe/Stockholm'});}}
 async function kvDetaljer(id){const g=KV.g.find(x=>x.id===id);if(!g||KV.detHamtar[id])return;const l=kvLage(g);if(l.kl==='kommer')return;
  const d=KV.det[id];if(d&&(l.kl==='slut'?d.slut:Date.now()-(KV.detTid[id]||0)<9e3))return;
  KV.detHamtar[id]=true;
@@ -1834,7 +1841,9 @@ function kvVisa(id){const k=document.querySelector('article.match[data-kvid="'+i
  if(d&&!d.open)d.open=true;setTimeout(()=>k.scrollIntoView({block:'start',behavior:RORELSE?'smooth':'auto'}),80);return true;}
 document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar,.frad.kvslut');if(r&&r.dataset.kvid){location.hash='#matcher';kvVisa(r.dataset.kvid);return;}
  const k=e.target.closest('.nlk.harrapport');if(k)kvVisa(k.dataset.id);});
-kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);
+function kvTick(){for(const g of KV.g){if(!g.paus||kvLage(g).kl!=='live')continue;const t=kvPaus(g);
+  document.querySelectorAll('.nlk[data-id="'+g.id+'"] .nlst,[data-kvid="'+g.id+'"] .kvlive small').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}}
+kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);setInterval(kvTick,1e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraKvall();});
 ritaNedr();ritaAttLadda();
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();
