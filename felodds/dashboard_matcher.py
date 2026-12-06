@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from . import lagmarken as LM
+
 E = html.escape
 STHLM = ZoneInfo("Europe/Stockholm")
 DAGAR = ["mån", "tis", "ons", "tor", "fre", "lör", "sön"]
@@ -134,7 +136,8 @@ def _lagruta(t: dict, abbr: str, sida: str, mv: dict | None) -> str:
     else:
         rader.append(("Målvakt", "<span class='lkl'>startmålvakten är inte känd än</span>"))
     inre = "".join(f"<div class='lkr'><span class='lke'>{e}</span><div>{v}</div></div>" for e, v in rader)
-    return f"<div class='lk'><div class='lkh'><span class='dot {sida}'></span>{E(abbr)}</div>{inre}</div>"
+    namn = next((n for n, k in LM.FULLNAME_TO_ABBR.items() if k == abbr), abbr)
+    return f"<div class='lk'><div class='lkh'>{LM.marke(namn)}{E(abbr)}</div>{inre}</div>"
 
 
 def _signaler(r: dict | None, mv: dict) -> list[str]:
@@ -229,11 +232,11 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     best = j["ev"].max() if not j.empty else None
     sig = _signaler(r, m.get("malvakter") or {})
     chips = "".join(f"<span class='chip'>{E(s)}</span>" for s in sig)
-    huvud = (f"<div class='tavla'><div class='lag'><span class='abbr h'>{E(h)}</span><div><div class='lagnamn'>"
+    huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
              f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div></div></div>"
              f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div></div>"
              f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='rekord'>"
-             f"{_rekord_html(ta.get('sasong') or {})}</div></div><span class='abbr a'>{E(a)}</span></div></div>")
+             f"{_rekord_html(ta.get('sasong') or {})}</div></div>{LM.marke(m['away'], 'stor')}</div></div>")
     mv = m.get("malvakter") or {}
     lagen = (f"<div class='lagkol'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
     best_txt = "–" if best is None else f"{best:+.1%}"

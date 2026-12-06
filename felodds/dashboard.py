@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import lagmarken as LM
 from .spelbok import VARNING, Spelbok
 
 E = html.escape
@@ -201,7 +202,7 @@ ul.minalista li.eget{grid-template-columns:70px minmax(0,1fr) 52px 70px auto 76p
 ul.minalista li{display:grid;grid-template-columns:90px minmax(0,1fr) 52px 76px 96px 80px;gap:10px;align-items:center;
  padding:9px 0;border-top:1px solid var(--grid);font-size:.85rem}
 .md{color:var(--text-secondary)}.mo,.mi,.mu{text-align:right;white-space:nowrap}.mu{font-weight:700}
-.minkurva svg{display:block;width:100%;height:auto}
+.minkurva svg,.hkurva svg{display:block;width:100%;height:auto}
 details.installningar .panel{display:grid;gap:10px}textarea.flytt{width:100%;font:inherit;font-size:14px;border-radius:10px;
  border:1px solid var(--border);padding:8px;background:var(--page);color:var(--text-primary)}
 @media (max-width:640px){ul.ben li{grid-template-columns:76px minmax(0,1fr);gap:2px 10px}.bm{white-space:nowrap}
@@ -592,6 +593,37 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
 .vvbar i,.fbar span,.fr{cursor:default;transition:filter .15s ease,transform .15s ease}
 .vvbar i:hover,.fbar span:hover{filter:brightness(1.3)}.fr:hover{filter:brightness(1.3);transform:translateY(-1px)}
 .tkv{color:var(--text-secondary);font-size:.92em;margin-top:-4px}
+/* Lagmärken och finslipning (2026-12-06, användarens val: behåll stilen, finslipa, lagloggor, kassakurva, kortare kort) */
+.lm{--s:22px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--s);height:var(--s);
+ border-radius:50%;background:var(--lf);color:#fff;font:800 calc(var(--s)*.36)/1 "Inter Tight","Inter",sans-serif;
+ letter-spacing:.01em;box-shadow:0 0 0 1.5px rgba(255,255,255,.14);vertical-align:-6px;overflow:hidden}
+.lm.ljus{color:#0b1220}
+.lm::before{content:attr(data-k)}
+.lm.logga{background:radial-gradient(circle at 50% 40%,#2a3445,#161d29);box-shadow:0 0 0 1.5px rgba(255,255,255,.1)}
+.lm.logga:has(img)::before{content:none}
+.lm.logga:not(:has(img)){background:var(--lf)}
+.lm img{width:84%;height:84%;object-fit:contain;display:block}
+.lm.liten{--s:18px}.lm.stor{--s:46px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.35)}
+.lmrad{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--text-primary);font-weight:600}
+.lmrad .lmsep{color:var(--text-secondary);font-weight:400;margin:0 2px}
+.tklag{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
+.fnamn span{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;padding:2px;overflow:visible}.fnamn span.b{justify-content:flex-end}.fnamn em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm{min-width:0}
+.hlm{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-4px}.hlm .lm{vertical-align:0;--s:22px}
+details.tkmer{margin-top:12px;border-top:1px solid var(--grid);padding-top:10px}
+details.tkmer summary{cursor:pointer;list-style:none;color:var(--text-secondary);font-size:.86rem;font-weight:600;
+ display:inline-flex;align-items:center;gap:6px;user-select:none}
+details.tkmer summary::-webkit-details-marker{display:none}
+details.tkmer summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+ transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+details.tkmer[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+details.tkmer summary:hover{color:var(--text-primary)}
+details.tkmer .tkt:first-of-type{margin-top:8px}
+.uodds,.num,.hkr,.hvarde,.vchip,.kort .tal,.fo b,.fo small,.vkr,.pvalue{font-variant-numeric:tabular-nums}
+article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 120px),var(--surface-1);
+ box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.25)}
+.tkn b{letter-spacing:-.01em}
+.hkurvbox{margin:14px 0}
+.tavla .lag{gap:14px}
 """
 
 
@@ -1110,21 +1142,25 @@ document.querySelectorAll('article.pick .lagg').forEach(b=>b.addEventListener('c
   S.val[id]={insats:ins,tid:new Date().toISOString(),odds:P0[id].odds,datum:P0[id].datum};}
  if(!spara(S))txt.textContent='Webbläsaren tillåter inte sparande här.';ritaKort();ritaKassa();}));
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e;}
-function ritaKurva(box,kurva){box.replaceChildren();if(kurva.length<2){box.append(el('div','tomt',
- 'Kurvan visas när ditt första spel är avgjort.'));return;}
- const W=680,H=240,L=56,R=70,T=14,B=26,vals=kurva.map(k=>k[1]).concat([0]);
- let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.12||50;lo-=pad;hi+=pad;
+let KG=0;
+function ritaKurva(box,kurva,tom){box.replaceChildren();if(kurva.length<2){box.append(el('div','tomt',
+ tom||'Kurvan visas när ditt första spel är avgjort.'));return;}const gid='kg'+(++KG);
+ // ritas i skärmens egen bredd så att texten blir läsbar på telefonen; jämna steg på axeln (2026-12-06)
+ const W=Math.max(300,Math.round(box.clientWidth||680)),H=W<520?190:240,L=48,R=58,T=14,B=14,vals=kurva.map(k=>k[1]).concat([0]);
+ let lo=Math.min(...vals),hi=Math.max(...vals);const sp=(hi-lo)||100,rå=sp/3,mag=Math.pow(10,Math.floor(Math.log10(rå)));
+ const steg=[1,2,2.5,5,10].map(f=>f*mag).find(v=>v>=rå)||10*mag;lo=Math.floor(lo/steg)*steg;hi=Math.ceil(hi/steg)*steg;
+ if(hi===lo)hi=lo+steg;
  const x=i=>L+(W-L-R)*i/(kurva.length-1),y=v=>T+(H-T-B)*(hi-v)/(hi-lo),ns='http://www.w3.org/2000/svg';
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);
  const add=(n,a,t)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.append(e);return e;};
  const sist=kurva[kurva.length-1],farg=sist[1]>=0?'var(--good)':'var(--neg)';
- const defs=add('defs',{});defs.innerHTML="<linearGradient id='kg' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='"+
+ const defs=add('defs',{});defs.innerHTML="<linearGradient id='"+gid+"' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='"+
   (sist[1]>=0?'#22c55e':'#f43f5e')+"' stop-opacity='.35'/><stop offset='1' stop-color='"+(sist[1]>=0?'#22c55e':'#f43f5e')+
   "' stop-opacity='0'/></linearGradient>";
- for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'});
+ for(let v=lo;v<=hi+1e-9;v+=steg){if(Math.abs(v)<1e-9)continue;add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'});
   add('text',{x:L-8,y:y(v)+4,'text-anchor':'end',class:'ax'},Math.round(v).toLocaleString('sv-SE'));}
  const pts=kurva.map((k,i)=>x(i)+','+y(k[1])).join(' ');
- add('polygon',{points:x(0)+','+y(0)+' '+pts+' '+x(kurva.length-1)+','+y(0),fill:'url(#kg)'});
+ add('polygon',{points:x(0)+','+y(0)+' '+pts+' '+x(kurva.length-1)+','+y(0),fill:'url(#'+gid+')'});
  add('line',{x1:L,x2:W-R,y1:y(0),y2:y(0),stroke:'var(--axis)','stroke-dasharray':'4 3'});
  add('text',{x:W-R+6,y:y(0)+4,class:'ax'},'0 kr');
  add('polyline',{points:pts,fill:'none',stroke:farg,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
@@ -1245,7 +1281,11 @@ function ritaHist(w){const f=w.dataset.filter||'alla';let dag=null,synligaIDag=0
   const vis=f==='alla'||e.dataset.typ===f;e.hidden=!vis;if(!vis)return;synligaIDag++;
   const v=e.dataset.v||'';const x=veckor[v]||(veckor[v]={n:0,in:0,vant:0,kr:0});
   if(e.dataset.st==='oppen')x.vant++;else if(e.dataset.st!=='ogiltigt'){x.n++;if(e.dataset.st==='vann')x.in++;x.kr+=parseFloat(e.dataset.kr)||0;}});
- slutaDag();const box=w.querySelector('.hveckor');if(!box)return;box.replaceChildren();
+ slutaDag();const kb=w.querySelector('.hkurva');if(kb){let s=0;const ku=[['start',0]];
+  [...w.querySelectorAll('.hist .hrad')].reverse().forEach(e=>{if(e.hidden||e.dataset.st==='oppen'||e.dataset.st==='ogiltigt')return;
+   s+=parseFloat(e.dataset.kr)||0;ku.push([e.dataset.v||'',s]);});
+  ritaKurva(kb,ku,'Kurvan visas när det första tipset är avgjort.');}
+ const box=w.querySelector('.hveckor');if(!box)return;box.replaceChildren();
  const lista=Object.entries(veckor).filter(([v])=>v).sort((a,b)=>b[0].localeCompare(a[0]));if(!lista.length)return;
  box.append(el('div','dtitel','Per vecka'));
  for(const [v,x] of lista){const r=el('div','vrad');const bar=el('span','vbar');const fy=el('i');
@@ -1257,6 +1297,11 @@ function pc(a){const v=Math.round(a*100);return v===0?'0 %':(v>0?'+':'')+v+' %';
 document.addEventListener('click',e=>{const b=e.target.closest('.hfilter button');if(!b)return;const w=b.closest('.hlada');
  w.dataset.filter=b.dataset.hf;w.querySelectorAll('.hfilter button').forEach(x=>x.classList.toggle('vald',x===b));ritaHist(w);});
 document.querySelectorAll('.hlada').forEach(ritaHist);
+// kurvorna ritas om när rutan får en ny bredd (dold flik som visas, vriden telefon)
+if('ResizeObserver' in window){const RO=new ResizeObserver(es=>{for(const e of es){const w=Math.round(e.contentRect.width);
+ if(!w||e.target._w===w)continue;const forsta=e.target._w===undefined;e.target._w=w;if(forsta&&e.target.querySelector('svg')&&w===e.target.querySelector('svg').viewBox.baseVal.width)continue;
+ if(e.target.classList.contains('hkurva'))ritaHist(e.target.closest('.hlada'));else ritaKassa();}});
+ document.querySelectorAll('.hkurva,.minkurva').forEach(b=>RO.observe(b));}
 // "Ny data": sidan frågar var femte minut, och när appen öppnas igen, om en nyare version finns (plan avsnitt 50)
 {const mt=document.querySelector("meta[name='felodds-byggd']");const v=mt?mt.content:'';
  const kolla=()=>{if(!v||location.protocol.indexOf('http')!==0||document.hidden||document.querySelector('.nydata'))return;
@@ -1641,7 +1686,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     skal = varfor(x, bed, elva.startswith("Osäker"))
     farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
     marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
-    under = " · ".join(t for t in (str(x.get("match", "")), _avspark(x.get("start")), marknad) if t)
+    under = " · ".join(t for t in (_avspark(x.get("start")), marknad) if t)
     nedr = _nedr(x.get("start"))
     kop = kopvard(x)
     stapel, brickor = _gapstapel(x), _brickor(x)
@@ -1662,19 +1707,22 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     return (f"<article class='tk {farg}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
             f"<span class='tko'>{_vardechip(x.get('ev'))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
+            f"<div class='tklag'>{LM.matchrad(str(x.get('match', '')))}</div>"
             f"<div class='sub tkm'>{E(under)}{nedr}</div>{tal}"
-            + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
-            + (f"<p class='tkt tkv'>{E(skal)}</p>" if skal else "")
-            + (f"<div class='sub tkm'>{E(matchbild_txt)}</div>" if matchbild_txt else "")
             + (f"<div class='tkf'>{E(kop)}</div>" if kop else "")
+            + (f"<details class='tkmer'><summary>Varför det här spelet</summary>"
+               + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
+               + (f"<p class='tkt tkv'>{E(skal)}</p>" if skal else "")
+               + (f"<div class='sub tkm'>{E(matchbild_txt)}</div>" if matchbild_txt else "")
+               + "</details>" if (ord_ or skal or matchbild_txt) else "")
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{_elvarad(elva)}</div>" if elva else "")
             + "</article>")
 
 
 def _kombokort(c: dict) -> str:
     from .tips import motivering
-    ben = "".join(f"<div class='tkb'><div><b>{E(_rubrik(b))}</b><div class='sub tkm'>"
-                  f"{E(' · '.join(t for t in (str(b.get('match', '')), _avspark(b.get('start')), motivering(b)) if t))}{_nedr(b.get('start'))}"
+    ben = "".join(f"<div class='tkb'><div><b>{E(_rubrik(b))}</b><div class='tklag'>{LM.matchrad(str(b.get('match', '')))}</div><div class='sub tkm'>"
+                  f"{E(' · '.join(t for t in (_avspark(b.get('start')), motivering(b)) if t))}{_nedr(b.get('start'))}"
                   f"</div></div><span class='num'>{float(b.get('odds', 0)):.2f}</span></div>" for b in c.get("ben", []))
     return (f"<article class='tk'><div class='tkh'><span class='dom'>Kombo</span>"
             f"<span class='tko'>{_vardechip(c.get('ev'))}<span class='uodds'>{float(c.get('odds', 0)):.2f}</span></span></div>{ben}"
@@ -2009,7 +2057,8 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
             celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{r.ev:+.1%}</small></span>")
         visa = forkorta or (lambda x: x)
         rader.append(f"<div class='frad'><div class='ft'><small>{E(dag[:3])}</small> {E(kl)}</div>"
-                     f"<div class='fm'><div class='fnamn'><span>{E(visa(home))}</span><span>{E(visa(away))}</span></div>"
+                     f"<div class='fm'><div class='fnamn'><span>{LM.marke(home, 'liten')}<em>{E(visa(home))}</em></span>"
+                     f"<span class='b'><em>{E(visa(away))}</em>{LM.marke(away, 'liten')}</span></div>"
                      f"<div class='fbar'>{''.join(bar)}</div>"
                      + (f"<div class='fbar modell'>{''.join(mbar)}</div>" if mbar else "")
                      + f"</div><div class='fodds'>{''.join(celler)}</div></div>")
@@ -2367,6 +2416,14 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
     return rader + _historik_system(picks)
 
 
+def _hmarken(r: dict) -> str:
+    """Lagmärken framför en singel i historiken (en match: båda lagen)."""
+    hemma, sep, borta = str(r.get("under") or "").partition(" - ")
+    if r.get("typ") != "singel" or not sep or " · " in borta:
+        return ""
+    return f"<span class='hlm'>{LM.marke(hemma, 'liten')}{LM.marke(borta, 'liten')}</span>"
+
+
 def _hvarde(ev) -> str:
     """Värdet enligt modellen när tipset gavs, litet under oddset i historiken."""
     try:
@@ -2419,10 +2476,11 @@ def _historik_html(rader: list[dict]) -> str:
         ut.append(f"<div class='hrad {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
                   f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'>"
                   f"<span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
-                  f"<div><b>{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div></div>"
+                  f"<div><b>{_hmarken(r)}{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div></div>"
                   f"<div class='hho'><span class='uodds'>{r['odds']:.2f}</span>{_hvarde(r.get('ev'))}{kr}</div></div>")
     not_ = "Papperspengar, 100 kr per spel." + (" För få avgjorda spel för att säga något än." if avgjorda < 30 else "")
-    return (f"<div class='hlada'><p class='sub'>{not_}</p><div class='kpi'>{kort}</div>{filter_}"
+    kurva = "<div class='panel diagram hkurvbox'><div class='dtitel'>Resultat över tid</div><div class='hkurva'></div></div>"
+    return (f"<div class='hlada'><p class='sub'>{not_}</p><div class='kpi'>{kort}</div>{filter_}{kurva}"
             f"<div class='hveckor'></div><div class='panel hist'>{''.join(ut)}</div></div>")
 
 
