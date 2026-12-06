@@ -14,11 +14,13 @@ def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
     assert "id='nlvlista'" in flik
     js = dashboard._kassa_js()
     assert "@@NHLF@@" not in js and '"PIT": "#FCB514"' in js
-    for bit in ("'/score/'+dag", "'right-rail','landing','boxscore'", "kvRitaAndra", "Statistik, mål och spelare",
-                "'Utvisningar'", "'Spelare'", "Paus efter", "efter förlängning"):
+    for bit in ("'/score/'+dag", "'right-rail','landing','boxscore','play-by-play'", "kvRitaAndra", "'Matchstatistik'",
+                "['oversikt','Översikt'],['lag','Lag'],['spelare','Spelare'],['malvakter','Målvakter']", "'Skott utanför mål'",
+                "'Målvaktsräddningar'", "'Boxplay'", "Paus efter", "efter förlängning", "12*36e5", "BORTA_EFTER=9*36e5"):
         assert bit in js, bit
-    # NHL:s förkortningar och namn skrivs som text, aldrig som HTML
-    assert "innerHTML" not in js.split("const NHLF=", 1)[1].split("kvRita();uppdateraKvall()", 1)[0]
+    # NHL:s förkortningar och namn skrivs som text; bara den fasta puckbilden sätts som HTML
+    del_ = js.split("const NHLF=", 1)[1].split("kvRita();uppdateraKvall()", 1)[0]
+    assert del_.count("innerHTML") == 1 and "b.innerHTML=PUCK;" in del_
 
 
 def test_1x2_rader_och_matchkort_far_matchnyckel_for_stallningen():
@@ -33,8 +35,9 @@ def test_1x2_rader_och_matchkort_far_matchnyckel_for_stallningen():
              p_marknad=.56, malvakter={}, rapport=dict(hemma={}, borta={}))
     kort = matchkort(m, pd.DataFrame())
     assert "data-nhlmatch='PIT|SJS|2026-12-06T20:00:00Z'" in kort and "<div hidden class='kvlive'>" in kort
+    assert kort.count("<div class='kvsog'></div>") == 2 and "<span class='kvpuls' aria-hidden='true'></span>" in kort
 
 
 def test_cloudflare_tjansten_slapper_igenom_lagstatistik_och_utvisningar():
     w = Path(__file__).resolve().parents[1].joinpath("live/worker.js").read_text(encoding="utf-8")
-    assert "(boxscore|right-rail|landing)" in w
+    assert "(boxscore|right-rail|landing|play-by-play)" in w

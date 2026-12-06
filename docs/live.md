@@ -46,7 +46,7 @@ Nyckeln lämnar aldrig tjänsten: den svarar bara med lagnamn, ställning, minut
 30 sekunder i minnet, så att apifootball.com får högst ungefär två anrop i minuten från tjänsten (120 av gränsen 180 i timmen;
 resten räcker till molnkörningarna). Tjänsten släpper
 bara igenom fem vägar: `/nhl/score/<datum>`, `/nhl/gamecenter/<id>/boxscore`, `/nhl/gamecenter/<id>/right-rail`,
-`/nhl/gamecenter/<id>/landing` (de två sista för fliken Matcher, tillagda 2026-12-06) och `/fotboll`.
+`/nhl/gamecenter/<id>/landing`, `/nhl/gamecenter/<id>/play-by-play` (de tre sista för fliken Matcher, tillagda 2026-12-06) och `/fotboll`.
 Gratisnivån hos Cloudflare tillåter 100 000 anrop per dygn.
 
 ## Sätt 3: ögonblicksbild
@@ -64,9 +64,9 @@ anrop mot apifootball.com, och bara när ett fotbollstips pågår. Sidan visar d
 
 ## Kvällens matcher på fliken Matcher (2026-12-06)
 
-Alla kvällens NHL-matcher visas överst på fliken Matcher med ställning, period och klocka (pågående först, sedan
-kommande, sist avslutade). Ett tryck på "Statistik, mål och spelare" fäller ut översikt (mål och skott per period,
-lagjämförelse, matchens tre stjärnor), mål, utvisningar och spelare. Sidan frågar NHL var 10:e sekund medan en match
-pågår och var femte minut annars, via Render-regeln `/nhl/*` (Cloudflare-tjänsten är reserv; den nya koden behöver
-klistras in och driftsättas där för att reserven ska klara statistik och utvisningar). Ställningen syns också i
-1X2-raderna på Dagens spel och i matchrapporterna. Bara visning; urval och rättning påverkas inte.
+Överst på fliken Matcher: lika stora kort för kvällens NHL-matcher (pågående, nedsläpp inom 12 timmar, avslutade) med tid i
+matchen, ställning och skott på mål. Matchrapporternas kort blir under och efter matchen livekort med ställning, SOG och
+"Matchstatistik" (översikt händelse för händelse, lag, spelare, målvakter). Sidan frågar NHL var 10:e sekund medan en match
+pågår och var femte minut annars, via Render-regeln `/nhl/*`. Cloudflare-tjänsten är reserv; den nya koden i
+`live/worker.js` behöver klistras in och driftsättas där för att reserven ska klara Matchstatistik. Bara visning; urval och
+rättning påverkas inte.
