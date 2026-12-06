@@ -157,11 +157,12 @@ def test_cloudflare_tjansten_slapper_bara_igenom_tre_vagar_och_aldrig_nyckeln():
     assert "status: 502" in js and "startsWith('{')" in js                   # NHL:s spärrsida (1015) sparas aldrig
 
 
-def test_avgjorda_visas_som_en_lugn_lista():
+def test_pagar_och_avgjort_ar_egna_delar_med_samma_kort():
     rad = dict(typ="singel", status="vann", kr=97.0, odds=1.97, titel="Över 10,5 hörnor i matchen", match="Elversberg - Stuttgart",
                linje=10.5, faktiskt=13.0, enhet="hörnor", id="a", forst="2026-12-06T14:30:00Z", sport="fotboll")
     oppen = dict(rad, status="oppen", kr=None, faktiskt=None, id="b", live=None)
     html = dashboard._pagar_html([oppen, rad])
     assert "<div class='urub'>Pågår</div>" in html and "<span class='urub'>Avgjort</span>" in html
-    assert "1 av 1 gick in" in html and "<b>13</b> hörnor · linje 10,5" in html and "class='pk parad vann'" in html
+    assert "1 av 1 gick in" in html and "<span class='pklin'>hörnor · linje 10,5</span>" in html and "<article class='pk vann'" in html
+    assert "linjen var" not in html                                           # ingen upprepad mening på avgjorda kort
     assert "<span class='urub'>Avgjort</span>" not in dashboard._pagar_html([oppen])

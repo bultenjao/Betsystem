@@ -725,8 +725,6 @@ details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85
 /* avslöjandet när ett spel just har rättats: kortet vänds från neutralt till grönt eller rött */
 .pk.avsloja{animation:avsloja 1.1s cubic-bezier(.2,.7,.2,1) both}
 .pk.avsloja .pkst{animation:stamp .6s .45s cubic-bezier(.2,1.6,.4,1) both}
-.pk.parad.avsloja{animation:radin .7s cubic-bezier(.2,.7,.2,1) both}.pk.parad.avsloja .parikon{animation:stamp .6s .25s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes radin{from{opacity:.4;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @keyframes avsloja{0%{border-left-color:var(--neutral);box-shadow:none;transform:translateY(6px) scale(.985);opacity:.6}
  60%{transform:none;opacity:1}100%{}}
 @keyframes stamp{0%{transform:scale(1.6);opacity:0}100%{transform:none;opacity:1}}
@@ -736,45 +734,42 @@ details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85
 .pk .tklag{margin-top:6px}.pk .tklag .lmrad{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .pk .tklag .lmsep{display:inline;color:var(--text-secondary)}.pk .tklag .lm.logga.nhl{--s:24px;margin-right:0}
 .pa.kompakt .pk{padding:12px 14px}.pa.kompakt .pktal{font-size:1.6rem}
-/* Avgjort: en lugn lista, en rad per tips (2026-12-06, användaren tyckte korten såg hafsiga ut) */
-.parub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:18px}
+/* Pågår och Avgjort: samma kort, jämna höjder, siffran och stapeln längst ned (2026-12-06 kväll) */
+.parub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:22px}
 .parsum{font-size:.88rem;color:var(--text-secondary)}.parsum b.pos{color:var(--good-text)}.parsum b.neg{color:var(--neg)}
-.palista{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface-1);overflow:hidden}
-.pk.parad{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:start;border:0;border-radius:0;
- border-top:1px solid var(--border);padding:12px 16px;background:transparent;overflow:visible}
-.pk.parad:first-child{border-top:0}
-.parikon{font-style:normal;font-weight:900;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;
- justify-content:center;font-size:.8rem;background:var(--surface-2);color:var(--text-secondary);margin-top:1px}
-.pk.parad.vann .parikon{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good-text)}
-.pk.parad.forlorade .parikon{background:color-mix(in srgb,var(--neg) 18%,transparent);color:var(--neg)}
-.parn{font-weight:650;line-height:1.3}
-.pars{margin-top:3px;font-size:.85rem;color:var(--text-secondary)}.pars .parut{display:block;margin-top:2px}
-.parut{color:var(--text-secondary);white-space:nowrap}.parut b{color:var(--text-primary);font-weight:700}
-.parben{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;margin-top:5px;font-size:.85rem;color:var(--text-secondary)}
-.parben i{font-style:normal;font-weight:900}.parben.vann i{color:var(--good-text)}.parben.forlorade i{color:var(--neg)}
-.parben>span:nth-child(2){color:var(--text-primary);min-width:0}
-.parhoger{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
-.parhoger .pkkr{font-size:1rem}.parhoger .pkkr.pos{color:var(--good-text)}.parhoger .pkkr.neg{color:var(--neg)}
-.parodds{font-size:.82rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-@media (max-width:520px){.parben{grid-template-columns:16px minmax(0,1fr);gap:0 8px}.parben .parut{grid-column:2;margin-top:1px}}
+.pagrid{align-items:stretch}.pk{display:flex;flex-direction:column;padding:16px 18px}
+.pk>.pkl{margin-top:auto;padding-top:14px}.pk .pkn{margin-top:2px}
+.pk.vann{border-color:color-mix(in srgb,var(--good) 30%,var(--border));border-left-color:var(--good)}
+.pk.forlorade{border-color:color-mix(in srgb,var(--neg) 26%,var(--border));border-left-color:var(--neg)}
+.pk .tko{display:flex;align-items:baseline;gap:12px}.pk .tko .pkkr.pos{color:var(--good-text)}.pk .tko .pkkr.neg{color:var(--neg)}
+.pk .uodds{font-variant-numeric:tabular-nums}
+.pkben .pkbh b{font-weight:600}.pkben .pkm{margin-left:22px}.pkben .pkl{margin-left:22px;margin-top:8px}
+.pkbh .pkikon{width:14px;text-align:center}.pkben .kbo{color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.pkben:first-of-type{margin-top:14px}
 /* veckan */
 .vkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:16px}
-.vk{background:linear-gradient(160deg,color-mix(in srgb,var(--series-1) 10%,var(--surface-1)),var(--surface-1) 55%);
- border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+.vk{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column}
 .vk.hittills{background:var(--surface-1)}
-.vkh{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
-.vkmitt{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end;margin-top:10px}
-.vktal{font-size:1rem}.vktal b{font-family:"Inter Tight","Inter",sans-serif;font-size:2.2rem;font-weight:800;letter-spacing:-.03em}
-.vkbar{position:relative;height:10px;border-radius:999px;background:var(--grid);margin-top:8px}
+.vkh{display:flex;flex-direction:column;gap:4px}
+.vkt{font-family:"Inter Tight","Inter",sans-serif;font-size:1.05rem;font-weight:700;color:var(--text-primary)}
+.vkd{font-size:.82rem;color:var(--text-secondary)}
+.vkmitt{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-top:18px}
+.vktal{font-size:1rem;color:var(--text-secondary)}.vktal b{font-family:"Inter Tight","Inter",sans-serif;font-size:2.3rem;font-weight:800;
+ letter-spacing:-.03em;color:var(--text-primary);margin-right:4px}
+.vkbar{position:relative;height:8px;border-radius:999px;background:var(--grid);margin-top:12px}
 .vkbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--series-1)}
 .vkbar s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text-primary);opacity:.8;border-radius:2px}
-.vkleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:.82rem;color:var(--text-secondary)}
-.vkkr{text-align:right}.vkkr b{display:block;font-family:"Inter Tight","Inter",sans-serif;font-size:1.5rem;font-weight:800}
-.vkkr small{color:var(--text-secondary);font-size:.78rem}
-.vkrad,.vknara{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-size:.9rem}
-.vkrad span,.vknara span{flex:0 0 64px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
-.vkrad b{flex:1}.vknara p{margin:0;flex:1}.vkrad i{font-style:normal;font-weight:700}
-.vkfot{margin:12px 0 0;font-size:.76rem;color:var(--text-secondary)}
+.vkleg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:.84rem;color:var(--text-secondary)}
+.vkkr{text-align:right}.vkkr b{display:block;font-family:"Inter Tight","Inter",sans-serif;font-size:1.6rem;font-weight:800}
+.vkkr small{display:block;margin-top:4px;color:var(--text-secondary);font-size:.8rem}
+.vkrader{margin-top:18px;border-top:1px solid var(--border)}
+.vkrad,.vknara{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--border);font-size:.92rem;line-height:1.45}
+.vkrader>:last-child{border-bottom:0}
+.vkrad span,.vknara span{flex:0 0 70px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
+.vkrad b{flex:1;font-weight:600}.vknara p{margin:0;flex:1;color:var(--text-secondary)}.vknara p b{color:var(--text-primary);font-weight:600}
+.vkrad i{font-style:normal;font-weight:700;white-space:nowrap}
+.vkfot{margin:auto 0 0;padding-top:14px;font-size:.78rem;color:var(--text-secondary)}
+.vkgrid{gap:16px}
 .mandag .vk{margin-top:16px}
 /* Sammanfattning */
 .skgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -797,7 +792,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 /* staplar som växer fram och tal som räknas upp när en flik öppnas */
 .vx{animation:vaxa .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
 @keyframes vaxa{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,.pk.parad.avsloja .parikon,article.tk.glod,.pk.pagar .pkikon,.tslive::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,article.tk.glod,.pk.pagar .pkikon,.tslive::before{animation:none}}
 """
 
 
@@ -2019,18 +2014,15 @@ def _livedel(b: dict, liten: bool = False) -> str:
     data = f" data-live='{E(json.dumps(lv, ensure_ascii=False))}'" if lv else ""
     fyll = f"width:{min(1.0, float(fakt) / mx):.1%}" if fakt is not None else "width:0%"
     stl = (f"<i class='pklinje' style='left:{float(linje) / mx:.1%}'></i>" if linje is not None else "")
-    if fakt is not None and linje is not None:
-        txt = f"{_tal(fakt)} {b.get('enhet') or ''}, linjen var {_komma(_tal(float(linje)))}"
-    elif b.get("status") == "oppen":
-        txt = ""                  # webbläsaren fyller i läget
-    else:
-        txt = ""
+    lin = "" if linje is None else "linje " + _komma(_tal(float(linje)))
+    if fakt is not None and b.get("enhet"):
+        lin = f"{b['enhet']}" + (f" · {lin}" if lin else "")    # "13 hörnor · linje 10,5", ingen upprepad mening
     return (f"<div class='pkl{' liten' if liten else ''}'{data} data-max='{mx:.2f}'>"
             f"<div class='pkrad'><span class='pktal'>{'' if fakt is None else E(_tal(fakt))}</span>"
-            f"<span class='pklin'>{'' if linje is None else 'linje ' + E(_komma(_tal(float(linje))))}</span>"
+            f"<span class='pklin'>{E(lin)}</span>"
             f"<span class='pkklocka'></span></div>"
             f"<div class='pkbar'><i class='pkfyll' style='{fyll}'></i>{stl}</div>"
-            f"<div class='pktxt'>{E(txt)}</div></div>")
+            + ("<div class='pktxt'></div>" if b.get("status") == "oppen" else "") + "</div>")
 
 
 PK_ETIKETT = {"vann": ("✓", "Gick in"), "forlorade": ("✕", "Gick inte in"), "ogiltigt": ("–", "Ogiltigt"),
@@ -2047,7 +2039,7 @@ def _pk_etikett(status: str, start: str, sport: str) -> str:
 
 
 def _pkkort(p: dict) -> str:
-    """Ett kort under "Pågår": en singel eller en kombo, med räknare mot linjen som webbläsaren uppdaterar."""
+    """Ett kort under "Pågår" eller "Avgjort": en singel eller en kombo, med antalet mot linjen (webbläsaren uppdaterar under matchen)."""
     st = p["status"]
     kr = (f"<span class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</span>"
           if p.get("kr") is not None else "")
@@ -2064,36 +2056,8 @@ def _pkkort(p: dict) -> str:
     return f"<article class='pk kombo {st}' {attr}>{huvud}<div class='pkn'><b>Kombo · {len(p['ben'])} spel</b></div>{ben}</article>"
 
 
-def _utfall_text(b: dict) -> str:
-    """"13 hörnor · linje 10,5" när antalet är känt, annars bara linjen."""
-    from .tips import _tal
-    l, f = b.get("linje"), b.get("faktiskt")
-    lin = f"linje {_komma(_tal(float(l)))}" if l is not None else ""
-    if f is None:
-        return lin
-    return f"<b>{E(_tal(f))}</b> {E(b.get('enhet') or '')}" + (f" · {lin}" if lin else "")
-
-
-def _pkrad(p: dict) -> str:
-    """En rad under "Avgjort": status, spelet och matchen till vänster, kronor och odds till höger."""
-    st = p["status"]
-    tecken = PK_ETIKETT[st][0]
-    kr = (f"<b class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</b>"
-          if p.get("kr") is not None else "<b class='pkkr'>–</b>")
-    attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sport='{p['sport']}'"
-    if p["typ"] == "singel":
-        mitt = (f"<div class='parn'>{E(p['titel'])}</div>"
-                f"<div class='pars'>{E(p['match'])}<span class='parut'>{_utfall_text(p)}</span></div>")
-    else:
-        ben = "".join(f"<div class='parben {b['status']}'><i>{PK_ETIKETT[b['status']][0]}</i><span>{E(b['titel'])}</span>"
-                      f"<span class='parut'>{E(b['match'])} · {_utfall_text(b)}</span></div>" for b in p["ben"])
-        mitt = f"<div class='parn'>Kombo · {len(p['ben'])} spel</div>{ben}"
-    return (f"<div class='pk parad {st}' {attr}><i class='parikon'>{tecken}</i><div class='parmitt'>{mitt}</div>"
-            f"<div class='parhoger'>{kr}<span class='parodds'>{float(p['odds']):.2f}</span></div></div>")
-
-
 def _pagar_html(poster: list[dict], kompakt: bool = False) -> str:
-    """Pågår (kort med räknare) och Avgjort (en lugn lista) för tips vars match startat det senaste dygnet.
+    """Pågår och Avgjort, var för sig, för tips vars match startat det senaste dygnet. Samma kort i båda delarna.
 
     kompakt (Sammanfattning): de pågående först och högst åtta sammanlagt.
     """
@@ -2114,7 +2078,7 @@ def _pagar_html(poster: list[dict], kompakt: bool = False) -> str:
         sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
               if avg else "")
         ut += (f"<div class='parub'><span class='urub'>Avgjort</span>{sm}</div>"
-               f"<div class='palista'>" + "".join(_pkrad(p) for p in klara) + "</div>")
+               f"<div class='pagrid'>" + "".join(_pkkort(p) for p in klara) + "</div>")
     return ut + "</section>"
 
 

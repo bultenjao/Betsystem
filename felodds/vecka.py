@@ -76,7 +76,7 @@ def kort_html(s: dict, titel: str, sport: str = "", klass: str = "") -> str:
     man = "jan feb mar apr maj jun jul aug sep okt nov dec".split()
     datum = (f"{s['fran'].day}–{slut.day} {man[slut.month - 1]}" if s["fran"].month == slut.month
              else f"{s['fran'].day} {man[s['fran'].month - 1]}–{slut.day} {man[slut.month - 1]}")
-    rubrik = f"{E(titel)} · v. {vecka}" + (f" · {E(sport)}" if sport else "")
+    under = f"v. {vecka} · {datum}" + (f" · {E(sport[:1].upper() + sport[1:])}" if sport else "")
     if s["n"]:
         andel, mod = s["vunna"] / s["n"], s["modell"] / s["n"]
         tal = (f"<div class='vktal'><b class='rakna'>{s['vunna']}</b> av {s['n']} gick in</div>"
@@ -99,9 +99,9 @@ def kort_html(s: dict, titel: str, sport: str = "", klass: str = "") -> str:
     elif s["narmast_traff"]:
         rader.append(f"<div class='vknara'><span>Närmast</span><p>{_nara(s['narmast_traff'], False)}</p></div>")
     oppna = f" · {s['oppna']} väntar" if s["oppna"] else ""
-    return (f"<article class='vk {E(klass)}'><div class='vkh'><span class='vkt'>{rubrik}</span><span class='vkd'>{datum}</span></div>"
+    return (f"<article class='vk {E(klass)}'><div class='vkh'><span class='vkt'>{E(titel)}</span><span class='vkd'>{under}</span></div>"
             f"<div class='vkmitt'><div>{tal}</div><div class='vkkr {krk}'><b class='rakna'>{_kr(s['kr'])}</b>"
-            f"<small>{s['avgjorda']} avgjorda{oppna}</small></div></div>{''.join(rader)}"
+            f"<small>{s['avgjorda']} avgjorda{oppna}</small></div></div><div class='vkrader'>{''.join(rader)}</div>"
             "<p class='vkfot'>Papperspengar, 100 kr per spel. En vecka säger lite om modellen.</p></article>")
 
 
