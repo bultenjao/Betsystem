@@ -42,3 +42,11 @@ def test_1x2_rader_och_matchkort_far_matchnyckel_for_stallningen():
 def test_cloudflare_tjansten_slapper_igenom_lagstatistik_och_utvisningar():
     w = Path(__file__).resolve().parents[1].joinpath("live/worker.js").read_text(encoding="utf-8")
     assert "(boxscore|right-rail|landing|play-by-play)" in w
+
+
+def test_lagstaplarna_ar_roda_for_laget_med_mest_och_vita_annars():
+    from felodds import dashboard as D
+    js = D._kassa_js() if hasattr(D, "_kassa_js") else D.KASSA_JS
+    assert "x.hn>x.an?'mest':''" in js and "x.an>x.hn?'mest':''" in js
+    assert ".nljb i.mest{background:#e5484d}" in D.CSS
+    assert ".nljb i{display:block;height:100%;background:#e8eef4" in D.CSS

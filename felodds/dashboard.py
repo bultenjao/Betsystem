@@ -874,11 +874,13 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
  color:var(--text-secondary);font-weight:700;margin:4px 0}.nljh .lm.logga.nhl,.nllag .lm.logga.nhl{--s:24px;margin:0 8px 0 0}
 .nljh .lm.logga.nhl:last-child{margin:0}
-.nljr{display:grid;grid-template-columns:minmax(70px,auto) 1fr minmax(70px,auto);align-items:center;gap:12px;padding:7px 0}
-.nljr b{font-variant-numeric:tabular-nums;font-size:.92rem;white-space:nowrap}.nljr b.a{text-align:right}
-.nljm span{display:block;text-align:center;font-size:.78rem;color:var(--text-secondary);margin-bottom:5px}
-.nljb{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px}
-.nljb i{display:block;height:100%;transition:width .5s ease}.nljb i.h{background:var(--series-1)}.nljb i.a{background:var(--series-2)}
+.nljr{padding:8px 0}
+.nljt{display:grid;grid-template-columns:minmax(64px,auto) 1fr minmax(64px,auto);align-items:baseline;gap:10px;margin-bottom:6px}
+.nljt b{font-variant-numeric:tabular-nums;font-size:.92rem;white-space:nowrap}.nljt b.a{text-align:right}
+.nljt span{text-align:center;font-size:.8rem;color:var(--text-secondary)}
+.nljb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nljb .sida{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2)}.nljb .sida.h{justify-content:flex-end}
+.nljb i{display:block;height:100%;background:#e8eef4;transition:width .5s ease}.nljb i.mest{background:#e5484d}
 .nllag{display:flex;align-items:center;font-weight:700;margin:16px 0 4px}.nllag:first-child{margin-top:4px}
 table.nlsp{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-bottom:6px}
 table.nlsp th{color:var(--text-secondary);font-weight:600;font-size:.72rem;text-align:right;padding:7px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -1763,7 +1765,7 @@ function kvOversikt(p,g,d,l){p.replaceChildren();const pens=(((d.land||{}).summa
    r.append(el('span','nlstjs','★'.repeat(s.star||1)),nhlLogga(ab(s.teamAbbrev)),t);p.append(r);});}}
 function kvLag(p,g,d){const rr=d.rr||{},ts=rr.teamGameStats||[],pbp=d.pbp,bx=((d.box||{}).playerByGameStats)||{};
  const v=k=>{const s=ts.find(x=>x.category===k);return s?[s.homeValue,s.awayValue]:null;};
- const rader=[];const bar=(rub,hv,av,hn,an)=>rader.push({rub,hv:String(hv),av:String(av),hn:Number(hn)||0,an:Number(an)||0});
+ const rader=[];const bar=(rub,hv,av,hn,an,max)=>rader.push({rub,hv:String(hv),av:String(av),hn:Number(hn)||0,an:Number(an)||0,max});
  bar('Skott på mål',g.hs??0,g.as_??0,g.hs,g.as_);
  if(pbp&&pbp.plays){const hid=(pbp.homeTeam||{}).id,aid=(pbp.awayTeam||{}).id,n=t=>pbp.plays.filter(x=>x.typeDescKey==='missed-shot'&&(x.details||{}).eventOwnerTeamId===t).length;
   bar('Skott utanför mål',n(hid),n(aid),n(hid),n(aid));}
@@ -1771,17 +1773,19 @@ function kvLag(p,g,d){const rr=d.rr||{},ts=rr.teamGameStats||[],pbp=d.pbp,bx=((d
  const sv=s=>((bx[s]||{}).goalies||[]).reduce((a,x)=>a+(Number(x.saves)||0),0);if(bx.homeTeam)bar('Målvaktsräddningar',sv('homeTeam'),sv('awayTeam'),sv('homeTeam'),sv('awayTeam'));
  const pp=v('powerPlay');if(pp){const del=s=>{const [m,t]=String(s).split('/').map(Number);return [m||0,t||0];};const [hm,ht]=del(pp[0]),[am,at]=del(pp[1]);
   const pr=(m,t)=>t?Math.round(m/t*100):0;
-  bar('Powerplay',hm+'/'+ht,am+'/'+at,pr(hm,ht),pr(am,at));
-  bar('Boxplay',(at-am)+'/'+at,(ht-hm)+'/'+ht,at?pr(at-am,at):0,ht?pr(ht-hm,ht):0);}
+  bar('Powerplay',hm+'/'+ht,am+'/'+at,pr(hm,ht),pr(am,at),100);
+  bar('Boxplay',(at-am)+'/'+at,(ht-hm)+'/'+ht,at?pr(at-am,at):0,ht?pr(ht-hm,ht):0,100);}
  const pens=(((d.land||{}).summary||{}).penalties)||null,pim=v('pim');
  if(pens){const n=a=>pens.reduce((s,x)=>s+(x.penalties||[]).filter(q=>ab(nm(q.teamAbbrev))===a).length,0),hn=n(g.ha),an=n(g.aa);
   bar('Utvisningar',hn+(pim?' ('+pim[0]+' min)':''),an+(pim?' ('+pim[1]+' min)':''),hn,an);}
  const fo=v('faceoffWins'),fp=v('faceoffWinningPctg');
- if(fp)bar('Tekningar',Math.round(Number(fp[0])*100)+' %'+(fo?' · '+fo[0]:''),(fo?fo[1]+' · ':'')+Math.round(Number(fp[1])*100)+' %',fp[0],fp[1]);
+ if(fp)bar('Tekningar',Math.round(Number(fp[0])*100)+' %'+(fo?' · '+fo[0]:''),(fo?fo[1]+' · ':'')+Math.round(Number(fp[1])*100)+' %',fp[0],fp[1],1);
  p.replaceChildren();const hh=el('div','nljh');hh.append(nhlLogga(g.ha),el('span','','Lag'),nhlLogga(g.aa));p.append(hh);
- for(const x of rader){const r=el('div','nljr');const m=el('div','nljm');m.append(el('span','',x.rub));const b=el('div','nljb');
-  const s=x.hn+x.an,ih=el('i','h'),ia=el('i','a');ih.style.width=(s?x.hn/s*100:50)+'%';ia.style.width=(s?x.an/s*100:50)+'%';
-  b.append(ih,ia);m.append(b);r.append(el('b','h',x.hv),m,el('b','a',x.av));p.append(r);}}
+ // Laget med mest i kategorin får röd stapel, det andra vit; lika = båda vita (2026-12-06).
+ for(const x of rader){const r=el('div','nljr');const t=el('div','nljt');t.append(el('b','h',x.hv),el('span','',x.rub),el('b','a',x.av));
+  const nam=x.max||(x.hn+x.an),b=el('div','nljb'),bred=v=>(nam?Math.min(100,v/nam*100):0)+'%';
+  const sh=el('div','sida h'),sa=el('div','sida a'),ih=el('i',x.hn>x.an?'mest':''),ia=el('i',x.an>x.hn?'mest':'');
+  ih.style.width=bred(x.hn);ia.style.width=bred(x.an);sh.append(ih);sa.append(ia);b.append(sh,sa);r.append(t,b);p.append(r);}}
 function kvSpelare(p,g,d,mv){const bx=((d.box||{}).playerByGameStats)||null;const lage=[...p.querySelectorAll('.scroll')].map(x=>x.scrollLeft);p.replaceChildren();
  if(!bx){p.append(el('p','nltom','Hämtar …'));return;}
  for(const [sida,lagab] of [['homeTeam',g.ha],['awayTeam',g.aa]]){const s=bx[sida]||{};const h=el('div','nllag');h.append(nhlLogga(lagab),el('span','',lagab));p.append(h);
