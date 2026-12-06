@@ -127,7 +127,7 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     assert "1 systemspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]
-    assert "pickfot" in kort and "Leeds vinner" in kort and "data-id='f" in kort   # fotbollsspel går att lägga
+    assert "pickfot" not in kort and "Leeds vinner" in kort and "data-id='f" in kort   # Min kassa borttagen 2026-12-06
     assert '"id": "f' in html                                             # och finns i papperskassans data
 
 

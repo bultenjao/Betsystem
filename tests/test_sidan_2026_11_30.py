@@ -303,5 +303,5 @@ def test_sidan_har_ny_data_svep_och_kassans_fordelning(tmp_path):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "<meta name='felodds-byggd' content='" in html and "<b>Ny data finns</b>" in html
     assert "cache:'no-store'" in html and "touchstart" in html and "function ritaHist(" in html and "function ritaNedr(" in html
-    assert "data-per='sport'" in html and "data-per='bolag'" in html and "<select name='bolag'" in html
-    assert "function ritaAttLadda(" in html and "function ritaPer(" in html
+    assert "data-per='sport'" not in html and "<select name='bolag'" not in html     # Min kassa borttagen 2026-12-06
+    assert "function ritaAttLadda(" in html and "function ritaPer(" not in html

@@ -203,7 +203,8 @@ def test_dashboard_flikar_och_spelkort(tmp_path):
     ut = tmp_path / "ut"
     dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)])
     html = (ut / "rapporter" / "dashboard.html").read_text()
-    for flik in ("idag", "kassa", "matcher", "system"):
+    assert "id='kassa'" not in html and "Min kassa" not in html     # Min kassa borttagen 2026-12-06
+    for flik in ("idag", "historik", "matcher", "system"):
         assert f"class='flik' id='{flik}'" in html
     data = json.loads(_re.search(r"<script type='application/json' id='fdata'>(.*?)</script>", html, _re.S).group(1))
     from felodds import databas as DB

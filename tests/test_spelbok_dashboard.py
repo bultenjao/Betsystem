@@ -106,7 +106,7 @@ def test_dashboard_bygger_och_escapar(tmp_path):
     assert "class='lc'" in html and "Visa som tabell" in html            # kassakurva med hårkors + tabellvy
     assert "Spelpaus" in html and "Stödlinjen" in html and "ingen fördel mot marknaden är bevisad" in html
     assert "Datakontroll" in html and "Kalibrering" in html and "Betsystem dashboard" in html
-    assert "start:10000" not in html and "Mitt resultat" in html          # kassan visar plus/minus från 0
+    assert "start:10000" not in html and "Mitt resultat" not in html      # Min kassa borttagen 2026-12-06
     assert "sportknapp" in html and "data-sport='fotboll'" in html and "id='fotboll' hidden" in html   # sportväljare
     assert not re.search(r"(?<!o)\bsäkr(a|ast|aste)\b", html.lower())   # inget språk om "säkra spel"
 

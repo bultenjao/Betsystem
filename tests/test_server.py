@@ -87,4 +87,4 @@ def test_sidan_gar_att_installera_pa_hemskarmen(tmp_path):
     assert "worker-src 'self'" in server.CSP_DASHBOARD and "manifest-src 'self'" in server.CSP_DASHBOARD
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "rel='manifest'" in html and "apple-touch-icon" in html and "serviceWorker" in html
-    assert "class='egetform'" in html and "S.egna" in html                       # egna spel i Min kassa
+    assert "class='egetform'" not in html and "S.egna" not in html               # Min kassa borttagen 2026-12-06
