@@ -70,3 +70,9 @@ matchen, ställning och skott på mål. Matchrapporternas kort blir under och ef
 pågår och var femte minut annars, via Render-regeln `/nhl/*`. Cloudflare-tjänsten är reserv; den nya koden i
 `live/worker.js` behöver klistras in och driftsättas där för att reserven ska klara Matchstatistik. Bara visning; urval och
 rättning påverkas inte.
+
+### Farlig chans och mål (2026-12-06)
+Medan fliken Matcher är öppen hämtar sidan `/nhl/gamecenter/{id}/play-by-play` var 10:e sekund för pågående matcher
+(via Render-regeln). Skott på mål eller utanför från det farliga området (högst 22 fot från mål, högst 15 fot från
+mittlinjen) eller en retur inom 3 sekunder ger "Farlig chans"; ändrad ställning ger "MÅL". NHL:s händelser kommer
+10–30 sekunder efter det som hänt på isen.

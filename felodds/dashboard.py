@@ -229,7 +229,7 @@ details.korlogg li{display:grid;grid-template-columns:90px 130px 1fr;gap:10px;pa
  --warning:#facc15;--neutral:#5b6b7c;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35)}
 .viz-root{background:radial-gradient(1200px 600px at 10% -10%,rgba(34,197,94,.08),transparent 60%),
  radial-gradient(900px 500px at 100% 0,rgba(56,189,248,.06),transparent 60%),var(--page)}
-.topp{background:rgba(10,14,19,.75);border-bottom:1px solid var(--border)}
+.topp{background:rgba(10,14,19,.95);border-bottom:1px solid var(--border)}
 .marke{display:flex;align-items:center;gap:10px;font-family:"Inter Tight","Inter",sans-serif;font-size:1.1rem}
 .marke::before{content:"";width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#22c55e,#facc15);
  box-shadow:0 0 18px rgba(34,197,94,.35)}
@@ -524,13 +524,13 @@ details.rapport > summary::after{content:"▾";color:var(--text-secondary)}detai
 .pers{color:var(--text-secondary);text-align:right}
 form.egetform{grid-template-columns:minmax(0,1fr) 90px 100px 110px 130px auto}
 form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
-.laddaom{position:relative;flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--axis);background:transparent;color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,border-color .2s}
-.laddaom:hover{background:rgba(255,255,255,.06)}
-.laddaom svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.laddaom{position:relative;flex:none;width:34px;height:34px;border:0;background:transparent;color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;opacity:.85;transition:opacity .2s,transform .2s}
+.laddaom:hover{opacity:1;transform:rotate(-30deg)}.laddaom:focus-visible{outline:2px solid var(--text-secondary);outline-offset:2px;border-radius:50%}
+.laddaom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .laddaom.snurrar svg{animation:snurra .8s linear infinite}
-.laddaom.ny::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--page)}
+.laddaom.ny::after{content:'';position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--page)}
 @keyframes snurra{to{transform:rotate(360deg)}}
-@media (max-width:640px){.toppin{gap:10px}.laddaom{width:36px;height:36px}.marke::before{display:none}}
+@media (max-width:640px){.toppin{gap:10px}.laddaom{width:32px;height:32px}.marke::before{display:none}}
 @media (prefers-reduced-motion:reduce){.laddaom.snurrar svg{animation:none}}
 body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]),body[data-svep='v'] #fotbollstat:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
 body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]),body[data-svep='h'] #fotbollstat:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
@@ -810,7 +810,20 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nlk{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border:1px solid var(--border);border-radius:16px;padding:14px 16px;min-width:0;
  display:flex;flex-direction:column}
 .nlk.live{border-color:rgba(244,63,94,.38)}.nlk.harrapport{cursor:pointer}
-.nlkt{display:flex;align-items:center;font-size:.8rem;font-weight:600;color:var(--text-secondary)}
+.nlkt{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:var(--text-secondary)}
+/* farlig chans (gul) och mål (grön): en etikett och en kort glöd runt kortet */
+.nlhand,.kvhand{display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.nlhand{margin-left:auto}.kvhand{margin-top:8px}
+.hchans .nlhand,.hchans .kvhand{display:inline-flex;color:#fcd34d;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.45)}
+.hchans .nlhand::before,.hchans .kvhand::before{content:'';width:7px;height:7px;border-radius:50%;background:#facc15;animation:hblink .7s ease-in-out infinite alternate}
+.hmal .nlhand,.hmal .kvhand{display:inline-flex;color:#052e16;background:#4ade80;border:1px solid #4ade80;font-size:.8rem}
+.nlk.hchans,.match.hchans{border-color:rgba(250,204,21,.6);animation:hchans 1.1s ease-in-out 3}
+.nlk.hmal,.match.hmal{border-color:rgba(74,222,128,.8);animation:hmal 1.2s ease-out 3}
+.nlk.hmal .nlres,.match.hmal .kvlive b{color:#4ade80;transition:color .3s}
+@keyframes hchans{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 0 4px rgba(250,204,21,.22),0 0 26px rgba(250,204,21,.18)}}
+@keyframes hmal{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 14px rgba(74,222,128,0),0 0 40px rgba(74,222,128,0)}}
+@keyframes hblink{from{opacity:1}to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.nlk.hchans,.match.hchans,.nlk.hmal,.match.hmal,.hchans .nlhand::before,.hchans .kvhand::before{animation:none}}
 .nlst{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
  font-variant-numeric:tabular-nums;white-space:nowrap}
 .nlk.live .nlst{color:#fda4af;border-color:rgba(244,63,94,.35);background:rgba(244,63,94,.08)}
@@ -846,23 +859,29 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
  transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .nlmer[open]>summary::after{transform:translateY(2px) rotate(-135deg)}.nlmer[open]>summary{color:var(--text-primary)}
 .nlmer .rmeny{margin:2px 0 12px}.nlmer .rinnehall{padding-bottom:6px}
-.kvupd{font-size:.74rem;color:var(--text-secondary);text-align:right;padding:4px 0 6px;font-variant-numeric:tabular-nums}
+.kvupd{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:.76rem;color:var(--text-secondary);padding:4px 0 6px;font-variant-numeric:tabular-nums}
+.kvupd.live::before,.nlvupd.live::before{content:'';width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
+.nlvupd{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:.78rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}.nlvupd:empty{display:none}
+@media (max-width:640px){.nlv .blkh{flex-wrap:wrap;row-gap:4px}.nlvupd{flex-basis:100%;margin-left:0}}
+@media (min-width:760px){.kvstat .rinnehall,.kvstat .kvupd,.kvstat .rmeny{max-width:720px;margin-left:auto;margin-right:auto}.kvstat .rmeny{justify-content:center}
+ .nlev .nlevn{font-size:.9rem}.nlev .nlevass{font-size:.82rem}}
+@media (prefers-reduced-motion:reduce){.kvupd.live::before,.nlvupd.live::before{animation:none}}
 .nltom{color:var(--text-secondary);font-size:.86rem;padding:6px 0 10px;margin:0}
 /* Översikt: händelse för händelse, hemmalaget till vänster och bortalaget till höger */
-.nlperh{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;margin:12px -4px 4px;border-radius:8px;
+.nlperh{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;margin:10px -4px 2px;border-radius:8px;
  background:var(--surface-2);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--text-secondary);
  font-variant-numeric:tabular-nums}
 .nlperh:first-child{margin-top:2px}
 .nlevtom{padding:8px 4px 4px}
-.nlev{display:grid;align-items:center;gap:12px;padding:10px 4px}
+.nlev{display:grid;align-items:center;gap:12px;padding:6px 4px}
 .nlev.h{grid-template-columns:44px auto minmax(0,1fr)}.nlev.a{grid-template-columns:minmax(0,1fr) auto 44px}
 .nlev.a .nlevx{text-align:right}.nlev.a .nlevt{text-align:right}
 .nlevt{font-size:.85rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.nlevb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--border);
+.nlevb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:0 10px;border:1px solid var(--border);
  border-radius:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nlevb.mal b{font-size:1rem;font-weight:800}
 .nlevb svg{width:22px;height:15px;fill:var(--text-primary);stroke:var(--surface-1);stroke-width:1}
-.nlevb.utv{min-width:36px;padding:0 4px;font-weight:800;font-size:.95rem;color:#111;background:#facc15;border-color:#facc15;border-radius:8px;
+.nlevb.utv{min-width:32px;padding:0 4px;font-weight:800;font-size:.95rem;color:#111;background:#facc15;border-color:#facc15;border-radius:8px;
  box-shadow:0 0 0 3px var(--surface-1),0 0 0 4px var(--border)}
 .nlevn{font-size:.95rem;line-height:1.3}.nlevn b{font-weight:700}
 .nlevf{color:var(--text-secondary)}
@@ -1660,21 +1679,19 @@ async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=ak
 // ställning, skott på mål och tid i matchen. Matchrapporternas kort blir under och efter matchen ett livekort med
 // "Matchstatistik" (översikt händelse för händelse, lag, spelare, målvakter). NHL:s öppna API via /nhl/*. Bara visning.
 const NHLF=@@NHLF@@;
-const KV={g:[],tid:0,fel:0,ok:false,dag:'',hamtar:false,det:{},detTid:{},detHamtar:{}};
-const STRAFF={tripping:'Fällning',hooking:'Hakning',slashing:'Slag',holding:'Fasthållning',interference:'Obstruktion',
- roughing:'Ruffighet','high-sticking':'Hög klubba','high-sticking-double-minor':'Hög klubba (dubbel)','cross-checking':'Crosscheck',
- 'delay-of-game':'Förhalning','delaying-game-puck-over-glass':'Förhalning (pucken över sargen)','too-many-men-on-the-ice':'För många spelare på isen',
- fighting:'Slagsmål','unsportsmanlike-conduct':'Osportsligt uppträdande',boarding:'Boarding',elbowing:'Armbåge',charging:'Charging',
- 'holding-the-stick':'Håller i klubban',embellishment:'Filmning','goalie-interference':'Målvaktsobstruktion',misconduct:'Tiominutersstraff',
- 'game-misconduct':'Matchstraff',kneeing:'Knä',spearing:'Spjutning',instigator:'Anstiftan',
- 'interference-on-goalkeeper':'Målvaktsobstruktion','abuse-of-officials':'Ovårdat språk mot domare',
- 'delaying-game-unsuccessful-challenge':'Förhalning (misslyckad utmaning)','delaying-game-faceoff-violation':'Förhalning (tekning)',
- 'delaying-game-illegal-play-by-goalie':'Förhalning (målvakten)','delaying-game-smothering-puck':'Förhalning (pucken täckt)',
- 'closing-hand-on-puck':'Stängd hand om pucken','illegal-check-to-head':'Otillåten tackling mot huvudet','clipping':'Tackling mot knäna',
- 'throwing-equipment':'Kastad utrustning','covering-puck-in-crease':'Täckt puck i målgården','tripping-on-breakaway':'Fällning vid friläge',
- 'hooking-on-breakaway':'Hakning vid friläge','holding-on-breakaway':'Fasthållning vid friläge','slashing-on-breakaway':'Slag vid friläge',
- 'checking-from-behind':'Tackling bakifrån','head-butting':'Skallning','butt-ending':'Klubbända','bench-minor':'Lagstraff',
- 'broken-stick':'Spel med trasig klubba','leaving-penalty-box':'Lämnade utvisningsbåset','match-penalty':'Matchstraff'};
+const KV={g:[],tid:0,fel:0,ok:false,dag:'',hamtar:false,det:{},detTid:{},detHamtar:{},hand:{},pbp:{}};
+// Utvisningarna med NHL:s engelska namn (användarens önskemål 2026-12-06): Tripping, Slashing, High-sticking …
+const STRAFF={'high-sticking':'High-sticking','high-sticking-double-minor':'High-sticking – double minor','cross-checking':'Cross-checking',
+ 'delay-of-game':'Delay of game','delaying-game-puck-over-glass':'Delay of game – puck over glass','too-many-men-on-the-ice':'Too many men on the ice',
+ 'unsportsmanlike-conduct':'Unsportsmanlike conduct','holding-the-stick':'Holding the stick','goalie-interference':'Goaltender interference',
+ 'interference-on-goalkeeper':'Goaltender interference','game-misconduct':'Game misconduct','abuse-of-officials':'Abuse of officials',
+ 'delaying-game-unsuccessful-challenge':'Delay of game – unsuccessful challenge','delaying-game-faceoff-violation':'Delay of game – faceoff violation',
+ 'delaying-game-illegal-play-by-goalie':'Delay of game – illegal play by goalie','delaying-game-smothering-puck':'Delay of game – smothering puck',
+ 'closing-hand-on-puck':'Closing hand on puck','illegal-check-to-head':'Illegal check to head','throwing-equipment':'Throwing equipment',
+ 'covering-puck-in-crease':'Covering puck in crease','tripping-on-breakaway':'Tripping – breakaway','hooking-on-breakaway':'Hooking – breakaway',
+ 'holding-on-breakaway':'Holding – breakaway','slashing-on-breakaway':'Slashing – breakaway','checking-from-behind':'Checking from behind',
+ 'head-butting':'Head-butting','butt-ending':'Butt-ending','bench-minor':'Bench minor','broken-stick':'Playing with broken stick',
+ 'leaving-penalty-box':'Leaving penalty box','match-penalty':'Match penalty'};
 function straff(k){const t=STRAFF[k];if(t)return t;const s=String(k||'').replace(/-/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);}
 const BORTA_EFTER=9*36e5;            // avslutade matcher försvinner ungefär sex timmar efter slutsignalen (nedsläpp + 9 h)
 function kvDag(){return new Date(Date.now()-10*36e5).toISOString().slice(0,10);}
@@ -1804,15 +1821,31 @@ function kvRitaDet(det){const id=Number(det.dataset.id),g=KV.g.find(x=>x.id===id
  kvOversikt(p('oversikt'),g,d,l);
  if(d.rr||d.box)kvLag(p('lag'),g,d);else p('lag').replaceChildren(el('p','nltom','Hämtar …'));
  kvSpelare(p('spelare'),g,d,false);kvSpelare(p('malvakter'),g,d,true);
- const upd=det.querySelector('.kvupd');if(upd){const t=KV.detTid[id];
-  upd.textContent=!t?'Hämtar …':l.kl==='slut'?'Slutstatistik':'Uppdateras var 10:e sekund · senast '+new Date(t).toLocaleTimeString('sv-SE',{timeZone:'Europe/Stockholm'});}}
+ kvUpd(det);}
+function kvSedan(t){const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<3?'nyss':s<60?'för '+s+' s sedan':'för '+Math.round(s/60)+' min sedan';}
+function kvUpd(det){const upd=det.querySelector('.kvupd');if(!upd)return;const id=Number(det.dataset.id),g=KV.g.find(x=>x.id===id),t=KV.detTid[id];
+ const l=g?kvLage(g):{kl:''},v=!t?'Hämtar …':l.kl==='slut'?'Slutstatistik':'Live · uppdaterad '+kvSedan(t);
+ upd.classList.toggle('live',!!t&&l.kl==='live');if(upd.textContent!==v)upd.textContent=v;}
 async function kvDetaljer(id){const g=KV.g.find(x=>x.id===id);if(!g||KV.detHamtar[id])return;const l=kvLage(g);if(l.kl==='kommer')return;
  const d=KV.det[id];if(d&&(l.kl==='slut'?d.slut:Date.now()-(KV.detTid[id]||0)<9e3))return;
  KV.detHamtar[id]=true;
  try{const [rr,land,box,pbp]=await Promise.all(['right-rail','landing','boxscore','play-by-play'].map(v=>nhlJson('/gamecenter/'+id+'/'+v).catch(()=>null)));
   const f=d||{};KV.det[id]={rr:rr||f.rr,land:land||f.land,box:box||f.box,pbp:pbp||f.pbp,slut:l.kl==='slut'&&!!(rr&&land&&box&&pbp)};KV.detTid[id]=Date.now();}
  finally{KV.detHamtar[id]=false;}
- document.querySelectorAll('.kvstat[data-id="'+id+'"]').forEach(det=>kvRitaDet(det));}
+ document.querySelectorAll('.kvstat[data-id="'+id+'"]').forEach(det=>kvRitaDet(det));kvAterstall();}
+// Efter en omladdning: samma Matchstatistik öppen, samma del vald och samma ställe på sidan (sparas per flik, 2026-12-06).
+const KVMINNE='betsystem-kvlage';let KVSTART={};try{KVSTART=JSON.parse(sessionStorage.getItem(KVMINNE)||'{}')||{};}catch(e){}
+let kvAter=KVSTART.hash===location.hash&&location.hash==='#matcher'&&Date.now()-(KVSTART.t||0)<30*6e4;
+if(kvAter&&'scrollRestoration' in history)history.scrollRestoration='manual';
+function kvSpara(){if(kvAter)return;try{const o={};document.querySelectorAll('.kvstat[open]').forEach(d=>{const b=d.querySelector('.rmeny button.vald');o[d.dataset.id]=b?b.dataset.rd:'oversikt';});
+ sessionStorage.setItem(KVMINNE,JSON.stringify({open:o,y:Math.round(scrollY),hash:location.hash,t:Date.now()}));}catch(e){}}
+function kvAterstall(){if(!kvAter)return;const vanta=Object.keys(KVSTART.open||{}).filter(id=>document.querySelector('.kvstat[data-id="'+id+'"]')&&!KV.detTid[id]);
+ if(vanta.length)return;kvAter=false;window.scrollTo(0,KVSTART.y||0);}
+setTimeout(()=>{if(kvAter){kvAter=false;window.scrollTo(0,KVSTART.y||0);}},6e3);
+addEventListener('pagehide',kvSpara);addEventListener('beforeunload',kvSpara);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)kvSpara();});
+function kvValjDel(det,n){det.querySelectorAll('.rmeny button').forEach(x=>{x.classList.toggle('vald',x.dataset.rd===n);x.setAttribute('aria-selected',String(x.dataset.rd===n));});
+ det.querySelectorAll('.rdel').forEach(x=>x.hidden=x.dataset.rd!==n);}
 function kvHitta(ha,aa,start){const t=Date.parse(start);return KV.g.find(g=>g.ha===ha&&g.aa===aa&&(!t||Math.abs(Date.parse(g.start)-t)<12*36e5));}
 // ---- matchrapporterna och 1X2-raderna: livekort under och efter matchen
 function kvRitaAndra(){let flytta=false;
@@ -1823,7 +1856,8 @@ function kvRitaAndra(){let flytta=false;
   if(forr!==e.className)flytta=true;if(!visa)return;e.dataset.kvid=String(g.id);
   const ruta=e.querySelector('.kvlive');if(ruta){ruta.hidden=false;kvSiffra(ruta.querySelector('b'),(g.hm??0)+'–'+(g.am??0));ruta.querySelector('small').textContent=l.txt;}
   const sog=e.querySelectorAll('.kvsog');if(sog.length===2){sog[0].textContent='SOG: '+(g.hs??0);sog[1].textContent='SOG: '+(g.as_??0);}
-  if(e.matches('article.match')){let det=e.querySelector('.kvstat');if(!det){det=kvStatistik(g.id);e.append(det);}if(det.open)kvRitaDet(det);}});
+  if(e.matches('article.match')){let det=e.querySelector('.kvstat');if(!det){det=kvStatistik(g.id);e.append(det);
+    const del=kvAter&&(KVSTART.open||{})[g.id];if(del){kvValjDel(det,del);det.open=true;}}if(det.open)kvRitaDet(det);}});
  if(!flytta)return;
  const kort=[...document.querySelectorAll('article.match[data-nhlmatch]')];if(!kort.length)return;const par=kort[0].parentNode;
  const rang=k=>k.classList.contains('kvpagar')?0:k.classList.contains('kvslut')?2:1;
@@ -1832,23 +1866,64 @@ function kvRitaAndra(){let flytta=false;
 function kvRita(){const ordning={live:0,kommer:1,slut:2};
  const lista=KV.g.map(g=>({g,l:kvLage(g)})).filter(x=>kvSynlig(x.g,x.l))
   .sort((x,y)=>ordning[x.l.kl]-ordning[y.l.kl]||Date.parse(x.g.start)-Date.parse(y.g.start));
- kvRitaAndra();kvRitaRutnat(lista);}
+ kvRitaAndra();kvRitaRutnat(lista);kvRitaHand();if(KV.ok)kvAterstall();}
 async function uppdateraKvall(){if(document.hidden||KV.hamtar||sport()!=='hockey')return;const nu=Date.now();
  const behov=!KV.ok||KV.dag!==kvDag()||nu-KV.tid>5*6e4||KV.g.some(g=>{const l=kvLage(g).kl,t=Date.parse(g.start);
   return l==='live'||(l==='kommer'&&t-nu<15*6e4&&nu-t<5*36e5);});
- if(behov&&nu>=KV.fel){KV.hamtar=true;try{const dag=kvDag();KV.g=kvNorm(await nhlJson('/score/'+dag));KV.dag=dag;KV.tid=Date.now();KV.ok=true;KV.fel=0;}
+ if(behov&&nu>=KV.fel){KV.hamtar=true;try{const dag=kvDag(),forr=KV.dag===dag?new Map(KV.g.map(g=>[g.id,g])):new Map();
+  KV.g=kvNorm(await nhlJson('/score/'+dag));KV.dag=dag;KV.tid=Date.now();KV.ok=true;KV.fel=0;
+  // mål: ställningen har ändrats sedan förra hämtningen (aldrig vid första hämtningen)
+  for(const g of KV.g){const f=forr.get(g.id);if(!f||kvLage(g).kl==='kommer')continue;const dh=(g.hm??0)-(f.hm??0),da=(g.am??0)-(f.am??0);
+   if(dh>0)kvNyHand(g.id,'mal',g.ha);else if(da>0)kvNyHand(g.id,'mal',g.aa);else if(dh<0||da<0)delete KV.hand[g.id];}}
   catch(e){KV.fel=nu+3e4;}finally{KV.hamtar=false;}}
- kvRita();
+ kvRita();kvChanser();
  for(const d of document.querySelectorAll('.kvstat[open]'))await kvDetaljer(Number(d.dataset.id));}
+// ---- Farlig chans och mål (2026-12-06). En farlig chans = skott på mål eller utanför från det farliga området framför mål
+// (högst 22 fot från mål och högst 15 fot från mittlinjen) eller en retur (nytt skott från samma lag inom 3 sekunder).
+// NHL:s händelser kommer 10–30 sekunder efter det som hänt på isen: det är ett besked om en chans som just varit, ingen förutsägelse.
+function kvNyHand(id,typ,lag){const h=KV.hand[id],nu=Date.now();if(typ==='chans'&&h&&h.typ==='mal'&&h.till>nu)return;
+ KV.hand[id]={typ,lag,till:nu+(typ==='mal'?3e4:15e3),ny:true};kvRitaHand();}
+function kvSekP(t){const [a,b]=String(t||'').split(':').map(Number);return (a||0)*60+(b||0);}
+function kvFarlig(x){const d=x.details||{};if(d.zoneCode!=='O')return false;const X=Math.abs(Number(d.xCoord)),Y=Math.abs(Number(d.yCoord));
+ if(!isFinite(X)||!isFinite(Y)||X>89)return false;return Math.hypot(89-X,Y)<=22&&Y<=15;}
+async function kvChanser(){if(location.hash!=='#matcher'||document.hidden)return;const nu=Date.now();
+ await Promise.all(KV.g.filter(g=>kvLage(g).kl==='live'&&!g.paus).map(async g=>{const st=KV.pbp[g.id]||(KV.pbp[g.id]={sist:-1,tid:0,hamtar:false});
+  if(st.hamtar||nu-st.tid<9e3)return;st.hamtar=true;
+  try{const d=await nhlJson('/gamecenter/'+g.id+'/play-by-play');const pl=((d&&d.plays)||[]).slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+   const hid=(d.homeTeam||{}).id,lag=t=>t===hid?g.ha:g.aa,max=pl.reduce((m,x)=>Math.max(m,x.sortOrder||0),-1);
+   const baslinje=st.sist<0||nu-st.tid>6e4;
+   if(!baslinje){let sk=null;
+    for(const x of pl){const typ=x.typeDescKey,t=(x.details||{}).eventOwnerTeamId,per=(x.periodDescriptor||{}).number,sek=kvSekP(x.timeInPeriod);
+     const ny=(x.sortOrder||0)>st.sist;
+     if(typ==='goal'&&ny)kvNyHand(g.id,'mal',lag(t));
+     if(typ==='shot-on-goal'||typ==='missed-shot'){const retur=sk&&sk.t===t&&sk.per===per&&sek-sk.sek>=0&&sek-sk.sek<=3;
+      if(ny&&(kvFarlig(x)||retur))kvNyHand(g.id,'chans',lag(t));sk={t,per,sek};}
+     else if(typ==='goal'||typ==='faceoff'||typ==='stoppage')sk=null;}}
+   if(max>st.sist)st.sist=max;st.tid=Date.now();}
+  catch(e){}finally{st.hamtar=false;}}));}
+function kvRitaHand(){const nu=Date.now();
+ for(const g of KV.g){const h=KV.hand[g.id],akt=!!h&&h.till>nu&&kvLage(g).kl==='live';if(h&&!akt)delete KV.hand[g.id];
+  const text=akt?(h.typ==='mal'?'MÅL · ':'Farlig chans · ')+h.lag:'';
+  const mal=[...document.querySelectorAll('.nlk[data-id="'+g.id+'"]')].map(k=>[k,k.querySelector('.nlkt'),'nlhand'])
+   .concat([...document.querySelectorAll('article.match[data-kvid="'+g.id+'"]')].map(k=>[k,k.querySelector('.kvlive'),'kvhand']));
+  for(const [k,f,kl] of mal){if(!f)continue;let c=f.querySelector('.'+kl);if(!c){if(!akt)continue;c=el('span',kl);f.append(c);}
+   if(c.textContent!==text)c.textContent=text;const ch=akt&&h.typ==='chans',ml=akt&&h.typ==='mal';
+   if(akt&&h.ny&&RORELSE){k.classList.remove('hchans','hmal');void k.offsetWidth;}
+   k.classList.toggle('hchans',ch);k.classList.toggle('hmal',ml);}
+  if(akt)h.ny=false;}}
 // tryck på ett kort i rutnätet eller en pågående 1X2-rad: till matchens rapport med Matchstatistik utfälld
 function kvVisa(id){const k=document.querySelector('article.match[data-kvid="'+id+'"]');if(!k)return false;const d=k.querySelector('.kvstat');
  if(d&&!d.open)d.open=true;setTimeout(()=>k.scrollIntoView({block:'start',behavior:RORELSE?'smooth':'auto'}),80);return true;}
 document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar,.frad.kvslut');if(r&&r.dataset.kvid){location.hash='#matcher';kvVisa(r.dataset.kvid);return;}
  const k=e.target.closest('.nlk.harrapport');if(k)kvVisa(k.dataset.id);});
-function kvTick(){for(const g of KV.g){if(!g.paus||kvLage(g).kl!=='live')continue;const t=kvPaus(g);
+function kvTick(){document.querySelectorAll('.kvstat[open]').forEach(kvUpd);kvRitaHand();
+ const nu=document.getElementById('nlvupd');if(nu){const live=KV.g.some(g=>kvLage(g).kl==='live'),v=KV.ok?(live?'Live · uppdaterad ':'Uppdaterad ')+kvSedan(KV.tid):'';
+  nu.classList.toggle('live',live&&KV.ok);if(nu.textContent!==v)nu.textContent=v;}
+ for(const g of KV.g){if(!g.paus||kvLage(g).kl!=='live')continue;const t=kvPaus(g);
   document.querySelectorAll('.nlk[data-id="'+g.id+'"] .nlst,[data-kvid="'+g.id+'"] .kvlive small').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}}
 kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);setInterval(kvTick,1e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraKvall();});
+window.addEventListener('hashchange',()=>{if(location.hash==='#matcher')uppdateraKvall();});
 ritaNedr();ritaAttLadda();
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();
 }</script>"""
@@ -2916,7 +2991,7 @@ def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
 
 # Kvällens NHL-matcher live (2026-12-06, användarens önskemål): fylls i webbläsaren från NHL:s öppna API (KASSA_JS, kvRita).
 KVALL_HTML = ("<section class='nlv'><div class='blkh'><h2 class='blkrub'><i class='blkpuls' id='nlvpuls' hidden></i>Kvällens matcher</h2>"
-              "<span class='blkn' id='nlvn' hidden></span></div><div class='nlvlista' id='nlvlista'></div>"
+              "<span class='blkn' id='nlvn' hidden></span><span class='nlvupd' id='nlvupd'></span></div><div class='nlvlista' id='nlvlista'></div>"
               "<p class='sub nlvtom' id='nlvtom'>Hämtar kvällens matcher …</p></section>")
 
 

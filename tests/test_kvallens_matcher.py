@@ -17,7 +17,7 @@ def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
     for bit in ("'/score/'+dag", "'right-rail','landing','boxscore','play-by-play'", "kvRitaAndra", "'Matchstatistik'",
                 "['oversikt','Översikt'],['lag','Lag'],['spelare','Spelare'],['malvakter','Målvakter']", "'Skott utanför mål'",
                 "'Målvaktsräddningar'", "'Boxplay'", "Paus efter", "efter förlängning", "12*36e5", "BORTA_EFTER=9*36e5",
-                "' startar om '+mmss(kvar)", "setInterval(kvTick,1e3)", "'Uppdateras var 10:e sekund · senast '"):
+                "' startar om '+mmss(kvar)", "setInterval(kvTick,1e3)", "'Live · uppdaterad '"):
         assert bit in js, bit
     # NHL:s förkortningar och namn skrivs som text; bara den fasta puckbilden sätts som HTML
     del_ = js.split("const NHLF=", 1)[1].split("kvRita();uppdateraKvall()", 1)[0]
@@ -50,3 +50,19 @@ def test_lagstaplarna_ar_roda_for_laget_med_mest_och_vita_annars():
     assert "x.hn>x.an?'mest':''" in js and "x.an>x.hn?'mest':''" in js
     assert ".nljb i.mest{background:#e5484d}" in D.CSS
     assert ".nljb i{display:block;height:100%;background:#e8eef4" in D.CSS
+
+
+def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
+    from felodds import dashboard as D
+    js = D._kassa_js()
+    # farlig chans: skott från det farliga området eller retur inom 3 s, bara på fliken Matcher
+    assert "Math.hypot(89-X,Y)<=22&&Y<=15" in js and "sek-sk.sek<=3" in js
+    assert "location.hash!=='#matcher'" in js and "'Farlig chans · '" in js and "'MÅL · '" in js
+    # första hämtningen ger aldrig mål eller chans
+    assert "const baslinje=st.sist<0||nu-st.tid>6e4;" in js and "if(!f||kvLage(g).kl==='kommer')continue;" in js
+    # samma Matchstatistik och samma ställe efter omladdning
+    assert "sessionStorage.setItem(KVMINNE" in js and "window.scrollTo(0,KVSTART.y||0)" in js
+    assert "'för '+s+' s sedan'" in js
+    # utvisningarna med engelska namn
+    assert "'cross-checking':'Cross-checking'" in js and "Fällning" not in js and "Hög klubba" not in js
+    assert ".hmal .nlhand" in D.CSS and ".laddaom{position:relative;flex:none;width:34px;height:34px;border:0;" in D.CSS
