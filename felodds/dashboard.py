@@ -524,16 +524,14 @@ details.rapport > summary::after{content:"▾";color:var(--text-secondary)}detai
 .pers{color:var(--text-secondary);text-align:right}
 form.egetform{grid-template-columns:minmax(0,1fr) 90px 100px 110px 130px auto}
 form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
-.nydata{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;cursor:pointer;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;width:min(92vw,420px);
- display:flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:16px;border:0;text-align:left;
- background:#22c55e;color:#04140a;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 3px rgba(34,197,94,.25);
- animation:nyin .35s cubic-bezier(.2,.7,.2,1),nypuls 2.2s ease-in-out .4s infinite;}
-.nydata .nyik{font-size:1.5rem;line-height:1;font-weight:800}
-.nydata b{display:block;font-size:1.02rem}.nydata small{display:block;font-size:.86rem;opacity:.85;font-weight:600}
-@keyframes nyin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes nypuls{0%,100%{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 3px rgba(34,197,94,.25)}
- 50%{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 9px rgba(34,197,94,.12)}}
-@media (prefers-reduced-motion:reduce){.nydata{animation:none}}
+.laddaom{position:relative;flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--axis);background:transparent;color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,border-color .2s}
+.laddaom:hover{background:rgba(255,255,255,.06)}
+.laddaom svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.laddaom.snurrar svg{animation:snurra .8s linear infinite}
+.laddaom.ny::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--page)}
+@keyframes snurra{to{transform:rotate(360deg)}}
+@media (max-width:640px){.toppin{gap:10px}.laddaom{width:36px;height:36px}.marke::before{display:none}}
+@media (prefers-reduced-motion:reduce){.laddaom.snurrar svg{animation:none}}
 body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]),body[data-svep='v'] #fotbollstat:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
 body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]),body[data-svep='h'] #fotbollstat:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
 @keyframes svepv{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
@@ -566,7 +564,7 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 .alc[hidden]{display:none}
 @media (max-width:640px){.vrad{grid-template-columns:70px minmax(0,1fr) 70px;gap:8px}.vrad .vtxt{grid-column:1/-1;order:5;font-size:.8rem}
  .perrad{grid-template-columns:minmax(0,1fr) 56px 70px}.perrad .perbar{display:none}
- form.egetform{grid-template-columns:1fr 1fr}.nydata{top:calc(10px + env(safe-area-inset-top))}
+ form.egetform{grid-template-columns:1fr 1fr}
  .algh{grid-template-columns:minmax(0,1fr) 48px 36px 14px}}
 /* Plan avsnitt 53 */
 details.elva>summary{cursor:pointer;list-style:none}details.elva>summary::-webkit-details-marker{display:none}
@@ -1360,15 +1358,14 @@ if('ResizeObserver' in window){const RO=new ResizeObserver(es=>{for(const e of e
  if(!w||e.target._w===w)continue;const forsta=e.target._w===undefined;e.target._w=w;if(forsta&&e.target.querySelector('svg')&&w===e.target.querySelector('svg').viewBox.baseVal.width)continue;
  ritaHist(e.target.closest('.hlada'));}});
  document.querySelectorAll('.hkurva').forEach(b=>RO.observe(b));}
-// "Ny data": sidan frågar var femte minut, och när appen öppnas igen, om en nyare version finns (plan avsnitt 50)
-{const mt=document.querySelector("meta[name='felodds-byggd']");const v=mt?mt.content:'';
- const kolla=()=>{if(!v||location.protocol.indexOf('http')!==0||document.hidden||document.querySelector('.nydata'))return;
+// Ladda om-knappen uppe till vänster. Sidan frågar var andra minut, och när appen öppnas igen, om en nyare version
+// finns; då får knappen en liten prick (ersätter rutan "Ny data finns", 2026-12-06).
+{const knapp=document.querySelector('.laddaom');const mt=document.querySelector("meta[name='felodds-byggd']");const v=mt?mt.content:'';
+ if(knapp)knapp.addEventListener('click',()=>{knapp.classList.add('snurrar');knapp.setAttribute('aria-label','Uppdaterar');location.reload();});
+ const kolla=()=>{if(!knapp||!v||location.protocol.indexOf('http')!==0||document.hidden||knapp.classList.contains('ny'))return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.text():'').then(t=>{
-   const m=/name='felodds-byggd' content='([^']+)'/.exec(t||'');if(m&&m[1]>v&&!document.querySelector('.nydata')){
-    const b=el('button','nydata');b.type='button';b.setAttribute('aria-live','polite');
-    b.innerHTML="<span class='nyik'>↻</span><span><b>Ny data finns</b><small>Tryck för att uppdatera sidan</small></span>";
-    b.addEventListener('click',()=>{b.querySelector('b').textContent='Uppdaterar …';location.reload();});
-    document.body.append(b);}}).catch(()=>{});};
+   const m=/name='felodds-byggd' content='([^']+)'/.exec(t||'');if(m&&m[1]>v){knapp.classList.add('ny');
+    knapp.title='Ny data finns: tryck för att uppdatera';knapp.setAttribute('aria-label','Ny data finns, uppdatera sidan');}}).catch(()=>{});};
  setInterval(kolla,12e4);document.addEventListener('visibilitychange',kolla);}
 // Svep mellan flikarna på telefonen (plan avsnitt 50)
 {let x0=null,y0=0,t0=0;const hinder='.tl,.rmeny,.hfilter,.scroll,table,input,textarea,select,.ligaval,.ulankar,.brickor,svg,.alm,.tlh';
@@ -3062,7 +3059,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
          f"<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&"
          f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}</style>"
          f"{_livemeta()}"
-         f"<body><div class='viz-root'><header class='topp'><div class='toppin'><div class='marke'>Betsystem dashboard"
+         f"<body><div class='viz-root'><header class='topp'><div class='toppin'><button type='button' class='laddaom' aria-label='Uppdatera sidan' title='Uppdatera'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20 12a8 8 0 1 1-2.34-5.66'/><polyline points='20 4 20 9 15 9'/></svg></button><div class='marke'>Betsystem dashboard"
          f"</div><nav>{nav}</nav>{SPORTVALJARE}</div>@@TOPPSTATUS@@</header><main class='wrap'>"]
     system = []
 

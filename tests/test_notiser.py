@@ -222,4 +222,4 @@ def test_fotbollens_matchtotal_far_kravet_i_sin_egen_skala_och_ny_data_syns():
     rs = dict(traff=8, matcher=10, senaste=[2, 14, 7, 8, 2, 5, 7, 5, 9, 7], grans=3.5, over=True)
     assert varfor(rs, i_ord(rs)[1]).startswith("Jämnt underlag: 8 av 10")
     html = dashboard.build(ROOT, user_dir=ROOT / "tests" / "_finns_inte")
-    assert "<b>Ny data finns</b><small>Tryck för att uppdatera sidan</small>" in html and "setInterval(kolla,12e4)" in html
+    assert "class='laddaom'" in html and "knapp.classList.add('ny')" in html and "setInterval(kolla,12e4)" in html and "nydata" not in html
