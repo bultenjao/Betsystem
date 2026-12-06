@@ -1,20 +1,29 @@
 """Lagmärken på sidan: NHL-lagens loggor och fotbollslagens färger (användarens val 2026-12-06; bara visning).
 
 NHL-loggorna visas direkt från NHL:s öppna bildserver (assets.nhle.com) i användarens webbläsare; inget sparas i repot.
-Går bilden inte att hämta syns lagets förkortning på lagets färg i stället. Fotbollslagen får en rund bricka med
-lagets huvudfärg och en förkortning på tre bokstäver. Okända lag får en färg som räknas fram ur namnet, så att samma
-lag alltid får samma färg.
+Går bilden inte att hämta syns lagets förkortning på lagets färg i stället. Fotbollslagens klubbmärken hämtas en gång i
+månaden från apifootball.com (`hamta`, ett anrop per liga, sparas som bildadresser i `data/fotboll_lagmarken.json`;
+adresserna innehåller ingen nyckel) och visas från deras bildserver. Lag utan märke får en rund bricka med lagets
+huvudfärg och en förkortning på tre bokstäver; okända lag får en färg som räknas fram ur namnet.
 """
 from __future__ import annotations
 
 import hashlib
 import html
+import json
+import os
 import re
 import unicodedata
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from .livemodel import FULLNAME_TO_ABBR
 
 NHL_LOGGA = "https://assets.nhle.com/logos/nhl/svg/{}_dark.svg"
+KLUBBFIL = "fotboll_lagmarken.json"
+KLUBB_DAGAR = 30
+_BADGE = re.compile(r"https://apiv3\.apifootball\.com/badges/[\w.%-]+\.(?:png|jpe?g|svg)")
+_KLUBB: dict[str, str] = {}          # nyckel (FOTBOLL-nyckel eller normaliserat namn) -> bildadress
 
 NHL_FARG = {
     "ANA": "#F47A38", "BOS": "#FFB81C", "BUF": "#003087", "CGY": "#C8102E", "CAR": "#CE1126", "CHI": "#CF0A2C",
@@ -113,18 +122,84 @@ def _ljus(farg: str) -> bool:
     return 0.299 * r + 0.587 * g + 0.114 * b > 160
 
 
+_FORKORTNING = ((r"^ath\.? ", "athletic "), (r"^atl\.? madrid", "atletico madrid"), (r"^spurs$", "tottenham"),
+                (r"^sheffield wed$", "sheffield wednesday"), (r"^dep\.? ", "deportivo "))
+
+
+def _nyckel(namn: str) -> str:
+    """Lagets nyckel: färg och kod ur FOTBOLL om namnet känns igen (så att "Man Utd" och "Manchester United" blir
+    samma lag), annars det normaliserade namnet utan FC/AC m.m."""
+    n = _norm(namn)
+    for rx, ers in _FORKORTNING:          # apifootballs förkortningar
+        n = re.sub(rx, ers, n)
+    for k in _NYCKLAR:
+        if k in n:
+            return "|".join(FOTBOLL[k])
+    return " ".join(o for o in n.split() if o not in _PREFIX and not o.isdigit())
+
+
+def ladda(udata: Path) -> int:
+    """Läser in sparade klubbmärken (anropas när sidan byggs). Returnerar antal lag."""
+    _KLUBB.clear()
+    try:
+        lag = json.loads((Path(udata) / KLUBBFIL).read_text(encoding="utf-8")).get("lag") or {}
+    except (OSError, ValueError, AttributeError):
+        return 0
+    for namn, url in lag.items():
+        if isinstance(url, str) and _BADGE.fullmatch(url):
+            _KLUBB.setdefault(_nyckel(namn), url)
+    return len(_KLUBB)
+
+
+def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | None = None) -> bool:
+    """Hämtar klubbmärkena för de sex ligorna högst en gång i månaden (6 anrop). True om filen ändrades.
+
+    Sparar bara lagnamn och bildadresser; nyckeln skrivs aldrig ut eller sparas. Kastar aldrig fel vidare.
+    """
+    now = now or datetime.now(timezone.utc)
+    data = Path(lage) / "data"
+    try:
+        gammal = json.loads((data / KLUBBFIL).read_text(encoding="utf-8"))
+        if now - datetime.fromisoformat(gammal["tid"]) < timedelta(days=KLUBB_DAGAR) and gammal.get("lag"):
+            return False
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    nyckel = nyckel if nyckel is not None else os.environ.get("APIFOOTBALL_KEY", "").strip()
+    if not nyckel:
+        return False
+    if anropa is None:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        from apifootball_com_test import anropa
+    from .startelva_live import LIGOR, _liga_id
+    lag = {}
+    for liga in LIGOR:
+        lid = _liga_id(data, liga, nyckel, anropa)
+        svar = anropa(nyckel, action="get_teams", league_id=lid) if lid else None
+        for t in svar if isinstance(svar, list) else []:
+            url = str(t.get("team_badge") or "").strip()
+            namn = str(t.get("team_name") or "").strip()
+            if namn and _BADGE.fullmatch(url) and nyckel not in url:
+                lag[namn] = url
+    if not lag:
+        return False
+    (data / KLUBBFIL).write_text(json.dumps(dict(tid=now.isoformat(timespec="minutes"), lag=lag), ensure_ascii=False,
+                                            indent=1), encoding="utf-8")
+    return True
+
+
 def info(namn: str) -> dict:
-    """Färg, förkortning och (för NHL) loggans adress för ett lagnamn."""
+    """Färg, förkortning och bildadress (NHL-logga eller klubbmärke, om det finns) för ett lagnamn."""
     namn = str(namn or "").strip()
     abbr = FULLNAME_TO_ABBR.get(namn)
     if abbr:
-        return dict(farg=NHL_FARG.get(abbr, "#334155"), kod=abbr, logga=NHL_LOGGA.format(abbr))
-    n = _norm(namn)
-    for k in _NYCKLAR:
-        if k in n:
-            farg, kod = FOTBOLL[k]
-            return dict(farg=farg, kod=kod, logga=None)
-    return dict(farg=_hashfarg(namn), kod=_kod(namn), logga=None)
+        return dict(farg=NHL_FARG.get(abbr, "#334155"), kod=abbr, logga=NHL_LOGGA.format(abbr), typ="nhl")
+    k = _nyckel(namn)
+    klubb = _KLUBB.get(k)
+    if "|" in k:
+        farg, kod = k.split("|", 1)
+        return dict(farg=farg, kod=kod, logga=klubb, typ="klubb" if klubb else None)
+    return dict(farg=_hashfarg(namn), kod=_kod(namn), logga=klubb, typ="klubb" if klubb else None)
 
 
 def marke(namn: str, storlek: str = "") -> str:
@@ -133,8 +208,9 @@ def marke(namn: str, storlek: str = "") -> str:
     klass = "lm" + (f" {storlek}" if storlek else "") + (" ljus" if _ljus(i["farg"]) else "")
     stil = f"--lf:{i['farg']}"
     if i["logga"]:
-        return (f"<span class='{klass} logga' style='{stil}' data-k='{html.escape(i['kod'])}' aria-hidden='true'>"
-                f"<img src='{i['logga']}' alt='' loading='lazy' decoding='async' onerror='this.remove()'></span>")
+        return (f"<span class='{klass} logga {i['typ']}' style='{stil}' data-k='{html.escape(i['kod'])}' aria-hidden='true'>"
+                f"<img src='{html.escape(i['logga'])}' alt='' loading='lazy' decoding='async' referrerpolicy='no-referrer' "
+                "onerror='this.remove()'></span>")
     return f"<span class='{klass}' style='{stil}' data-k='{html.escape(i['kod'])}' aria-hidden='true'></span>"
 
 

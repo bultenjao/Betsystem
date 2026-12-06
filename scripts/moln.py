@@ -367,6 +367,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Startelvor hämtade för fotbollens singlar.")
     except Exception as e:
         print(f"Startelvorna kunde inte hämtas ({type(e).__name__}).")
+    try:      # fotbollslagens klubbmärken, högst en gång i månaden (bara visning)
+        from felodds import lagmarken
+        if lagmarken.hamta(lage):
+            print("Klubbmärken hämtade för fotbollslagen.")
+    except Exception as e:
+        print(f"Klubbmärkena kunde inte hämtas ({type(e).__name__}).")
     ny_ratt = 0
     try:      # fotbollens spel rättas direkt efter matchen mot apifootball.com (plan avsnitt 54); football-data är facit
         from felodds import snabbrattning

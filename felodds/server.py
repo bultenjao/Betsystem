@@ -41,7 +41,7 @@ SAKERHET = {
     "Cache-Control": "no-store",
 }
 CSP_DASHBOARD = ("default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
-                 "font-src https://fonts.gstatic.com; img-src 'self' data: https://assets.nhle.com; connect-src 'self'; form-action 'self'; "
+                 "font-src https://fonts.gstatic.com; img-src 'self' data: https://assets.nhle.com https://apiv3.apifootball.com; connect-src 'self'; form-action 'self'; "
                  "worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 # Filer som gör sidan installerbar på hemskärmen. De innehåller inga uppgifter och visas utan inloggning.
 OPPNA_FILER = {"/manifest.webmanifest": "application/manifest+json", "/sw.js": "text/javascript; charset=utf-8",

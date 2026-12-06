@@ -54,3 +54,37 @@ def test_singelkortet_visar_vad_100_kr_ger():
     x = dict(match="A - B", val="Under 4.5", marknad="Totalt antal kort", odds=1.83, p=0.71, ev=0.3, oddschans=0.55,
              traff=16, matcher=20, start="2026-12-06T14:30:00Z")
     assert "100 kr ger <b>183 kr</b>" in D._tipskort(1, x)
+
+
+def _fake_anropa(nyckel, action=None, league_id=None, **_):
+    if action == "get_teams":
+        return {"152": [dict(team_name="Arsenal", team_badge="https://apiv3.apifootball.com/badges/141_arsenal.jpg"),
+                        dict(team_name="Chelsea", team_badge="https://evil.example/badge.jpg"),
+                        dict(team_name="Spurs", team_badge=f"https://apiv3.apifootball.com/badges/{nyckel}.jpg")]}.get(league_id, [])
+    return {"fel": "okänd"}
+
+
+def test_klubbmarken_hamtas_sparas_utan_nyckel_och_visas(tmp_path):
+    import json
+    from datetime import datetime, timezone
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "fotboll_startelva_ligor.json").write_text(json.dumps({"E0": "152", "E1": "153"}))
+    now = datetime(2026, 12, 6, tzinfo=timezone.utc)
+    assert LM.hamta(tmp_path, now=now, anropa=_fake_anropa, nyckel="hemlig123")
+    text = (tmp_path / "data" / LM.KLUBBFIL).read_text()
+    assert "hemlig123" not in text and "evil.example" not in text and "141_arsenal.jpg" in text
+    assert not LM.hamta(tmp_path, now=now, anropa=_fake_anropa, nyckel="hemlig123")     # högst en gång i månaden
+    try:
+        assert LM.ladda(tmp_path / "data") == 1
+        m = LM.marke("Arsenal FC")
+        assert "141_arsenal.jpg" in m and "klubb" in m
+        assert "<img" not in LM.marke("Chelsea")           # ogiltig adress ger färgbrickan
+        assert "nhl" in LM.marke("Minnesota Wild")
+    finally:
+        LM.ladda(tmp_path / "saknas")
+    assert LM.info("Arsenal")["logga"] is None
+
+
+def test_klubbmarken_utan_nyckel_gor_inget(tmp_path):
+    (tmp_path / "data").mkdir()
+    assert not LM.hamta(tmp_path, anropa=_fake_anropa, nyckel="")

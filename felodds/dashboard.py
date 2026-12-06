@@ -594,21 +594,27 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
 .vvbar i:hover,.fbar span:hover{filter:brightness(1.3)}.fr:hover{filter:brightness(1.3);transform:translateY(-1px)}
 .tkv{color:var(--text-secondary);font-size:.92em;margin-top:-4px}
 /* Lagmärken och finslipning (2026-12-06, användarens val: behåll stilen, finslipa, lagloggor, kassakurva, kortare kort) */
-.lm{--s:22px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--s);height:var(--s);
+.lm{--s:26px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--s);height:var(--s);
  border-radius:50%;background:var(--lf);color:#fff;font:800 calc(var(--s)*.36)/1 "Inter Tight","Inter",sans-serif;
  letter-spacing:.01em;box-shadow:0 0 0 1.5px rgba(255,255,255,.14);vertical-align:-6px;overflow:hidden}
 .lm.ljus{color:#0b1220}
 .lm::before{content:attr(data-k)}
 .lm.logga{background:radial-gradient(circle at 50% 40%,#2a3445,#161d29);box-shadow:0 0 0 1.5px rgba(255,255,255,.1)}
+.lm.logga.nhl:has(img){background:none;box-shadow:none;border-radius:0;overflow:visible}
+.lm.logga.nhl img{width:100%;height:100%;transform:scale(1.5);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.fnamn .lm{--s:30px;flex:0 0 auto;padding:0;min-width:var(--s)}.fnamn .lm.logga.nhl{--s:32px;margin:0 4px}.tklag .lm.logga.nhl{--s:30px;margin-right:4px}.hlm .lm.logga.nhl{--s:26px}
+.lm.logga.klubb:has(img){background:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.2)}
+.lm.logga.klubb img{width:80%;height:80%}
 .lm.logga:has(img)::before{content:none}
 .lm.logga:not(:has(img)){background:var(--lf)}
 .lm img{width:84%;height:84%;object-fit:contain;display:block}
-.lm.liten{--s:18px}.lm.stor{--s:46px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.35)}
+.lm.liten{--s:22px}.lm.stor{--s:56px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.35)}
+.lm.stor.logga.nhl img{transform:scale(1.3)}
 .lmrad{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--text-primary);font-weight:600}
 .lmrad .lmsep{color:var(--text-secondary);font-weight:400;margin:0 2px}
 .tklag{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
 .fnamn span{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;padding:2px;overflow:visible}.fnamn span.b{justify-content:flex-end}.fnamn em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm{min-width:0}
-.hlm{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-4px}.hlm .lm{vertical-align:0;--s:22px}
+.hlm{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-4px}.hlm .lm{vertical-align:0;--s:24px}
 details.tkmer{margin-top:12px;border-top:1px solid var(--grid);padding-top:10px}
 details.tkmer summary{cursor:pointer;list-style:none;color:var(--text-secondary);font-size:.86rem;font-weight:600;
  display:inline-flex;align-items:center;gap:6px;user-select:none}
@@ -2676,6 +2682,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     root = Path(root)
     data = root / "data"
     udata = Path(user_dir) / "data" if user_dir else data
+    LM.ladda(udata)
     from zoneinfo import ZoneInfo
     now = datetime.now(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d %H:%M")
 
