@@ -49,6 +49,24 @@ def _sida(val: str, utfallstyp: str = "") -> bool | None:
     return None
 
 
+def _visning(x: dict, kombo: bool, sport: str) -> dict:
+    """Fält för veckosammanfattningen: matchens start, rubrik, faktiskt antal och linje (bara visning)."""
+    from .dashboard import _rubrik
+    from .livelage import ENHET, HOCKEYTYP, hockey_faktiskt
+    ben = x.get("ben") or [x]
+    start = min((t for t in (_utc(b.get("start")) for b in ben) if t is not None), default=None)
+    if sport == "hockey":
+        fakt, enhet = (None if kombo else hockey_faktiskt(x.get("forklaring"))), ENHET.get(HOCKEYTYP.get(str(x.get("familj") or ""), ""), "")
+    else:
+        fakt, enhet = (None if kombo else x.get("faktiskt")), ENHET.get(str(x.get("stat") or ""), "")
+    try:
+        linje = None if kombo or x.get("linje") is None else float(x["linje"])
+    except (TypeError, ValueError):
+        linje = None
+    return dict(start=start or _utc(x.get("tid") or x.get("registrerad")), titel=" + ".join(_rubrik(b) for b in ben),
+                faktiskt=float(fakt) if fakt is not None else None, linje=linje, enhet=enhet)
+
+
 def hockeyrader(udata: Path) -> list[dict]:
     """Hockeyns pappersböcker (filboken och systemets spel) som enhetliga rader."""
     import json
@@ -71,7 +89,8 @@ def hockeyrader(udata: Path) -> list[dict]:
                            p=float(p) if p is not None else None, odds=float(x.get("odds") or 0), status=st,
                            kr=float(x["utfall"]) if x.get("utfall") is not None else None,
                            marknad="Kombos" if kombo else HOCKEYMARKNAD.get(fam, str(x.get("marknad") or "Övrigt").split(" - ")[0]),
-                           over=None if kombo else _sida(x.get("val"), x.get("utfallstyp")), liga=None if kombo else "NHL"))
+                           over=None if kombo else _sida(x.get("val"), x.get("utfallstyp")), liga=None if kombo else "NHL",
+                           **_visning(x, kombo, "hockey")))
     return ut
 
 
@@ -93,7 +112,8 @@ def fotbollsrader(udata: Path) -> list[dict]:
                        p=float(x["p"]) if x.get("p") is not None else None, odds=float(x.get("odds") or 0),
                        status=x.get("status") or "oppen", kr=float(x["vinst"]) if x.get("vinst") is not None else None,
                        marknad="Kombos" if kombo else f"{stat} {typ}", over=None if kombo else over,
-                       liga=None if kombo else FOTBOLL.get(x.get("liga"), (None, x.get("liga") or "Okänd liga"))[1]))
+                       liga=None if kombo else FOTBOLL.get(x.get("liga"), (None, x.get("liga") or "Okänd liga"))[1],
+                       **_visning(x, kombo, "fotboll")))
     return ut
 
 
@@ -238,3 +258,27 @@ def uppdelning_html(rader: list[dict]) -> str:
         delar.append(_tabell("Per liga", ligor))
     return ("<section class='sektion'><div class='sekhuvud'><h2>Uppdelat</h2></div>"
             f"<div class='stgrid'>{''.join(delar)}</div></section>")
+
+
+def kompakt_html(rader: list[dict], namn: str, ikon: str, sport: str) -> str:
+    """En rad per sport på Sammanfattning: träff mot modellen sedan provperiodens start och kronorna (100 kr per spel)."""
+    t = traffbild(rader)
+    klara = _avgjorda(rader)
+    kr = sum(float(r["kr"] or 0) for r in klara)
+    etikett, farg, _ = dom(t)
+    kl = "pos" if kr > 0 else "neg" if kr < 0 else ""
+    if t["n"]:
+        stapel = (f"<div class='vkbar' role='img' aria-label='{t['vunna'] / t['n']:.0%} gick in, modellen väntade "
+                  f"{t['modell'] / t['n']:.0%}'><i style='width:{t['vunna'] / t['n']:.1%}'></i>"
+                  f"<s style='left:{t['modell'] / t['n']:.1%}'></s></div>"
+                  f"<div class='vkleg'><span>Modellen väntade <b>{_tal1(t['modell'])}</b></span></div>")
+    else:
+        stapel = ""
+    return (f"<div class='panel skomp'><div class='skh'><b>{E(ikon)} {E(namn)}</b><span class='dom {farg}'>{E(etikett)}</span></div>"
+            f"<div class='vkmitt'><div><div class='vktal'><b class='rakna'>{t['vunna']}</b> av {t['n']} gick in</div>{stapel}</div>"
+            f"<div class='vkkr {kl}'><b class='rakna'>{_kr(kr)} kr</b><small>{len(klara)} avgjorda</small></div></div>"
+            f"<button type='button' class='tillsport' data-tillsport='{E(sport)}'>Visa {E(namn.lower())} →</button></div>")
+
+
+def _tal1(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")

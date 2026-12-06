@@ -389,6 +389,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         ny_ratt += n_nhl
     except Exception as e:
         print(f"Den snabba NHL-rättningen misslyckades ({type(e).__name__}).")
+    try:      # läget i pågående matcher med tips, till sidans "Pågår och avgjort" (2026-12-06; bara visning)
+        from felodds import livelage
+        if livelage.hamta(lage):
+            print("Live: läget i pågående matcher sparat.")
+    except Exception as e:
+        print(f"Liveläget kunde inte hämtas ({type(e).__name__}).")
     ny_komm = False
     try:      # kommande matcher att ladda upp (plan avsnitt 50): gratislistan hos The Odds API, högst varannan timme
         from felodds import kommande

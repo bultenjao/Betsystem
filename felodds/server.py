@@ -15,6 +15,7 @@ import hashlib
 import hmac
 import html
 import os
+import re
 import secrets
 import threading
 import time
@@ -40,8 +41,11 @@ SAKERHET = {
     "Strict-Transport-Security": "max-age=31536000",
     "Cache-Control": "no-store",
 }
-CSP_DASHBOARD = ("default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
-                 "font-src https://fonts.gstatic.com; img-src 'self' data: https://assets.nhle.com https://apiv3.apifootball.com; connect-src 'self'; form-action 'self'; "
+# den egna Cloudflare-tjänsten för livesiffror (repovariabeln LIVE_URL), om den finns
+_LIVE = (lambda u: f" {u}" if re.fullmatch(r"https://[A-Za-z0-9.-]+", u) else "")(
+    "/".join(os.environ.get("LIVE_URL", "").strip().split("/")[:3]))
+CSP_DASHBOARD = (f"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
+                 f"font-src https://fonts.gstatic.com; img-src 'self' data: https://assets.nhle.com https://apiv3.apifootball.com; connect-src 'self'{_LIVE}; form-action 'self'; "
                  "worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 # Filer som gör sidan installerbar på hemskärmen. De innehåller inga uppgifter och visas utan inloggning.
 OPPNA_FILER = {"/manifest.webmanifest": "application/manifest+json", "/sw.js": "text/javascript; charset=utf-8",

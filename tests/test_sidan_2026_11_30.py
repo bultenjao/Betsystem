@@ -34,7 +34,7 @@ def test_rubriken_raknar_de_spel_som_visas():
 def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     nu = datetime.now(timezone.utc)
     html = dashboard._listor_html([tips(nu + timedelta(hours=3))], [])
-    assert "<span class='dom gron'>Jämnt underlag</span>" in html and "<article class='tk gron'>" in html
+    assert "<span class='dom gron'>Jämnt underlag</span>" in html and "<article class='tk gron" in html
     # brickorna står äldst till vänster: senaste-listan är nyast först
     varden = re.findall(r"<i class='(in|ut)'>([\d,]+)</i>", html)
     assert [v for _, v in varden] == ["1", "7", "2", "5", "2", "8", "2", "3", "0", "2"]

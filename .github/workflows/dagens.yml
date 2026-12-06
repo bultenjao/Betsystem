@@ -70,6 +70,7 @@ jobs:
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          LIVE_URL: ${{ vars.LIVE_URL }}
           GIT_AUTHOR_NAME: felodds-bot
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: felodds-bot

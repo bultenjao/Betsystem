@@ -1,0 +1,59 @@
+# Livesiffror under matchen (2026-12-06)
+
+Under matchen visar delen **Pågår och avgjort** på Dagens spel en räknare mot linjen för varje tips. Den visar t.ex.
+"19 skott på mål, P2 08:12, 9 till" eller "4 hörnor, 63', 2 hörnor till". Räknaren är bara information. Spelen rättas som
+förut i pappersböckerna, och urvalet ändras inte.
+
+Sidan är statisk (Render Static Site). Därför hämtar webbläsaren siffrorna på något av tre sätt, alla gratis:
+
+| Sätt | Hockey | Fotboll | Vad du gör |
+| --- | --- | --- | --- |
+| 1. Omskrivningsregel i Render | live, var 30:e sekund | – | en regel, cirka 1 minut |
+| 2. Egen Cloudflare-tjänst | live, var 30:e sekund | live, var 30:e–60:e sekund | konto och inklistrad kod, cirka 10 minuter |
+| 3. Inget (standard) | läget vid senaste molnkörningen | läget vid senaste molnkörningen | inget |
+
+NHL:s öppna API svarar inte på anrop direkt från en webbsida (det skickar ingen CORS-rubrik). Därför går anropen via
+sidans egen adress (sätt 1) eller via Cloudflare-tjänsten (sätt 2). apifootball.com kräver en nyckel, och den får
+aldrig hamna i webbläsaren. Därför går fotbollen bara via Cloudflare-tjänsten, där nyckeln ligger som hemlighet.
+
+## Sätt 1: NHL via Render (rekommenderas först)
+
+1. Öppna dashboard.render.com, välj den statiska sidan och sedan **Redirects/Rewrites**.
+2. Lägg till en regel:
+   - Source: `/nhl/*`
+   - Destination: `https://api-web.nhle.com/v1/*`
+   - Action: **Rewrite**
+3. Spara. Nästa gång sidan öppnas under en NHL-match uppdateras räknarna var 30:e sekund.
+
+Kontroll: `https://<din-sida>.onrender.com/nhl/score/2026-12-06` ska visa NHL:s JSON.
+
+## Sätt 2: Cloudflare-tjänst för fotboll (och hockey)
+
+1. Skapa ett gratiskonto på dash.cloudflare.com.
+2. Gå till **Workers & Pages → Create → Create Worker**. Ge den namnet `betsystem-live` och tryck **Deploy**.
+3. Tryck **Edit code**, ta bort exempelkoden, klistra in hela `live/worker.js` från repot och tryck **Deploy**.
+4. Gå till **Settings → Variables and Secrets** och lägg till två värden:
+   - `APIFOOTBALL_KEY`, typ **Secret**: samma nyckel som hemligheten `APIFOOTBALL_KEY` i GitHub.
+   - `URSPRUNG`, typ **Text**: sidans adress, t.ex. `https://betsystem.onrender.com` (utan snedstreck på slutet).
+5. Kopiera tjänstens adress (t.ex. `https://betsystem-live.<ditt-namn>.workers.dev`).
+6. I GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**,
+   med namnet `LIVE_URL` och adressen som värde.
+7. Sidan får adressen vid nästa ombyggnad. Därefter hämtar den både NHL och fotboll via tjänsten.
+
+Nyckeln lämnar aldrig tjänsten: den svarar bara med lagnamn, ställning, minut och statistik. Svaren sparas en minut
+i minnet, så att apifootball.com får högst ungefär ett anrop i minuten (gränsen är 180 i timmen). Tjänsten släpper
+bara igenom tre vägar: `/nhl/score/<datum>`, `/nhl/gamecenter/<id>/boxscore` och `/fotboll`.
+Gratisnivån hos Cloudflare tillåter 100 000 anrop per dygn.
+
+## Sätt 3: ögonblicksbild
+
+Varje molnkörning sparar läget i pågående matcher med tips i `data/live.json`. NHL kostar inget. Fotbollen kostar ett
+anrop mot apifootball.com, och bara när ett fotbollstips pågår. Sidan visar det läget med klockslaget
+("läge 21:40") tills en livekälla svarar. Körningarna går inte tätt under matcherna, så det är bara ett nödläge.
+
+## Så läses räknaren
+
+- **Över**: "3 till" = så många till behövs. Passeras linjen blir kortet grönt ("Över linjen redan"), även före slutet.
+- **Under**: "Får bli högst 8 till". Passeras linjen blir kortet rött.
+- **Takt**: en enkel uppräkning av det hittills till hela matchen (ordinarie tid). Det är ingen prognos från modellen.
+- När spelet är rättat i boken vänds kortet till grönt eller rött med det faktiska antalet ("7 hörnor, linjen var 5,5").
