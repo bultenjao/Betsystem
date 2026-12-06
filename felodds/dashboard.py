@@ -2866,7 +2866,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
     system.append(_provperiod_html(udata, sport="hockey"))
-    system.append((_slar_vi_marknaden(alla_clv) + _fynd_sektion(sk_hockey) + _varde_under_dygnet(udata)) or VANTAR_MATNING)
+    system.append((_slar_vi_marknaden(alla_clv) + _fynd_sektion(sk_hockey) + _varde_under_dygnet(udata)) or "")
 
     # ---- dagens spel
     ds = _dagens_spel(udata, sb)

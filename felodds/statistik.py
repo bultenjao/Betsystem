@@ -165,30 +165,25 @@ def _stapel(namn: str, andel: float, klass: str, band: tuple[float, float] | Non
 
 
 def dom(t: dict) -> tuple[str, str, str]:
-    """(etikett, färgklass, mening) för träffbilden. Ingen dom under MIN_FOR_DOM avgjorda singlar."""
+    """(etikett, färgklass, kort mening) för träffbilden. Ingen dom under MIN_FOR_DOM avgjorda singlar."""
     n = t["n"]
     if not n:
-        return "Inget avgjort än", "neutral", "Träffbilden visas när de första spelen är avgjorda."
-    fakt, mod = t["vunna"] / n, t["modell"] / n
+        return "Inget avgjort än", "neutral", ""
+    mod = t["modell"] / n
     if n < MIN_FOR_DOM:
-        return ("För tidigt", "neutral", f"Bara {n} avgjorda spel. Slumpen kan flytta träffen ±{(t['hog'] - t['lag']) * 50:.0f} "
-                "procentenheter, så det går inte att säga om modellen träffar. Första domen kräver minst "
-                f"{MIN_FOR_DOM}, en säker dom flera hundra.")
+        return "För tidigt", "neutral", f"{n} avgjorda, en första dom kräver {MIN_FOR_DOM}."
     if t["lag"] <= mod <= t["hog"]:
-        return ("I linje med modellen", "gron", f"{_pct(fakt)} gick in mot modellens {_pct(mod)}. Skillnaden ryms inom "
-                "slumpen; det betyder inte att modellen är bevisat rätt.")
+        return "I linje med modellen", "gron", "Skillnaden ryms inom slumpen."
     if mod > t["hog"]:
-        return ("Modellen för optimistisk", "rod", f"Bara {_pct(fakt)} gick in mot modellens {_pct(mod)}. Skillnaden är "
-                "större än slumpen brukar ge: modellen har överskattat chansen.")
-    return ("Fler gick in än väntat", "gul", f"{_pct(fakt)} gick in mot modellens {_pct(mod)}. Det är mer än slumpen brukar "
-            "ge åt det hållet, men bra utfall i början brukar jämna ut sig.")
+        return "Modellen för optimistisk", "rod", "Färre gick in än slumpen brukar förklara."
+    return "Fler gick in än väntat", "gul", "Fler gick in än slumpen brukar förklara."
 
 
 def traff_html(rader: list[dict]) -> str:
     t = traffbild(rader)
     etikett, farg, mening = dom(t)
-    ut = [f"<section class='sektion sttraffar'><div class='sekhuvud'><h2>Träffar modellen?</h2>"
-          "<p class='sub'>Avgjorda singlar i pappersböckerna sedan provperiodens start.</p></div><div class='panel sttraff'>"]
+    ut = ["<section class='sektion sttraffar'><div class='sekhuvud'><h2>Träffar modellen?</h2></div>"
+          "<div class='panel sttraff'>"]
     ut.append(f"<div class='sttopp'><div class='sttal'><b>{t['vunna']}</b> av {t['n']} gick in</div>"
               f"<span class='dom {farg}'>{E(etikett)}</span></div>")
     if t["n"]:
@@ -196,12 +191,12 @@ def traff_html(rader: list[dict]) -> str:
         ut.append(_stapel("Gick in", t["vunna"] / n, "fakt", (t["lag"], t["hog"]))
                   + _stapel("Modellen väntade", t["modell"] / n, "mod")
                   + _stapel("Oddset väntade", t["odds"] / n, "odds"))
-        ut.append(f"<p class='stdom'>{E(mening)}</p>")
+        if mening:
+            ut.append(f"<p class='stdom'>{E(mening)}</p>")
         tips = traffbild([r for r in rader if r["tips"]])
         if tips["n"]:
             vantat = f"{tips['modell']:.1f}".replace(".", ",")
-            ut.append(f"<p class='sub'>Varav visade som dagens singlar: {tips['vunna']} av {tips['n']} gick in, modellen "
-                      f"väntade {vantat}.</p>")
+            ut.append(f"<p class='sub'>Dagens singlar: {tips['vunna']} av {tips['n']} (modellen {vantat})</p>")
         if t["klasser"]:
             rad = "".join(f"<tr><td>{E(k['namn'])}</td><td class='num'>{k['n']}</td>"
                           f"<td class='num'><b>{_pct(k['vunna'] / k['n'])}</b></td><td class='num'>{_pct(k['modell'])}</td>"
@@ -209,8 +204,6 @@ def traff_html(rader: list[dict]) -> str:
             ut.append("<details class='stklass'><summary>Per chans enligt modellen</summary><table><tr><th>Modellens chans</th>"
                       "<th class='num'>Spel</th><th class='num'>Gick in</th><th class='num'>Modellen</th>"
                       f"<th class='num'>Oddset</th></tr>{rad}</table></details>")
-        ut.append("<p class='sub stfot'>Det ljusa fältet är osäkerheten (95 %). Flera linjer i samma match vinner eller "
-                  "förlorar ihop, så den verkliga osäkerheten är större. Oddsets chans har spelbolagets marginal kvar.</p>")
     ut.append("</div></section>")
     return "".join(ut)
 
@@ -243,6 +236,5 @@ def uppdelning_html(rader: list[dict]) -> str:
     ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
     if len(ligor) > 1:
         delar.append(_tabell("Per liga", ligor))
-    return ("<section class='sektion'><div class='sekhuvud'><h2>Uppdelat</h2><p class='sub'>Alla spel i pappersböckerna "
-            "à 100 kr. \"Modellen\" är modellens snittchans på de avgjorda.</p></div>"
+    return ("<section class='sektion'><div class='sekhuvud'><h2>Uppdelat</h2></div>"
             f"<div class='stgrid'>{''.join(delar)}</div></section>")
