@@ -285,7 +285,7 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     d["tipskombos"] = [dict(odds=2.325, p=0.504, ev=0.172, ben=ben)]
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(d), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
-    assert "Dagens kombos" in html and "2.33" in html and "Går in ungefär 50% av gångerna" in html and "<b>1</b> kombos" in html
+    assert "Dagens kombos" in html and "2.33" in html and "Modellen <b>50%</b>" in html and "<b>1</b> kombos" in html
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[])),
                                                     encoding="utf-8")
     assert "Inget speltips i filerna" in dashboard._unibet_sektion(tmp_path, idag)
