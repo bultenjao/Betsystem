@@ -37,3 +37,20 @@ def test_tipskortet_har_lagmarken_och_utfallbar_motivering():
 def test_historiken_har_kurva():
     rader = [D._historikrad("singel", "X under 4,5", "A - B", 1.8, "vann", 80.0, "2026-12-01T18:00:00Z", ev=0.12)]
     assert "class='hkurva'" in D._historik_html(rader)
+
+
+def test_kombokortet_visar_benen_uträkningen_och_utbetalningen():
+    c = dict(odds=2.42, p=0.59, ev=0.42,
+             ben=[dict(match="FC Schalke 04 - Borussia Dortmund", val="Under 4.5", marknad="Totalt antal kort", odds=1.83,
+                       p=0.71, oddschans=0.55, traff=16, matcher=20, start="2026-12-06T14:30:00Z"),
+                  dict(match="Tottenham - Arsenal", val="Under 6.5", marknad="Antal hörnor av Arsenal", odds=1.32,
+                       p=0.82, oddschans=0.76, traff=8, matcher=10, start="2026-12-06T16:30:00Z")])
+    html = D._kombokort(c)
+    assert "Båda spelen måste gå in" in html and html.count("class='kben'") == 2
+    assert "1.83 × 1.32" in html and "242 kr" in html and "Modellen <b>59%</b>" in html
+
+
+def test_singelkortet_visar_vad_100_kr_ger():
+    x = dict(match="A - B", val="Under 4.5", marknad="Totalt antal kort", odds=1.83, p=0.71, ev=0.3, oddschans=0.55,
+             traff=16, matcher=20, start="2026-12-06T14:30:00Z")
+    assert "100 kr ger <b>183 kr</b>" in D._tipskort(1, x)
