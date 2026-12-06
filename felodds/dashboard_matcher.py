@@ -109,53 +109,51 @@ def _procent1(x) -> str:
 
 
 def _lagruta(t: dict, abbr: str, sida: str, mv: dict | None) -> str:
-    """Lagets läge inför matchen på tre rader: form, vila och målvakt. Samma uppställning för båda lagen."""
-    rader = []
-    if t.get("form"):
-        rader.append(("Form", f"<div class='formchips'>{_form(t['form'])}</div><div class='lkl'>senaste "
-                              f"{len(t['form'])}, nyast till höger</div>"))
-    if t.get("vila_dagar") is not None or t.get("matcher_7d") is not None:
-        dagar = t.get("vila_dagar")
-        vila = "spelade igår" if t.get("back_to_back") else ("–" if dagar is None else f"{dagar} {'dag' if dagar == 1 else 'dagar'} vila")
-        rader.append(("Vila", f"{E(vila)} · {E(str(t.get('matcher_7d', '–')))} matcher på 7 dagar"))
+    """Lagets läge inför matchen på en rad: form (5 senaste, nyast till höger), vila och målvakt (2026-12-06, förenklat
+    på användarens begäran). Back-to-back står i vilan; målvaktens historik finns i Matchrapport → Målvakter."""
+    delar = []
+    form = (t.get("form") or [])[-5:]
+    delar.append(f"<div class='lrf formchips'>{_form(form)}</div>" if form else "<div class='lrf'></div>")
+    dagar = t.get("vila_dagar")
+    if t.get("back_to_back"):
+        vila, vkl = "Spelade igår", " varn"
+    elif dagar is not None:
+        vila, vkl = f"{dagar} {'dags' if dagar == 1 else 'dagars'} vila", ""
+    else:
+        vila, vkl = "", ""
+    delar.append(f"<div class='lrv{vkl}'>{E(vila)}</div>")
     start = mv or t.get("trolig_start") or {}
     if start.get("namn"):
         text, klass = MALVAKT_STATUS.get(str(start.get("status", "")).lower(), (str(start.get("status", "")).lower(), ""))
-        extra = []
-        if (mv or {}).get("raddning") is not None:
-            extra.append(f"räddar {_procent1(mv['raddning'])}")
-        forra = (t.get("senaste_starter") or [{}])[-1].get("namn")
-        ettan = (t.get("malvakter") or [{}])[0].get("namn")
-        if forra and forra != start["namn"]:
-            extra.append(f"förra matchen stod {E(forra)}" + (", lagets förstemålvakt" if forra == ettan else ""))
-        if ettan and ettan != start["namn"] and ettan != forra:
-            extra.append(f"förstemålvakt är {E(ettan)}")
-        rader.append(("Målvakt", f"<b>{E(start['namn'])}</b>" + (f" <span class='mvs {klass}'>{E(text)}</span>" if text else "")
-                      + (f"<div class='lkl'>{' · '.join(extra)}</div>" if extra else "")))
+        rp = f" <small>{_procent1(mv['raddning'])}</small>" if (mv or {}).get("raddning") is not None else ""
+        delar.append(f"<div class='lrm'><span class='lrml'>Målvakt</span> <b>{E(start['namn'])}</b>"
+                     + (f" <span class='mvs {klass}'>{E(text)}</span>" if text else "") + f"{rp}</div>")
     else:
-        rader.append(("Målvakt", "<span class='lkl'>startmålvakten är inte känd än</span>"))
-    inre = "".join(f"<div class='lkr'><span class='lke'>{e}</span><div>{v}</div></div>" for e, v in rader)
+        delar.append("<div class='lrm'><span class='lrml'>Målvakt</span> <span class='lkl'>inte känd än</span></div>")
     namn = next((n for n, k in LM.FULLNAME_TO_ABBR.items() if k == abbr), abbr)
-    return f"<div class='lk'><div class='lkh'>{LM.marke(namn)}{E(abbr)}</div>{inre}</div>"
+    return f"<div class='lrad'><div class='lrl'>{LM.marke(namn)}<b>{E(abbr)}</b></div>{''.join(delar)}</div>"
 
 
 def _signaler(r: dict | None, mv: dict) -> list[str]:
+    """Att notera på en rad (2026-12-06): frånvaro bland lagets mest tongivande, samlad per lag ("Saknas MTL: Matheson,
+    Kreider"), och övriga signaler. Målvakten och back-to-back står redan på lagets rad och upprepas inte."""
     out = []
     if not r:
         return out
     for side in ("hemma", "borta"):
         t = r.get(side) or {}
         lag = t.get("lag", "")
-        for s in t.get("signaler", []):
-            if not _om_malvakt(s):            # målvakten har en egen rad i lagrutan
-                out.append(f"{lag}: {s}")
-        if t.get("back_to_back"):
-            out.append(f"{lag}: spelade igår (back-to-back)")
+        borta = []
         for sk in t.get("skador", []):
             if sk["status"] in ("out", "ir", "ltir", "suspended"):
                 spl = next((p for p in t.get("spelare", []) if p["namn"] == sk["namn"]), None)
                 if spl:  # bara frånvaro som spelar roll: bland lagets 8 mest tongivande
-                    out.append(f"{lag}: {sk['namn']} {STATUS_SV.get(sk['status'], sk['status'])}")
+                    borta.append(sk["namn"].split(" ", 1)[-1] if " " in sk["namn"] else sk["namn"])
+        if borta:
+            out.append(f"Saknas {lag}: {', '.join(borta)}")
+        for s in t.get("signaler", []):
+            if not _om_malvakt(s) and "spelade igår" not in s.lower() and "back-to-back" not in s.lower():
+                out.append(f"{lag}: {s}")
     return out
 
 
@@ -230,7 +228,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     godk = int(j["godkand"].sum()) if not j.empty else 0
     best = j["ev"].max() if not j.empty else None
     sig = _signaler(r, m.get("malvakter") or {})
-    chips = "".join(f"<span class='chip'>{E(s)}</span>" for s in sig)
+    chips = " · ".join(E(s) for s in sig)
     huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
              f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div><div class='kvsog'></div></div></div>"
              f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div>"
@@ -238,7 +236,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
              f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='rekord'>"
              f"{_rekord_html(ta.get('sasong') or {})}</div><div class='kvsog'></div></div>{LM.marke(m['away'], 'stor')}</div></div>")
     mv = m.get("malvakter") or {}
-    lagen = (f"<div class='lagkol'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
+    lagen = (f"<div class='lagkol lagrader'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
     best_txt = "–" if best is None else f"{best:+.1%}"
     status = (f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else
               f"<span class='bricka'>bästa värde hos bolagen {best_txt.replace('.', ',').replace('%', ' %')}</span>")
@@ -282,7 +280,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
-    notera = f"<div class='notera'><span class='lke'>Att notera</span><div class='chips'>{chips}</div></div>" if chips else ""
+    notera = f"<div class='notera'><span class='lke'>Att notera</span><span class='notx'>{chips}</span></div>" if chips else ""
     nyckel = E(f"{h}|{a}|{m.get('start', '')}")
     return (f"<article class='match' data-nhlmatch='{nyckel}'><span class='kvpuls' aria-hidden='true'></span>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
             f"</div></div>{lagen}{notera}{detalj}</article>")

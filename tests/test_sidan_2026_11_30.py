@@ -219,13 +219,13 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert html.count("class='vvrad'") == 2 and "Vår modell" in html and "Marknaden" in html
     assert "47 %" in html and "53 %" in html and "40 %" in html and "60 %" in html
     assert "tror mer på" not in html and "procentenheter)" not in html
-    assert html.count("class='lk'") == 2 and "nyast till höger" in html and "2 dagar vila · 3 matcher på 7 dagar" in html
-    assert "<b>Juuse Saros</b> <span class='mvs ok'>bekräftad</span>" in html and "räddar 91,4 %" in html
-    assert "förra matchen stod Justus Annunen" in html and "<span class='mvs kanske'>trolig</span>" in html
-    assert "förra matchen stod Linus Ullmark, lagets förstemålvakt" in html and "förstemålvakt är" not in html
+    # en rad per lag: form (5 senaste), vila och målvakt (förenklat 2026-12-06)
+    assert html.count("class='lrad'") == 2 and "2 dagars vila" in html and html.count("class='fr ") == 4
+    assert "<b>Juuse Saros</b> <span class='mvs ok'>bekräftad</span> <small>91,4 %</small>" in html
+    assert "<span class='mvs kanske'>trolig</span>" in html and "förra matchen stod" not in html
     assert "Samuel &lt;Ersson&gt;" in html and "<Ersson>" not in html                    # namn ur källan escapas
     assert "målvaktsbyte senaste matchen" not in html and "ny målvakt jämfört" not in html    # inga dubbla målvaktsbrickor
-    assert "Att notera" in html and "NSH: spelade igår" in html and "startad" not in html
+    assert "spelade igår" not in html and "startad" not in html            # back-to-back står i vilan, inte i Att notera
     # matchrapporten har en meny med en del i taget; bara den första visas från början
     assert [k for k in ("lagen", "malvakter", "spelare", "odds", "rakning") if f"aria-selected='false' class='' data-rd='{k}'>" in html
             or f"aria-selected='true' class='vald' data-rd='{k}'>" in html] == ["lagen", "malvakter", "spelare", "odds", "rakning"]
@@ -234,7 +234,11 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
     assert "nästan överens" not in nara and "· startad" in nara
     utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())
-    assert utan.count("class='vvrad'") == 1 and "Marknadens pris saknas." in utan and "class='lk'" not in utan
+    assert utan.count("class='vvrad'") == 1 and "Marknadens pris saknas." in utan and "class='lrad'" not in utan
+    b2b = matchkort(dict(m, rapport=dict(m["rapport"], hemma=dict(m["rapport"]["hemma"], back_to_back=True, signaler=[],
+                                                                    skador=[dict(namn="Roman Josi", status="ir")],
+                                                                    spelare=[dict(namn="Roman Josi", pos="D", poang_10=6, skott_10=2.1, istid_10=24.0, poang=20)]))), pd.DataFrame())
+    assert "Spelade igår" in b2b and "Saknas NSH: Josi" in b2b and "Att notera" in b2b
 
 
 def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):

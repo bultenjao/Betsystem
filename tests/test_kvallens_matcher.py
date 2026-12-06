@@ -62,7 +62,7 @@ def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
     assert "const baslinje=st.sist<0||nu-st.tid>6e4;" in js and "if(!f||kvLage(g).kl==='kommer')continue;" in js
     # samma Matchstatistik och samma ställe efter omladdning
     assert "sessionStorage.setItem(KVMINNE" in js and "window.scrollTo(0,KVSTART.y||0)" in js
-    assert "function kvKl(t)" in js
+    assert "function kvSedan(t)" in js and "' % räddningar'" in js
     # utvisningarna med engelska namn
     assert "'cross-checking':'Cross-checking'" in js and "Fällning" not in js and "Hög klubba" not in js
     assert ".hmal .nlhand" in D.CSS and ".laddaom{position:relative;flex:none;width:34px;height:34px;border:0;" in D.CSS
@@ -75,7 +75,7 @@ def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
     assert "KVSORT[nyck]||(KVSORT[nyck]=mv?{k:'',dir:-1}:{k:'p',dir:-1})" in js     # standard: poäng, mest först
     assert "const TVPAUS=120;" in js and "' · TV-timeout'" in js and "dd.secondaryReason==='tv-timeout'" in js
     assert "function kvTidslinje()" in js and "k.classList.toggle('harrapport',!!kvArtikel(g))" in js
-    assert "'Live · uppdaterad '+kvKl(t)" in js and "kvSedan" not in js
+    assert "'Live · uppdaterad '+kvSedan(t)" in js and "' s sedan'" in js
     assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in D.CSS
     assert "'historik','system','matcher'].includes(f)" in js
 
@@ -98,3 +98,16 @@ def test_fotbollens_matchflik_visar_matcher_per_liga_med_1x2_och_kommande(tmp_pa
     assert html.count("class='fmk'") == 2           # Getafe–Valencia en gång trots att den finns i båda källorna
     assert "41 %" in html and "38 %" in html and "Vår modell" in html and "Marknaden" in html
     assert "Venezia" in html and "Sassuolo" in html
+
+
+def test_spelare_ett_lag_i_taget_och_mobilblocket():
+    """Spelare: lagrutor med logga och förkortning i mitten, ett lag i taget. Mobil: inga avkapade namn, stora tryckytor."""
+    from felodds import dashboard as D
+    js = D._kassa_js()
+    assert "const KVLAG={};" in js and "el('div','nllagval')" in js and "el('button','nllv'+(sida===vald?' vald':''))" in js
+    assert "sidor=sidor.filter(x=>x[0]===vald)" in js and "KVLAG[g.id]||'homeTeam'" in js
+    assert ".nllagval{display:flex;justify-content:center" in D.CSS
+    mobil = D.CSS.split("/* Mobil (iPhone 15", 1)[1]
+    for bit in (".fnamn em{white-space:normal", ".vvp{white-space:nowrap", ".kvstat .rmeny{display:grid;grid-template-columns:repeat(4",
+                "details.tkmer summary{min-height:44px}", ".alh{flex-wrap:wrap", ".tkh{flex-wrap:wrap"):
+        assert bit in mobil, bit

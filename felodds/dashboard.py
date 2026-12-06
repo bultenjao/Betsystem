@@ -500,7 +500,7 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{background:var(--surface-2);c
 /* Matchkortet (plan avsnitt 48): modellen och marknaden som två staplar, och en ruta per lag med samma tre rader. */
 .match{padding:20px 22px;margin:16px 0}
 .mrad{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--grid)}
-.mrad{position:relative}.mrad .mstatus{position:absolute;right:0;bottom:-2px}.vvdom{padding-right:270px}
+.mrad{position:relative}.mrad .mstatus{position:static;display:flex;justify-content:flex-end;margin-top:10px}.mrad .mstatus:empty{display:none}
 .flik,.sektion{scroll-margin-top:84px}
 .vvt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;font-size:.72rem;font-weight:700;letter-spacing:.07em;
  text-transform:uppercase;color:var(--text-secondary);margin-bottom:10px}
@@ -522,7 +522,14 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{background:var(--surface-2);c
 .mvs{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
  background:var(--surface-1);border:1px solid var(--axis);color:var(--text-secondary)}
 .mvs.ok{border-color:var(--good);color:var(--good-text)}.mvs.kanske{border-color:var(--warning);color:var(--warning)}
-.notera{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start;margin-top:14px}.notera .chips{margin-top:0}
+/* lagens rader (2026-12-06): lag, form (5), vila, målvakt på en rad; Att notera som en textrad */
+.lagkol.lagrader{display:flex;flex-direction:column;gap:0;margin-top:16px;border-top:1px solid var(--grid)}
+.lrad{display:grid;grid-template-columns:88px 150px minmax(110px,1fr) minmax(0,1.6fr);align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--grid);font-size:.9rem}
+.lrl{display:flex;align-items:center;gap:8px;font-family:"Inter Tight","Inter",sans-serif}.lrl .lm{--s:26px}
+.lrf .fr{margin:0 3px 0 0}.lrv{color:var(--text-secondary)}.lrv.varn{color:var(--warning)}
+.lrm{min-width:0}.lrm small{color:var(--text-secondary);margin-left:6px;font-size:.8rem}.lrml{color:var(--text-secondary);font-size:.78rem}
+.notera{display:flex;gap:10px;align-items:baseline;margin-top:12px;font-size:.86rem}.notera .lke{flex:none;padding-top:0}
+.notx{color:var(--text-secondary)}
 details.rapport{margin-top:16px;padding-top:14px}
 details.rapport > summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;
  background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
@@ -620,7 +627,9 @@ details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,details::details-content{animation:none !important;transition:none !important}}
 @media (max-width:640px){.match{padding:16px 14px}.lagkol{grid-template-columns:1fr}.vvrad{grid-template-columns:78px 40px minmax(0,1fr) 40px;gap:8px}
  .vvt .h{padding-left:126px}.vvt .a{padding-right:48px}.vvt span:nth-child(2){display:none}.vvt{grid-template-columns:1fr 1fr}
- .notera{grid-template-columns:1fr}.mrad .mstatus{position:static;margin-top:10px}.vvdom{padding-right:0}.rekord .rp{display:none}
+ .notera{flex-direction:column;gap:4px}.mrad .mstatus{position:static;margin-top:10px}.vvdom{padding-right:0}.rekord .rp{display:none}
+ .lrad{grid-template-columns:auto minmax(0,1fr);row-gap:6px;column-gap:12px;font-size:.86rem}.lrf{justify-self:end}
+ .lrv{grid-column:1/-1;grid-row:2;display:none}.lrm{grid-column:1/-1}.lrv.varn{display:block}
  .tavla .rekord{font-size:.78rem}}
 @media (max-width:640px){nav a.aktiv{background:transparent;box-shadow:none;color:var(--text-primary);font-weight:700}
  nav a.aktiv svg{stroke-width:2.6}}
@@ -907,7 +916,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nlevtom{padding:8px 4px 4px}
 .nlev{display:grid;align-items:center;gap:12px;padding:6px 4px}
 .nlev.h{grid-template-columns:44px auto minmax(0,1fr)}.nlev.a{grid-template-columns:minmax(0,1fr) auto 44px}
-.nlev.a .nlevx{text-align:right}.nlev.a .nlevt{text-align:right}
+.nlev.a .nlevx{text-align:right}.nlev.a .nlevt{text-align:right}.nlevn b{white-space:nowrap}
 .nlevt{font-size:.85rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .nlevb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:0 10px;border:1px solid var(--border);
  border-radius:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -933,6 +942,12 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nljb .sida{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2)}.nljb .sida.h{justify-content:flex-end}
 .nljb i{display:block;height:100%;background:#e8eef4;transition:width .5s ease}.nljb i.mest{background:#e5484d}
 .nllag{display:flex;align-items:center;font-weight:700;margin:16px 0 4px}.nllag:first-child{margin-top:4px}
+.nllagval{display:flex;justify-content:center;gap:12px;margin:6px 0 14px}
+.nllv{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:10px 14px;border-radius:14px;cursor:pointer;
+ background:var(--page);border:1px solid var(--border);color:var(--text-secondary);font:inherit;opacity:.6;transition:opacity .2s,border-color .2s,background .2s}
+.nllv b{font-size:.86rem;letter-spacing:.04em}.nllv .nllvi{display:grid;place-items:center;width:44px;height:44px}
+.nllv .nllvi .lm.logga.nhl{--s:44px;margin:0}
+.nllv:hover{opacity:.85}.nllv.vald{opacity:1;color:var(--text-primary);border-color:var(--text-primary);background:var(--surface-2,rgba(255,255,255,.06))}
 table.nlsp{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-bottom:6px}
 table.nlsp th{color:var(--text-secondary);font-weight:600;font-size:.72rem;text-align:right;padding:7px 6px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
 table.nlsp th:hover,table.nlsp th.sorterad{color:var(--text-primary)}
@@ -949,6 +964,22 @@ table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
 .frad.kvpagar,.frad.kvslut{cursor:pointer}.frad.kvpagar .kvlive{border-left:3px solid #f43f5e;padding-left:8px}
 .kvpagar .ftt,.kvslut .ftt,.match.kvpagar .mitt>.tid,.match.kvpagar .mitt>.datum,.match.kvslut .mitt>.tid,.match.kvslut .mitt>.datum{display:none}
 @media (prefers-reduced-motion:reduce){.nlk.live .nlst::before,.kvpuls,.nytt{animation:none}}
+/* Mobil (iPhone 15 m.fl., 2026-12-06): samma upplägg, luftigare, inga avkapade namn, tryckytor minst 44 px, text minst 11 px */
+@media (max-width:640px){
+ .fnamn{align-items:center}.fnamn span{flex:1 1 0}.fnamn em{white-space:normal;overflow:visible;line-height:1.2}.fnamn span.b em{text-align:right}
+ .fo i{font-size:.75rem}.fo small{font-size:.74rem}.fo{padding:7px 6px}
+ .tkh{flex-wrap:wrap;row-gap:8px}.dom{white-space:nowrap}
+ .alh{flex-wrap:wrap;row-gap:6px}.alh b{white-space:nowrap}
+ .vvrad{grid-template-columns:70px 48px minmax(0,1fr) 48px}.vvp{white-space:nowrap;font-size:.95rem}.vvt .a{padding-right:56px}
+ .kvstat .rmeny{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+ .kvstat .rmeny button{padding:9px 4px;font-size:.84rem;text-align:center;min-height:40px}
+ .rmeny button{min-height:40px}
+ details.tkmer summary{min-height:44px}
+ details.korlogg>summary,details.tabellvy>summary,details.stklass>summary{min-height:44px;display:flex;align-items:center}
+ footer{font-size:.84rem;line-height:1.6}.jhuvud small,footer small{font-size:max(.75rem,11.5px)}
+ footer a{display:inline-block;padding:10px 4px}
+ .wrap{padding-left:16px;padding-right:16px}
+}
 """
 
 
@@ -1827,7 +1858,8 @@ function kvOversikt(p,g,d,l){p.replaceChildren();const pens=(((d.land||{}).summa
     p.append(kvHandelse(sida,x.tid,b,rader));}}}
  const st=(((d.land||{}).summary||{}).threeStars)||[];
  if(st.length&&l.kl==='slut'){p.append(el('div','nlperh','Matchens tre stjärnor'));
-  st.forEach(s=>{const r=el('div','nlstj');const t=el('div');t.append(el('b','',vand(nm(s.name))),el('small','',(s.goals||0)+' mål · '+(s.assists||0)+' assist'));
+  st.forEach(s=>{const r=el('div','nlstj');const t=el('div');const mv=s.position==='G'||s.savePctg!=null;   // målvakt: räddningsprocent i stället för mål och assist
+   t.append(el('b','',vand(nm(s.name))),el('small','',mv?(s.savePctg!=null?String(Math.round(Number(s.savePctg)*1000)/10).replace('.',',')+' % räddningar':'Målvakt'):(s.goals||0)+' mål · '+(s.assists||0)+' assist'));
    r.append(el('span','nlstjs','★'.repeat(s.star||1)),nhlLogga(ab(s.teamAbbrev)),t);p.append(r);});}}
 function kvLag(p,g,d){const rr=d.rr||{},ts=rr.teamGameStats||[],pbp=d.pbp,bx=((d.box||{}).playerByGameStats)||{};
  const v=k=>{const s=ts.find(x=>x.category===k);return s?[s.homeValue,s.awayValue]:null;};
@@ -1859,13 +1891,21 @@ const SPKOL=[['Spelare','namn',x=>vand(nm(x.name))],['M','m',x=>x.goals||0],['A'
  ['+/−','pm',x=>Number(x.plusMinus)||0],['Tackl.','t',x=>x.hits||0],['Istid','i',x=>kvToi(x.toi)]];
 const MVKOL=[['Målvakt','namn',x=>vand(nm(x.name))],['Räddningar','r',x=>Number(x.saves)||0],['Rädd %','rp',x=>Number(x.savePctg)||0],
  ['Insläppta','in',x=>Number(x.goalsAgainst)||0],['Istid','i',x=>kvToi(x.toi)]];
+// Spelare: ett lag i taget, valt med lagrutorna i mitten överst (2026-12-06, användarens önskemål). Standard: hemmalaget.
+const KVLAG={};
 function kvSpelare(p,g,d,mv){const bx=((d.box||{}).playerByGameStats)||null;const lage=[...p.querySelectorAll('.scroll')].map(x=>x.scrollLeft);p.replaceChildren();
  if(!bx){p.append(el('p','nltom','Hämtar …'));return;}
+ let sidor=[['homeTeam',g.ha],['awayTeam',g.aa]];
+ if(!mv){const vald=KVLAG[g.id]||'homeTeam',val=el('div','nllagval');val.setAttribute('role','group');val.setAttribute('aria-label','Välj lag');
+  for(const [sida,lagab] of sidor){const b=el('button','nllv'+(sida===vald?' vald':''));b.type='button';b.setAttribute('aria-pressed',String(sida===vald));
+   b.append(el('span','nllvi'),el('b','',lagab));b.firstChild.append(nhlLogga(lagab));
+   b.addEventListener('click',()=>{if(KVLAG[g.id]===sida||(!KVLAG[g.id]&&sida==='homeTeam'))return;KVLAG[g.id]=sida;kvSpelare(p,g,KV.det[g.id]||d,mv);});val.append(b);}
+  p.append(val);sidor=sidor.filter(x=>x[0]===vald);}
  const nyck=g.id+(mv?'m':'s'),kol=mv?MVKOL:SPKOL,st=KVSORT[nyck]||(KVSORT[nyck]=mv?{k:'',dir:-1}:{k:'p',dir:-1});
  const fn=(kol.find(c=>c[1]===st.k)||[])[2];
  const ordna=lista=>{if(!fn)return lista;const bas=(a,b)=>(b.points||0)-(a.points||0)||(b.goals||0)-(a.goals||0)||(b.sog||0)-(a.sog||0)||kvToi(b.toi)-kvToi(a.toi);
   return lista.slice().sort((a,b)=>{const x=fn(a),y=fn(b);const c=typeof x==='string'?x.localeCompare(y,'sv'):x-y;return st.dir*c||bas(a,b);});};
- for(const [sida,lagab] of [['homeTeam',g.ha],['awayTeam',g.aa]]){const s=bx[sida]||{};const h=el('div','nllag');h.append(nhlLogga(lagab),el('span','',lagab));p.append(h);
+ for(const [sida,lagab] of sidor){const s=bx[sida]||{};if(mv){const h=el('div','nllag');h.append(nhlLogga(lagab),el('span','',lagab));p.append(h);}
   const t=el('table','nlsp'),hr=el('tr');
   kol.forEach(([rub,k])=>{const th=el('th',st.k===k?'sorterad':'',rub+(st.k===k?(st.dir<0?' ↓':' ↑'):''));th.dataset.k=k;th.tabIndex=0;
    th.setAttribute('aria-sort',st.k===k?(st.dir<0?'descending':'ascending'):'none');
@@ -1884,9 +1924,9 @@ function kvRitaDet(det){const id=Number(det.dataset.id),g=KV.g.find(x=>x.id===id
  if(d.rr||d.box)kvLag(p('lag'),g,d);else p('lag').replaceChildren(el('p','nltom','Hämtar …'));
  kvSpelare(p('spelare'),g,d,false);kvSpelare(p('malvakter'),g,d,true);
  kvUpd(det);}
-function kvKl(t){return new Date(t).toLocaleTimeString('sv-SE',{timeZone:'Europe/Stockholm'});}
+function kvSedan(t){const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<3?'nyss':s<60?'för '+s+' s sedan':'för '+Math.round(s/60)+' min sedan';}
 function kvUpd(det){const upd=det.querySelector('.kvupd');if(!upd)return;const id=Number(det.dataset.id),g=KV.g.find(x=>x.id===id),t=KV.detTid[id];
- const l=g?kvLage(g):{kl:''},v=!t?'Hämtar …':l.kl==='slut'?'Slutstatistik':'Live · uppdaterad '+kvKl(t);
+ const l=g?kvLage(g):{kl:''},v=!t?'Hämtar …':l.kl==='slut'?'Slutstatistik':'Live · uppdaterad '+kvSedan(t);
  upd.classList.toggle('live',!!t&&l.kl==='live');if(upd.textContent!==v)upd.textContent=v;}
 async function kvDetaljer(id){const g=KV.g.find(x=>x.id===id);if(!g||KV.detHamtar[id])return;const l=kvLage(g);if(l.kl==='kommer')return;
  const d=KV.det[id];if(d&&(l.kl==='slut'?d.slut:Date.now()-(KV.detTid[id]||0)<9e3))return;
@@ -1992,8 +2032,8 @@ function kvVisa(id){const g=KV.g.find(x=>x.id===Number(id)),k=g?kvArtikel(g):doc
  if(d&&!d.open)d.open=true;if(RORELSE){k.classList.remove('kvmark');void k.offsetWidth;k.classList.add('kvmark');}setTimeout(()=>k.scrollIntoView({block:'start',behavior:RORELSE?'smooth':'auto'}),80);return true;}
 document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar,.frad.kvslut');if(r&&r.dataset.kvid){location.hash='#matcher';kvVisa(r.dataset.kvid);return;}
  const k=e.target.closest('.nlk.harrapport');if(k)kvVisa(k.dataset.id);});
-function kvTick(){kvRitaHand();
- const nu=document.getElementById('nlvupd');if(nu){const live=KV.g.some(g=>kvLage(g).kl==='live'),v=KV.ok?(live?'Live · uppdaterad ':'Uppdaterad ')+kvKl(KV.tid):'';
+function kvTick(){document.querySelectorAll('.kvstat[open]').forEach(kvUpd);kvRitaHand();
+ const nu=document.getElementById('nlvupd');if(nu){const live=KV.g.some(g=>kvLage(g).kl==='live'),v=KV.ok?(live?'Live · uppdaterad ':'Uppdaterad ')+kvSedan(KV.tid):'';
   nu.classList.toggle('live',live&&KV.ok);if(nu.textContent!==v)nu.textContent=v;}
  for(const g of KV.g){if(!(g.paus||KV.tv[g.id])||kvLage(g).kl!=='live')continue;const t=kvLage(g).txt;
   document.querySelectorAll('.nlk[data-id="'+g.id+'"] .nlst,[data-kvid="'+g.id+'"] .kvlive small').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}}
