@@ -925,14 +925,14 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
  border-radius:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nlevb.mal b{font-size:1rem;font-weight:800}
 .nlevb svg{width:22px;height:15px;fill:var(--text-primary);stroke:var(--surface-1);stroke-width:1}
-.nlevb.utv{min-width:32px;padding:0 4px;font-weight:800;font-size:.95rem;color:#111;background:#facc15;border-color:#facc15;border-radius:8px;
- box-shadow:0 0 0 3px var(--surface-1),0 0 0 4px var(--border)}
+.nlevb.utv{min-width:26px;min-height:26px;padding:0 3px;font-weight:800;font-size:.84rem;color:#111;background:#facc15;border-color:#facc15;border-radius:7px;
+ box-shadow:0 0 0 2px var(--surface-1),0 0 0 3px var(--border)}
 .nlevn{font-size:.95rem;line-height:1.3}.nlevn b{font-weight:700}
 .nlevf{color:var(--text-secondary)}
 .nlevass{color:var(--text-secondary);font-size:.86rem;margin-top:3px}
 .nlstj{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border)}
 .nlstj:last-child{border-bottom:none}.nlstjs{color:#facc15;letter-spacing:1px}
-@media (min-width:760px){.nlpers .nlev{padding:5px 4px;gap:12px}.nlpers .nlevb{min-height:29px}.nlpers .nlevb.utv{min-width:29px;font-size:.9rem;border-radius:7px}.nlpers .nlevb.mal b{font-size:.92rem}.nlpers .nlevb svg{width:18px;height:12px}.nlpers .nlevn{font-size:.9rem;line-height:1.3}.nlpers .nlevx{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.nlpers .nlev.a .nlevx{justify-content:flex-end}.nlpers .nlevass{margin-top:0;font-size:.8rem}.nlpers .nlperh{margin:12px -4px 4px;padding:6px 14px}.nlpers .nlper:first-child .nlperh{margin-top:2px}.nlpers .nlevtom{padding:6px 4px}.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
+@media (min-width:760px){.nlpers .nlev{padding:5px 4px;gap:12px}.nlpers .nlevb{min-height:29px}.nlpers .nlevb.utv{min-width:24px;min-height:24px;font-size:.8rem;border-radius:6px;padding:0 3px;box-shadow:0 0 0 2px var(--surface-1),0 0 0 3px var(--border)}.nlpers .nlevb.mal b{font-size:.92rem}.nlpers .nlevb svg{width:18px;height:12px}.nlpers .nlevn{font-size:.9rem;line-height:1.3}.nlpers .nlevx{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.nlpers .nlev.a .nlevx{justify-content:flex-end}.nlpers .nlevass{margin-top:0;font-size:.8rem}.nlpers .nlperh{margin:12px -4px 4px;padding:6px 14px}.nlpers .nlper:first-child .nlperh{margin-top:2px}.nlpers .nlevtom{padding:6px 4px}.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
 .nlstj small{display:block;color:var(--text-secondary);font-size:.8rem;margin-top:2px}.nlstj .lm.logga.nhl{--s:22px;margin:0}
 /* Lag, Spelare och Målvakter */
 .nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
