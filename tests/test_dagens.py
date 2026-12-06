@@ -157,7 +157,7 @@ def test_dagens_hela_flodet_fran_fil(tmp_path):
     sb = json.loads((ut / "data" / "spelbok.json").read_text())["spel"]
     assert len(sb) == len(spel) and all(x["insats"] == 100 and x["kalla"] == "dagens-spel" for x in sb)
     html = (ut / "rapporter" / "dashboard.html").read_text()
-    assert "Dagens spel" in html and "<b>480</b> anrop kvar" in html and "Körlogg" in html
+    assert "Dagens spel" in html and "<b>480</b> anrop kvar" not in html and "Körlogg" in html   # anropen bara under Teknik
     # en andra körning samma dag lägger inte till dubbletter
     assert dagens.main(["--fran-fil", str(fil), "--utdata", str(ut)]) == 0
     assert len(DB.alla_spel(con)) == len(spel)

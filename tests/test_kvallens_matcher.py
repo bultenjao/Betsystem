@@ -111,3 +111,21 @@ def test_spelare_ett_lag_i_taget_och_mobilblocket():
     for bit in (".fnamn em{white-space:normal", ".vvp{white-space:nowrap", ".kvstat .rmeny{display:grid;grid-template-columns:repeat(4",
                 "details.tkmer summary{min-height:44px}", ".alh{flex-wrap:wrap", ".tkh{flex-wrap:wrap"):
         assert bit in mobil, bit
+
+
+def test_tidslinje_med_prick_tata_rader_och_borttaget_fran_dagens_spel(tmp_path):
+    """Tidslinjen har en vågrät linje med en prick där klockan är; Översikten har tätare rader men perioderna under varandra."""
+    from felodds import dashboard as D
+    js = D._kassa_js()
+    assert "function tlAxel(tl,nu)" in js and "el('i','tlpunkt')" in js and "tlnu" not in js and "tlnu" not in D.CSS
+    assert ".tlpunkt{position:absolute" in D.CSS
+    assert "const pers=el('div','nlpers');p.append(pers);" in js and "repeat(var(--n" not in D.CSS   # inte bredvid varandra
+    assert D.X12_FORKLARING == "<p class='sub fforkl'>Övre stapeln = marknaden · Tunna stapeln = vår modell</p>"
+    html = D.build(tmp_path, user_dir=tmp_path)
+    assert "class='mandag'" not in html and "anrop kvar</span>" not in html
+
+
+def test_ingen_gron_glod_runt_gult_eller_rott_underlag():
+    from felodds import dashboard as D
+    src = Path(D.__file__).read_text()
+    assert 'glod = _glod(x) if farg == "gron" else ""' in src

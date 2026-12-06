@@ -298,7 +298,7 @@ footer{text-align:center}
 .fo.tom{opacity:.45}
 .fbar.modell{height:4px;margin-top:3px;opacity:.75}
 .fpick ul.ben li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
-.fliga .frad{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;
+.fliga .frad{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;
  border-bottom:1px solid var(--grid)}.fliga .frad:last-child{border-bottom:none}
 .ft{color:var(--text-secondary);font-size:.85rem;white-space:nowrap}.ft small{text-transform:capitalize}
 .fnamn{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.92rem;margin-bottom:6px}
@@ -410,8 +410,12 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .tlm.slut em{color:var(--text-primary)}
 .tlh.pagar{opacity:1;border-color:rgba(244,63,94,.5);background:linear-gradient(180deg,rgba(244,63,94,.07),var(--surface-1))}
 .tlh.pagar>b{color:#fda4af}
-.tlnu{flex:0 0 2px;align-self:stretch;border-radius:2px;background:var(--good);position:relative;margin:4px 0}
-.tlnu::before{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--good)}
+.tl{position:relative;padding-bottom:22px}
+.tlaxel{position:absolute;bottom:9px;height:2px;border-radius:2px;background:var(--border);pointer-events:none}
+.tlfyll{position:absolute;left:0;top:0;height:2px;width:var(--x,0);border-radius:2px;background:var(--good);opacity:.55}
+.tlstreck{position:absolute;top:-3px;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:var(--axis)}.tlstreck.forbi{background:var(--good);opacity:.6}
+.tlpunkt{position:absolute;top:-5px;left:var(--x,0);width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--good);
+ box-shadow:0 0 0 3px rgba(34,197,94,.22),0 0 10px rgba(34,197,94,.6);transition:left .6s ease}
 .hero .status-rad{gap:0;margin-top:10px}
 .hero .status-rad .pill{background:none;border:0;padding:2px 0;border-radius:0;font-size:.82rem}
 .hero .status-rad .pill+.pill::before{content:'·';margin:0 10px;color:var(--axis)}
@@ -820,7 +824,6 @@ details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85
 .vkrad i{font-style:normal;font-weight:700;white-space:nowrap}
 .vkfot{margin:auto 0 0;padding-top:14px;font-size:.78rem;color:var(--text-secondary)}
 .vkgrid{gap:16px}
-.mandag .vk{margin-top:16px}
 /* Sammanfattning */
 .skgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .skomp{padding:16px 18px}.skh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:1.05rem}
@@ -929,6 +932,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nlevass{color:var(--text-secondary);font-size:.86rem;margin-top:3px}
 .nlstj{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border)}
 .nlstj:last-child{border-bottom:none}.nlstjs{color:#facc15;letter-spacing:1px}
+@media (min-width:760px){.nlpers .nlev{padding:2px 4px;gap:10px}.nlpers .nlevb{min-height:26px}.nlpers .nlevb.utv{min-width:26px;font-size:.85rem;border-radius:7px}.nlpers .nlevb.mal b{font-size:.92rem}.nlpers .nlevb svg{width:18px;height:12px}.nlpers .nlevn{font-size:.88rem;line-height:1.25}.nlpers .nlevx{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.nlpers .nlev.a .nlevx{justify-content:flex-end}.nlpers .nlevass{margin-top:0;font-size:.8rem}.nlpers .nlperh{margin:6px -4px 2px;padding:5px 14px}.nlpers .nlevtom{padding:4px}.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
 .nlstj small{display:block;color:var(--text-secondary);font-size:.8rem;margin-top:2px}.nlstj .lm.logga.nhl{--s:22px;margin:0}
 /* Lag, Spelare och Målvakter */
 .nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
@@ -959,7 +963,7 @@ table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
 /* 1X2-raderna på Dagens spel */
 .kvlive{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .ft .kvlive b{font-variant-numeric:tabular-nums;font-size:1.05rem;color:var(--text-primary)}
-.ft .kvlive small{font-size:.7rem;color:var(--text-secondary);white-space:nowrap;text-transform:none!important}
+.ft .kvlive small{font-size:.72rem;color:var(--text-secondary);white-space:normal;line-height:1.25;text-transform:none!important;max-width:100%}.ft .kvlive{min-width:0;overflow-wrap:anywhere}
 .kvpagar .ft .kvlive small{color:#fda4af}
 .frad.kvpagar,.frad.kvslut{cursor:pointer}.frad.kvpagar .kvlive{border-left:3px solid #f43f5e;padding-left:8px}
 .kvpagar .ftt,.kvslut .ftt,.match.kvpagar .mitt>.tid,.match.kvpagar .mitt>.datum,.match.kvslut .mitt>.tid,.match.kvslut .mitt>.datum{display:none}
@@ -1524,14 +1528,23 @@ function ritaTidslinje(){const nu=Date.now();document.querySelectorAll('.tl').fo
  tl.querySelectorAll('.tlh').forEach(e=>{const t=Date.parse(e.dataset.t);const forbi=!(t>nu);
   e.classList.toggle('forbi',forbi);e.classList.remove('nasta');if(!forbi&&!nasta)nasta=e;if(e.classList.contains('pagar')&&!forsta)forsta=e;
   const n=e.querySelector('.tlnedr');if(n&&(forbi||e!==nasta))n.remove();});
- let linje=tl.querySelector('.tlnu');
  if(nasta){nasta.classList.add('nasta');let n=nasta.querySelector('.tlnedr');if(!n){n=el('small','tlnedr');nasta.querySelector('b').after(n);}
-  const m=Math.max(1,Math.round((Date.parse(nasta.dataset.t)-nu)/6e4)),h=Math.floor(m/60);n.textContent='om '+(h?h+' h '+(m%60)+' min':m+' min');
-  if(!linje){linje=el('i','tlnu');linje.setAttribute('aria-hidden','true');}if(linje.nextSibling!==nasta)tl.insertBefore(linje,nasta);}
- else if(linje)linje.remove();
+  const m=Math.max(1,Math.round((Date.parse(nasta.dataset.t)-nu)/6e4)),h=Math.floor(m/60);n.textContent='om '+(h?h+' h '+(m%60)+' min':m+' min');}
+ tlAxel(tl,nu);
  const mal=forsta||nasta,steg=forsta?'p':'n';   // en pågående match går före nästa händelse
- if(mal&&tl.offsetParent&&tl.dataset.rullad!==steg&&tl.dataset.rullad!=='p'){tl.dataset.rullad=steg;tl.scrollLeft=Math.max(0,mal.offsetLeft-tl.offsetLeft-12);}});}
-setInterval(ritaTidslinje,30000);
+ if(mal&&tl.offsetParent&&tl.dataset.rullad!==steg&&tl.dataset.rullad!=='p'){tl.dataset.rullad=steg;tl.scrollLeft=Math.max(0,mal.offsetLeft-12);}});}
+// Vågrät linje under korten med en prick där klockan är just nu, mellan föregående och nästa händelse (2026-12-07, användarens önskemål)
+function tlAxel(tl,nu){const kort=[...tl.querySelectorAll('.tlh')];if(!kort.length||!tl.offsetParent)return;
+ let ax=tl.querySelector('.tlaxel');if(!ax){ax=el('div','tlaxel');ax.setAttribute('aria-hidden','true');ax.append(el('i','tlfyll'),el('i','tlpunkt'));tl.append(ax);}
+ ax.querySelectorAll('.tlstreck').forEach(x=>x.remove());
+ const start=kort[0].offsetLeft,sist=kort[kort.length-1],slut=sist.offsetLeft+sist.offsetWidth;
+ const c=kort.map(e=>e.offsetLeft+e.offsetWidth/2),t=kort.map(e=>Date.parse(e.dataset.t)),n=kort.length-1;let x;
+ if(nu<=t[0])x=c[0]-Math.min(1,(t[0]-nu)/72e5)*(c[0]-start);
+ else if(nu>=t[n])x=c[n]+Math.min(1,(nu-t[n])/72e5)*(slut-c[n]);
+ else{let i=0;while(i<n-1&&t[i+1]<=nu)i++;x=c[i]+(c[i+1]-c[i])*(nu-t[i])/Math.max(1,t[i+1]-t[i]);}
+ c.forEach((v,i)=>{const s=el('i','tlstreck'+(t[i]<=nu?' forbi':''));s.style.left=(v-start)+'px';ax.append(s);});
+ ax.style.left=start+'px';ax.style.width=(slut-start)+'px';ax.style.setProperty('--x',Math.round(x-start)+'px');}
+setInterval(ritaTidslinje,30000);window.addEventListener('resize',()=>ritaTidslinje());
 // Nedräkning till avspark (plan avsnitt 50)
 function ritaNedr(){const nu=Date.now();document.querySelectorAll('.nedr').forEach(e=>{const d=Date.parse(e.dataset.start)-nu;
  let t='';if(!(d>0))t='startad';else if(d<=864e5){const m=Math.round(d/6e4),h=Math.floor(m/60);t='om '+(h?h+' h '+(m%60)+' min':m+' min');}
@@ -1628,9 +1641,6 @@ function vaxIn(rot){if(!RORELSE||!rot)return;rot.querySelectorAll(STAPLAR).forEa
 function synliga(){return [...document.querySelectorAll('.flik,#fotboll,#fotbollhist,#fotbollstat,#fotbollmatch,#sammanfattning')].filter(x=>!x.hidden);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tillsport]');if(!b)return;
  try{localStorage.setItem('betsystem-sport',b.dataset.tillsport);}catch(x){}location.hash='#idag';visaFlik();window.scrollTo({top:0,behavior:'instant'});});
-// Förra veckans kort visas på Dagens spel bara på måndagar (svensk tid)
-{const vd=new Date().toLocaleDateString('sv-SE',{weekday:'long',timeZone:'Europe/Stockholm'});
- document.querySelectorAll('.mandag').forEach(m=>m.hidden=vd!=='måndag');}
 
 // ---- Avslöjandet: ett spel som rättats sedan sidan sågs sist vänds till grönt eller rött, och antalet räknas upp
 const SEDDA='betsystem-sedda';
@@ -1840,27 +1850,31 @@ function kvOversikt(p,g,d,l){p.replaceChildren();const pens=(((d.land||{}).summa
  h.sort((a,b)=>a.per-b.per||sek(a.tid)-sek(b.tid));
  const sista=Math.max(l.kl==='kommer'?0:g.period||0,...h.map(x=>x.per||0));
  if(!sista){p.append(el('p','nltom','Matchen har inte börjat.'));return;}
+ // perioderna under varandra; på datorn tätare rader med assist på samma rad (2026-12-07, användarens önskemål)
+ const pers=el('div','nlpers');p.append(pers);
  for(let n=1;n<=sista;n++){const ev=h.filter(x=>x.per===n);const typ=(ev[0]||{}).ptyp||(n>3?(n===5&&g.ptyp==='SO'?'SO':'OT'):'REG');
   const mh=g.mal.filter(m=>m.per===n&&m.lag===g.ha).length,ma=g.mal.filter(m=>m.per===n&&m.lag===g.aa).length;
-  const rub=el('div','nlperh');rub.append(el('span','',perRubrik(n,typ)),el('span','',mh+' - '+ma));p.append(rub);
-  if(!ev.length){p.append(el('p','nltom nlevtom','Inga mål eller utvisningar.'));continue;}
+  const rub=el('div','nlperh');rub.append(el('span','',perRubrik(n,typ)),el('span','',mh+' - '+ma));
+  const kol=el('div','nlper');kol.append(rub);pers.append(kol);
+  if(!ev.length){kol.append(el('p','nltom nlevtom','Inga mål eller utvisningar.'));continue;}
   for(const x of ev){
    if(x.typ==='mal'){const m=x.m,sida=m.lag===g.aa?'a':'h';const b=el('span','nlevb mal');b.innerHTML=PUCK;b.append(el('b','',(m.hs??'')+' - '+(m.as_??'')));
     const fore=m.styrka==='pp'?'(Powerplay)':m.styrka==='sh'?'(Boxplay)':m.mod==='empty-net'?'(Tom kasse)':m.mod==='penalty-shot'?'(Straffslag)':'';
     const rader=[kvRad(fore,vand(m.namn))];if(m.ass.length)rader.push(el('div','nlevass',m.ass.map(vand).join(' + ')));
-    p.append(kvHandelse(sida,m.tid,b,rader));}
+    kol.append(kvHandelse(sida,m.tid,b,rader));}
    else{const q=x.q,lagab=ab(nm(q.teamAbbrev)),sida=lagab===g.aa?'a':'h',c=q.committedByPlayer;
     const vem=c?nm(c.lastName)+' '+nm(c.firstName).slice(0,1)+'.':'';const orsak='('+straff(q.descKey)+')';
     const b=el('span','nlevb utv',String(q.duration||''));const rad=el('div','nlevn');
     if(sida==='h'){if(vem)rad.append(el('span','',vem+' '));rad.append(el('span','nlevf',orsak));}
     else{rad.append(el('span','nlevf',orsak+' '));if(vem)rad.append(el('span','',vem));}
     const rader=[rad];if(q.servedBy)rader.push(el('div','nlevass','avtjänas av '+vand(nm(q.servedBy))));
-    p.append(kvHandelse(sida,x.tid,b,rader));}}}
+    kol.append(kvHandelse(sida,x.tid,b,rader));}}}
  const st=(((d.land||{}).summary||{}).threeStars)||[];
  if(st.length&&l.kl==='slut'){p.append(el('div','nlperh','Matchens tre stjärnor'));
+  const sj=el('div','nlstjar');p.append(sj);
   st.forEach(s=>{const r=el('div','nlstj');const t=el('div');const mv=s.position==='G'||s.savePctg!=null;   // målvakt: räddningsprocent i stället för mål och assist
    t.append(el('b','',vand(nm(s.name))),el('small','',mv?(s.savePctg!=null?String(Math.round(Number(s.savePctg)*1000)/10).replace('.',',')+' % räddningar':'Målvakt'):(s.goals||0)+' mål · '+(s.assists||0)+' assist'));
-   r.append(el('span','nlstjs','★'.repeat(s.star||1)),nhlLogga(ab(s.teamAbbrev)),t);p.append(r);});}}
+   r.append(el('span','nlstjs','★'.repeat(s.star||1)),nhlLogga(ab(s.teamAbbrev)),t);sj.append(r);});}}
 function kvLag(p,g,d){const rr=d.rr||{},ts=rr.teamGameStats||[],pbp=d.pbp,bx=((d.box||{}).playerByGameStats)||{};
  const v=k=>{const s=ts.find(x=>x.category===k);return s?[s.homeValue,s.awayValue]:null;};
  const rader=[];const bar=(rub,hv,av,hn,an,max)=>rader.push({rub,hv:String(hv),av:String(av),hn:Number(hn)||0,an:Number(an)||0,max});
@@ -2406,7 +2420,8 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     else:
         tal = f"<div class='tksek'><div class='tkl'>Underlag</div>{brickor}<div class='sub tkm'>{E(motivering(x))}</div></div>"
     utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
-    return (f"<article class='tk {farg}{_glod(x)}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
+    glod = _glod(x) if farg == "gron" else ""      # grön glöd bara när bedömningen är grön (användaren 2026-12-07)
+    return (f"<article class='tk {farg}{glod}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
             f"<span class='tko'>{_vardechip(x.get('ev'))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
             f"<div class='tklag'>{LM.matchrad(str(x.get('match', '')))}</div>"
@@ -2930,10 +2945,7 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False) -> str:
     return "".join(rader)
 
 
-X12_FORKLARING = ("<p class='sub fforkl'><span class='fl h'></span>1 hemma <span class='fl x'></span>X oavgjort "
-                  "<span class='fl a'></span>2 borta · övre stapeln = marknaden · tunna stapeln = vår modell · rutorna = "
-                  "bästa odds hos de svenska bolagen och värdet · <b class='pos'>grönt</b> fynd · "
-                  "<b style='color:var(--warning)'>gult</b> möjligt fynd</p>")
+X12_FORKLARING = "<p class='sub fforkl'>Övre stapeln = marknaden · Tunna stapeln = vår modell</p>"
 
 
 def _las_skanningar(dbp: Path, dagar: int = 21) -> pd.DataFrame:
@@ -3384,12 +3396,6 @@ def _livemeta() -> str:
     return (f"<meta name='felodds-live' content='{E(url)}'>" if ok else "") + "</head>"
 
 
-def _mandagskort(rader: list[dict], sport: str) -> str:
-    """Förra veckans kort på Dagens spel; webbläsaren visar det bara på måndagar (svensk tid)."""
-    from . import vecka as VK
-    k = VK.kort_html(VK.sammanfatta(rader, VK.veckostart(None, 1), VK.veckostart(None, 0)), "Förra veckan", sport)
-    return f"<div class='mandag' hidden>{k}</div>" if k else ""
-
 
 def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict]) -> str:
     """Dagens läge på en rad under sidhuvudet, per sport (webbläsaren visar den som är vald och räknar det som pågår)."""
@@ -3594,7 +3600,6 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     sk_fot = _las_skanningar(dbp)
     ut.append(_just_nu_html(sk_fot))
     ut.append(_pagar_html(f_poster, delar="avgjort"))          # 3. avgjort
-    ut.append(_mandagskort(ST.fotbollsrader(udata), "Fotboll"))
     # ligaväljare: en del per liga
     # bara ligor med matcher visas (användarens val, plan avsnitt 53); ligor som inte används finns inte i väljaren
     med = [(k, n) for k, (_, n) in LIGOR.items() if not jf.empty and (jf["event_id"].map(liga_for) == k).any()]
@@ -3715,9 +3720,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if an:
         pills.append(f"<span class='pill info'><i></i><b>{len(db['matcher'])}</b> matcher · <b>{an[1]}</b> utfall "
                      "jämförda</span>")
-    if db["kvar"] is not None:
-        pills.append(f"<span class='pill info {'gul' if db['kvar'] < 60 else ''}'><i></i><b>{db['kvar']}</b> anrop kvar"
-                     "</span>")
+    # anropen som återstår visas bara under Statistik → Teknik (användarens önskemål 2026-12-07)
     idag = [f"<div class='hero'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
             f"{_morgonrad(_historik_hockey(udata, []), udata, 'hockey')}{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
     from . import livelage as LL
@@ -3739,7 +3742,6 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
     idag.append(_just_nu_html(sk_nhl, sk_hl))
     idag.append(_pagar_html(h_poster, delar="avgjort"))       # 3. avgjort
-    idag.append(_mandagskort(hrader, "Hockey"))
     idag.append("<div class='ligaval' data-grupp='hockey'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
                 "<button type='button' class='lv' data-liga='nhl'>NHL</button></div>")
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
