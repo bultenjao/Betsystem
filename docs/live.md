@@ -9,7 +9,7 @@ Sidan är statisk (Render Static Site). Därför hämtar webbläsaren siffrorna 
 | Sätt | Hockey | Fotboll | Vad du gör |
 | --- | --- | --- | --- |
 | 1. Omskrivningsregel i Render | live, var 30:e sekund | – | en regel, cirka 1 minut |
-| 2. Egen Cloudflare-tjänst | live, var 30:e sekund | live, var 30:e–60:e sekund | konto och inklistrad kod, cirka 10 minuter |
+| 2. Egen Cloudflare-tjänst | reserv om Render-regeln inte svarar | live, var 30:e–60:e sekund | konto och inklistrad kod, cirka 10 minuter |
 | 3. Inget (standard) | läget vid senaste molnkörningen | läget vid senaste molnkörningen | inget |
 
 NHL:s öppna API svarar inte på anrop direkt från en webbsida (det skickar ingen CORS-rubrik). Därför går anropen via
@@ -38,7 +38,9 @@ Kontroll: `https://<din-sida>.onrender.com/nhl/score/2026-12-06` ska visa NHL:s 
 5. Kopiera tjänstens adress (t.ex. `https://betsystem-live.<ditt-namn>.workers.dev`).
 6. I GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**,
    med namnet `LIVE_URL` och adressen som värde.
-7. Sidan får adressen vid nästa ombyggnad. Därefter hämtar den både NHL och fotboll via tjänsten.
+7. Sidan får adressen vid nästa ombyggnad. Därefter hämtas fotbollen via tjänsten. NHL hämtas fortfarande via
+   Render-regeln: NHL:s matchlista spärrar ofta anrop från Cloudflare (felkod 1015, provat 2026-12-06), så
+   tjänsten används för NHL bara som reserv.
 
 Nyckeln lämnar aldrig tjänsten: den svarar bara med lagnamn, ställning, minut och statistik. Svaren sparas en minut
 i minnet, så att apifootball.com får högst ungefär ett anrop i minuten (gränsen är 180 i timmen). Tjänsten släpper

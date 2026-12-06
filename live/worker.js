@@ -37,6 +37,19 @@ async function sparad(nyckel, sek, hamta) {
   return v;
 }
 
+// NHL:s svar sparas bara när det är JSON. NHL spärrar ibland anrop från Cloudflare (felkod 1015);
+// då svarar tjänsten 502 så att sidan går över till Render-regeln eller ögonblicksbilden.
+async function nhl(nyckel, url, h) {
+  const m = minne.get(nyckel);
+  if (m && Date.now() - m.t < 15000) return new Response(m.v, {headers: h});
+  const r = await fetch(url);
+  const v = await r.text();
+  if (!r.ok || !v.trim().startsWith('{')) return new Response('{"fel":"NHL svarade inte"}', {status: 502, headers: h});
+  minne.set(nyckel, {t: Date.now(), v});
+  if (minne.size > 200) minne.delete(minne.keys().next().value);
+  return new Response(v, {headers: h});
+}
+
 function dag(d) { return d.toISOString().slice(0, 10); }
 
 function fotbollNorm(lista) {
@@ -64,15 +77,9 @@ export default {
     const vag = new URL(req.url).pathname.replace(/\/+$/, '');
     try {
       let m = vag.match(/^\/nhl\/score\/(\d{4}-\d{2}-\d{2})$/);
-      if (m) {
-        const v = await sparad('s' + m[1], 15, async () => (await fetch(`${NHL}/score/${m[1]}`)).text());
-        return new Response(v, {headers: h});
-      }
+      if (m) return await nhl('s' + m[1], `${NHL}/score/${m[1]}`, h);
       m = vag.match(/^\/nhl\/gamecenter\/(\d{6,12})\/boxscore$/);
-      if (m) {
-        const v = await sparad('b' + m[1], 15, async () => (await fetch(`${NHL}/gamecenter/${m[1]}/boxscore`)).text());
-        return new Response(v, {headers: h});
-      }
+      if (m) return await nhl('b' + m[1], `${NHL}/gamecenter/${m[1]}/boxscore`, h);
       if (vag === '/fotboll') {
         if (!env.APIFOOTBALL_KEY) return new Response('[]', {headers: h});
         const v = await sparad('f', 60, async () => {

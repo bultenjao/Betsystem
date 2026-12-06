@@ -1518,15 +1518,20 @@ function aktivaBen(){const nu=Date.now();return [...document.querySelectorAll('.
  .filter(d=>{const t=Date.parse(d.start);return nu>=t-10*6e4&&nu<=t+(d.s==='nhl'?4:2.5)*36e5;});}
 async function hamtaJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
  if(!/json/.test(r.headers.get('content-type')||''))throw new Error('inte json');return r.json();}
+// NHL först via sidans egen adress (omskrivningsregeln i Render), annars via Cloudflare-tjänsten.
+// NHL:s matchlista spärrar ofta anrop från Cloudflare (felkod 1015), därför går Render före.
+const NHLBASER=['/nhl'].concat(LIVEBAS?[LIVEBAS+'/nhl']:[]);let nhlBas=0;
+async function nhlJson(vag){let fel;for(let i=0;i<NHLBASER.length;i++){const j=(nhlBas+i)%NHLBASER.length;
+ try{const v=await hamtaJson(NHLBASER[j]+vag);nhlBas=j;return v;}catch(e){fel=e;}}throw fel;}
 let livePagar=false;
 async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=aktivaBen();if(!ben.length){ritaLive();return;}
  livePagar=true;let ny=false;
  try{const nhl=ben.filter(d=>d.s==='nhl'),fb=ben.filter(d=>d.s==='fb'),nu=Date.now();
-  if(nhl.length&&nu>=LV.nhlFel){const bas=(LIVEBAS||'')+'/nhl';
-   try{const lista=[];for(const dag of [...new Set(nhl.flatMap(d=>dagar(d.start)))])lista.push(...nhlNorm(await hamtaJson(bas+'/score/'+dag)));
+  if(nhl.length&&nu>=LV.nhlFel){
+   try{const lista=[];for(const dag of [...new Set(nhl.flatMap(d=>dagar(d.start)))])lista.push(...nhlNorm(await nhlJson('/score/'+dag)));
     LV.nhl=lista;ny=true;
     for(const g of lista){if(g.state==='FUT'||g.state==='PRE')continue;
-     if(nhl.some(d=>d.typ.startsWith('p_')&&d.ha===g.ha&&d.aa===g.aa))LV.box[g.id]=boxNorm(await hamtaJson(bas+'/gamecenter/'+g.id+'/boxscore'));}
+     if(nhl.some(d=>d.typ.startsWith('p_')&&d.ha===g.ha&&d.aa===g.aa))LV.box[g.id]=boxNorm(await nhlJson('/gamecenter/'+g.id+'/boxscore'));}
    }catch(e){LV.nhlFel=nu+5*6e4;}}
   if(fb.length&&LIVEBAS&&nu>=LV.fbFel){try{LV.fb=await hamtaJson(LIVEBAS+'/fotboll');ny=true;}catch(e){LV.fbFel=nu+5*6e4;}}
   if(ny){LV.kalla='live';LV.tid=Date.now();}

@@ -134,6 +134,7 @@ def test_sidan_har_sammanfattning_statusrad_livedata_och_glod(tmp_path, monkeypa
     assert "<div class='toppstatus'>" in html and "@@TOPPSTATUS@@" not in html and "@@ORD@@" not in html
     assert "<script type='application/json' id='livedata'>" in html
     assert "<meta name='felodds-live' content='https://betsystem-live.exempel.workers.dev'>" in html
+    assert "const NHLBASER=['/nhl'].concat(" in html                         # NHL via Render-regeln först
     idag = html.split("<div class='flik' id='idag'>", 1)[1].split("<div class='flik' id='historik'>", 1)[0]
     assert "Pågår och avgjort" in idag and "data-live=" in idag and "<span class='pkord'>Pågår</span>" in idag
     monkeypatch.setenv("LIVE_URL", "javascript:alert(1)")
@@ -152,3 +153,4 @@ def test_cloudflare_tjansten_slapper_bara_igenom_tre_vagar_och_aldrig_nyckeln():
     assert "/^\\/nhl\\/score\\/(\\d{4}-\\d{2}-\\d{2})$/" in js and "vag === '/fotboll'" in js
     assert "env.APIFOOTBALL_KEY" in js and "JSON.stringify(fotbollNorm(d))" in js
     assert "'Access-Control-Allow-Origin': '*'" not in js
+    assert "status: 502" in js and "startsWith('{')" in js                   # NHL:s spärrsida (1015) sparas aldrig
