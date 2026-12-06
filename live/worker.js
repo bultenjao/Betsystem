@@ -9,8 +9,8 @@
 //   APIFOOTBALL_KEY  (Secret)  nyckeln till apifootball.com. Lämnar aldrig tjänsten.
 //   URSPRUNG         (Text)    sidans adress, t.ex. https://betsystem.onrender.com (flera med komma emellan)
 //
-// Svaren sparas en kort stund i minnet (NHL 15 s, fotboll 60 s), så att apifootball.com får högst ungefär
-// ett anrop i minuten från tjänsten, hur många som än tittar.
+// Svaren sparas en kort stund i minnet (NHL 5 s, fotboll 30 s), så att apifootball.com får högst ungefär
+// två anrop i minuten från tjänsten (120 av 180 i timmen), hur många som än tittar.
 
 const NHL = 'https://api-web.nhle.com/v1';
 const FOTBOLL = 'https://apiv3.apifootball.com/';
@@ -41,7 +41,7 @@ async function sparad(nyckel, sek, hamta) {
 // då svarar tjänsten 502 så att sidan går över till Render-regeln eller ögonblicksbilden.
 async function nhl(nyckel, url, h) {
   const m = minne.get(nyckel);
-  if (m && Date.now() - m.t < 15000) return new Response(m.v, {headers: h});
+  if (m && Date.now() - m.t < 5000) return new Response(m.v, {headers: h});
   const r = await fetch(url);
   const v = await r.text();
   if (!r.ok || !v.trim().startsWith('{')) return new Response('{"fel":"NHL svarade inte"}', {status: 502, headers: h});
@@ -82,7 +82,7 @@ export default {
       if (m) return await nhl('b' + m[1], `${NHL}/gamecenter/${m[1]}/boxscore`, h);
       if (vag === '/fotboll') {
         if (!env.APIFOOTBALL_KEY) return new Response('[]', {headers: h});
-        const v = await sparad('f', 60, async () => {
+        const v = await sparad('f', 30, async () => {
           const nu = new Date(), igar = new Date(nu.getTime() - 864e5);
           const url = `${FOTBOLL}?action=get_events&match_live=1&from=${dag(igar)}&to=${dag(nu)}&APIkey=${encodeURIComponent(env.APIFOOTBALL_KEY)}`;
           const r = await fetch(url);

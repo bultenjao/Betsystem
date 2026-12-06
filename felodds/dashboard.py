@@ -1435,7 +1435,7 @@ function bevakaAvgjorda(){document.querySelectorAll('.pk[data-st=vann],.pk[data-
 // eller den egna Cloudflare-tjänsten; fotboll: bara Cloudflare-tjänsten (nyckeln stannar där). Annars: ögonblicksbilden.
 const LIVEBAS=((document.querySelector("meta[name='felodds-live']")||{}).content||'').replace(/\\/$/,'');
 const ORD=new Set(@@ORD@@);
-const LV={nhl:[],box:{},fb:[],kalla:'',tid:null,nhlFel:0,fbFel:0};
+const LV={nhl:[],box:{},fb:[],kalla:'',tid:null,nhlFel:0,fbFel:0,fbTid:0};
 function lagNorm(s){return String(s||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ')
  .split(' ').filter(o=>o&&!ORD.has(o)).join(' ');}
 function sammaLag(a,kand){const na=lagNorm(a);return !!na&&kand.some(nb=>na===nb||nb.split(' ').includes(na)||na.split(' ').includes(nb)||
@@ -1529,14 +1529,15 @@ async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=ak
     LV.nhl=lista;ny=true;
     for(const g of lista){if(g.state==='FUT'||g.state==='PRE')continue;
      if(nhl.some(d=>d.typ.startsWith('p_')&&d.ha===g.ha&&d.aa===g.aa))LV.box[g.id]=boxNorm(await nhlJson('/gamecenter/'+g.id+'/boxscore'));}
-   }catch(e){LV.nhlFel=nu+5*6e4;}}
-  if(fb.length&&LIVEBAS&&nu>=LV.fbFel){try{LV.fb=await hamtaJson(LIVEBAS+'/fotboll');ny=true;}catch(e){LV.fbFel=nu+5*6e4;}}
+   }catch(e){LV.nhlFel=nu+6e4;}}
+  if(fb.length&&LIVEBAS&&nu>=LV.fbFel&&nu-LV.fbTid>=2e4){LV.fbTid=nu;try{LV.fb=await hamtaJson(LIVEBAS+'/fotboll');ny=true;}catch(e){LV.fbFel=nu+6e4;}}
   if(ny){LV.kalla='live';LV.tid=Date.now();}
  }finally{livePagar=false;ritaLive();}}
-// ögonblicksbilden från senaste molnkörningen först, sedan livekällorna var 30:e sekund medan en match pågår
+// ögonblicksbilden från senaste molnkörningen först, sedan livekällorna medan en match pågår: NHL var 10:e sekund
+// (NHL:s egen källa uppdateras ungefär var 15:e sekund), fotbollen var 20:e (tjänsten frågar apifootball högst var 30:e)
 {let b={};try{b=JSON.parse(document.getElementById('livedata').textContent||'{}');}catch(e){}
  if(b&&b.hamtad){LV.nhl=b.nhl||[];LV.box=b.nhlspelare||{};LV.fb=b.fotboll||[];LV.kalla='bild';LV.tid=Date.parse(b.hamtad);}
- ritaLive();uppdateraLive();setInterval(uppdateraLive,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraLive();});}
+ ritaLive();uppdateraLive();setInterval(uppdateraLive,1e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraLive();});}
 
 ritaNedr();ritaAttLadda();
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();

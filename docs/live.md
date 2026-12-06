@@ -8,8 +8,8 @@ Sidan är statisk (Render Static Site). Därför hämtar webbläsaren siffrorna 
 
 | Sätt | Hockey | Fotboll | Vad du gör |
 | --- | --- | --- | --- |
-| 1. Omskrivningsregel i Render | live, var 30:e sekund | – | en regel, cirka 1 minut |
-| 2. Egen Cloudflare-tjänst | reserv om Render-regeln inte svarar | live, var 30:e–60:e sekund | konto och inklistrad kod, cirka 10 minuter |
+| 1. Omskrivningsregel i Render | live, var 10:e sekund | – | en regel, cirka 1 minut |
+| 2. Egen Cloudflare-tjänst | reserv om Render-regeln inte svarar | live, var 20:e–30:e sekund | konto och inklistrad kod, cirka 10 minuter |
 | 3. Inget (standard) | läget vid senaste molnkörningen | läget vid senaste molnkörningen | inget |
 
 NHL:s öppna API svarar inte på anrop direkt från en webbsida (det skickar ingen CORS-rubrik). Därför går anropen via
@@ -23,7 +23,7 @@ aldrig hamna i webbläsaren. Därför går fotbollen bara via Cloudflare-tjänst
    - Source: `/nhl/*`
    - Destination: `https://api-web.nhle.com/v1/*`
    - Action: **Rewrite**
-3. Spara. Nästa gång sidan öppnas under en NHL-match uppdateras räknarna var 30:e sekund.
+3. Spara. Nästa gång sidan öppnas under en NHL-match uppdateras räknarna var 10:e sekund (NHL:s egen källa uppdateras ungefär var 15:e sekund).
 
 Kontroll: `https://<din-sida>.onrender.com/nhl/score/2026-12-06` ska visa NHL:s JSON.
 
@@ -42,8 +42,9 @@ Kontroll: `https://<din-sida>.onrender.com/nhl/score/2026-12-06` ska visa NHL:s 
    Render-regeln: NHL:s matchlista spärrar ofta anrop från Cloudflare (felkod 1015, provat 2026-12-06), så
    tjänsten används för NHL bara som reserv.
 
-Nyckeln lämnar aldrig tjänsten: den svarar bara med lagnamn, ställning, minut och statistik. Svaren sparas en minut
-i minnet, så att apifootball.com får högst ungefär ett anrop i minuten (gränsen är 180 i timmen). Tjänsten släpper
+Nyckeln lämnar aldrig tjänsten: den svarar bara med lagnamn, ställning, minut och statistik. Fotbollens svar sparas
+30 sekunder i minnet, så att apifootball.com får högst ungefär två anrop i minuten från tjänsten (120 av gränsen 180 i timmen;
+resten räcker till molnkörningarna). Tjänsten släpper
 bara igenom tre vägar: `/nhl/score/<datum>`, `/nhl/gamecenter/<id>/boxscore` och `/fotboll`.
 Gratisnivån hos Cloudflare tillåter 100 000 anrop per dygn.
 
