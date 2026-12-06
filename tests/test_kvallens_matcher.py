@@ -73,7 +73,7 @@ def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
     js = D._kassa_js()
     assert "st.k===k)st.dir=-st.dir;else{st.k=k;st.dir=k==='namn'?1:-1;}" in js      # mest först, sedan minst först
     assert "KVSORT[nyck]||(KVSORT[nyck]=mv?{k:'',dir:-1}:{k:'p',dir:-1})" in js     # standard: poäng, mest först
-    assert "const TVPAUS=120;" in js and "' · TV-timeout'" in js and "dd.secondaryReason==='tv-timeout'" in js
+    assert "const TVPAUS=120," in js and "' · TV-timeout'" in js and "dd.secondaryReason==='tv-timeout'" in js
     assert "function kvTidslinje()" in js and "k.classList.toggle('harrapport',!!kvArtikel(g))" in js
     assert "'Live · uppdaterad '+kvSedan(t)" in js and "' s sedan'" in js
     assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in D.CSS
@@ -129,3 +129,10 @@ def test_ingen_gron_glod_runt_gult_eller_rott_underlag():
     from felodds import dashboard as D
     src = Path(D.__file__).read_text()
     assert 'glod = _glod(x) if farg == "gron" else ""' in src
+
+
+def test_tv_timeout_fortsatter_efter_omladdning():
+    from felodds import dashboard as D
+    js = D._kassa_js()
+    assert "function kvTvStart(id,so)" in js and "KV.tv[g.id]=kvTvStart(g.id,sista.sortOrder)" in js
+    assert "if(f&&f.s===so&&nu-f.t>=0&&nu-f.t<6e5)return f.t;" in js

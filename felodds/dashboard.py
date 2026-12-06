@@ -1806,7 +1806,11 @@ function kvLage(g){const slut=g.state==='OFF'||g.state==='FINAL',live=g.state===
  return {kl:'kommer',txt:'Nedsläpp '+new Date(g.start).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'})};}
 // TV-timeout: senaste händelsen i NHL:s flöde är ett stopp märkt "tv-timeout" och klockan står. Pausen är 120 sekunder,
 // räknat från när sidan såg den (flödet ligger 10–30 sekunder efter isen, så tiden kan vara något för hög).
-const TVPAUS=120;
+const TVPAUS=120,TVMINNE='betsystem-tv';
+// Starttiden för ett tv-stopp sparas i webbläsaren per match och stopp, så att nedräkningen fortsätter efter omladdning (2026-12-07)
+function kvTvStart(id,so){const nu=Date.now();let m={};try{m=JSON.parse(localStorage.getItem(TVMINNE)||'{}')||{};}catch(e){}
+ const f=m[id];if(f&&f.s===so&&nu-f.t>=0&&nu-f.t<6e5)return f.t;
+ for(const k in m)if(!(nu-m[k].t<6e5))delete m[k];m[id]={s:so,t:nu};try{localStorage.setItem(TVMINNE,JSON.stringify(m));}catch(e){}return nu;}
 function kvTv(g){const t=KV.tv&&KV.tv[g.id];if(!t||g.gar||g.paus)return '';const kvar=TVPAUS-(Date.now()-t)/1e3;
  return ' · TV-timeout'+(kvar>0?' '+mmss(kvar):'');}
 function kvSynlig(g,l){const nu=Date.now(),t=Date.parse(g.start);if(l.kl==='slut')return nu-t<BORTA_EFTER;
@@ -2026,7 +2030,7 @@ async function kvChanser(){if(location.hash!=='#matcher'||document.hidden)return
      else if(typ==='goal'||typ==='faceoff'||typ==='stoppage')sk=null;}}
    const sista=pl[pl.length-1],dd=(sista&&sista.details)||{};
    const tv=!!sista&&sista.typeDescKey==='stoppage'&&(dd.reason==='tv-timeout'||dd.secondaryReason==='tv-timeout');
-   if(tv&&!g.gar){if(!KV.tv[g.id]||KV.tv[g.id+'s']!==sista.sortOrder){KV.tv[g.id]=Date.now();KV.tv[g.id+'s']=sista.sortOrder;}}else delete KV.tv[g.id];
+   if(tv&&!g.gar){if(!KV.tv[g.id]||KV.tv[g.id+'s']!==sista.sortOrder){KV.tv[g.id]=kvTvStart(g.id,sista.sortOrder);KV.tv[g.id+'s']=sista.sortOrder;}}else delete KV.tv[g.id];
    if(max>st.sist)st.sist=max;st.tid=Date.now();}
   catch(e){}finally{st.hamtar=false;}}));}
 function kvRitaHand(){const nu=Date.now();
