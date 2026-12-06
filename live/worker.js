@@ -3,6 +3,8 @@
 // Vägar (bara läsning, inget annat släpps igenom):
 //   /nhl/score/ÅÅÅÅ-MM-DD              -> https://api-web.nhle.com/v1/score/ÅÅÅÅ-MM-DD
 //   /nhl/gamecenter/<id>/boxscore      -> https://api-web.nhle.com/v1/gamecenter/<id>/boxscore
+//   /nhl/gamecenter/<id>/right-rail    -> lagstatistik och mål/skott per period (fliken Matcher)
+//   /nhl/gamecenter/<id>/landing       -> utvisningar och matchens tre stjärnor (fliken Matcher)
 //   /fotboll                           -> pågående matcher hos apifootball.com, nedbantade (utan nyckeln)
 //
 // Inställningar i Cloudflare (Settings -> Variables and Secrets):
@@ -78,8 +80,8 @@ export default {
     try {
       let m = vag.match(/^\/nhl\/score\/(\d{4}-\d{2}-\d{2})$/);
       if (m) return await nhl('s' + m[1], `${NHL}/score/${m[1]}`, h);
-      m = vag.match(/^\/nhl\/gamecenter\/(\d{6,12})\/boxscore$/);
-      if (m) return await nhl('b' + m[1], `${NHL}/gamecenter/${m[1]}/boxscore`, h);
+      m = vag.match(/^\/nhl\/gamecenter\/(\d{6,12})\/(boxscore|right-rail|landing)$/);
+      if (m) return await nhl(m[2][0] + m[1], `${NHL}/gamecenter/${m[1]}/${m[2]}`, h);
       if (vag === '/fotboll') {
         if (!env.APIFOOTBALL_KEY) return new Response('[]', {headers: h});
         const v = await sparad('f', 30, async () => {

@@ -234,7 +234,8 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     chips = "".join(f"<span class='chip'>{E(s)}</span>" for s in sig)
     huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
              f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div></div></div>"
-             f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div></div>"
+             f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div>"
+             "<div hidden class='kvlive'><b></b><small></small></div></div>"
              f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='rekord'>"
              f"{_rekord_html(ta.get('sasong') or {})}</div></div>{LM.marke(m['away'], 'stor')}</div></div>")
     mv = m.get("malvakter") or {}
@@ -283,5 +284,6 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
     notera = f"<div class='notera'><span class='lke'>Att notera</span><div class='chips'>{chips}</div></div>" if chips else ""
-    return (f"<article class='match'>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
+    nyckel = E(f"{h}|{a}|{m.get('start', '')}")
+    return (f"<article class='match' data-nhlmatch='{nyckel}'>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
             f"</div></div>{lagen}{notera}{detalj}</article>")

@@ -803,6 +803,82 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .vx{animation:vaxa .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
 @keyframes vaxa{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,article.tk.glod,.pk.pagar .pkikon,.tslive::before{animation:none}}
+/* Kvällens NHL-matcher live på fliken Matcher (2026-12-06): kvRita i KASSA_JS */
+.nlv .blkh{margin-top:6px}
+.nlvlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+@media (max-width:640px){.nlvlista{grid-template-columns:1fr}}
+.nlk{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border:1px solid var(--border);border-radius:16px;padding:14px 16px 4px;min-width:0}
+.nlk.live{border-color:rgba(244,63,94,.38)}
+.nlkt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--text-secondary);font-weight:600}
+.nlst{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
+ font-variant-numeric:tabular-nums;white-space:nowrap}
+.nlk.live .nlst{color:#fda4af;border-color:rgba(244,63,94,.35);background:rgba(244,63,94,.08)}
+.nlk.live .nlst::before{content:'';width:8px;height:8px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
+.nlsog{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nlkm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:16px 0 12px}
+.nll{display:flex;align-items:center;gap:10px;min-width:0}.nll.b{justify-content:flex-end;text-align:right}
+.nll .lm.logga.nhl{--s:40px;margin:0 6px}
+.nlln{display:flex;flex-direction:column;min-width:0}.nlln b{font-size:1.05rem;letter-spacing:.02em}
+.nlln small{color:var(--text-secondary);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nlres{display:flex;align-items:center;gap:8px;font:800 2.2rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.nlres i{font-style:normal;color:var(--text-secondary);font-weight:500;font-size:1.3rem}
+.nlk.kommer .nlres i{font-size:1rem;opacity:.6}
+.nlres span.nytt{animation:nlnytt 1.4s ease}
+@keyframes nlnytt{0%{color:#4ade80;transform:scale(1.3)}100%{color:inherit;transform:none}}
+.nlsen{font-size:.82rem;color:var(--text-secondary);padding:10px 0 2px;border-top:1px solid var(--border)}
+.nlsen[hidden],.nlvtom[hidden],.kvlive[hidden],.blkpuls[hidden],.blkn[hidden]{display:none}
+.nlmer>summary{list-style:none;cursor:pointer;padding:12px 0 10px;font-size:.86rem;font-weight:600;color:var(--text-secondary);
+ display:flex;align-items:center;gap:8px}
+.nlmer>summary::-webkit-details-marker{display:none}
+.nlmer>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+ transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.nlmer[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.nlmer[open]>summary{color:var(--text-primary)}
+.nlmer .rmeny{margin:2px 0 12px}.nlmer .rinnehall{padding-bottom:10px}
+.nltom{color:var(--text-secondary);font-size:.86rem;padding:6px 0 10px;margin:0}
+.nlrub,.nlpertitel{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);font-weight:700;margin:16px 0 4px}
+.nlpertitel:first-child{margin-top:4px}
+table.nlper{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.88rem}
+table.nlper th,table.nlper td{padding:6px 6px;text-align:center;border-bottom:1px solid var(--border)}
+table.nlper th{color:var(--text-secondary);font-weight:600;font-size:.76rem}
+table.nlper td:first-child,table.nlper th:first-child{text-align:left;white-space:nowrap}
+table.nlper td.tot{font-weight:800}
+table.nlper tr.nldel td{text-align:left;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);
+ font-weight:700;padding-top:12px;border-bottom:none}
+.nlper .lm.logga.nhl,.nllag .lm.logga.nhl,.nljh .lm.logga.nhl{--s:22px;margin-right:8px;vertical-align:middle}
+.nlj{margin-top:14px}
+.nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+ color:var(--text-secondary);font-weight:700;margin-bottom:4px}.nljh .lm.logga.nhl{margin:0}
+.nljr{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:10px;padding:6px 0}
+.nljr b{font-variant-numeric:tabular-nums;font-size:.95rem}.nljr b.a{text-align:right}
+.nljm span{display:block;text-align:center;font-size:.76rem;color:var(--text-secondary);margin-bottom:5px}
+.nljb{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.nljb i{display:block;height:100%;transition:width .5s ease}.nljb i.h{background:var(--series-1)}.nljb i.a{background:var(--series-2)}
+.nlhand{display:grid;grid-template-columns:46px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.nlhand:last-child{border-bottom:none}
+.nlhand .nlt{font-size:.78rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.nlhand .lm.logga.nhl{--s:22px;margin:0}
+.nlhand b{font-size:.92rem}.nlhand small{display:block;color:var(--text-secondary);font-size:.78rem;margin-top:2px}
+.nlst2{font-variant-numeric:tabular-nums;font-weight:700}
+.nltag{display:inline-block;margin-left:7px;padding:0 6px;border-radius:6px;font-size:.66rem;font-weight:700;background:var(--surface-2);
+ border:1px solid var(--border);color:var(--text-secondary);vertical-align:2px}
+.nllag{display:flex;align-items:center;font-weight:700;margin:16px 0 4px}.nllag:first-child{margin-top:4px}
+table.nlsp{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-bottom:6px}
+table.nlsp th{color:var(--text-secondary);font-weight:600;font-size:.72rem;text-align:right;padding:7px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.nlsp td{text-align:right;padding:6px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.nlsp th:first-child,table.nlsp td:first-child{text-align:left}
+table.nlsp td:first-child small{color:var(--text-secondary);margin-left:6px;font-size:.72rem}
+table.nlsp tr.nlpo td{color:var(--text-primary);font-weight:700}table.nlsp tr:not(.nlpo) td{color:var(--text-secondary)}
+table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
+.kvlive{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.kvlive b{font-variant-numeric:tabular-nums;font-size:1.05rem;color:var(--text-primary)}
+.kvlive small{font-size:.7rem;color:var(--text-secondary);white-space:nowrap;text-transform:none!important}
+.kvpagar .kvlive small{color:#fda4af}
+.frad.kvpagar,.frad.kvslut{cursor:pointer}.frad.kvpagar .kvlive{border-left:3px solid #f43f5e;padding-left:8px}
+.nlk.kommer .nlmer{display:none}.nlk.kommer{padding-bottom:14px}
+.kvpagar .ftt,.kvslut .ftt,.match.kvpagar .mitt>.tid,.match.kvpagar .mitt>.datum,.match.kvslut .mitt>.tid,.match.kvslut .mitt>.datum{display:none}
+.match .kvlive{align-items:center}.match .kvlive b{font-size:1.8rem}.match.kvpagar{border-color:rgba(244,63,94,.38)}
+@media (prefers-reduced-motion:reduce){.nlk.live .nlst::before,.nlres span.nytt{animation:none}}
 """
 
 
@@ -1337,7 +1413,7 @@ function glid(el,fore){if(!RORELSE||!el.animate)return;const efter=el.offsetHeig
  el.animate([{height:fore+'px'},{height:efter+'px'}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'});}
 // Matchrapportens meny: en del i taget
 document.addEventListener('click',e=>{const b=e.target.closest('.rmeny button');if(!b||b.classList.contains('vald'))return;
- const r=b.closest('.rapport'),inn=r.querySelector('.rinnehall'),fore=inn?inn.offsetHeight:0;
+ const r=b.closest('.rapport,.nlmer'),inn=r.querySelector('.rinnehall'),fore=inn?inn.offsetHeight:0;
  r.querySelectorAll('.rmeny button').forEach(x=>{x.classList.toggle('vald',x===b);x.setAttribute('aria-selected',String(x===b));});
  r.querySelectorAll('.rdel').forEach(x=>x.hidden=x.dataset.rd!==b.dataset.rd);
  if(inn)glid(inn,fore);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:RORELSE?'smooth':'auto'});});
@@ -1562,6 +1638,176 @@ async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=ak
  if(b&&b.hamtad){LV.nhl=b.nhl||[];LV.box=b.nhlspelare||{};LV.fb=b.fotboll||[];LV.kalla='bild';LV.tid=Date.parse(b.hamtad);}
  ritaLive();uppdateraLive();setInterval(uppdateraLive,1e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraLive();});}
 
+// ---- Kvällens NHL-matcher live (2026-12-06, användarens önskemål): alla kvällens matcher med ställning, klocka, mål,
+// statistik, utvisningar och spelare. NHL:s öppna API via /nhl/* (Render-regeln) eller Cloudflare-tjänsten. Bara visning.
+const NHLF=@@NHLF@@;
+const KV={g:[],tid:0,fel:0,ok:false,dag:'',hamtar:false,det:{},detTid:{},detHamtar:{}};
+const STRAFF={tripping:'Fällning',hooking:'Hakning',slashing:'Slag',holding:'Fasthållning',interference:'Obstruktion',
+ roughing:'Ruffighet','high-sticking':'Hög klubba','high-sticking-double-minor':'Hög klubba (dubbel)','cross-checking':'Crosscheck',
+ 'delay-of-game':'Förhalning','delaying-game-puck-over-glass':'Förhalning (pucken över sargen)','too-many-men-on-the-ice':'För många spelare på isen',
+ fighting:'Slagsmål','unsportsmanlike-conduct':'Osportsligt uppträdande',boarding:'Boarding',elbowing:'Armbåge',charging:'Charging',
+ 'holding-the-stick':'Håller i klubban',embellishment:'Filmning','goalie-interference':'Målvaktsobstruktion',misconduct:'Tiominutersstraff',
+ 'game-misconduct':'Matchstraff',kneeing:'Knä',spearing:'Spjutning',instigator:'Anstiftan',
+ 'interference-on-goalkeeper':'Målvaktsobstruktion','abuse-of-officials':'Ovårdat språk mot domare'};
+const LAGSTAT=[['sog','Skott på mål'],['faceoffWinningPctg','Tekningar'],['powerPlay','Powerplay'],['pim','Utvisningsminuter'],
+ ['hits','Tacklingar'],['blockedShots','Blockerade skott'],['giveaways','Puckförluster'],['takeaways','Puckvinster']];
+function kvDag(){return new Date(Date.now()-10*36e5).toISOString().slice(0,10);}
+function ab(x){const s=String(x||'');return /^[A-Z]{2,3}$/.test(s)?s:'';}
+function nm(o){return String(((o||{}).default)||'');}
+function nhlLogga(a){const s=el('span','lm logga nhl');s.style.setProperty('--lf',NHLF[a]||'#2a3445');s.dataset.k=a;s.setAttribute('aria-hidden','true');
+ if(a){const i=document.createElement('img');i.src='https://assets.nhle.com/logos/nhl/svg/'+a+'_dark.svg';i.alt='';i.loading='lazy';
+  i.decoding='async';i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();s.append(i);}return s;}
+function perNamn(n,typ){return typ==='SO'?'Straffar':(typ==='OT'||n>3)?'Förl.':'P'+n;}
+function kvNorm(d){return ((d&&d.games)||[]).map(g=>{const pd=g.periodDescriptor||{},c=g.clock||{},h=g.homeTeam||{},a=g.awayTeam||{};
+ return {id:Number(g.id)||0,state:String(g.gameState||''),sched:String(g.gameScheduleState||''),period:g.period||0,ptyp:pd.periodType||'',
+  klocka:String(c.timeRemaining||''),paus:!!c.inIntermission,start:g.startTimeUTC,ha:ab(h.abbrev),aa:ab(a.abbrev),hn:nm(h.name),an:nm(a.name),
+  hm:h.score,am:a.score,hs:h.sog,as_:a.sog,sista:String((g.gameOutcome||{}).lastPeriodType||''),
+  mal:(g.goals||[]).map(m=>({per:(m.periodDescriptor||{}).number||m.period||0,ptyp:(m.periodDescriptor||{}).periodType||'',tid:String(m.timeInPeriod||''),
+   namn:nm(m.name),lag:ab(m.teamAbbrev),antal:m.goalsToDate,ass:(m.assists||[]).map(x=>nm(x.name)).filter(Boolean),
+   styrka:String(m.strength||''),mod:String(m.goalModifier||''),hs:m.homeScore,as_:m.awayScore}))};}).filter(g=>g.id&&g.ha&&g.aa);}
+function kvLage(g){const slut=g.state==='OFF'||g.state==='FINAL',live=g.state==='LIVE'||g.state==='CRIT';
+ if(g.sched==='PPD'||g.sched==='CNCL')return {kl:'kommer',txt:g.sched==='PPD'?'Uppskjuten':'Inställd'};
+ if(slut)return {kl:'slut',txt:'Slut'+(g.sista==='OT'?' efter förlängning':g.sista==='SO'?' efter straffar':'')};
+ if(live){const p=perNamn(g.period,g.ptyp);return {kl:'live',txt:g.paus?'Paus efter '+p:g.ptyp==='SO'?'Straffar':p+' · '+g.klocka};}
+ return {kl:'kommer',txt:'Nedsläpp '+new Date(g.start).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'})};}
+function kvKort(g){const k=el('article','nlk');k.dataset.id=String(g.id);
+ const topp=el('div','nlkt');topp.append(el('span','nlst'),el('span','nlsog'));
+ const lag=(a,n,b)=>{const d=el('div','nll'+(b?' b':''));const t=el('div','nlln');t.append(el('b','',a),el('small','',n));
+  if(b)d.append(t,nhlLogga(a));else d.append(nhlLogga(a),t);return d;};
+ const res=el('div','nlres');res.append(el('span','nlh'),el('i','','–'),el('span','nla'));
+ const mitt=el('div','nlkm');mitt.append(lag(g.ha,g.hn,false),res,lag(g.aa,g.an,true));
+ const det=document.createElement('details');det.className='nlmer';const sum=document.createElement('summary');sum.textContent='Statistik, mål och spelare';
+ const meny=el('div','rmeny');meny.setAttribute('role','tablist');const inn=el('div','rinnehall');
+ [['oversikt','Översikt'],['mal','Mål'],['utv','Utvisningar'],['spelare','Spelare']].forEach(([n,t],i)=>{
+  const b=el('button',i?'':'vald',t);b.type='button';b.dataset.rd=n;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(!i));meny.append(b);
+  const p=el('div','rdel');p.dataset.rd=n;p.hidden=!!i;inn.append(p);});
+ det.append(sum,meny,inn);det.addEventListener('toggle',()=>{if(det.open){kvRitaDet(k);kvDetaljer(Number(k.dataset.id));}});
+ k.append(topp,mitt,el('div','nlsen'),det);return k;}
+function kvMalText(m){return m.namn+(m.antal?' ('+m.antal+')':'');}
+function kvTagg(t){return el('span','nltag',t);}
+function kvRitaDet(k){const id=Number(k.dataset.id),g=KV.g.find(x=>x.id===id);if(!g)return;const d=KV.det[id]||{},l=kvLage(g);
+ const p=n=>k.querySelector('.rdel[data-rd='+n+']');const tom=(e,t)=>e.replaceChildren(el('p','nltom',t));
+ const vantar=l.kl==='kommer'?'Matchen har inte börjat.':'Hämtar …';
+ // Översikt: mål och skott per period, lagjämförelse och matchens tre stjärnor
+ const ov=p('oversikt'),rr=d.rr;
+ if(!rr)tom(ov,vantar);else{ov.replaceChildren();
+  const bp=((rr.linescore||{}).byPeriod)||[],sp=rr.shotsByPeriod||[];
+  if(bp.length){const t=el('table','nlper'),hr=el('tr');hr.append(el('th',''));
+   bp.forEach(x=>hr.append(el('th','',perNamn((x.periodDescriptor||{}).number,(x.periodDescriptor||{}).periodType).replace(/^P/,''))));
+   hr.append(el('th','','Tot'));t.append(hr);
+   const rad=(rub,lista,sida,ab_,tot)=>{const r=el('tr');const c=el('td');c.append(nhlLogga(ab_),document.createTextNode(rub));r.append(c);
+    lista.forEach(x=>r.append(el('td','',String(x[sida]??'–'))));r.append(el('td','tot',String(tot??'–')));return r;};
+   const del=t=>{const r=el('tr','nldel');const c=el('td','',t);c.colSpan=bp.length+2;r.append(c);return r;};
+   const tg=(rr.linescore||{}).totals||{};
+   t.append(del('Mål'),rad(g.ha,bp,'home',g.ha,tg.home),rad(g.aa,bp,'away',g.aa,tg.away));
+   if(sp.length){const sum=s=>sp.reduce((a,x)=>a+(Number(x[s])||0),0);
+    t.append(del('Skott på mål'),rad(g.ha,sp,'home',g.ha,sum('home')),rad(g.aa,sp,'away',g.aa,sum('away')));}
+   const w=el('div','scroll');w.append(t);ov.append(w);}
+  const ts=rr.teamGameStats||[];
+  if(ts.length){const box=el('div','nlj');const hh=el('div','nljh');hh.append(nhlLogga(g.ha),el('span','','Lagen'),nhlLogga(g.aa));box.append(hh);
+   for(const [kat,rub] of LAGSTAT){const s=ts.find(x=>x.category===kat);if(!s)continue;
+    let hv=s.homeValue,av=s.awayValue,hn=Number(hv),an=Number(av);
+    if(kat==='faceoffWinningPctg'){hv=Math.round(hn*100)+' %';av=Math.round(an*100)+' %';}
+    if(kat==='powerPlay'){const pp=ts.find(x=>x.category==='powerPlayPctg');hn=pp?Number(pp.homeValue):0;an=pp?Number(pp.awayValue):0;}
+    const r=el('div','nljr');const m=el('div','nljm');m.append(el('span','',rub));const b=el('div','nljb');
+    const sum=(hn||0)+(an||0),ih=el('i','h'),ia=el('i','a');ih.style.width=(sum?hn/sum*100:50)+'%';ia.style.width=(sum?an/sum*100:50)+'%';
+    b.append(ih,ia);m.append(b);r.append(el('b','h',String(hv)),m,el('b','a',String(av)));box.append(r);}
+   ov.append(box);}
+  const st=(((d.land||{}).summary||{}).threeStars)||[];
+  if(st.length&&l.kl==='slut'){ov.append(el('div','nlrub','Matchens tre stjärnor'));
+   st.forEach(s=>{const r=el('div','nlhand');const lagab=ab(s.teamAbbrev);r.append(el('span','nlt','★'.repeat(s.star||1)),nhlLogga(lagab));
+    const t=el('div');t.append(el('b','',nm(s.name)));t.append(el('small','',(s.goals||0)+' mål · '+(s.assists||0)+' assist'));r.append(t,el('span',''));ov.append(r);});}
+ }
+ // Mål
+ const ml=p('mal');
+ if(!g.mal.length)tom(ml,l.kl==='kommer'?'Matchen har inte börjat.':'Inga mål än.');
+ else{ml.replaceChildren();let per=null;
+  for(const m of g.mal){const pn=perNamn(m.per,m.ptyp);if(pn!==per){per=pn;ml.append(el('div','nlpertitel',pn==='Förl.'?'Förlängning':pn==='Straffar'?'Straffar':'Period '+m.per));}
+   const r=el('div','nlhand');const t=el('div');const b=el('b','',kvMalText(m));
+   if(m.styrka==='pp')b.append(kvTagg('PP'));if(m.styrka==='sh')b.append(kvTagg('Boxplay'));if(m.mod==='empty-net')b.append(kvTagg('Tom kasse'));
+   t.append(b);if(m.ass.length)t.append(el('small','','Assist: '+m.ass.join(', ')));
+   r.append(el('span','nlt',m.tid),nhlLogga(m.lag),t,el('span','nlst2',(m.hs??'')+'–'+(m.as_??'')));ml.append(r);}}
+ // Utvisningar
+ const uv=p('utv'),pens=(((d.land||{}).summary||{}).penalties)||null;
+ if(!pens)tom(uv,vantar);
+ else if(!pens.some(x=>(x.penalties||[]).length))tom(uv,'Inga utvisningar än.');
+ else{uv.replaceChildren();
+  for(const x of pens){const lista=x.penalties||[];if(!lista.length)continue;const pd=x.periodDescriptor||{};
+   const pn=perNamn(pd.number,pd.periodType);uv.append(el('div','nlpertitel',pn==='Förl.'?'Förlängning':'Period '+pd.number));
+   for(const q of lista){const r=el('div','nlhand');const c=q.committedByPlayer;
+    const vem=c?(nm(c.firstName).slice(0,1)+'. '+nm(c.lastName)):'Laget';const t=el('div');t.append(el('b','',vem));
+    const orsak=STRAFF[q.descKey]||String(q.descKey||'').replace(/-/g,' ');
+    t.append(el('small','',(q.duration?q.duration+' min · ':'')+orsak+(q.servedBy?' · avtjänas av '+nm(q.servedBy):'')));
+    r.append(el('span','nlt',String(q.timeInPeriod||'')),nhlLogga(ab(nm(q.teamAbbrev)||q.teamAbbrev)),t,el('span',''));uv.append(r);}}}
+ // Spelare
+ const spd=p('spelare'),bx=((d.box||{}).playerByGameStats)||null;
+ if(!bx)tom(spd,vantar);else{spd.replaceChildren();
+  for(const [sida,lagab] of [['homeTeam',g.ha],['awayTeam',g.aa]]){const s=bx[sida]||{};
+   const h=el('div','nllag');h.append(nhlLogga(lagab),el('span','',lagab));spd.append(h);
+   const ute=[...(s.forwards||[]),...(s.defense||[])].sort((a,b)=>(b.points||0)-(a.points||0)||(b.goals||0)-(a.goals||0)||(b.sog||0)-(a.sog||0)||String(b.toi||'').localeCompare(String(a.toi||'')));
+   const t=el('table','nlsp'),hr=el('tr');['Spelare','M','A','P','Skott','+/−','Tackl.','Istid'].forEach(x=>hr.append(el('th','',x)));t.append(hr);
+   for(const x of ute){const r=el('tr',(x.points||0)>0?'nlpo':'');const c=el('td');c.append(document.createTextNode(nm(x.name)),el('small','',String(x.position||'')));
+    const pm=Number(x.plusMinus)||0;r.append(c,...[x.goals,x.assists,x.points,x.sog,(pm>0?'+':'')+pm,x.hits,x.toi].map(v=>el('td','',String(v??'–'))));t.append(r);}
+   const w=el('div','scroll');w.append(t);spd.append(w);
+   const mv=s.goalies||[];if(mv.length){const t2=el('table','nlsp'),h2=el('tr');['Målvakt','Räddningar','Rädd %','Insläppta','Istid'].forEach(x=>h2.append(el('th','',x)));t2.append(h2);
+    for(const x of mv){if(!x.toi||x.toi==='00:00')continue;const r=el('tr');
+     r.append(el('td','',nm(x.name)),el('td','',(x.saves??'–')+' av '+(x.shotsAgainst??'–')),
+      el('td','',x.savePctg!=null?String(Math.round(Number(x.savePctg)*1000)/10).replace('.',',')+' %':'–'),el('td','',String(x.goalsAgainst??'–')),el('td','',String(x.toi)));t2.append(r);}
+    const w2=el('div','scroll');w2.append(t2);spd.append(w2);}}}
+}
+async function kvDetaljer(id){const g=KV.g.find(x=>x.id===id);if(!g||KV.detHamtar[id])return;const l=kvLage(g);if(l.kl==='kommer')return;
+ const d=KV.det[id];if(d&&(l.kl==='slut'?d.slut:Date.now()-(KV.detTid[id]||0)<9e3))return;
+ KV.detHamtar[id]=true;
+ try{const [rr,land,box]=await Promise.all(['right-rail','landing','boxscore'].map(v=>nhlJson('/gamecenter/'+id+'/'+v).catch(()=>null)));
+  const f=d||{};KV.det[id]={rr:rr||f.rr,land:land||f.land,box:box||f.box,slut:l.kl==='slut'&&!!(rr&&land&&box)};KV.detTid[id]=Date.now();}
+ finally{KV.detHamtar[id]=false;}
+ const k=document.querySelector('.nlk[data-id="'+id+'"]');if(k)kvRitaDet(k);}
+function kvHitta(ha,aa,start){const t=Date.parse(start);return KV.g.find(g=>g.ha===ha&&g.aa===aa&&(!t||Math.abs(Date.parse(g.start)-t)<12*36e5));}
+function kvRitaAndra(){let flytta=false;
+ document.querySelectorAll('[data-nhlmatch]').forEach(e=>{const [ha,aa,st]=e.dataset.nhlmatch.split('|');const g=kvHitta(ha,aa,st);
+  const ruta=e.querySelector('.kvlive');if(!ruta)return;const l=g?kvLage(g):null,visa=!!l&&l.kl!=='kommer';
+  const forr=e.classList.contains('kvpagar')+'|'+e.classList.contains('kvslut');
+  ruta.hidden=!visa;e.classList.toggle('kvpagar',visa&&l.kl==='live');e.classList.toggle('kvslut',visa&&l.kl==='slut');
+  if(forr!==e.classList.contains('kvpagar')+'|'+e.classList.contains('kvslut'))flytta=true;
+  if(visa){e.dataset.kvid=String(g.id);ruta.querySelector('b').textContent=(g.hm??0)+'–'+(g.am??0);ruta.querySelector('small').textContent=l.txt;}});
+ if(!flytta)return;
+ const kort=[...document.querySelectorAll('article.match[data-nhlmatch]')];if(!kort.length)return;const par=kort[0].parentNode,fore=kort[0].previousSibling;
+ const rang=k=>k.classList.contains('kvpagar')?0:k.classList.contains('kvslut')?2:1;
+ const sort=kort.map((k,i)=>[k,i]).sort((x,y)=>rang(x[0])-rang(y[0])||x[1]-y[1]).map(x=>x[0]);
+ if(sort.some((k,i)=>k!==kort[i])&&kort.every(k=>k.parentNode===par)){const ankare=kort[kort.length-1].nextSibling;sort.forEach(k=>par.insertBefore(k,ankare));}}
+function kvRita(){const box=document.getElementById('nlvlista');
+ const ordning={live:0,kommer:1,slut:2};
+ const lista=KV.g.map(g=>({g,l:kvLage(g)})).sort((x,y)=>ordning[x.l.kl]-ordning[y.l.kl]||Date.parse(x.g.start)-Date.parse(y.g.start));
+ if(box){const tom=document.getElementById('nlvtom');
+  if(tom){tom.hidden=!!lista.length;tom.textContent=KV.ok?'Inga NHL-matcher ikväll.':KV.fel?'NHL svarar inte just nu. Försöker igen strax.':'Hämtar kvällens matcher …';}
+  const finns=new Map([...box.children].map(k=>[k.dataset.id,k]));const nya=[];
+  for(const {g,l} of lista){let k=finns.get(String(g.id));if(!k)k=kvKort(g);finns.delete(String(g.id));
+   k.className='nlk '+l.kl;k.querySelector('.nlst').textContent=l.txt;
+   k.querySelector('.nlsog').textContent=l.kl==='kommer'?'':'Skott på mål '+(g.hs??0)+'–'+(g.as_??0);
+   const sv=l.kl==='kommer'?['','']:[String(g.hm??0),String(g.am??0)];
+   [[k.querySelector('.nlh'),sv[0]],[k.querySelector('.nla'),sv[1]]].forEach(([e,v])=>{if(e.textContent===v)return;const forr=e.textContent;e.textContent=v;
+    if(forr!==''&&RORELSE){e.classList.remove('nytt');void e.offsetWidth;e.classList.add('nytt');}});
+   const m=g.mal[g.mal.length-1],sen=k.querySelector('.nlsen');
+   sen.textContent=m?'Senaste mål: '+kvMalText(m)+', '+m.lag+' · '+perNamn(m.per,m.ptyp)+' '+m.tid+(m.styrka==='pp'?' · powerplay':m.styrka==='sh'?' · boxplay':'')+(m.mod==='empty-net'?' · tom kasse':''):'';
+   sen.hidden=!m;nya.push(k);if(k.querySelector('.nlmer').open)kvRitaDet(k);}
+  finns.forEach(k=>k.remove());
+  const nu=[...box.children];if(nya.length!==nu.length||nya.some((k,i)=>k!==nu[i]))box.append(...nya);
+  const n=lista.filter(x=>x.l.kl==='live').length,bn=document.getElementById('nlvn'),pu=document.getElementById('nlvpuls');
+  if(bn){bn.textContent=n?n+' live':String(lista.length);bn.hidden=!lista.length;}if(pu)pu.hidden=!n;}
+ kvRitaAndra();}
+async function uppdateraKvall(){if(document.hidden||KV.hamtar||sport()!=='hockey')return;const nu=Date.now();
+ const behov=!KV.ok||KV.dag!==kvDag()||nu-KV.tid>5*6e4||KV.g.some(g=>{const l=kvLage(g).kl,t=Date.parse(g.start);
+  return l==='live'||(l==='kommer'&&t-nu<15*6e4&&nu-t<5*36e5);});
+ if(behov&&nu>=KV.fel){KV.hamtar=true;try{const dag=kvDag();KV.g=kvNorm(await nhlJson('/score/'+dag));KV.dag=dag;KV.tid=Date.now();KV.ok=true;KV.fel=0;}
+  catch(e){KV.fel=nu+3e4;}finally{KV.hamtar=false;}}
+ kvRita();
+ for(const d of document.querySelectorAll('.nlk .nlmer[open]'))await kvDetaljer(Number(d.closest('.nlk').dataset.id));}
+// tryck på en pågående eller avslutad 1X2-rad: till matchen på fliken Matcher, utfälld
+document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar,.frad.kvslut');if(!r||!r.dataset.kvid)return;location.hash='#matcher';
+ setTimeout(()=>{const k=document.querySelector('.nlk[data-id="'+r.dataset.kvid+'"]');if(!k)return;const d=k.querySelector('.nlmer');if(d&&!d.open)d.open=true;
+  k.scrollIntoView({block:'start',behavior:RORELSE?'smooth':'auto'});},80);});
+kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraKvall();});
 ritaNedr();ritaAttLadda();
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();
 }</script>"""
@@ -1570,7 +1816,8 @@ window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();
 def _kassa_js() -> str:
     """Sidans skript med fotbollsmodellens fyllnadsord (för att känna igen lagnamn i livekällan)."""
     from .fotbollsmodell import _ORD
-    return KASSA_JS.replace("@@ORD@@", json.dumps(sorted(_ORD)))
+    from .lagmarken import NHL_FARG
+    return KASSA_JS.replace("@@ORD@@", json.dumps(sorted(_ORD))).replace("@@NHLF@@", json.dumps(NHL_FARG))
 
 
 LISTLANK = "https://eu-offering-api.kambicdn.com/offering/v2018/ubse/listView/ice_hockey/nhl.json?lang=sv_SE&market=SE"
@@ -2390,7 +2637,7 @@ SPORTVALJARE = ("<div class='sport'><button type='button' class='sportknapp' ari
 BARA_BH = "klarar inte korrigeringen för multipla tester"     # skälet när allt utom BH är uppfyllt (dagens.compare)
 
 
-def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
+def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False) -> str:
     """En rad per match: marknadens chans för 1, X och 2 som stapel, och bästa odds hos de svenska bolagen med värdet.
 
     d: jämförelser (kolumner event_id, match, start, outcome, odds, p_fair, ev, godkand).
@@ -2429,7 +2676,13 @@ def _x12_rader(d: pd.DataFrame, forkorta=None) -> str:
             farg = ("bra" if r.godkand else "nara" if mojlig else "") if inom_odds(float(r.odds)) else ""
             celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{r.ev:+.1%}</small></span>")
         visa = forkorta or (lambda x: x)
-        rader.append(f"<div class='frad'><div class='ft'><small>{E(dag[:3])}</small> {E(kl)}</div>"
+        tid = f"<small>{E(dag[:3])}</small> {E(kl)}"
+        attr = ""
+        if nhl:      # ställning och period fylls i webbläsaren när matchen pågår (kvRitaAndra)
+            from .livemodel import FULLNAME_TO_ABBR
+            attr = f" data-nhlmatch='{E(FULLNAME_TO_ABBR.get(home, home))}|{E(FULLNAME_TO_ABBR.get(away, away))}|{E(str(g['start'].iloc[0]))}'"
+            tid = f"<span class='ftt'>{tid}</span><span class='kvlive' hidden><b></b><small></small></span>"
+        rader.append(f"<div class='frad'{attr}><div class='ft'>{tid}</div>"
                      f"<div class='fm'><div class='fnamn'><span>{LM.marke(home, 'liten')}<em>{E(visa(home))}</em></span>"
                      f"<span class='b'><em>{E(visa(away))}</em>{LM.marke(away, 'liten')}</span></div>"
                      f"<div class='fbar'>{''.join(bar)}</div>"
@@ -2617,7 +2870,13 @@ def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
     if utan:
         under += f" · {utan} matcher saknar jämförpris än"
     return (f"<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2><p class='sub'>{E(under)}</p>"
-            f"</div><div class='panel fliga'>{_x12_rader(d)}</div></section>")
+            f"</div><div class='panel fliga'>{_x12_rader(d, nhl=True)}</div></section>")
+
+
+# Kvällens NHL-matcher live (2026-12-06, användarens önskemål): fylls i webbläsaren från NHL:s öppna API (KASSA_JS, kvRita).
+KVALL_HTML = ("<section class='nlv'><div class='blkh'><h2 class='blkrub'><i class='blkpuls' id='nlvpuls' hidden></i>Kvällens matcher</h2>"
+              "<span class='blkn' id='nlvn' hidden></span></div><div class='nlvlista' id='nlvlista'></div>"
+              "<p class='sub nlvtom' id='nlvtom'>Hämtar kvällens matcher …</p></section>")
 
 
 VANTAR_MATNING = ("<p class='sub vantar'>Mätningen mot slutpriset visas här när de första spelen har stängt.</p>")
@@ -3204,7 +3463,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     from .dashboard_matcher import matchkort
     kort_html = "".join(matchkort(m, jf) for m in ma) if ma else \
         "<p class='sub'>Visas efter första körningen av scripts/dagens.py.</p>"
-    matcher_flik = _sektion("matcherna", "Dagens matcher", "", kort_html + grid)
+    matcher_flik = KVALL_HTML + _sektion("matcherna", "Matchrapporter", "", kort_html + grid)
 
     # ---- systemets kassa (alla föreslagna spel à 100 kr), resultat från 0
     avg_n = max(1, s["avgjorda"] - s["ogiltiga"])
