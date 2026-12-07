@@ -378,9 +378,9 @@ def _malvakt_i_linje(t: dict, start) -> tuple[dict | None, str]:
 
 
 # Isen ritas i en yta 100 × LN_H (bredd × höjd); spelarnas lägen räknas i samma enheter.
-LN_H = 178
+LN_H = 170
 # Etikettens mitt: målvakt vid mållinjen, backar i tekningscirklarna, forwards på blålinjen (hemma överst, borta nederst).
-LN_Y = {False: (20, 46, 76), True: (LN_H - 11, LN_H - 38, LN_H - 68)}
+LN_Y = {False: (20, 46, 74), True: (LN_H - 11, LN_H - 38, LN_H - 64)}
 
 
 def _rink_svg() -> str:
@@ -393,7 +393,7 @@ def _rink_svg() -> str:
              cirkel(25, 42), cirkel(75, 42), cirkel(25, LN_H - 42), cirkel(75, LN_H - 42),
              f"<line class='bl' x1='.8' y1='72' x2='99.2' y2='72'/><line class='bl' x1='.8' y1='{LN_H - 72}' x2='99.2' y2='{LN_H - 72}'/>",
              f"<line class='ml' x1='.8' y1='{LN_H / 2}' x2='99.2' y2='{LN_H / 2}'/>",
-             f"<circle cx='50' cy='{LN_H / 2}' r='9'/><circle class='p' cx='50' cy='{LN_H / 2}' r='1.1'/>"]   # kort mittzon (användarens önskemål)
+             f"<circle cx='50' cy='{LN_H / 2}' r='7'/><circle class='p' cx='50' cy='{LN_H / 2}' r='1.1'/>"]   # kort mittzon (användarens önskemål)
     return (f"<svg class='lnrink' viewBox='0 0 100 {LN_H}' preserveAspectRatio='none' aria-hidden='true'>"
             + "".join(delar) + "</svg>")
 
