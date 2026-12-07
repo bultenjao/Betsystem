@@ -1103,3 +1103,16 @@ Användarens val efter hockeyn: vinstchans live och momentum även för fotboll.
 ### Momentum (beskrivande, ingen modell)
 
 Gratiskällan har ingen händelselista minut för minut, bara lagens löpande summor (farliga anfall, skott, skott på mål, hörnor). Momentum = förändringen i de summorna mellan sidans hämtningar (var 20:e sekund), farliga anfall och skott på mål vägda högst, sparat i webbläsaren per match. Det går inte att pröva bakåt och visas därför som en beskrivning av det sidan sett medan den varit öppen, inte som en prognos. Inga varianter räknas för det.
+
+## 59. Vinstchans live i Premier League, Serie A och Bundesliga (2026-12-07; bara visning)
+
+Användarens önskemål: samma vinstchans live som i avsnitt 58 för Premier League, Serie A och Bundesliga, med **ny skattning per liga** (användarens val). Inget ändras i urval, rättning eller pappersböcker.
+
+### Förregistrerat 2026-12-07, innan historiken hämtats och innan någon siffra räknats
+
+- **Data:** apifootball.com:s matcher för de tre ligorna (`data/fotboll_lineups/premierleague_*`, `seriea_*`, `bundesliga_*`, hämtas med läget `lineuphistorik`) kopplade till football-data.co.uk (E0, I1, D1) på samma sätt som i avsnitt 58. Träning 2021/22–2024/25, prov 2025/26 och 2026/27 hittills.
+- **Per liga** (E0, I1, D1 var för sig):
+  - **A (varianterna 119–121):** samma A som i avsnitt 58, med ligans eget målsnitt ur träningen när över/under saknas. Visas bara om A − Bas har ett 95 % intervall helt under noll.
+  - **B (varianterna 122–124):** samma tolv takter som i avsnitt 58 (kvartar, ställning, röda kort), **skattade på nytt på ligans egna träningssäsonger**. Ersätter A bara om B − A har intervallet helt under noll.
+- Samma prov som i avsnitt 58: en punkt per minut 0–89, log loss över tre utfall, bootstrap per match (1 000 dragningar), kalibrering i tio grupper. Ingen oavgjortkorrigering (C tillförde inget i avsnitt 58).
+- **Sidan:** en liga får vinstchansen bara om den klarat kravet, med den modell (A eller B) som vunnit och ligans egna takter. Ligor som inte klarar kravet visar som i dag ingen vinstchans.

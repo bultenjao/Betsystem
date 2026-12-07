@@ -1,4 +1,4 @@
-"""Hämtar startelvor och matchstatistik från apifootball.com för de tre fotbollsligorna (plan avsnitt 35).
+"""Hämtar startelvor och matchstatistik från apifootball.com för de sex fotbollsligorna (plan avsnitt 35 och 59).
 
     python3 scripts/apifootball_historik.py --utdata moln
 
@@ -23,7 +23,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from apifootball_com_test import anropa  # noqa: E402
 
-LIGOR = {"championship": ("England", "championship"), "laliga": ("Spain", "la liga"), "ligue1": ("France", "ligue 1")}
+LIGOR = {"championship": ("England", "championship"), "laliga": ("Spain", "la liga"), "ligue1": ("France", "ligue 1"),
+         # tillagda 2026-12-07 för vinstchansen live i fotboll (plan avsnitt 59)
+         "premierleague": ("England", "premier league"), "seriea": ("Italy", "serie a"), "bundesliga": ("Germany", "bundesliga")}
 FORSTA = (2021, 7)
 MAX_ANROP = 150
 PAUS = 1.0
