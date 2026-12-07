@@ -1707,7 +1707,7 @@ function ritaKurva(box,kurva,tom){box.replaceChildren();if(kurva.length<2){box.a
  add('circle',{cx:x(kurva.length-1),cy:y(sist[1]),r:5,fill:farg});
  add('text',{x:x(kurva.length-1)+9,y:y(sist[1])+4,class:'lbl'},pm(sist[1]));
  box.append(svg);}
-const SPORTER={hockey:['','Hockey'],fotboll:['','Fotboll'],sammanfattning:['','Sammanfattning']};
+const SPORTER={hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll'],sammanfattning:['📊','Sammanfattning']};
 function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[v])return v;}catch(e){}return 'hockey';}
 function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','matcher','system','historik'].includes(h)?h:
  (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll'),
@@ -3741,10 +3741,10 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
 
 
 SPORTVALJARE = ("<div class='sport'><button type='button' class='sportknapp' aria-haspopup='true' aria-expanded='false'>"
-                "<span class='sportikon'></span><span class='sportnamn'>Hockey</span><span class='pil'>▾</span></button>"
-                "<div class='sportmeny' hidden><button type='button' data-sport='hockey'>Hockey</button>"
-                "<button type='button' data-sport='fotboll'>Fotboll</button>"
-                "<button type='button' data-sport='sammanfattning'>Sammanfattning</button></div></div>")
+                "<span class='sportikon'>🏒</span><span class='sportnamn'>Hockey</span><span class='pil'>▾</span></button>"
+                "<div class='sportmeny' hidden><button type='button' data-sport='hockey'>🏒 Hockey</button>"
+                "<button type='button' data-sport='fotboll'>⚽ Fotboll</button>"
+                "<button type='button' data-sport='sammanfattning'>📊 Sammanfattning</button></div></div>")
 
 BARA_BH = "klarar inte korrigeringen för multipla tester"     # skälet när allt utom BH är uppfyllt (dagens.compare)
 

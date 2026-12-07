@@ -133,3 +133,11 @@ def test_mobil_ladda_om_till_vanster_och_sport_till_hoger():
     assert ".toppin>.sport{grid-column:3;justify-self:end" in css
     # regeln ska komma efter den gamla centreringen så att den gäller
     assert css.index(".toppin>.sport{grid-column:3") > css.index(".toppin{justify-content:center")
+
+
+def test_sportvaljaren_har_emojier_igen():
+    """Användarens önskemål 2026-12-07: emojierna tillbaka i sportväljaren."""
+    from felodds import dashboard
+    assert "hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll'],sammanfattning:['📊','Sammanfattning']" in dashboard.KASSA_JS
+    for t in ("🏒 Hockey", "⚽ Fotboll", "📊 Sammanfattning", "<span class='sportikon'>🏒</span>"):
+        assert t in dashboard.SPORTVALJARE
