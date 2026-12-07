@@ -121,3 +121,15 @@ def test_fotbollens_slutresultat_sparas_och_korten_star_kvar():
     assert "betsystem-fbslut" in js and "fbSparaLista(LV.fb)" in js
     assert "Object.values(FBC).find(p)" in js            # slutresultatet efter omladdning
     assert "FBBORTA=9" in js and "2.5*36e5" not in js.split("function fbAktiva")[1][:400]
+
+
+def test_mobil_ladda_om_till_vanster_och_sport_till_hoger():
+    """Användarens önskemål 2026-12-07: på mobilen står ladda om-ikonen längst till vänster
+    och sportväljaren längst till höger, märket i mitten."""
+    from felodds import dashboard
+    css = dashboard.CSS
+    assert ".toppin{display:grid;grid-template-columns:1fr auto 1fr" in css
+    assert ".toppin>.laddaom{grid-column:1;justify-self:start" in css
+    assert ".toppin>.sport{grid-column:3;justify-self:end" in css
+    # regeln ska komma efter den gamla centreringen så att den gäller
+    assert css.index(".toppin>.sport{grid-column:3") > css.index(".toppin{justify-content:center")

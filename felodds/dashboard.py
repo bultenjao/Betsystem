@@ -632,7 +632,11 @@ form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px
 .laddaom.snurrar svg{animation:snurra .8s linear infinite}
 .laddaom.ny::after{content:'';position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--page)}
 @keyframes snurra{to{transform:rotate(360deg)}}
-@media (max-width:640px){.toppin{gap:10px}.laddaom{width:32px;height:32px}.marke::before{display:none}}
+@media (max-width:640px){.toppin{gap:10px}.laddaom{width:32px;height:32px}.marke::before{display:none}
+ /* Mobil: ladda om längst till vänster, märket i mitten, sportväljaren längst till höger */
+ .toppin{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+ .toppin>.laddaom{grid-column:1;justify-self:start;margin-left:-4px}.toppin>.marke{grid-column:2;justify-self:center}
+ .toppin>.sport{grid-column:3;justify-self:end;margin-left:0}}
 @media (prefers-reduced-motion:reduce){.laddaom.snurrar svg{animation:none}}
 body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]),body[data-svep='v'] #fotbollstat:not([hidden]),body[data-svep='v'] #fotbollmatch:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
 body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]),body[data-svep='h'] #fotbollstat:not([hidden]),body[data-svep='h'] #fotbollmatch:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
