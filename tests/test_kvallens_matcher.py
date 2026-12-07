@@ -162,3 +162,13 @@ def test_oversikten_har_inramad_utvisningsruta():
     js = dashboard._kassa_js()
     assert "const b=el('span','nlevb utv');b.append(el('i','',String(q.duration||'')));" in js
     assert ".nlevb.utv i{" in dashboard.CSS
+
+
+def test_powerplay_och_tom_kasse_pa_livekortet():
+    js = dashboard._kassa_js()
+    assert "sit:kvSitNorm(g.situation)" in js and "m.d.includes('PP')" in js and "m.d.includes('EN')" in js
+    assert "kvSattSit(e,g)" in js and "function kvSattTid(" in js
+    m = dict(event_id="e1", home="Montréal Canadiens", away="Ottawa Senators", start="2026-12-07T00:00:00+00:00", lh=3.1, la=2.8,
+             p_goal=.6, p_elo=.6, p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, p_marknad=.56, malvakter={})
+    kort = matchkort(m, pd.DataFrame())
+    assert "<div hidden class='kvsit' data-sida='h'></div>" in kort and "<div hidden class='kvsit' data-sida='a'></div>" in kort

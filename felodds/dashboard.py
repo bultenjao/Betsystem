@@ -898,7 +898,19 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .match .kvlive{display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .match .kvlive b{font:800 2.4rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .match .kvlive small{font-size:.78rem;color:var(--text-secondary);margin-top:6px;white-space:nowrap}
-.match.kvpagar .kvlive small{color:#fda4af}
+.match.kvpagar .kvlive small{color:#fda4af}.match .kvlive small span{white-space:nowrap}.match .kvlive .kvt2::before{content:' · '}
+.kvsit{display:none;margin-top:5px;padding:2px 8px;border-radius:999px;font:700 .72rem/1.35 'Inter',sans-serif;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;width:max-content}
+.match.kvpagar .kvsit.pp{display:inline-block;color:#facc15;background:rgba(250,204,21,.13);box-shadow:inset 0 0 0 1px rgba(250,204,21,.35)}
+.match.kvpagar .kvsit.en{display:inline-block;color:#fda4af;background:rgba(244,63,94,.13);box-shadow:inset 0 0 0 1px rgba(244,63,94,.35)}
+.tavla .lag.b .kvsit{margin-left:auto}.kvsog{white-space:nowrap}
+@media (max-width:640px){.match.kvpagar .tavla,.match.kvslut .tavla{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+ .match.kvpagar .tavla .lag,.match.kvslut .tavla .lag{flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;text-align:center}
+ .match.kvpagar .tavla .lag.b,.match.kvslut .tavla .lag.b{flex-direction:column-reverse;justify-content:flex-end}
+ .match.kvpagar .tavla .lag>div,.match.kvslut .tavla .lag>div{display:flex;flex-direction:column;align-items:center}
+ .match.kvpagar .tavla .lag.b .kvsit{margin-left:0}
+ .match.kvpagar .tavla,.match.kvslut .tavla{align-items:start}.match.kvpagar .tavla .mitt,.match.kvslut .tavla .mitt{margin-top:11px}
+ .match .kvlive b{font-size:2.1rem}.match .kvlive small{text-align:center;line-height:1.35}
+ .match .kvlive .kvt2{display:block}.match .kvlive .kvt2::before{content:none}}
 .nlmer>summary{list-style:none;cursor:pointer;padding:12px 0 10px;font-size:.9rem;font-weight:600;color:var(--text-secondary);
  display:flex;align-items:center;gap:8px}
 .nlmer>summary::-webkit-details-marker{display:none}
@@ -1799,10 +1811,23 @@ function perRubrik(n,typ){return typ==='SO'?'Straffar':(typ==='OT'||n>3)?'Förl�
 function kvNorm(d){return ((d&&d.games)||[]).map(g=>{const pd=g.periodDescriptor||{},c=g.clock||{},h=g.homeTeam||{},a=g.awayTeam||{};
  return {id:Number(g.id)||0,state:String(g.gameState||''),sched:String(g.gameScheduleState||''),period:g.period||0,ptyp:pd.periodType||'',
   klocka:String(c.timeRemaining||''),paus:!!c.inIntermission,gar:!!c.running,pausSek:Number(c.secondsRemaining)||0,last:Date.now(),start:g.startTimeUTC,ha:ab(h.abbrev),aa:ab(a.abbrev),hn:nm(h.name),an:nm(a.name),
-  hm:h.score,am:a.score,hs:h.sog,as_:a.sog,sista:String((g.gameOutcome||{}).lastPeriodType||''),
+  hm:h.score,am:a.score,hs:h.sog,as_:a.sog,sista:String((g.gameOutcome||{}).lastPeriodType||''),sit:kvSitNorm(g.situation),
   mal:(g.goals||[]).map(m=>({per:(m.periodDescriptor||{}).number||m.period||0,ptyp:(m.periodDescriptor||{}).periodType||'',tid:String(m.timeInPeriod||''),
    namn:nm(m.name),lag:ab(m.teamAbbrev),ass:(m.assists||[]).map(x=>nm(x.name)).filter(Boolean),
    styrka:String(m.strength||''),mod:String(m.goalModifier||''),hs:m.homeScore,as_:m.awayScore}))};}).filter(g=>g.id&&g.ha&&g.aa);}
+// Numerärt läge ur NHL:s situation: powerplay och tom kasse med nedräkning (2026-12-07, användarens önskemål)
+function kvSitNorm(s){if(!s||typeof s!=='object')return null;const lag=x=>({d:((x||{}).situationDescriptions||[]).map(String),n:Number((x||{}).strength)||0});
+ const h=lag(s.homeTeam),a=lag(s.awayTeam);if(!h.d.length&&!a.d.length)return null;return {h,a,sek:Number(s.secondsRemaining)||0,t0:Date.now()};}
+function kvSitText(g,sida){const s=g&&g.sit;if(!s||kvLage(g).kl!=='live')return null;const m=sida==='h'?s.h:s.a,o=sida==='h'?s.a:s.h;const delar=[];let kl='';
+ if(m.d.includes('PP')){kl='pp';const std=(m.n===5&&o.n===4)||(m.n===4&&o.n===3)||!m.n||!o.n;
+  const kvar=Math.max(0,s.sek-(g.gar&&!g.paus?(Date.now()-s.t0)/1e3:0));delar.push('PP'+(std?'':' '+m.n+' mot '+o.n)+(kvar>0?(std?' ':' · ')+mmss(kvar):''));}
+ if(m.d.includes('EN')){if(!kl)kl='en';delar.push('Tom kasse');}
+ return delar.length?{txt:delar.join(' · '),kl}:null;}
+function kvSattSit(e,g){e.querySelectorAll('.kvsit').forEach(x=>{const r=kvSitText(g,x.dataset.sida),t=r?r.txt:'';
+  if(x.textContent!==t)x.textContent=t;x.hidden=!r;x.className='kvsit'+(r?' '+r.kl:'');});}
+// Tiden under ställningen: period och klocka på en rad, paus och TV-timeout på nästa på mobilen
+function kvSattTid(e,t){if(e.dataset.t===t)return;e.dataset.t=t;const d=String(t).split(' · ');
+ const a=el('span','kvt1',d.slice(0,2).join(' · '));e.replaceChildren(a);if(d.length>2){e.append(el('span','kvt2',d.slice(2).join(' · ')));}}
 function mmss(sek){sek=Math.max(0,Math.round(sek));return Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0');}
 function kvPaus(g){const nasta=g.period>=3?(g.ptyp==='OT'||g.period>3?'Straffar':'Förlängningen'):'P'+(g.period+1);
  const kvar=g.pausSek?g.pausSek-(Date.now()-g.last)/1000:0;
@@ -2123,8 +2148,8 @@ function kvRitaAndra(){let flytta=false;
   e.classList.toggle('kvpagar',visa&&l.kl==='live');e.classList.toggle('kvslut',visa&&l.kl==='slut');
   e.classList.toggle('kvborta',visa&&l.kl==='slut'&&e.matches('article.match')&&!kvSynlig(g,l));
   if(forr!==e.className)flytta=true;if(!visa)return;e.dataset.kvid=String(g.id);
-  const ruta=e.querySelector('.kvlive');if(ruta){ruta.hidden=false;kvSiffra(ruta.querySelector('b'),(g.hm??0)+'–'+(g.am??0));ruta.querySelector('small').textContent=l.txt;}
-  const sog=e.querySelectorAll('.kvsog');if(sog.length===2){sog[0].textContent='SOG: '+(g.hs??0);sog[1].textContent='SOG: '+(g.as_??0);}
+  const ruta=e.querySelector('.kvlive');if(ruta){ruta.hidden=false;kvSiffra(ruta.querySelector('b'),(g.hm??0)+'–'+(g.am??0));kvSattTid(ruta.querySelector('small'),l.txt);}
+  const sog=e.querySelectorAll('.kvsog');if(sog.length===2){sog[0].textContent='SOG: '+(g.hs??0);sog[1].textContent='SOG: '+(g.as_??0);}kvSattSit(e,g);
   if(e.matches('article.match')){let det=e.querySelector('.kvstat');if(!det){det=kvStatistik(g.id);e.append(det);
     const del=kvAter&&(KVSTART.open||{})[g.id];if(del){kvValjDel(det,del);det.open=true;}}if(det.open)kvRitaDet(det);}});
  if(!flytta)return;
@@ -2196,8 +2221,10 @@ document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar,.f
 function kvTick(){document.querySelectorAll('.kvstat[open]').forEach(kvUpd);kvRitaHand();
  const nu=document.getElementById('nlvupd');if(nu){const live=KV.g.some(g=>kvLage(g).kl==='live'),v=KV.ok?(live?'Live · uppdaterad ':'Uppdaterad ')+kvSedan(KV.tid):'';
   nu.classList.toggle('live',live&&KV.ok);if(nu.textContent!==v)nu.textContent=v;}
- for(const g of KV.g){if(!(g.paus||KV.tv[g.id])||kvLage(g).kl!=='live')continue;const t=kvLage(g).txt;
-  document.querySelectorAll('.nlk[data-id="'+g.id+'"] .nlst,[data-kvid="'+g.id+'"] .kvlive small').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}}
+ for(const g of KV.g){if(kvLage(g).kl!=='live')continue;document.querySelectorAll('[data-kvid="'+g.id+'"]').forEach(e=>kvSattSit(e,g));
+  if(!(g.paus||KV.tv[g.id]))continue;const t=kvLage(g).txt;
+  document.querySelectorAll('.nlk[data-id="'+g.id+'"] .nlst').forEach(e=>{if(e.textContent!==t)e.textContent=t;});
+  document.querySelectorAll('[data-kvid="'+g.id+'"] .kvlive small').forEach(e=>kvSattTid(e,t));}}
 kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);setInterval(kvTick,1e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraKvall();});
 window.addEventListener('hashchange',()=>{if(location.hash==='#matcher')uppdateraKvall();});
