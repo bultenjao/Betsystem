@@ -353,11 +353,15 @@ def _efternamn(namn: str) -> str:
     return " ".join(d[1:]) if len(d) > 1 else str(namn)
 
 
-def _spelarbricka(p: dict | None, extra: str = "") -> str:
+def _spelarbricka(p: dict | None, x: float, y: float, extra: str = "", tat: bool = False) -> str:
+    """En spelare på isen (Flashscore-stil): bild (fylls i av webbläsaren ur NHL:s trupplista), nummer och efternamn på en
+    etikett, och under matchen mål och assist. x, y = etikettens mitt i procent av isen."""
+    stil = f"left:{x:.1f}%;top:{y:.2f}%"
     if not p:
-        return "<span class='lnsp tom'><i>–</i><b>–</b></span>"
+        return f"<span class='lnsp tom' style='{stil}'><span class='lnbild'></span><span class='lnetk'><b>–</b></span></span>"
     nr = "" if p.get("nr") in (None, "") else str(p["nr"])
-    return (f"<span class='lnsp' title='{E(str(p['namn']))}'><i>{E(nr)}</i><b>{E(_efternamn(p['namn']))}</b>"
+    return (f"<span class='lnsp{' tat' if tat else ''}' style='{stil}' data-nr='{E(nr)}' data-namn='{E(_efternamn(p['namn']))}' title='{E(str(p['namn']))}'>"
+            f"<span class='lnbild'><span class='lnev'></span></span><span class='lnetk'><i>{E(nr)}</i><b>{E(_efternamn(p['namn']))}</b></span>"
             f"{extra}</span>")
 
 
@@ -373,8 +377,38 @@ def _malvakt_i_linje(t: dict, start) -> tuple[dict | None, str]:
     return (g[0] if g else None), ""
 
 
+# Isen ritas i en yta 100 × LN_H (bredd × höjd); spelarnas lägen räknas i samma enheter.
+LN_H = 210
+# Etikettens mitt: målvakt vid mållinjen, backar i tekningscirklarna, forwards på blålinjen (hemma överst, borta nederst).
+LN_Y = {False: (20, 46, 76), True: (199, 172, 142)}
+
+
+def _rink_svg() -> str:
+    def cirkel(cx, cy):
+        return (f"<circle cx='{cx}' cy='{cy}' r='12'/><circle class='p' cx='{cx}' cy='{cy}' r='.9'/>")
+    m = 28.8 - (28 ** 2 - 16.8 ** 2) ** .5          # där mållinjen möter rinkens rundade hörn
+    delar = [f"<rect x='.8' y='.8' width='98.4' height='{LN_H - 1.6}' rx='28' ry='28'/>",
+             f"<line x1='{m:.1f}' y1='12' x2='{100 - m:.1f}' y2='12'/><line x1='{m:.1f}' y1='{LN_H - 12}' x2='{100 - m:.1f}' y2='{LN_H - 12}'/>",
+             "<path d='M43 12 A7 7 0 0 0 57 12'/>", f"<path d='M43 {LN_H - 12} A7 7 0 0 1 57 {LN_H - 12}'/>",
+             cirkel(25, 42), cirkel(75, 42), cirkel(25, LN_H - 42), cirkel(75, LN_H - 42),
+             f"<line class='bl' x1='.8' y1='72' x2='99.2' y2='72'/><line class='bl' x1='.8' y1='{LN_H - 72}' x2='99.2' y2='{LN_H - 72}'/>",
+             f"<line class='ml' x1='.8' y1='{LN_H / 2}' x2='99.2' y2='{LN_H / 2}'/>",
+             f"<circle cx='50' cy='{LN_H / 2}' r='12'/><circle class='p' cx='50' cy='{LN_H / 2}' r='1.1'/>"]
+    delar += [f"<circle class='p' cx='{x}' cy='{y}' r='.9'/>" for x in (25, 75) for y in (88, LN_H - 88)]
+    return (f"<svg class='lnrink' viewBox='0 0 100 {LN_H}' preserveAspectRatio='none' aria-hidden='true'>"
+            + "".join(delar) + "</svg>")
+
+
+RINK_SVG = _rink_svg()
+
+
+def _xled(n: int) -> list[float]:
+    return {1: [50.0], 2: [25.0, 75.0], 3: [17.0, 50.0, 83.0], 4: [13.0, 37.0, 63.0, 87.0]}.get(n, [100 * (i + 1) / (n + 1) for i in range(n)])
+
+
 def _lagsida(t: dict, start, linje: str, borta: bool) -> str:
-    """En sida av isen: målvakt, backpar och kedja (bortalaget i omvänd ordning, så att kedjorna möts i mitten)."""
+    """En sida av isen: målvakten vid mållinjen, backarna i tekningscirklarna och forwards på blålinjen.
+    Hemmalaget överst och bortalaget spegelvänt nederst, så att kedjorna möts vid mittlinjen."""
     L = t.get("linjer") or {}
     mv, mst = _malvakt_i_linje(t, start)
     if linje.startswith("pp"):
@@ -384,35 +418,32 @@ def _lagsida(t: dict, start, linje: str, borta: bool) -> str:
     else:
         f = L.get(f"f{linje}") or []
         d = L.get(f"d{linje}") or []
-    rader = [f"<div class='lnrad g'>{_spelarbricka(mv, f'<em>{E(mst)}</em>' if mst else '')}</div>"]
-    if d:
-        rader.append("<div class='lnrad d'>" + "".join(_spelarbricka(x) for x in d) + "</div>")
-    rader.append("<div class='lnrad f'>" + ("".join(_spelarbricka(x) for x in f) or _spelarbricka(None)) + "</div>")
-    if borta:
-        rader.reverse()
-    return "".join(rader)
+    yg, yd, yf = (100 * v / LN_H for v in LN_Y[borta])
+    delar = [_spelarbricka(mv, 50, yg, f"<em>{E(mst)}</em>" if mst else "")]
+    delar += [_spelarbricka(p, x, yd) for p, x in zip(d, _xled(len(d)))]
+    delar += ([_spelarbricka(p, x, yf, tat=len(f) > 3) for p, x in zip(f, _xled(len(f)))] or [_spelarbricka(None, 50, yf)])
+    return "".join(delar)
 
 
 def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str, bool]:
-    """Startuppställningar (2026-12-07, användarens önskemål): Line 1–4 och PP1–PP2 överst, sedan isen head to head:
-    hemmalagets målvakt, två backar och tre forwards, mittlinjen, bortalagets tre forwards, två backar och målvakt.
-    Källa: DailyFaceoff. Returnerar (html, släppt)."""
+    """Startuppställningar (2026-12-07, användarens önskemål; Flashscore-stil efter användarens bild): Femma 1–4 och PP1–PP2
+    överst, sedan en ritad isyta med hemmalaget överst och bortalaget nederst. Bilder, mål och assist fylls i av
+    webbläsaren (NHL:s trupplista och matchens boxscore). Källa för kedjorna: DailyFaceoff. Returnerar (html, släppt)."""
     sh, sa = _slappt(th, start), _slappt(ta, start)
     if not (sh or sa):
         return ("<div class='lnej'><b>Inte släppta än</b><span>Kedjorna kommer oftast efter morgonträningen, "
                 "runt 17–19 svensk tid.</span></div>"), False
-    val = [(str(i), f"Line {i}") for i in range(1, 5)] + [("pp1", "PP1"), ("pp2", "PP2")]
+    val = [(str(i), f"Femma {i}") for i in range(1, 5)] + [("pp1", "PP1"), ("pp2", "PP2")]
     knappar = "".join(f"<button type='button' class='{'vald' if i == 0 else ''}' data-l='{k}' "
                       f"aria-pressed='{'true' if i == 0 else 'false'}'>{n}</button>" for i, (k, n) in enumerate(val))
-
+    ab_h, ab_a = LM.FULLNAME_TO_ABBR.get(home, home), LM.FULLNAME_TO_ABBR.get(away, away)
     vyer = []
     for i, (k, n) in enumerate(val):
-        hem = (_lagsida(th, start, k, False) if sh else "<div class='lnrad ejsl'>Inte släppt än</div>")
-        bort = (_lagsida(ta, start, k, True) if sa else "<div class='lnrad ejsl'>Inte släppt än</div>")
-        vyer.append(f"<div class='lnvy' data-l='{k}'{'' if i == 0 else ' hidden'}>"
-                    f"<div class='lnlag'>{LM.marke(home)}<b>{E(LM.FULLNAME_TO_ABBR.get(home, home))}</b></div>{hem}"
-                    f"<div class='lnmitt'><span>{E(n)}</span></div>{bort}"
-                    f"<div class='lnlag'>{LM.marke(away)}<b>{E(LM.FULLNAME_TO_ABBR.get(away, away))}</b></div></div>")
+        hem = (f"<div class='lnhalva' data-lag='{E(ab_h)}'>{_lagsida(th, start, k, False)}</div>" if sh
+               else "<div class='lnhalva'><span class='lnejsl' style='top:22%'>Inte släppt än</span></div>")
+        bort = (f"<div class='lnhalva' data-lag='{E(ab_a)}'>{_lagsida(ta, start, k, True)}</div>" if sa
+                else "<div class='lnhalva'><span class='lnejsl' style='top:78%'>Inte släppt än</span></div>")
+        vyer.append(f"<div class='lnvy' data-l='{k}'{'' if i == 0 else ' hidden'}>{hem}{bort}</div>")
     upp = max((t.get("linjer_uppdaterad") or "" for t in (th, ta)), default="")
     kalla = ""
     if upp:
@@ -420,7 +451,9 @@ def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str,
             kalla = f"DailyFaceoff · uppdaterad {_tid(upp)[0]}"
         except (TypeError, ValueError):
             kalla = "DailyFaceoff"
-    return (f"<div class='lnval' role='group' aria-label='Välj kedja'>{knappar}</div><div class='lnis'>{''.join(vyer)}</div>"
+    return (f"<div class='lnval' role='group' aria-label='Välj femma'>{knappar}</div>"
+            f"<div class='lnis'>{RINK_SVG}<span class='lnlogga h' title='{E(home)}'>{LM.marke(home)}</span>"
+            f"<span class='lnlogga a' title='{E(away)}'>{LM.marke(away)}</span>{''.join(vyer)}</div>"
             + (f"<p class='lnkalla'>{E(kalla)}</p>" if kalla else "")), True
 
 

@@ -35,17 +35,36 @@ def test_linjer_sorteras_vanster_center_hoger_och_backar_vanster_hoger():
     assert [x["roll"] for x in L["pp1"]].count("D") == 1 and len(L["pp1"]) == 5
 
 
-def test_head_to_head_malvakt_backar_forwards_mittlinje_forwards_backar_malvakt():
+def _topp(vy, namn):
+    import re
+    m = re.search(r"style='left:[0-9.]+%;top:([0-9.]+)%'[^>]*title='" + namn + "'", vy)
+    return float(m.group(1))
+
+
+def test_isen_malvakt_backar_forwards_mittlinje_forwards_backar_malvakt():
     start = (datetime.now(timezone.utc) + timedelta(hours=4)).isoformat()
     upp = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     th, ta = _lag("H", upp, start), _lag("B", upp, start)
     html, slappt = _uppstallning(th, ta, "Edmonton Oilers", "Seattle Kraken", start)
     assert slappt and [f"data-l='{k}'" in html for k in ("1", "2", "3", "4", "pp1", "pp2")] == [True] * 6
+    assert ">Femma 1</button>" in html and "class='lnrink'" in html
     vy = html.split("<div class='lnvy' data-l='1'>", 1)[1].split("<div class='lnvy'", 1)[0]
-    ordning = [vy.index(s) for s in ("H Malvakt", "H Vback1", "H Vanster1", "lnmitt", "B Vanster1", "B Vback1", "B Malvakt")]
-    assert ordning == sorted(ordning)
+    toppar = [_topp(vy, n) for n in ("H Malvakt", "H Vback1", "H Vanster1", "B Vanster1", "B Vback1", "B Malvakt")]
+    assert toppar == sorted(toppar) and toppar[2] < 50 < toppar[3]
+    assert "data-lag='EDM'" in vy and "data-lag='SEA'" in vy and "data-nr='21' data-namn='Center1'" in vy
     assert "<em>bekräftad</em>" in vy and "DailyFaceoff · uppdaterad" in html
     assert html.count("<div class='lnvy' data-l=") == 6 and html.count(" hidden>") == 5
+    pp = html.split("<div class='lnvy' data-l='pp1' hidden>", 1)[1].split("<div class='lnvy'", 1)[0]
+    assert pp.count("class='lnsp tat'") == 8          # fyra forwards i PP per lag får tätare etiketter
+
+
+def test_sidans_skript_fyller_bilder_och_handelser():
+    js = D._kassa_js()
+    for namn in ("function lnTrupp", "function lnFoton", "function lnRitaHandelser", "function lnTillStat", "'/roster/'"):
+        assert namn in js
+    assert "lnTillStat(e,det)" in js
+    block = D.KASSA_JS.split("// Startuppställningar i Flashscore-stil")[1].split("function lnUppdatera")[0]
+    assert "\\" not in block and "https://assets.nhle.com/" in block
 
 
 def test_gamla_kedjor_visas_som_inte_slappta_och_knappen_tonas():
