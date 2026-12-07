@@ -53,3 +53,10 @@ def test_mobilen_veckorader_rubriker_och_marke():
     assert "@media (min-width:641px){.hero{margin:18px 0 6px}" in css                 # mobilens egen marginal gäller
     assert ".marke .mdash{display:none}" in css and "nästa koll vid nästa körning" not in dashboard.build.__code__.co_consts
     assert dashboard._kort_datum("2026-12-19") == "19 dec"
+
+
+def test_kvallens_matcher_visar_nedrakning_matchrapporten_starttid():
+    js = dashboard.KASSA_JS
+    assert "return 'Nedsläpp om '+(h?h+' h '+(m%60)+' min':m+' min');" in js
+    assert "k.querySelector('.nlst').textContent=kvRutTxt(g,l)" in js
+    assert "txt:'Nedsläpp '+new Date(g.start).toLocaleTimeString" in js              # kvLage oförändrad för övriga

@@ -1128,17 +1128,23 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .fmik svg.flagga{fill:none;stroke:var(--text-primary);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .fmik svg.gultkort{fill:#facc15;stroke:none}
 .mvs:empty{display:none}
-/* Att notera i Matchrapport (2026-12-07): ett lag i varje kolumn, en rad per ämne */
-.anot{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
-.anrub{display:flex;align-items:center;gap:8px;padding-bottom:8px;font-size:.95rem}
-.anrub .lm{--s:22px}
-.anr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:.88rem;line-height:1.45}
-.anl{color:var(--text-secondary);font-size:.8rem;padding-top:1px}
-.anx{color:var(--text-primary);min-width:0}
-.anp{display:block}.anp+.anp{margin-top:3px}.anp small{color:var(--text-secondary);font-size:.8rem}
-.ans{font-size:.78rem;color:var(--text-secondary)}.ans.out,.ans.ir,.ans.ltir,.ans.suspended{color:#f87171}.ans.dtd,.ans.gtd{color:#fbbf24}
+/* Att notera i Matchrapport (2026-12-07 kväll): lag mot lag, en rad per ämne, ämnet i mitten */
+.anot{display:flex;flex-direction:column;max-width:820px;margin:0 auto}
+.anh,.anr{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);gap:14px;align-items:start}
+.anh{padding:2px 0 10px;align-items:center}.anlag{display:flex;align-items:center;gap:8px;font-size:.95rem}.anlag.a{justify-content:flex-end}
+.anlag .lm{--s:24px}.anlag .lm.logga.nhl{--s:30px;margin:0}
+.anr{padding:10px 0;border-top:1px solid var(--border);font-size:.88rem;line-height:1.4}
+.anl{text-align:center;color:var(--text-secondary);font-size:.76rem;padding-top:2px}
+.anv{min-width:0;display:flex;flex-direction:column;gap:4px}.anv.a{align-items:flex-end;text-align:right}
+.anp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.anv.a .anp{justify-content:flex-end}
+.anv small{color:var(--text-secondary);font-size:.78rem;font-variant-numeric:tabular-nums}.anv b{font-weight:600}
+.anrd{display:block}.anfl{display:flex;flex-wrap:wrap;gap:4px}.anv.a .anfl{justify-content:flex-end}
+.anc{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:600;line-height:1.5;color:var(--text-secondary);background:var(--surface-2,#1b2430)}
+.anc.out,.anc.ir,.anc.ltir,.anc.suspended,.anc.rod{color:#fca5a5;background:rgba(239,68,68,.14)}
+.anc.dtd,.anc.gtd,.anc.gul{color:#fcd34d;background:rgba(250,204,21,.12)}.anc.ok{color:#86efac;background:rgba(34,197,94,.13)}
 .anlugn{color:var(--text-secondary)}
-@media (max-width:640px){.anot{grid-template-columns:1fr;gap:16px}.anr{grid-template-columns:64px minmax(0,1fr);font-size:.86rem}}
+@media (max-width:640px){.anh,.anr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
+ .anr .anl{grid-column:1/-1;grid-row:1;padding:0 0 2px}.anh>span:nth-child(2){display:none}.anr{font-size:.85rem;padding:9px 0}}
 /* Fotbollens matchkort (2026-12-07): korten blir inte lika höga i en rad, lagnamnen bryts på två rader i stället för att kapas */
 .fmlista{align-items:start}
 .fmlag b{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;hyphens:manual}
@@ -2018,11 +2024,15 @@ function kvKort(g){const k=el('article','nlk');k.dataset.id=String(g.id);const s
  const mitt=el('div','nlkm');mitt.append(lag(g.ha,false),res,lag(g.aa,true));k.append(st,mitt);return k;}
 function kvSiffra(e,v){if(e.textContent===v)return;const forr=e.textContent;e.textContent=v;
  if(forr!==''&&RORELSE){e.classList.remove('nytt');void e.offsetWidth;e.classList.add('nytt');}}
+// Kvällens matcher visar nedräkningen ("Nedsläpp om 1 h 24 min"); matchrapporterna visar starttiden (2026-12-07)
+function kvRutTxt(g,l){if(l.kl!=='kommer'||g.sched==='PPD'||g.sched==='CNCL')return l.txt;
+ const m=Math.round((Date.parse(g.start)-Date.now())/6e4);if(!(m>0))return 'Nedsläpp strax';const h=Math.floor(m/60);
+ return 'Nedsläpp om '+(h?h+' h '+(m%60)+' min':m+' min');}
 function kvRitaRutnat(lista){const box=document.getElementById('nlvlista');if(!box)return;const tom=document.getElementById('nlvtom');
  if(tom){tom.hidden=!!lista.length;tom.textContent=KV.ok?'Inga NHL-matcher de närmaste tolv timmarna.':KV.fel?'NHL svarar inte just nu. Försöker igen strax.':'Hämtar kvällens matcher …';}
  const finns=new Map([...box.children].map(k=>[k.dataset.id,k]));const nya=[];
  for(const {g,l} of lista){let k=finns.get(String(g.id));if(!k)k=kvKort(g);finns.delete(String(g.id));
-  k.className='nlk '+l.kl;k.querySelector('.nlst').textContent=l.txt;const smaa=k.querySelectorAll('.nlln small');
+  k.className='nlk '+l.kl;k.querySelector('.nlst').textContent=kvRutTxt(g,l);const smaa=k.querySelectorAll('.nlln small');
   smaa[0].textContent=l.kl==='kommer'?g.hn:'SOG '+(g.hs??0);smaa[1].textContent=l.kl==='kommer'?g.an:'SOG '+(g.as_??0);
   const sv=l.kl==='kommer'?['','']:[String(g.hm??0),String(g.am??0)];kvSiffra(k.querySelector('.nlh'),sv[0]);kvSiffra(k.querySelector('.nla'),sv[1]);
   k.classList.toggle('harrapport',!!kvArtikel(g));nya.push(k);}
@@ -2432,6 +2442,8 @@ function kvVisa(id){const g=KV.g.find(x=>x.id===Number(id)),k=g?kvArtikel(g):doc
 document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar,.frad.kvslut');if(r&&r.dataset.kvid){location.hash='#matcher';kvVisa(r.dataset.kvid);return;}
  const k=e.target.closest('.nlk.harrapport');if(k)kvVisa(k.dataset.id);});
 function kvTick(){document.querySelectorAll('.kvstat[open]').forEach(kvUpd);kvRitaHand();
+ for(const g of KV.g){const l=kvLage(g);if(l.kl!=='kommer')continue;const t=kvRutTxt(g,l);
+  document.querySelectorAll('.nlk.kommer[data-id="'+g.id+'"] .nlst').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}
  const nu=document.getElementById('nlvupd');if(nu){const live=KV.g.some(g=>kvLage(g).kl==='live'),v=KV.ok?(live?'Live · uppdaterad ':'Uppdaterad ')+kvSedan(KV.tid):'';
   nu.classList.toggle('live',live&&KV.ok);if(nu.textContent!==v)nu.textContent=v;}
  for(const g of KV.g){if(kvLage(g).kl!=='live')continue;document.querySelectorAll('[data-kvid="'+g.id+'"]').forEach(e=>kvSattSit(e,g));
