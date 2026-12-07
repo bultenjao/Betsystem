@@ -852,7 +852,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 /* Kvällens NHL-matcher live på fliken Matcher (2026-12-06): rutnätet (kvRitaRutnat) och livekortet i matchrapporterna */
 .nlv .blkh{margin-top:6px}
 .nlvlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:stretch}
-@media (max-width:640px){.nlvlista{grid-template-columns:1fr}}
+@media (max-width:640px){.nlvlista{grid-template-columns:1fr}.nlk.harrapport,.nlv.allarapport{display:none}}
 .nlk{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border:1px solid var(--border);border-radius:16px;padding:14px 16px;min-width:0;
  display:flex;flex-direction:column}
 .nlk.live{border-color:rgba(244,63,94,.38)}.nlk.harrapport{cursor:pointer}
@@ -1839,6 +1839,7 @@ function kvRitaRutnat(lista){const box=document.getElementById('nlvlista');if(!b
   const sv=l.kl==='kommer'?['','']:[String(g.hm??0),String(g.am??0)];kvSiffra(k.querySelector('.nlh'),sv[0]);kvSiffra(k.querySelector('.nla'),sv[1]);
   k.classList.toggle('harrapport',!!kvArtikel(g));nya.push(k);}
  finns.forEach(k=>k.remove());
+ const sek=box.closest('.nlv');if(sek)sek.classList.toggle('allarapport',nya.every(k=>k.classList.contains('harrapport')));
  const nu=[...box.children];if(nya.length!==nu.length||nya.some((k,i)=>k!==nu[i]))box.append(...nya);
  const n=lista.filter(x=>x.l.kl==='live').length,bn=document.getElementById('nlvn'),pu=document.getElementById('nlvpuls');
  if(bn){bn.textContent=n?n+' live':String(lista.length);bn.hidden=!lista.length;}if(pu)pu.hidden=!n;}

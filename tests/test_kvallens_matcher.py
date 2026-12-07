@@ -48,8 +48,8 @@ def test_lagstaplarna_ar_roda_for_laget_med_mest_och_vita_annars():
     from felodds import dashboard as D
     js = D._kassa_js() if hasattr(D, "_kassa_js") else D.KASSA_JS
     assert "x.hn>x.an?'mest':''" in js and "x.an>x.hn?'mest':''" in js
-    assert ".nljb i.mest{background:#e5484d}" in D.CSS
-    assert ".nljb i{display:block;height:100%;background:#e8eef4" in D.CSS
+    assert ".nljb i.mest{background:#e5484d}" in dashboard.CSS
+    assert ".nljb i{display:block;height:100%;background:#e8eef4" in dashboard.CSS
 
 
 def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
@@ -65,7 +65,7 @@ def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
     assert "function kvSedan(t)" in js and "' % räddningar'" in js
     # utvisningarna med engelska namn
     assert "'cross-checking':'Cross-checking'" in js and "Fällning" not in js and "Hög klubba" not in js
-    assert ".hmal .nlhand" in D.CSS and ".laddaom{position:relative;flex:none;width:34px;height:34px;border:0;" in D.CSS
+    assert ".hmal .nlhand" in D.CSS and ".laddaom{position:relative;flex:none;width:34px;height:34px;border:0;" in dashboard.CSS
 
 
 def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
@@ -76,7 +76,7 @@ def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
     assert "const TVPAUS=120," in js and "' · TV-timeout'" in js and "dd.secondaryReason==='tv-timeout'" in js
     assert "function kvTidslinje()" in js and "k.classList.toggle('harrapport',!!kvArtikel(g))" in js
     assert "'Live · uppdaterad '+kvSedan(t)" in js and "' s sedan'" in js
-    assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in D.CSS
+    assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in dashboard.CSS
     assert "'historik','system','matcher'].includes(f)" in js
 
 
@@ -106,7 +106,7 @@ def test_spelare_ett_lag_i_taget_och_mobilblocket():
     js = D._kassa_js()
     assert "const KVLAG={};" in js and "el('div','nllagval')" in js and "el('button','nllv'+(sida===vald?' vald':''))" in js
     assert "sidor=sidor.filter(x=>x[0]===vald)" in js and "KVLAG[g.id]||'homeTeam'" in js
-    assert ".nllagval{display:flex;justify-content:center" in D.CSS
+    assert ".nllagval{display:flex;justify-content:center" in dashboard.CSS
     mobil = D.CSS.split("/* Mobil (iPhone 15", 1)[1]
     for bit in (".fnamn em{white-space:normal", ".vvp{white-space:nowrap", ".kvstat .rmeny{display:grid;grid-template-columns:repeat(4",
                 "details.tkmer summary{min-height:44px}", ".alh{flex-wrap:wrap", ".tkh{flex-wrap:wrap"):
@@ -117,8 +117,8 @@ def test_tidslinje_med_prick_tata_rader_och_borttaget_fran_dagens_spel(tmp_path)
     """Tidslinjen har en vågrät linje med en prick där klockan är; Översikten har tätare rader men perioderna under varandra."""
     from felodds import dashboard as D
     js = D._kassa_js()
-    assert "function tlAxel(tl,nu)" in js and "el('i','tlpunkt')" in js and "tlnu" not in js and "tlnu" not in D.CSS
-    assert ".tlpunkt{position:absolute" in D.CSS
+    assert "function tlAxel(tl,nu)" in js and "el('i','tlpunkt')" in js and "tlnu" not in js and "tlnu" not in dashboard.CSS
+    assert ".tlpunkt{position:absolute" in dashboard.CSS
     assert "const pers=el('div','nlpers');p.append(pers);" in js and "repeat(var(--n" not in D.CSS   # inte bredvid varandra
     assert D.X12_FORKLARING == "<p class='sub fforkl'>Övre stapeln = marknaden · Tunna stapeln = vår modell</p>"
     html = D.build(tmp_path, user_dir=tmp_path)
@@ -143,10 +143,16 @@ def test_singlar_tre_i_bredd_och_kombos_tva_i_bredd():
     t = dict(match="A - B", odds=1.8, p=0.66, oddschans=0.56, ev=0.18, titel="A under 26,5 skott på mål")
     html = D._listor_html([t], [])
     assert "<div class='tkgrid t3'>" in html and "tkgrid t2" not in html
-    assert ".tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}" in D.CSS and ".tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}" in D.CSS
+    assert ".tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}" in D.CSS and ".tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}" in dashboard.CSS
 
 
 def test_hockeyn_har_ingen_ligavaljare_och_ingen_text_om_godkanda_ben(tmp_path):
     from felodds import dashboard as D
     html = D.build(tmp_path, user_dir=tmp_path)
     assert "data-grupp='hockey'" not in html and "1X2 i ordinarie tid</p>" not in html
+
+
+def test_rutnatet_doljs_pa_mobilen_nar_matchkortet_finns():
+    """Användarens önskemål 2026-12-07: på mobilen är rutnätet en dubblett av matchkorten."""
+    assert ".nlk.harrapport,.nlv.allarapport{display:none}" in dashboard.CSS
+    assert "classList.toggle('allarapport'" in dashboard._kassa_js()
