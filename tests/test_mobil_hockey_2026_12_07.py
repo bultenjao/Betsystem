@@ -87,3 +87,7 @@ def test_fotbollens_livematcher_star_overst_liga_for_liga():
     js = dashboard.KASSA_JS
     assert "function fbOrdna()" in js and "fbRitaAndra();fbUpdRubrik();fbOrdna();}" in js
     assert "sek.hidden=!n" in js            # livefältet syns bara när något pågår
+
+
+def test_ingen_vit_ram_overst_pa_mobilen():
+    assert "@media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}" in dashboard.CSS

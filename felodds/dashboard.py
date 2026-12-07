@@ -1190,6 +1190,8 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .fbstat .rmeny{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fbstat .rmeny button{white-space:normal;line-height:1.2}
 .mmax.fbax{margin-top:14px}
 @media (max-width:640px){.mmlag.fb3{gap:6px}.mmlag.fb3 .mmpct{font-size:1.5rem}.mmlag.fb3 .mmodds{font-size:.72rem}.mmlag.fb3 .mmlagn b{font-size:.82rem}}
+/* Ingen vit ram runt nästa ruta i tidslinjen på mobilen (2026-12-07, användaren: "det vita ljuset högst uppe") */
+@media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}
 """
 
 
