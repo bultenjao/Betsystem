@@ -600,7 +600,7 @@ details.rapport > summary::-webkit-details-marker{display:none}
 details.rapport > summary::after{content:"▾";color:var(--text-secondary)}details.rapport[open] > summary::after{content:"▴"}
 .rmeny{display:flex;gap:8px;overflow-x:auto;margin:16px 0 14px;padding-bottom:2px;scrollbar-width:none}
 .rmeny::-webkit-scrollbar{display:none}
-.rmeny .rkort{display:none}.lagkol.lagrader .lrad:last-child{border-bottom:0}.lagrader+details.rapport{margin-top:2px}@media (max-width:640px){.rmeny .rlang{display:none}.rmeny .rkort{display:inline}details.rapport .rmeny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;margin:14px 0 12px}details.rapport .rmeny button{min-width:0;padding:8px 2px;font-size:.8rem;text-align:center;white-space:nowrap;line-height:1.15}details.rapport .rmeny button small{font-size:.6rem;letter-spacing:0}}
+.lagkol.lagrader .lrad:last-child{border-bottom:0}.lagrader+details.rapport{margin-top:2px}@media (max-width:640px){details.rapport .rmeny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;margin:14px 0 12px}details.rapport .rmeny button{min-width:0;padding:8px 2px;font-size:.8rem;text-align:center;white-space:nowrap;line-height:1.15}details.rapport .rmeny button small{font-size:.6rem;letter-spacing:0}}
 .rmeny button{flex:0 0 auto;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;padding:7px 16px;border-radius:999px;
  background:transparent;border:1px solid var(--axis);color:var(--text-secondary)}
 .rmeny button:hover{color:var(--text-primary)}.rmeny button.vald{background:var(--text-primary);border-color:transparent;color:#0a0e13}

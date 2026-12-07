@@ -228,10 +228,9 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert "målvaktsbyte senaste matchen" not in html and "ny målvakt jämfört" not in html    # inga dubbla målvaktsbrickor
     assert "spelade igår" not in html and "startad" not in html            # back-to-back står i vilan, inte i Att notera
     # matchrapporten har en meny med en del i taget; bara den första visas från början
-    # ordning 2026-12-07: lagen, spelare, målvakter, startuppställningar (ej släppta: tonad knapp med "ej släppt")
-    # Att notera sist, bredvid Startuppställningar (användarens önskemål 2026-12-07 kväll)
-    assert re.findall(r"data-rd='(\w+)'>", html.split("role='tablist'", 1)[1])[:5] == ["lagen", "spelare", "malvakter", "uppstallning", "notera"]
-    assert "class=' ejsl' data-rd='uppstallning'><span class='rlang'>Startuppställningar</span><span class='rkort'>Kedjor</span><small>ej släppt</small>" in html
+    # ordning 2026-12-07 kväll (användarens önskemål): Lag, Line up, Spelare, Målvakt, Notera (ej släppta kedjor: tonad knapp)
+    assert re.findall(r"data-rd='(\w+)'>", html.split("role='tablist'", 1)[1])[:5] == ["lagen", "uppstallning", "spelare", "malvakter", "notera"]
+    assert "class=' ejsl' data-rd='uppstallning'>Line up<small>ej släppt</small>" in html
     assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 4
     assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" not in html and "data-rd='odds'" not in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
@@ -241,7 +240,7 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     b2b = matchkort(dict(m, rapport=dict(m["rapport"], hemma=dict(m["rapport"]["hemma"], back_to_back=True, signaler=[],
                                                                     skador=[dict(namn="Roman Josi", status="ir")],
                                                                     spelare=[dict(namn="Roman Josi", pos="D", poang_10=6, skott_10=2.1, istid_10=24.0, poang=20)]))), pd.DataFrame())
-    assert "Spelade igår" in b2b and "<b>Roman Josi</b><span class='anc ir' title='skadad (IR)'>IR</span>" in b2b and "Att notera" in b2b
+    assert "Spelade igår" in b2b and "<b>Roman Josi</b><span class='anc ir' title='skadad (IR)'>IR</span>" in b2b and ">Notera<" in b2b
     assert "class='notera'" not in b2b                                       # inte längre en rad på kortet
 
 

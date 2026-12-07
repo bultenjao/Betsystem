@@ -500,10 +500,6 @@ def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str,
             + (f"<p class='lnkalla'>{E(kalla)}</p>" if kalla else "")), True
 
 
-# korta fliknamn på mobilen, så att alla fem ryms på en rad (användarens val 2026-12-07)
-KORT_FLIK = {"lagen": "Lag", "spelare": "Spelare", "malvakter": "Målvakt", "uppstallning": "Kedjor", "notera": "Noterat"}
-
-
 def matchkort(m: dict, jf: pd.DataFrame) -> str:
     from .livemodel import FULLNAME_TO_ABBR
     h, a = FULLNAME_TO_ABBR.get(m["home"], m["home"]), FULLNAME_TO_ABBR.get(m["away"], m["away"])
@@ -540,27 +536,27 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
     # matchrapporten: en meny med en del i taget i stället för allt under varandra (användarens önskemål, plan avsnitt 48)
-    # ordningen Lagen, Spelare, Målvakter, Startuppställningar (användarens önskemål 2026-12-07)
+    # ordningen och namnen Lag, Line up, Spelare, Målvakt, Notera, samma på dator och mobil (användarens önskemål 2026-12-07)
     upst, slappt = _uppstallning(th, ta, m["home"], m["away"], m.get("start"))
     delar = [
-        ("lagen", "Lagen", (_jamfor(th, ta, m["home"], m["away"]) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
+        ("lagen", "Lag", (_jamfor(th, ta, m["home"], m["away"]) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
          + f"<div class='roll rinb'>Inbördes i år: {inb_txt}</div>"),
+        ("uppstallning", "Line up", upst),
         ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
          + _lagval_mobil(m["home"], m["away"])
          + f"<div class='tva rsptva' data-vald='h'><div class='rspl h'><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
          f"<div class='rspl a'><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
-        ("malvakter", "Målvakter", f"<div class='tva mvtva'>{_malvaktsblock(th, m['home'])}{_malvaktsblock(ta, m['away'])}</div>"),
-        ("uppstallning", "Startuppställningar", upst),
-        ("notera", "Att notera", _att_notera(r, mv, h, a, m["home"], m["away"])),
+        ("malvakter", "Målvakt", f"<div class='tva mvtva'>{_malvaktsblock(th, m['home'])}{_malvaktsblock(ta, m['away'])}</div>"),
+        ("notera", "Notera", _att_notera(r, mv, h, a, m["home"], m["away"])),
     ]
     meny = "".join(f"<button type='button' role='tab' aria-selected='{'true' if i == 0 else 'false'}' "
                    f"class='{'vald' if i == 0 else ''}{' ejsl' if k == 'uppstallning' and not slappt else ''}' data-rd='{k}'>"
-                   f"<span class='rlang'>{E(n)}</span><span class='rkort'>{E(KORT_FLIK.get(k, n))}</span>"
+                   f"{E(n)}"
                    + ("<small>ej släppt</small>" if k == "uppstallning" and not slappt else "") + "</button>"
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
-    # Att notera ligger i Matchrapport, sist efter Startuppställningar (användarens önskemål 2026-12-07 kväll)
+    # Notera ligger sist i Matchrapport: Lag, Line up, Spelare, Målvakt, Notera (användarens önskemål 2026-12-07 kväll)
     notera = ""
     nyckel = E(f"{h}|{a}|{m.get('start', '')}")
     # modellen före start till fliken Momentum & Live bet (2026-12-07): väntade mål och vinstchans inkl. förlängning

@@ -48,9 +48,16 @@ def test_morgondagens_matcher_lyser_inte_gult_forran_deras_kvall():
     assert ".algrupp:not(.senare) .alc:not(.klar)" in js
 
 
-def test_matchrapportens_flikar_har_korta_namn_pa_mobilen():
-    assert DM.KORT_FLIK == {"lagen": "Lag", "spelare": "Spelare", "malvakter": "Målvakt", "uppstallning": "Kedjor", "notera": "Noterat"}
-    assert ".rmeny .rkort{display:none}" in dashboard.CSS
+def test_matchrapportens_flikar_i_anvandarens_ordning():
+    import pandas as pd
+    m = dict(event_id="e1", home="Tampa Bay Lightning", away="Columbus Blue Jackets", start="2026-12-08T00:10:00Z", lh=3.0, la=2.6,
+             p_goal=.6, p_elo=.6, p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, malvakter={},
+             rapport=dict(hemma={}, borta={}))
+    meny = DM.matchkort(m, pd.DataFrame()).split("class='rmeny'")[1].split("</div>")[0]
+    ordning = [x.split("'")[0] for x in meny.split("data-rd='")[1:]]
+    assert ordning == ["lagen", "uppstallning", "spelare", "malvakter", "notera"]
+    for namn in (">Lag<", ">Line up", ">Spelare<", ">Målvakt<", ">Notera<"):
+        assert namn in meny
     assert "details.rapport .rmeny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))" in dashboard.CSS
 
 
