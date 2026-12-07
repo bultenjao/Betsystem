@@ -1068,3 +1068,18 @@ Inga regler ändras. Modellens indata (Elo, form) har under 1–2 december sakna
 
 
 Tillägg 2026-12-02: uppladdningen från sidan (avsnitt 55) är borttagen på användarens begäran. Länken till GitHubs egen uppladdning är tillbaka som förut.
+
+
+## 57. Live-modeller i NHL och en ny live-vinstchans (2026-12-07; bara visning)
+
+Varianterna 110–112 (xG, farlig chans, momentum, live-vinstchans A/B/C) är redovisade i version 16 i `docs/backtest-resultat.md`. Sidan visar vinstchans A: ställning, tid kvar och lagens styrka före matchen, med samma måltakt hela matchen.
+
+### Vinstchans v2 (förregistrerat 2026-12-07, innan någon siffra räknats; användarens val "Ny modell, prövad")
+
+Svagheten i A: samma måltakt i alla lägen. I verkligheten ändras takten med perioden, med ställningen (laget som ligger under trycker på, laget som leder backar) och i slutet av matchen när laget som ligger under tar ut målvakten (tom kasse ger många mål åt båda hållen). A är därför för säker sent i matcherna (högsta tiondelen 98,4 % mot 95,7 % utfall).
+
+- **D (variant 113): tillståndsmodell.** Måltakten per lag skattas på träningsdatan (grundserien 2025/26) i celler: period (1–3) × målskillnad sedd från hemmalaget (−2 till +2, större skillnader räknas som ±2) och, i period 3 med en målskillnad på 1–2, två slutfönster (sista minuten och 60–150 sekunder kvar), där tom kasse ingår i takten. Varje cells takt krymps mot lagets totala takt med 3 600 sekunders tänkt speltid (fast, väljs inte på testdatan). Lagens styrka före matchen multipliceras in som i A. Vinstchansen räknas baklänges i steg om 10 sekunder över målskillnaden (−10 till +10), så att varje mål ändrar takten resten av matchen. Oavgjort efter ordinarie tid ger hemmalaget samma andel som i A.
+- **E (variant 114): D plus pågående numerärt läge.** Ett pågående powerplay eller tom kasse vid mättillfället ger lägets takt (skattad som i variant 111) tills utvisningen beräknas vara slut, därefter D.
+- **F (variant 115): kalibrering sent i matcher, bara om D inte klarar kravet.** A:s sannolikhet räknas om med logistisk kalibrering (a + b · logit p) skattad på träningsdatan för de sista 20 minuterna.
+
+Prov: grundserien 2026/27 hittills (matcher modellen inte sett), en punkt per minut i ordinarie tid, utfall = hemmaseger (inklusive förlängning och straffar), log loss. Bootstrap per match (1 000 dragningar). D ersätter A på sidan bara om skillnaden D − A har ett 95 % intervall helt under noll. E ersätter D bara om E − D har intervallet helt under noll. F prövas mot A på samma sätt och används bara om D inte klarade kravet. Redovisas även: kalibrering i tio grupper, högsta tiondelen och de sista fem minuterna för varje variant. Inget ändras i urval, rättning eller pappersböcker. Varianterna räknas in i den samlade räkningen (113–115).
