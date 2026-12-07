@@ -325,21 +325,32 @@ def _lagval_mobil(home: str, away: str) -> str:
     return (f"<div class='nllagval rspval' role='group' aria-label='Välj lag'>{knapp(home, 'h', True)}{knapp(away, 'a', False)}</div>")
 
 
-def _malvaktsblock(t: dict) -> str:
+def _malvaktsblock(t: dict, lag: str = "") -> str:
+    """Målvakterna för ett lag (luftigare och lättare att läsa, användarens önskemål 2026-12-07): kvällens start med läge,
+    sedan en rad per målvakt med starter, räddningsprocent i år och de fem senaste starterna, och sist vem som stått
+    i de senaste matcherna (äldst till vänster)."""
     tr = t.get("trolig_start")
-    rad = ""
+    huvud = f"<div class='mvlag'>{LM.marke(lag)}<b>{E(lag)}</b></div>" if lag else ""
     if tr:
-        rad = (f"<div class='mvstart'><b>{E(tr['namn'])}</b> <span class='bricka'>{E(tr['status'])}</span>"
-               f"<div class='roll'>{E(tr.get('nyhet', ''))}</div></div>")
+        text, klass = MALVAKT_STATUS.get(str(tr.get("status", "")).lower(), (str(tr.get("status", "")).lower(), ""))
+        start = (f"<div class='mvkvall'><small>Startar</small><b>{E(tr['namn'])}</b>"
+                 + (f"<span class='bricka {klass}'>{E(text)}</span>" if text else "") + "</div>"
+                 + (f"<p class='mvnyhet'>{E(tr['nyhet'])}</p>" if tr.get("nyhet") else ""))
     else:
-        rad = "<div class='roll'>Startmålvakt inte inläst (spara DailyFaceoffs sida för bekräftad starter).</div>"
-    sv = lambda x: "–" if x is None else f"{x:.3f}".replace(".", ",")
-    per = "".join(f"<tr><td>{E(g['namn'])}</td><td class='num'>{g['starter']}</td><td class='num'>"
-                  f"{sv(g['raddning'])}</td><td class='num'>{sv(g['raddning_5'])}</td></tr>"
-                  for g in t.get("malvakter", []))
-    sen = " → ".join(f"{E(x['namn'].split(' ')[-1])}" for x in t.get("senaste_starter", []))
-    return (f"{rad}<table class='spelare'><tr><th>Målvakt</th><th class='num'>Starter</th><th class='num'>Rädd %</th>"
-            f"<th class='num'>Senaste 5</th></tr>{per}</table><div class='roll'>Senaste starterna: {sen or '–'}</div>")
+        start = "<div class='mvkvall'><small>Startar</small><span class='mvokand'>Inte klart än</span></div>"
+    pct = lambda x: _procent1(x) or "–"
+    rader = "".join(
+        f"<div class='mvrad{' start' if tr and g['namn'] == tr['namn'] else ''}'><div class='mvnamn'>{E(g['namn'])}</div>"
+        f"<div class='mvtal'><span><b>{g['starter']}</b><small>starter i år</small></span>"
+        f"<span><b>{pct(g['raddning'])}</b><small>räddningar i år</small></span>"
+        f"<span><b>{pct(g['raddning_5'])}</b><small>senaste 5 starterna</small></span></div></div>"
+        for g in t.get("malvakter", []))
+    sen = "".join(f"<span title='{E(x.get('datum', ''))}'>{E(x['namn'].split(' ')[-1])}"
+                  + (f" <small>{x['insl']} insläppta</small>" if x.get("insl") is not None else "") + "</span>"
+                  for x in t.get("senaste_starter", []))
+    return (f"<div class='mvkort'>{huvud}{start}<div class='mvlista'>{rader or '<p class=sub>Ingen målvaktsdata.</p>'}</div>"
+            + (f"<div class='mvsen'><small>Senaste starterna, äldst först</small><div>{sen}</div></div>" if sen else "")
+            + "</div>")
 
 
 LINJE_SLAPPT_H = 14       # kedjor uppdaterade högst så här länge före nedsläpp räknas som kvällens uppställning
@@ -526,8 +537,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
          + _lagval_mobil(m["home"], m["away"])
          + f"<div class='tva rsptva' data-vald='h'><div class='rspl h'><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
          f"<div class='rspl a'><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
-        ("malvakter", "Målvakter", f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>"
-         f"{_malvaktsblock(th)}</div><div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_malvaktsblock(ta)}</div></div>"),
+        ("malvakter", "Målvakter", f"<div class='tva mvtva'>{_malvaktsblock(th, m['home'])}{_malvaktsblock(ta, m['away'])}</div>"),
         ("uppstallning", "Startuppställningar", upst),
         ("notera", "Att notera", _att_notera(r, mv, h, a, m["home"], m["away"])),
     ]

@@ -148,7 +148,23 @@ td.num,th.num{text-align:right;white-space:nowrap}.roll{color:var(--text-seconda
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .dot.h{background:var(--series-1)}.dot.a{background:var(--series-2)}
 table.odds tr.godk td{background:color-mix(in srgb,var(--good) 10%,transparent)}td.liten{font-size:.74rem;color:var(--text-secondary)}
-.scroll{overflow-x:auto}.mvstart{margin:4px 0 6px}ol.steg{font-size:.85rem;line-height:1.6;padding-left:20px}
+.scroll{overflow-x:auto}.mvstart{margin:4px 0 6px}
+.mvtva{gap:14px}
+.mvkort{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.02)}
+.mvlag{display:flex;align-items:center;gap:10px;font-size:1rem}.mvlag .lm{--s:30px;margin:0}
+.mvkvall{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}.mvkvall small{flex-basis:100%;color:var(--text-secondary);font-size:.76rem}
+.mvkvall b{font-size:1.05rem}.mvokand{color:var(--text-secondary)}
+.mvnyhet{margin:-6px 0 0;color:var(--text-secondary);font-size:.82rem;line-height:1.45}
+.mvlista{display:flex;flex-direction:column;gap:10px}
+.mvrad{padding:12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid transparent}
+.mvrad.start{border-color:rgba(255,255,255,.18)}
+.mvnamn{font-weight:600;margin-bottom:8px}
+.mvtal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mvtal span{display:flex;flex-direction:column;gap:2px}.mvtal b{font-size:1rem;font-variant-numeric:tabular-nums}
+.mvtal small{color:var(--text-secondary);font-size:.72rem;line-height:1.3}
+.mvsen>small{display:block;color:var(--text-secondary);font-size:.76rem;margin-bottom:6px}
+.mvsen>div{display:flex;flex-wrap:wrap;gap:6px}
+.mvsen span{padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.05);font-size:.84rem}.mvsen span small{color:var(--text-secondary)}ol.steg{font-size:.85rem;line-height:1.6;padding-left:20px}
 @media (max-width:640px){.tavla{grid-template-columns:1fr auto 1fr;gap:6px}.lagnamn{display:none}.rekord{font-size:.7rem}
  .mrad{grid-template-columns:1fr}.formrad{grid-template-columns:1fr}.formrad .hoger{text-align:left}}
 nav a.aktiv{background:var(--text-primary);color:var(--surface-1)}

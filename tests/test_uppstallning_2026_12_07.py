@@ -101,3 +101,15 @@ def test_matchrapportens_spelare_ett_lag_i_taget_pa_mobilen():
     js = D._kassa_js()
     assert ".rspval .nllv" in js and "t.dataset.vald=b.dataset.sida" in js
     assert ".kvstat .rmeny{max-width:none" in D.CSS            # Matchstatistikens flikar på en rad på datorn
+
+
+def test_malvakter_i_matchrapporten_ett_kort_per_lag():
+    from felodds.dashboard_matcher import _malvaktsblock
+    t = dict(malvakter=[dict(namn="Tristan Jarry", starter=19, raddning=.9123, raddning_5=.93), dict(namn="Devon Levi", starter=8, raddning=.8954, raddning_5=None)],
+             senaste_starter=[dict(datum="2026-12-05", namn="Devon Levi", insl=3), dict(datum="2026-12-06", namn="Tristan Jarry", insl=2)],
+             trolig_start=dict(namn="Tristan Jarry", status="Confirmed", nyhet=""))
+    h = _malvaktsblock(t, "Edmonton Oilers")
+    assert "class='mvkort'" in h and "<b>Edmonton Oilers</b>" in h and "<b>Tristan Jarry</b><span class='bricka ok'>bekräftad</span>" in h
+    assert "class='mvrad start'" in h and h.count("class='mvrad") == 2 and "91,2 %" in h and "93,0 %" in h
+    assert h.index("Levi <small>3 insläppta") < h.index("Jarry <small>2 insläppta")      # äldst först
+    assert "Inte klart än" in _malvaktsblock(dict(malvakter=[]), "Edmonton Oilers")
