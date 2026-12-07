@@ -1004,6 +1004,7 @@ table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
    kompakta 1X2-rader utan staplar, inga tomlägen, smalare marginaler */
 .hlmsep{display:inline-block;width:6px}
 section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
+.mmhorn{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}.mmstap{transition:fill-opacity .3s}
 @media (max-width:640px){
  html{font-size:15px}body{font-size:14px}
  .wrap{padding:8px 12px 88px}
@@ -2133,6 +2134,14 @@ function kvVinstkurva(box,g,l,M){const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3
  mal.filter(m=>m.t<=nu).forEach(m=>{const p=m.t>=3600?(m.d>0?1:0):kvVinst(M,D(m.t),Math.max(0,3600-m.t));
   const pk=kvPuck(m.lag,m.lag===g.ha?fh:fa,kvMaltext(g,m));pk.style.left=(x(m.t)/W*100)+'%';pk.style.top=(y(p)/H*100)+'%';wrap.append(pk);});
  box.append(wrap);kvAxel(box,slut);return sist?sist[1]:M.p;}
+// momentum som staplar (användarens önskemål 2026-12-07): en stapel per minut, snittet av minutens värden,
+// hemmalaget uppåt och bortalaget nedåt i lagens färger; den pågående minuten något ljusare
+function kvMomStaplar(s,ser,x,y,H,fh,fa){const min=new Map();
+ for(const [t,v] of ser){const i=Math.floor(t/60);const m=min.get(i)||[0,0];m[0]+=v;m[1]++;min.set(i,m);}
+ const sista=Math.max(...min.keys()),bw=x(60),gap=Math.max(.8,bw*.16);
+ for(const [i,[sum,n]] of min){const v=sum/n;if(Math.abs(v)<1e-4)continue;const yy=y(v),top=Math.min(yy,H/2),h=Math.max(1,Math.abs(yy-H/2));
+  s.append(sv('rect',{x:(x(i*60)+gap/2).toFixed(2),y:top.toFixed(2),width:Math.max(.6,bw-gap).toFixed(2),height:h.toFixed(2),
+   fill:v>0?fh:fa,'fill-opacity':i===sista?'.6':'.92',rx:Math.min(1.2,bw*.12).toFixed(2),class:'mmstap'}));}}
 function kvMomentumkurva(box,g,l,d){if(!d.pbp){box.append(el('p','nltom','Hämtar …'));return;}
  const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),W=600,H=130,[fh,fa]=kvFargPar(g);
  const ser=kvMomSerie(d.pbp,Math.min(nu,slut),20);if(ser.length<2){box.append(el('p','nltom','Visas när matchen kommit igång.'));return;}
@@ -2140,9 +2149,7 @@ function kvMomentumkurva(box,g,l,d){if(!d.pbp){box.append(el('p','nltom','Hämta
  const s=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'mmsvg',preserveAspectRatio:'none',role:'img','aria-label':'Momentum över matchen'});
  [1200,2400,3600].forEach(t=>{if(t<slut)s.append(sv('line',{x1:x(t),x2:x(t),y1:0,y2:H,class:'mmper'}));});
  s.append(sv('line',{x1:0,x2:W,y1:H/2,y2:H/2,class:'mmmitt'}));
- const dp=ser.map((q,i)=>(i?'L':'M')+x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join(' ');
- kvTvafarg(s,dp,0,x(ser[ser.length-1][0]),H/2,H,fh,fa);
- s.append(sv('path',{d:dp,class:'mmlinje tunn','vector-effect':'non-scaling-stroke'}));
+ kvMomStaplar(s,ser,x,y,H,fh,fa);
  const wrap=el('div','mmgraf mmnat');wrap.append(s,el('span','mmhorn t',g.ha),el('span','mmhorn b',g.aa));
  g.mal.filter(m=>m.ptyp!=='SO'&&kvMalSek(m)<=nu).forEach(m=>{const h=m.lag===g.ha,pk=kvPuck(m.lag,h?fh:fa,kvMaltext(g,m));
   pk.classList.add(h?'h':'a');pk.style.left=(kvMalSek(m)/slut*100)+'%';wrap.append(pk);});

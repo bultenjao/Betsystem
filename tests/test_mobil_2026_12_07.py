@@ -62,3 +62,12 @@ def test_menyns_ordning(tmp_path):
     rad = src[i:i + 200]
     assert [rad.index(x) for x in ('"idag"', '"matcher"', '"historik"', '"system"')] == sorted(
         rad.index(x) for x in ('"idag"', '"matcher"', '"historik"', '"system"'))
+
+
+def test_momentum_ritas_som_staplar_per_minut():
+    js = dashboard.KASSA_JS
+    assert "function kvMomStaplar(" in js and "kvMomStaplar(s,ser,x,y,H,fh,fa);" in js
+    i = js.find("function kvMomentumkurva(")
+    kropp = js[i:js.find("\nfunction ", i + 10)]
+    assert "kvTvafarg" not in kropp and "mmlinje" not in kropp      # ingen yta eller linje längre
+    assert "Math.floor(t/60)" in js                                   # en stapel per minut
