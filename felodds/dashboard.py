@@ -685,6 +685,9 @@ article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255
  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.25)}
 .tkn b{letter-spacing:-.01em}
 .hkurvbox{margin:14px 0}
+.tkgrid{display:grid;gap:14px;margin-top:12px;align-items:start}.tkgrid>.tk{margin-top:0;min-width:0}
+@media (min-width:900px){.tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tkgrid.t3 .tkh{flex-wrap:wrap;row-gap:8px;gap:8px}.tkgrid.t3 .dom{white-space:nowrap;font-size:.66rem;padding:4px 10px}.tkgrid.t3 .uodds{font-size:1.25rem}.tkgrid.t3 .tkfr{flex-wrap:wrap;row-gap:4px}}
 /* Tydligare kort (2026-12-06): rubriker för delarna, kombons ben i egna rutor */
 .tksek{margin-top:14px}.tkl{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
  color:var(--text-secondary);margin-bottom:6px}
@@ -2606,10 +2609,12 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     if tips:
         ut += (_blockrub("Dagens singlar", f"<span class='blkn'>{len(tips)}</span>")
                + "<p class='blksub'>Prövat mot en enkel basnivå, inte mot spelbolaget.</p>")
-    ut += "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1))   # bäst först: värdets nedre gräns
+    # på datorn tre singlar och två kombos i bredd (användarens önskemål 2026-12-07); på mobilen under varandra
+    if tips:
+        ut += "<div class='tkgrid t3'>" + "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1)) + "</div>"
     if kombos:
         ut += _blockrub("Dagens kombos", f"<span class='blkn'>{len(kombos)}</span>")
-    ut += "".join(_kombokort(c) for c in kombos)
+        ut += "<div class='tkgrid t2'>" + "".join(_kombokort(c) for c in kombos) + "</div>"
     return ut
 
 
@@ -3121,7 +3126,7 @@ def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
         return ("<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2></div><div class='panel'>"
                 "<div class='sub'>Inga jämförpriser för kvällens matcher än.</div></div></section>")
     utan = len({m["event_id"] for m in ma} - set(d["event_id"]))
-    under = f"{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben · 1X2 i ordinarie tid"
+    under = f"{d['event_id'].nunique()} matcher"
     if utan:
         under += f" · {utan} matcher saknar jämförpris än"
     return (f"<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2><p class='sub'>{E(under)}</p>"
@@ -3613,7 +3618,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     for liga, namn in med:
         d = jf[jf["event_id"].map(liga_for) == liga]
         ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2>"
-                  f"<p class='sub'>{d['event_id'].nunique()} matcher · {int(d['godkand'].sum())} godkända ben</p></div>"
+                  f"<p class='sub'>{d['event_id'].nunique()} matcher</p></div>"
                   f"<div class='panel fliga'>{_x12_rader(d)}</div></section>")
     if med:
         ut.append(X12_FORKLARING)
@@ -3746,8 +3751,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
     idag.append(_just_nu_html(sk_nhl, sk_hl))
     idag.append(_pagar_html(h_poster, delar="avgjort"))       # 3. avgjort
-    idag.append("<div class='ligaval' data-grupp='hockey'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
-                "<button type='button' class='lv' data-liga='nhl'>NHL</button></div>")
+    # ligaväljaren (Alla/NHL) är borta: bara NHL finns i hockeyn just nu (användaren 2026-12-07)
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     idag.append(hl_html)
     idag.append(X12_FORKLARING)

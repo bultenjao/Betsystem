@@ -228,9 +228,9 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert "spelade igår" not in html and "startad" not in html            # back-to-back står i vilan, inte i Att notera
     # matchrapporten har en meny med en del i taget; bara den första visas från början
     assert [k for k in ("lagen", "malvakter", "spelare", "odds", "rakning") if f"aria-selected='false' class='' data-rd='{k}'>" in html
-            or f"aria-selected='true' class='vald' data-rd='{k}'>" in html] == ["lagen", "malvakter", "spelare", "odds", "rakning"]
-    assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 4
-    assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" in html
+            or f"aria-selected='true' class='vald' data-rd='{k}'>" in html] == ["lagen", "malvakter", "spelare"]
+    assert html.count("class='rdel'") == 3 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 2
+    assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" not in html and "data-rd='odds'" not in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
     assert "nästan överens" not in nara and "· startad" in nara
     utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())

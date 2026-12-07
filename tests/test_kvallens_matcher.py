@@ -136,3 +136,17 @@ def test_tv_timeout_fortsatter_efter_omladdning():
     js = D._kassa_js()
     assert "function kvTvStart(id,so)" in js and "KV.tv[g.id]=kvTvStart(g.id,sista.sortOrder)" in js
     assert "if(f&&f.s===so&&nu-f.t>=0&&nu-f.t<6e5)return f.t;" in js
+
+
+def test_singlar_tre_i_bredd_och_kombos_tva_i_bredd():
+    from felodds import dashboard as D
+    t = dict(match="A - B", odds=1.8, p=0.66, oddschans=0.56, ev=0.18, titel="A under 26,5 skott på mål")
+    html = D._listor_html([t], [])
+    assert "<div class='tkgrid t3'>" in html and "tkgrid t2" not in html
+    assert ".tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}" in D.CSS and ".tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}" in D.CSS
+
+
+def test_hockeyn_har_ingen_ligavaljare_och_ingen_text_om_godkanda_ben(tmp_path):
+    from felodds import dashboard as D
+    html = D.build(tmp_path, user_dir=tmp_path)
+    assert "data-grupp='hockey'" not in html and "1X2 i ordinarie tid</p>" not in html

@@ -6,7 +6,6 @@ genom alla staplar. All text från filer escapas.
 from __future__ import annotations
 
 import html
-import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -240,28 +239,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     best_txt = "–" if best is None else f"{best:+.1%}"
     status = (f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else
               f"<span class='bricka'>bästa värde hos bolagen {best_txt.replace('.', ',').replace('%', ' %')}</span>")
-    rows = []
-    for x in j.sort_values(["market", "outcome"]).itertuples() if not j.empty else []:
-        bk = json.loads(x.alla_bolag or "{}")
-        from .dashboard import _bolag
-        bolag = " · ".join(f"{_bolag(k)} {v:.2f}" for k, v in sorted(bk.items(), key=lambda t: _bolag(t[0])))
-        pm = "–" if x.p_modell is None or pd.isna(x.p_modell) else f"{x.p_modell:.1%}"
-        rows.append(f"<tr class='{'godk' if x.godkand else ''}'><td>{E(MARKNAD.get(x.market, x.market))}</td><td>{E(x.val)}"
-                    f"</td><td class='liten'>{E(bolag)}</td><td class='num'>{x.odds:.2f} <small>{E(_bolag(x.bolag))}"
-                    f"</small></td><td class='num'>{1 / x.p_fair:.2f} <small>{x.p_fair:.1%}</small></td><td class='num'>"
-                    f"{pm}</td><td class='num'><b>{x.ev:+.1%}</b></td><td class='liten'>"
-                    f"{'<b>godkänt</b>' if x.godkand else E(x.skal or '')}</td></tr>")
-    odds = ("<table class='odds'><tr><th>Marknad</th><th>Utfall</th><th>Alla bolag</th><th class='num'>Bästa spelbara</th>"
-            "<th class='num'>Rättvist (Pinnacle)</th><th class='num'>Vår modell</th><th class='num'>EV</th><th>Bedömning</th>"
-            "</tr>" + "".join(rows) + "</table>") if rows else "<p class='sub'>Inga jämförbara odds.</p>"
-    rr = m["reg_1x2"]
-    utrakning = (f"<ol class='steg'><li>Väntade mål i ordinarie tid: <b>{m['lh']:.2f}</b> – <b>{m['la']:.2f}</b> "
-                 f"(målmodell, lagens anfalls- och försvarsstyrka, nya matcher väger tyngst).</li>"
-                 f"<li>1X2 i ordinarie tid {rr['1']:.1%} / {rr['X']:.1%} / {rr['2']:.1%}; över 5,5 mål {m['over_55']:.1%}, "
-                 f"över 6,5 mål {m['over_65']:.1%}.</li><li>Hemmaseger inkl. förlängning: målmodellen {m['p_goal']:.1%}, "
-                 f"Elo {m['p_elo']:.1%}, sammanvägt och kalibrerat <b>{m['p_cal']:.1%}</b>.</li>"
-                 f"<li>EV = bästa odds hos de svenska bolagen × Pinnacles rättvisa sannolikhet − 1. Krav: minst +3 %, klarar "
-                 f"korrigering för multipla tester och vår modell säger inte emot.</li></ol>")
+    # oddstabellen och "Så räknade vi" är borttagna ur matchrapporten (användarens önskemål 2026-12-07)
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
     # matchrapporten: en meny med en del i taget i stället för allt under varandra (användarens önskemål, plan avsnitt 48)
@@ -273,8 +251,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
          f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
          f"<div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
-        ("odds", "Odds", f"<div class='scroll'>{odds}</div>"),
-        ("rakning", "Så räknade vi", utrakning)]
+    ]
     meny = "".join(f"<button type='button' role='tab' aria-selected='{'true' if i == 0 else 'false'}' "
                    f"class='{'vald' if i == 0 else ''}' data-rd='{k}'>{E(n)}</button>"
                    for i, (k, n, _) in enumerate(delar))

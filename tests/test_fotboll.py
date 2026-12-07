@@ -325,7 +325,7 @@ def test_shl_och_liiga_bevakas_utan_spel(tmp_path, monkeypatch):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     # SHL och Liiga är borttagna från sidan och schemat (plan avsnitt 42); koden ovan ligger kvar oanvänd
     assert "<h2>SHL</h2>" not in html and "data-liga='shl'" not in html and "data-liga='liiga'" not in html
-    assert "data-grupp='hockey'" in html
+    assert "data-grupp='hockey'" not in html                          # bara NHL: ingen ligaväljare (2026-12-07)
 
 
 def test_shl_kandidat_kontrolleras_mot_pinnacles_direkta_pris(tmp_path, monkeypatch):
