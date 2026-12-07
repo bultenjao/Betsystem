@@ -90,3 +90,14 @@ def test_gamla_kedjor_visas_som_inte_slappta_och_knappen_tonas():
 def test_assist_star_under_malskytten():
     css = D.CSS
     assert ".nlpers .nlevx{display:flex" not in css
+
+
+def test_matchrapportens_spelare_ett_lag_i_taget_pa_mobilen():
+    from felodds.dashboard_matcher import _lagval_mobil
+    v = _lagval_mobil("Edmonton Oilers", "Seattle Kraken")
+    assert "class='nllagval rspval'" in v and "data-sida='h'" in v and "data-sida='a'" in v and ">EDM</b>" in v and ">SEA</b>" in v
+    assert "nllv vald' data-sida='h'" in v                       # hemmalaget förvalt
+    assert ".rspval{display:none}" in D.CSS and ".rsptva[data-vald=h] .rspl.a" in D.CSS
+    js = D._kassa_js()
+    assert ".rspval .nllv" in js and "t.dataset.vald=b.dataset.sida" in js
+    assert ".kvstat .rmeny{max-width:none" in D.CSS            # Matchstatistikens flikar på en rad på datorn

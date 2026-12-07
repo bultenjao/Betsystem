@@ -316,6 +316,15 @@ def _spelartabell(t: dict, sida: str) -> str:
             f"<th class='num'>Istid</th><th class='num'>P säsong</th></tr>{rows}</table>")
 
 
+def _lagval_mobil(home: str, away: str) -> str:
+    """Två lagknappar (logga och förkortning) som på mobilen visar ett lag i taget, som Spelare i Matchstatistik
+    (användarens önskemål 2026-12-07). På datorn döljs knapparna och båda lagen står bredvid varandra."""
+    knapp = lambda lag, sida, vald: (f"<button type='button' class='nllv{' vald' if vald else ''}' data-sida='{sida}' "
+                                     f"aria-pressed='{'true' if vald else 'false'}'><span class='nllvi'>{LM.marke(lag)}</span>"
+                                     f"<b>{E(LM.FULLNAME_TO_ABBR.get(lag, lag))}</b></button>")
+    return (f"<div class='nllagval rspval' role='group' aria-label='Välj lag'>{knapp(home, 'h', True)}{knapp(away, 'a', False)}</div>")
+
+
 def _malvaktsblock(t: dict) -> str:
     tr = t.get("trolig_start")
     rad = ""
@@ -514,8 +523,9 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         ("lagen", "Lagen", (_jamfor(th, ta) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
          + f"<div class='roll rinb'>Inbördes i år: {inb_txt}</div>"),
         ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
-         f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
-         f"<div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
+         + _lagval_mobil(m["home"], m["away"])
+         + f"<div class='tva rsptva' data-vald='h'><div class='rspl h'><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
+         f"<div class='rspl a'><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
         ("malvakter", "Målvakter", f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>"
          f"{_malvaktsblock(th)}</div><div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_malvaktsblock(ta)}</div></div>"),
         ("uppstallning", "Startuppställningar", upst),

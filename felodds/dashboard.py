@@ -963,6 +963,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nlvupd{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:.78rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}.nlvupd:empty{display:none}
 @media (max-width:640px){.nlv .blkh{flex-wrap:wrap;row-gap:4px}.nlvupd{flex-basis:100%;margin-left:0}}
 @media (min-width:760px){.kvstat .rinnehall,.kvstat .kvupd,.kvstat .rmeny{max-width:720px;margin-left:auto;margin-right:auto}.kvstat .rmeny{justify-content:center}
+.kvstat .rmeny{max-width:none;gap:6px}.kvstat .rmeny button{flex:0 0 auto;padding-left:14px;padding-right:14px;white-space:nowrap}   /* alla flikar på en rad på datorn (användarens önskemål) */
 }
 @media (prefers-reduced-motion:reduce){.kvupd.live::before,.nlvupd.live::before{animation:none}}
 .nltom{color:var(--text-secondary);font-size:.86rem;padding:6px 0 10px;margin:0}
@@ -1003,6 +1004,8 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nljb i{display:block;height:100%;background:#e8eef4;transition:width .5s ease}.nljb i.mest{background:#e5484d}
 .nllag{display:flex;align-items:center;font-weight:700;margin:16px 0 4px}.nllag:first-child{margin-top:4px}
 .nllagval{display:flex;justify-content:center;gap:12px;margin:6px 0 14px}
+.rspval{display:none}
+@media (max-width:639px){.rspval{display:flex}.rsptva[data-vald=h] .rspl.a,.rsptva[data-vald=a] .rspl.h{display:none}.rsptva .rlag{display:none}}
 .nllv{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:10px 14px;border-radius:14px;cursor:pointer;
  background:var(--page);border:1px solid var(--border);color:var(--text-secondary);font:inherit;opacity:.6;transition:opacity .2s,border-color .2s,background .2s}
 .nllv b{font-size:.86rem;letter-spacing:.04em}.nllv .nllvi{display:grid;place-items:center;width:44px;height:44px}
@@ -1819,6 +1822,8 @@ function rakna(e,fran){if(!RORELSE)return;const w=document.createTreeWalker(e,No
 function vaxIn(rot){if(!RORELSE||!rot)return;rot.querySelectorAll(STAPLAR).forEach(e=>{e.classList.remove('vx');void e.offsetWidth;e.classList.add('vx');});
  rot.querySelectorAll(TAL).forEach(e=>rakna(e));}
 function synliga(){return [...document.querySelectorAll('.flik,#fotboll,#fotbollhist,#fotbollstat,#fotbollmatch,#sammanfattning')].filter(x=>!x.hidden);}
+// matchrapportens Spelare på mobilen: ett lag i taget (2026-12-07)
+document.addEventListener('click',e=>{const b=e.target.closest('.rspval .nllv');if(!b)return;const w=b.closest('.rdel');w.querySelectorAll('.rspval .nllv').forEach(x=>{const ja=x===b;x.classList.toggle('vald',ja);x.setAttribute('aria-pressed',ja?'true':'false');});const t=w.querySelector('.rsptva');if(t)t.dataset.vald=b.dataset.sida;});
 // startuppställningarna: en kedja i taget (2026-12-07)
 document.addEventListener('click',e=>{const b=e.target.closest('.lnval button');if(!b)return;const w=b.closest('.rdel');w.querySelectorAll('.lnval button').forEach(x=>{const ja=x===b;x.classList.toggle('vald',ja);x.setAttribute('aria-pressed',ja?'true':'false');});w.querySelectorAll('.lnvy').forEach(v=>v.hidden=v.dataset.l!==b.dataset.l);});
 // Startuppställningar i Flashscore-stil (2026-12-07): spelarbilder ur NHL:s trupplista, mål och assist ur matchens boxscore.
