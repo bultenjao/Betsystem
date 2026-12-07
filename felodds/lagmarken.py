@@ -95,6 +95,8 @@ FOTBOLL = {
 _NYCKLAR = sorted(FOTBOLL, key=len, reverse=True)
 _PREFIX = {"fc", "ac", "as", "sc", "sv", "vfb", "vfl", "tsg", "rc", "ogc", "afc", "cf", "ud", "cd", "rcd", "ssc", "us",
            "fk", "bk", "1.", "1", "real", "club", "stade", "olympique", "de", "le", "la", "sd", "ca", "sporting"}
+_ALLMANNA = {"wanderers", "rovers", "city", "united", "town", "athletic", "albion", "county", "hotspur", "argyle",
+             "wednesday", "athletico", "calcio", "town", "north", "end"}
 
 
 def _norm(namn: str) -> str:
@@ -109,7 +111,9 @@ def _hashfarg(namn: str) -> str:
 
 def _kod(namn: str) -> str:
     ord_ = [o for o in re.split(r"[\s\-]+", _norm(namn)) if o and o not in _PREFIX and not o.isdigit()]
-    huvud = max(ord_, key=len) if ord_ else _norm(namn) or "?"
+    # ortnamnet först: "Bolton Wanderers" blir BOL, inte WAN (2026-12-07); annars det längsta ordet som förut
+    egna = [o for o in ord_ if o not in _ALLMANNA]
+    huvud = (egna[0] if egna and len(egna[0]) >= 3 else max(ord_, key=len)) if ord_ else _norm(namn) or "?"
     return re.sub(r"[^a-z]", "", huvud)[:3].upper() or "?"
 
 
@@ -138,6 +142,9 @@ def _nyckel(namn: str) -> str:
     return " ".join(o for o in n.split() if o not in _PREFIX and not o.isdigit())
 
 
+_API: dict = {}
+
+
 def ladda(udata: Path) -> int:
     """Läser in sparade klubbmärken (anropas när sidan byggs). Returnerar antal lag."""
     _KLUBB.clear()
@@ -145,10 +152,18 @@ def ladda(udata: Path) -> int:
         lag = json.loads((Path(udata) / KLUBBFIL).read_text(encoding="utf-8")).get("lag") or {}
     except (OSError, ValueError, AttributeError):
         return 0
+    _API.clear()
     for namn, url in lag.items():
         if isinstance(url, str) and _BADGE.fullmatch(url):
             _KLUBB.setdefault(_nyckel(namn), url)
+            _API.setdefault(_nyckel(namn), namn)
     return len(_KLUBB)
+
+
+def apinamn(namn: str) -> str | None:
+    """apifootballs namn på laget (ur klubbmärkesfilen), så att livedatan hittar rätt match även när
+    The Odds API och apifootball stavar olika ("Man Utd" mot "Manchester United")."""
+    return _API.get(_nyckel(str(namn or "")))
 
 
 def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | None = None) -> bool:
