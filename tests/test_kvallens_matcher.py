@@ -156,3 +156,9 @@ def test_rutnatet_doljs_pa_mobilen_nar_matchkortet_finns():
     """Användarens önskemål 2026-12-07: på mobilen är rutnätet en dubblett av matchkorten."""
     assert ".nlk.harrapport,.nlv.allarapport{display:none}" in dashboard.CSS
     assert "classList.toggle('allarapport'" in dashboard._kassa_js()
+
+
+def test_oversikten_har_inramad_utvisningsruta():
+    js = dashboard._kassa_js()
+    assert "const b=el('span','nlevb utv');b.append(el('i','',String(q.duration||'')));" in js
+    assert ".nlevb.utv i{" in dashboard.CSS

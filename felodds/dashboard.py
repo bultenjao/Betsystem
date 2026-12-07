@@ -911,31 +911,32 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nlvupd{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:.78rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}.nlvupd:empty{display:none}
 @media (max-width:640px){.nlv .blkh{flex-wrap:wrap;row-gap:4px}.nlvupd{flex-basis:100%;margin-left:0}}
 @media (min-width:760px){.kvstat .rinnehall,.kvstat .kvupd,.kvstat .rmeny{max-width:720px;margin-left:auto;margin-right:auto}.kvstat .rmeny{justify-content:center}
- .nlev .nlevn{font-size:.9rem}.nlev .nlevass{font-size:.82rem}}
+}
 @media (prefers-reduced-motion:reduce){.kvupd.live::before,.nlvupd.live::before{animation:none}}
 .nltom{color:var(--text-secondary);font-size:.86rem;padding:6px 0 10px;margin:0}
 /* Översikt: händelse för händelse, hemmalaget till vänster och bortalaget till höger */
-.nlperh{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;margin:10px -4px 2px;border-radius:8px;
- background:var(--surface-2);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--text-secondary);
- font-variant-numeric:tabular-nums}
-.nlperh:first-child{margin-top:2px}
-.nlevtom{padding:8px 4px 4px}
-.nlev{display:grid;align-items:center;gap:12px;padding:6px 4px}
-.nlev.h{grid-template-columns:44px auto minmax(0,1fr)}.nlev.a{grid-template-columns:minmax(0,1fr) auto 44px}
+.nlperh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;margin:10px -4px 4px;
+ background:var(--surface-2);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--text-secondary);
+ font-variant-numeric:tabular-nums}.nlperh span:last-child{font-size:.8rem;letter-spacing:.04em}
+.nlperh:first-child,.nlper:first-child .nlperh{margin-top:2px}
+.nlevtom{padding:6px 4px}
+/* Översikt i samma storlek som användarens förebild (2026-12-07): tätare rader, inramade rutor */
+.nlev{display:grid;align-items:center;gap:10px;padding:5px 2px}
+.nlev.h{grid-template-columns:40px auto minmax(0,1fr)}.nlev.a{grid-template-columns:minmax(0,1fr) auto 40px}
 .nlev.a .nlevx{text-align:right}.nlev.a .nlevt{text-align:right}.nlevn b{white-space:nowrap}
-.nlevt{font-size:.85rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.nlevb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:0 10px;border:1px solid var(--border);
- border-radius:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.nlevb.mal b{font-size:1rem;font-weight:800}
-.nlevb svg{width:22px;height:15px;fill:var(--text-primary);stroke:var(--surface-1);stroke-width:1}
-.nlevb.utv{min-width:26px;min-height:26px;padding:0 3px;font-weight:800;font-size:.84rem;color:#111;background:#facc15;border-color:#facc15;border-radius:7px;
- box-shadow:0 0 0 2px var(--surface-1),0 0 0 3px var(--border)}
-.nlevn{font-size:.95rem;line-height:1.3}.nlevn b{font-weight:700}
-.nlevf{color:var(--text-secondary)}
-.nlevass{color:var(--text-secondary);font-size:.86rem;margin-top:3px}
+.nlevt{font-size:.8rem;font-weight:600;color:var(--text-primary);opacity:.8;font-variant-numeric:tabular-nums}
+.nlevb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:27px;padding:0 8px;border:1px solid rgba(255,255,255,.22);
+ border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nlevb.mal b{font-size:.9rem;font-weight:800}
+.nlevb svg{width:18px;height:12px;fill:var(--text-primary);stroke:var(--surface-1);stroke-width:1}
+.nlevb.utv{min-width:27px;padding:0}.nlevb.utv i{display:grid;place-items:center;width:15px;height:15px;border-radius:3px;background:#facc15;
+ color:#111;font:800 .68rem/1 'Inter',sans-serif;font-style:normal}
+.nlevn{font-size:.9rem;line-height:1.3}.nlevn b{font-weight:700}
+.nlevf{color:var(--text-primary);opacity:.85}
+.nlevass{color:var(--text-secondary);font-size:.8rem;margin-top:1px}
 .nlstj{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border)}
 .nlstj:last-child{border-bottom:none}.nlstjs{color:#facc15;letter-spacing:1px}
-@media (min-width:760px){.nlpers .nlev{padding:5px 4px;gap:12px}.nlpers .nlevb{min-height:29px}.nlpers .nlevb.utv{min-width:24px;min-height:24px;font-size:.8rem;border-radius:6px;padding:0 3px;box-shadow:0 0 0 2px var(--surface-1),0 0 0 3px var(--border)}.nlpers .nlevb.mal b{font-size:.92rem}.nlpers .nlevb svg{width:18px;height:12px}.nlpers .nlevn{font-size:.9rem;line-height:1.3}.nlpers .nlevass{margin-top:1px;font-size:.8rem}.nlpers .nlperh{margin:12px -4px 4px;padding:6px 14px}.nlpers .nlper:first-child .nlperh{margin-top:2px}.nlpers .nlevtom{padding:6px 4px}.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
+@media (min-width:760px){.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
 .nlstj small{display:block;color:var(--text-secondary);font-size:.8rem;margin-top:2px}.nlstj .lm.logga.nhl{--s:22px;margin:0}
 /* Lag, Spelare och Målvakter */
 .nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
@@ -1876,7 +1877,7 @@ function kvOversikt(p,g,d,l){p.replaceChildren();const pens=(((d.land||{}).summa
     kol.append(kvHandelse(sida,m.tid,b,rader));}
    else{const q=x.q,lagab=ab(nm(q.teamAbbrev)),sida=lagab===g.aa?'a':'h',c=q.committedByPlayer;
     const vem=c?nm(c.lastName)+' '+nm(c.firstName).slice(0,1)+'.':'';const orsak='('+straff(q.descKey)+')';
-    const b=el('span','nlevb utv',String(q.duration||''));const rad=el('div','nlevn');
+    const b=el('span','nlevb utv');b.append(el('i','',String(q.duration||'')));const rad=el('div','nlevn');
     if(sida==='h'){if(vem)rad.append(el('span','',vem+' '));rad.append(el('span','nlevf',orsak));}
     else{rad.append(el('span','nlevf',orsak+' '));if(vem)rad.append(el('span','',vem));}
     const rader=[rad];if(q.servedBy)rader.push(el('div','nlevass','avtjänas av '+vand(nm(q.servedBy))));
