@@ -21,7 +21,8 @@ def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
         assert bit in js, bit
     # NHL:s förkortningar och namn skrivs som text; bara den fasta puckbilden sätts som HTML
     del_ = js.split("const NHLF=", 1)[1].split("kvRita();uppdateraKvall()", 1)[0]
-    assert del_.count("innerHTML") == 1 and "b.innerHTML=PUCK;" in del_
+    # innerHTML bara för fasta SVG-ikoner (pucken, fotbollens boll), aldrig för data från källan
+    assert del_.count("innerHTML") == 3 and "b.innerHTML=PUCK;" in del_ and del_.count("innerHTML=BOLL;") == 2
 
 
 def test_1x2_rader_och_matchkort_far_matchnyckel_for_stallningen():

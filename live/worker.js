@@ -7,6 +7,8 @@
 //   /nhl/gamecenter/<id>/landing       -> utvisningar och matchens tre stjärnor (fliken Matcher)
 //   /nhl/gamecenter/<id>/play-by-play  -> skott utanför mål (fliken Matcher)
 //   /fotboll                           -> pågående matcher hos apifootball.com, nedbantade (utan nyckeln)
+//   /fotboll/<match_id>                -> en pågående match med händelser, lagstatistik och startelvor
+//                                         (ur samma hämtning som /fotboll: kostar inget extra anrop)
 //
 // Inställningar i Cloudflare (Settings -> Variables and Secrets):
 //   APIFOOTBALL_KEY  (Secret)  nyckeln till apifootball.com. Lämnar aldrig tjänsten.
@@ -55,6 +57,50 @@ async function nhl(nyckel, url, h) {
 
 function dag(d) { return d.toISOString().slice(0, 10); }
 
+// Matchstatistik för en match (2026-12-07): samma form som felodds/fotboll_detalj.py::detalj.
+const t = x => String(x == null ? '' : x).trim();
+const tal = x => { const v = parseFloat(String(x).replace('%', '')); return Number.isFinite(v) ? v : 0; };
+function statistik(lista) {
+  const ut = new Map();
+  for (const x of Array.isArray(lista) ? lista : []) {
+    const typ = t(x && x.type); if (!typ) continue;
+    const h = t(x.home), a = t(x.away), tom = tal(h) + tal(a) === 0, f = ut.get(typ);
+    if (!f || (f[3] && !tom)) ut.set(typ, [typ, h, a, tom]);
+  }
+  return [...ut.values()].map(v => v.slice(0, 3));
+}
+function spelare(lista) {
+  return (Array.isArray(lista) ? lista : []).filter(p => p && t(p.lineup_player))
+    .map(p => [t(p.lineup_number), t(p.lineup_player), t(p.lineup_position)]);
+}
+function fotbollDetalj(e) {
+  const mal = [], kort = [], byten = [], elva = {};
+  for (const g of e.goalscorer || []) {
+    const s = t(g.home_scorer) ? 'h' : t(g.away_scorer) ? 'a' : ''; if (!s) continue;
+    const p = s === 'h' ? 'home' : 'away';
+    mal.push({t: t(g.time), s, n: t(g[p + '_scorer']), a: t(g[p + '_assist']), sc: t(g.score), i: t(g.info), h: t(g.score_info_time)});
+  }
+  for (const k of e.cards || []) {
+    const s = t(k.home_fault) ? 'h' : t(k.away_fault) ? 'a' : '', typ = t(k.card).toLowerCase(); if (!s || !typ) continue;
+    kort.push({t: t(k.time), s, n: t(s === 'h' ? k.home_fault : k.away_fault),
+      k: typ.includes('red') && !typ.includes('yellow') ? 'r' : typ.includes('red') ? 'yr' : 'y', h: t(k.score_info_time)});
+  }
+  const sub = e.substitutions || {};
+  for (const [s, n] of [['h', 'home'], ['a', 'away']]) for (const b of sub[n] || []) {
+    const [ut, inn] = t(b.substitution).split('|').map(x => x.trim()); if (ut || inn) byten.push({t: t(b.time), s, ut: ut || '', inn: inn || ''});
+  }
+  const lu = e.lineup || {};
+  for (const [s, n] of [['h', 'home'], ['a', 'away']]) {
+    const x = lu[n] || {}, tr = x.coach || [];
+    elva[s] = {start: spelare(x.starting_lineups), byten: spelare(x.substitutes), tranare: tr[0] ? t(tr[0].lineup_player) : ''};
+  }
+  return {id: t(e.match_id), status: t(e.match_status), datum: t(e.match_date), tid: t(e.match_time),
+    home: t(e.match_hometeam_name), away: t(e.match_awayteam_name), hm: t(e.match_hometeam_score), am: t(e.match_awayteam_score),
+    hth: t(e.match_hometeam_halftime_score), hta: t(e.match_awayteam_halftime_score),
+    sys: [t(e.match_hometeam_system), t(e.match_awayteam_system)], domare: t(e.match_referee), arena: t(e.match_stadium),
+    mal, kort, byten, stat: statistik(e.statistics), stat1: statistik(e.statistics_1half), elva};
+}
+
 function fotbollNorm(lista) {
   const namn = {'Corners': 'hornor', 'Yellow Cards': 'gula', 'Red Cards': 'roda', 'Shots Total': 'skott', 'Shots On Goal': 'sot'};
   return (Array.isArray(lista) ? lista : []).map(e => {
@@ -68,7 +114,7 @@ function fotbollNorm(lista) {
     }
     return {id: String(e.match_id || ''), status: String(e.match_status || ''), home: String(e.match_hometeam_name || ''),
             away: String(e.match_awayteam_name || ''), hm: e.match_hometeam_score, am: e.match_awayteam_score, stat,
-            datum: String(e.match_date || '')};
+            datum: String(e.match_date || ''), tid: String(e.match_time || '')};
   });
 }
 
@@ -83,17 +129,22 @@ export default {
       if (m) return await nhl('s' + m[1], `${NHL}/score/${m[1]}`, h);
       m = vag.match(/^\/nhl\/gamecenter\/(\d{6,12})\/(boxscore|right-rail|landing|play-by-play)$/);
       if (m) return await nhl(m[2][0] + m[1], `${NHL}/gamecenter/${m[1]}/${m[2]}`, h);
-      if (vag === '/fotboll') {
-        if (!env.APIFOOTBALL_KEY) return new Response('[]', {headers: h});
+      m = vag.match(/^\/fotboll(?:\/(\d{1,12}))?$/);
+      if (m) {
+        if (!env.APIFOOTBALL_KEY) return new Response(m[1] ? '{"fel":"inte påslagen"}' : '[]', {status: m[1] ? 404 : 200, headers: h});
         const v = await sparad('f', 30, async () => {
           const nu = new Date(), igar = new Date(nu.getTime() - 864e5);
           const url = `${FOTBOLL}?action=get_events&match_live=1&from=${dag(igar)}&to=${dag(nu)}&APIkey=${encodeURIComponent(env.APIFOOTBALL_KEY)}`;
           const r = await fetch(url);
           let d = [];
           try { d = await r.json(); } catch (e) { d = []; }
-          return JSON.stringify(fotbollNorm(d));     // bara de fält sidan behöver; nyckeln finns aldrig i svaret
+          if (!Array.isArray(d)) d = [];
+          // bara de fält sidan behöver; nyckeln finns aldrig i svaret
+          return {lista: JSON.stringify(fotbollNorm(d)), detalj: new Map(d.map(e => [t(e.match_id), JSON.stringify(fotbollDetalj(e))]))};
         });
-        return new Response(v, {headers: h});
+        if (!m[1]) return new Response(v.lista, {headers: h});
+        const d = v.detalj.get(m[1]);
+        return d ? new Response(d, {headers: h}) : new Response('{"fel":"matchen pågår inte"}', {status: 404, headers: h});
       }
       return new Response('{"fel":"okänd väg"}', {status: 404, headers: h});
     } catch (e) {

@@ -106,7 +106,7 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
     ben = {(b.get("liga"), b.get("home"), b.get("away"), str(b.get("start"))[:10]): b for s in kandidater for b in _ben(s)}
-    rader, per_liga, ogiltiga = [], {}, []
+    rader, per_liga, ogiltiga, klara = [], {}, [], []
     for (liga, _h, _a, dag), b in ben.items():
         if liga not in per_liga:
             dagar = [k[3] for k in ben if k[0] == liga]
@@ -127,6 +127,10 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         r = rad(traff[-1], b) if traff else None
         if r:
             rader.append(r)
+            klara.append(traff[-1])
+    if klara:      # Matchstatistik för de färdigspelade tipsmatcherna, ur samma svar (inget extra anrop)
+        from . import fotboll_detalj as FD
+        FD.spara(data, klara, now)
     if ogiltiga:
         kanda = FF.las_ogiltiga(data)
         nycklar = {(o["liga"], o["home"], o["away"], o["dag"]) for o in ogiltiga}

@@ -25,10 +25,13 @@ def test_tomlage_har_klass_for_att_doljas():
     assert src.count("<div class='tomt stort tomspel'>") == 2
 
 
-def test_sidfoten_behaller_spelansvar():
-    css = dashboard.CSS
-    assert "footer{" in _mobilblock()                        # bara tätare, inte dold
-    assert "footer{display:none" not in css
+def test_spelansvar_under_teknik_utan_sidfot():
+    # användarens val 2026-12-07: ingen sidfot; 18+, Spelpaus och Stödlinjen ligger under Teknik på båda sporterna
+    assert "Spelpaus.se" in dashboard.SPELANSVAR and "Stödlinjen 020-81 91 00" in dashboard.SPELANSVAR
+    import inspect
+    src = inspect.getsource(dashboard)
+    assert src.count("SPELANSVAR") >= 3 and "<footer>" not in src and "Logga ut" not in src
+    assert "giltigt svar" not in src
 
 
 def test_live_raknaren_dold_nar_hidden():

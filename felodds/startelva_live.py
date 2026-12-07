@@ -155,7 +155,7 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
-    ut, per_liga = dict(tid=now.isoformat(timespec="minutes"), spel={}), {}
+    ut, per_liga, matcher = dict(tid=now.isoformat(timespec="minutes"), spel={}), {}, {}
     till = max(_tid(t["start"]) for t in aktuella).strftime("%Y-%m-%d")      # matchen kan ligga efter midnatt eller i morgon
     for t in aktuella:
         liga = t.get("liga")
@@ -179,6 +179,11 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
             continue
         sidor = [t["sida"]] if t.get("sida") in ("home", "away") else ["home", "away"]
         ut["spel"][t["id"]] = dict(lag=[lagstatus(ev, dagens[-1], s) for s in sidor])
+        if _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN):
+            matcher[str(dagens[-1].get("match_id"))] = dagens[-1]
+    if matcher:      # startelvorna till fliken Matcher (Matchstatistik), ur samma svar
+        from . import fotboll_detalj as FD
+        FD.spara(data, list(matcher.values()), now)
     for k, v in (gammal.get("spel") or {}).items():       # behåll tidigare svar för spel som inte kontrollerades nu
         ut["spel"].setdefault(k, v)
     (data / FIL).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")

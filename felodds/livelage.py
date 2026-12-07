@@ -235,7 +235,7 @@ def fotboll_norm(events) -> list[dict]:
         ut.append(dict(id=str(e.get("match_id", "")), status=str(e.get("match_status", "")),
                        home=str(e.get("match_hometeam_name", "")), away=str(e.get("match_awayteam_name", "")),
                        hm=e.get("match_hometeam_score"), am=e.get("match_awayteam_score"), stat=s,
-                       datum=str(e.get("match_date", ""))))
+                       datum=str(e.get("match_date", "")), tid=str(e.get("match_time", ""))))
     return ut
 
 
@@ -303,7 +303,16 @@ def hamta(lage: Path, nu: datetime | None = None, hamta_json=None, anropa=None, 
             dag = nu.strftime("%Y-%m-%d")
             igar = (nu - timedelta(days=1)).strftime("%Y-%m-%d")
             try:
-                ut["fotboll"] = fotboll_norm(anropa(nyckel, action="get_events", match_live="1", **{"from": igar, "to": dag}))
+                ra = anropa(nyckel, action="get_events", match_live="1", **{"from": igar, "to": dag})
+                ut["fotboll"] = fotboll_norm(ra)
+                # Matchstatistik för tipsmatcherna (händelser, lagstatistik, startelvor), ur samma svar
+                from . import fotboll_detalj as FD
+                from .startelva_live import _samma_lag
+                egna = [e for e in (ra if isinstance(ra, list) else []) if isinstance(e, dict) and any(
+                    _samma_lag(str(e.get("match_hometeam_name")), *d.get("hn", []))
+                    and _samma_lag(str(e.get("match_awayteam_name")), *d.get("an", [])) for d in pag["fotboll"])]
+                if egna:
+                    FD.spara(data, egna, nu)
             except Exception as e:  # noqa: BLE001  (felet kan innehålla adressen: skriv bara typen)
                 print(f"Live: fotbollen svarade inte ({type(e).__name__}).")
     (data / LIVEFIL).write_text(json.dumps(ut, ensure_ascii=False), encoding="utf-8")

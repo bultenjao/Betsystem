@@ -46,8 +46,15 @@ Nyckeln lämnar aldrig tjänsten: den svarar bara med lagnamn, ställning, minut
 30 sekunder i minnet, så att apifootball.com får högst ungefär två anrop i minuten från tjänsten (120 av gränsen 180 i timmen;
 resten räcker till molnkörningarna). Tjänsten släpper
 bara igenom fem vägar: `/nhl/score/<datum>`, `/nhl/gamecenter/<id>/boxscore`, `/nhl/gamecenter/<id>/right-rail`,
-`/nhl/gamecenter/<id>/landing`, `/nhl/gamecenter/<id>/play-by-play` (de tre sista för fliken Matcher, tillagda 2026-12-06) och `/fotboll`.
+`/nhl/gamecenter/<id>/landing`, `/nhl/gamecenter/<id>/play-by-play` (de tre sista för fliken Matcher, tillagda 2026-12-06) `/fotboll` och `/fotboll/<match_id>`.
 Gratisnivån hos Cloudflare tillåter 100 000 anrop per dygn.
+
+**Uppdatering 2026-12-07 (Matchstatistik för fotboll):** vägen `/fotboll/<match_id>` ger en pågående match med mål,
+assist, kort, byten, all lagstatistik och startelvorna. Den tas ur samma hämtning som `/fotboll` och kostar inga extra
+anrop mot apifootball.com. Den nya koden måste läggas in i Cloudflare: öppna tjänsten `betsystem-live`,
+**Edit code**, ersätt allt med innehållet i `live/worker.js` och tryck **Deploy**. Utan det fungerar livekortet som
+förut (ställning, minut, hörnor, skott på mål och kort), och Matchstatistik visar startelvan före avspark och
+slutstatistiken efter matchen ur molnkörningarna, men inte händelserna under matchen.
 
 ## Sätt 3: ögonblicksbild
 
