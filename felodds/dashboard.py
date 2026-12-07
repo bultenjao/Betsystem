@@ -488,6 +488,11 @@ ol.steg3{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;marg
 ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color:#04140a;display:inline-flex;
  align-items:center;justify-content:center;font-size:.8rem}ol.steg3 i{font-style:normal;color:var(--text-primary)}
 .tomikon{font-size:2.4rem;margin-bottom:8px;opacity:.7}
+/* "Inga spel just nu": en lugn statusrad i stället för en stor ruta (användaren 2026-12-07) */
+.lugnrad{display:flex;align-items:center;gap:10px;margin:6px 0 18px;padding:10px 14px;border-radius:10px;background:var(--surface-1);
+ border:1px solid var(--border);color:var(--text-secondary);font-size:.9rem}
+.lugnrad i{width:7px;height:7px;border-radius:50%;background:var(--text-secondary);opacity:.55;flex:none}
+.lugnrad span{margin-left:auto;font-size:.8rem;opacity:.8;font-variant-numeric:tabular-nums}
 @media (max-width:640px){
  .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
   border-bottom:none}.toppin{justify-content:center;padding:14px 12px 0}
@@ -1062,7 +1067,7 @@ section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
  .hero{margin:10px 0 0}.hero h1{display:none}.hero .status-rad{margin-top:0}
  .morgon{margin-top:8px;padding:8px 12px;font-size:.86rem;border-radius:10px}
  .tl{margin-top:10px}.tlh{padding:7px 10px;max-width:156px;font-size:.86rem}
- .tomt.tomspel{display:none}
+ .tomspel{display:none}
  .sektion{margin-top:22px}.sekhuvud{margin-bottom:8px}.sekhuvud h2{font-size:1.15rem}.sekhuvud .sub{font-size:.8rem;margin-top:2px}
  .blkh{margin:24px 0 10px}.blkrub{font-size:1.2rem}
  .pagrid,.tkgrid{gap:10px}.tkgrid{margin-top:8px}
@@ -3868,7 +3873,7 @@ def _historik_html(rader: list[dict]) -> str:
     """Historik: hur singlarna, kombosarna och systemets spel gick. Nyast först. Papperspengar, 100 kr per spel."""
     from .dashboard_matcher import DAGAR, MAN, STHLM
     if not rader:
-        return ("<div class='tomt stort'><div class='tomikon'>🗂</div><b>Ingen historik än</b>"
+        return ("<div class='tomt stort'><b>Ingen historik än</b>"
                 "Singlar och kombos hamnar här så fort de har visats på sidan.</div>")
     kort, avgjorda = "", 0
     for typ, namn in (("singel", "Singlar"), ("kombo", "Kombos"), ("system", "Systemets spel")):
@@ -3992,7 +3997,7 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
             + "</div>")
 
 
-FOTBOLL_TOM = ("<div class='tomt stort'><div class='tomikon'>⚽</div><b>Här kommer fotbollen</b>"
+FOTBOLL_TOM = ("<div class='tomt stort'><b>Här kommer fotbollen</b>"
                "Första hämtningen görs vid nästa körning.</div>")
 
 
@@ -4203,8 +4208,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                 for i, x in enumerate(spel, 1)]
         ut.append("<div class='picks'>" + "".join(kort) + "</div>")
     elif an and not filer["spel"]:
-        ut.append("<div class='tomt stort tomspel'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
-                  "Systemet kollar igen vid nästa körning.</div>")
+        ut.append("<p class='lugnrad tomspel'><i></i>Inga spel just nu<span>nästa koll vid nästa körning</span></p>")
     ut.append(filer["spel"])                 # 2. dagens spel: systemets spel, singlar och kombos
     sk_fot = _las_skanningar(dbp)
     ut.append(_just_nu_html(sk_fot))
@@ -4338,8 +4342,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
     elif an and not filer["spel"]:
-        idag.append(f"<div class='tomt stort tomspel'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
-                    f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
+        idag.append(f"<p class='lugnrad tomspel'><i></i>Inga spel just nu<span>nästa koll {E(_nasta_korning(nu).split()[0])}</span></p>")
     elif not an:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     idag.append(filer["spel"])

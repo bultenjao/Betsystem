@@ -12,7 +12,7 @@ def test_mobilblocket_finns_och_ar_tatare():
     m = _mobilblock()
     assert "@media (max-width:640px)" in m
     assert ".hero h1{display:none}" in m                     # rubriken upprepar statusraden
-    assert ".tomt.tomspel{display:none}" in m                # "Inget värt att spela" döljs helt
+    assert ".tomspel{display:none}" in m                # "Inget värt att spela" döljs helt
     assert ".fbar,.fforkl{display:none}" in m and ".fo.tom{display:none}" in m   # 1X2 utan staplar
     assert '"fm fodds" "ft fodds"' in m                      # oddsen bredvid lagen
     assert "html{font-size:15px}" in m
@@ -22,7 +22,7 @@ def test_tomlage_har_klass_for_att_doljas():
     assert dashboard.FOTBOLL_TOM.count("tomspel") == 0       # fotbollens startsida rörs inte
     import inspect
     src = inspect.getsource(dashboard)
-    assert src.count("<div class='tomt stort tomspel'>") == 2
+    assert src.count("<p class='lugnrad tomspel'>") == 2 and "⏸" not in src
 
 
 def test_spelansvar_under_teknik_utan_sidfot():
