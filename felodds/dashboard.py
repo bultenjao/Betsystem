@@ -1771,7 +1771,8 @@ function ritaNedr(){const nu=Date.now();document.querySelectorAll('.nedr').forEa
  e.textContent=t;e.classList.toggle('snart',d>0&&d<=18e5);e.classList.toggle('startad',!(d>0));});}
 setInterval(ritaNedr,30000);
 // fotbollens matchkort: matcher som startade för mer än tre timmar sedan döljs, ligor utan matcher likaså
-function ritaFmk(){const nu=Date.now();document.querySelectorAll('.fmk[data-start]').forEach(k=>k.hidden=nu-Date.parse(k.dataset.start)>(k.classList.contains('tipmatch')?8:3)*36e5);
+const FBBORTA=9;   // timmar efter avspark som ett fotbollskort står kvar (som hockeyns, 2026-12-07)
+function ritaFmk(){const nu=Date.now();document.querySelectorAll('.fmk[data-start]').forEach(k=>k.hidden=nu-Date.parse(k.dataset.start)>FBBORTA*36e5);
  if(typeof fbOrdna==='function')fbOrdna();else document.querySelectorAll('.fmliga').forEach(s=>{const n=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!n;const b=s.querySelector('.blkn');if(b)b.textContent=String(n);});}
 setInterval(ritaFmk,6e4);
 // Historiken: filter och en rad per vecka
@@ -1926,6 +1927,12 @@ function bevakaAvgjorda(){document.querySelectorAll('.pk[data-st=vann],.pk[data-
 const LIVEBAS=((document.querySelector("meta[name='felodds-live']")||{}).content||'').replace(/\\/$/,'');
 const ORD=new Set(@@ORD@@);
 const LV={nhl:[],box:{},fb:[],kalla:'',tid:null,nhlFel:0,fbFel:0,fbTid:0};
+// fotbollens senaste läge per match sparas i webbläsaren (ett dygn), så att slutresultatet står kvar efter omladdning (2026-12-07)
+const FBSLUT='betsystem-fbslut';let FBC={};try{const o=JSON.parse(localStorage.getItem(FBSLUT)||'{}'),nu=Date.now();
+ for(const k in o)if(nu-(o[k].sparad_t||0)<864e5)FBC[k]=o[k];}catch(e){FBC={};}
+function fbSparaLista(lista){const kort=[...document.querySelectorAll('.fmk[data-hn]')].map(k=>fbPassar(k)),nu=Date.now();
+ for(const m of lista||[])if(m&&m.id&&kort.some(p=>p(m)))FBC[m.id]=Object.assign({},m,{sparad_t:nu});
+ try{localStorage.setItem(FBSLUT,JSON.stringify(FBC));}catch(e){}}
 // fotbollens tipsmatcher på fliken Matcher (se fbRita längre ned)
 const FB={det:{},hamt:{},tid:{},fel:{},mal:{},hand:{}};
 {try{const d=JSON.parse((document.getElementById('fbdet')||{}).textContent||'{}');for(const k in d)FB.det[k]=d[k];}catch(e){}}
@@ -2033,7 +2040,7 @@ async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=ak
     for(const g of lista){if(g.state==='FUT'||g.state==='PRE')continue;
      if(nhl.some(d=>d.typ.startsWith('p_')&&d.ha===g.ha&&d.aa===g.aa))LV.box[g.id]=boxNorm(await nhlJson('/gamecenter/'+g.id+'/boxscore'));}
    }catch(e){LV.nhlFel=nu+6e4;}}
-  if((fb.length||fbm)&&LIVEBAS&&nu>=LV.fbFel&&nu-LV.fbTid>=2e4){LV.fbTid=nu;try{LV.fb=await hamtaJson(LIVEBAS+'/fotboll');ny=true;}catch(e){LV.fbFel=nu+6e4;}}
+  if((fb.length||fbm)&&LIVEBAS&&nu>=LV.fbFel&&nu-LV.fbTid>=2e4){LV.fbTid=nu;try{LV.fb=await hamtaJson(LIVEBAS+'/fotboll');ny=true;fbSparaLista(LV.fb);}catch(e){LV.fbFel=nu+6e4;}}
   if(ny){LV.kalla='live';LV.tid=Date.now();}
  }finally{livePagar=false;ritaLive();if(typeof fbRita==='function')fbRita();}}
 // ögonblicksbilden från senaste molnkörningen först, sedan livekällorna medan en match pågår: NHL var 10:e sekund
@@ -2558,7 +2565,7 @@ function fbLage(st){const s=String(st||'').trim(),m=parseInt(s,10);
  return {kl:'kommer',txt:''};}
 function fbPassar(k){const hn=JSON.parse(k.dataset.hn||'[]'),an=JSON.parse(k.dataset.an||'[]'),st=Date.parse(k.dataset.start);
  return m=>!!m&&sammaLag(m.home,hn)&&sammaLag(m.away,an)&&(!m.datum||Math.abs(Date.parse(m.datum)-st)<2*864e5);}
-function fbKalla(k){const p=fbPassar(k),live=(LV.fb||[]).find(p)||null;let det=live&&FB.det[live.id];
+function fbKalla(k){const p=fbPassar(k),live=(LV.fb||[]).find(p)||Object.values(FBC).find(p)||null;let det=live&&FB.det[live.id];
  if(!p(det))det=Object.values(FB.det).filter(p).sort((a,b)=>String(b.sparad||'').localeCompare(String(a.sparad||'')))[0]||null;
  const ds=det?fbLage(det.status).kl:'';const src=det&&(ds==='slut'||ds==='ej'||!live||(FB.tid[det.id]&&Date.now()-FB.tid[det.id]<6e4))?det:live;
  return {live,det,src,l:src?fbLage(src.status):{kl:'kommer',txt:''}};}
@@ -2804,7 +2811,9 @@ function fbUpdRubrik(){const e=document.getElementById('fbmupd');if(!e)return;co
 function fbRitaHand(k,nyckel){const h=FB.hand[nyckel],akt=!!h&&h.till>Date.now();if(h&&!akt)delete FB.hand[nyckel];
  const f=k.querySelector('.fmkt');if(!f)return;let t=f.querySelector('.fmhand');if(!t){if(!akt)return;t=el('span','fmhand');f.insertBefore(t,f.lastChild);}
  const v=akt?'MÅL · '+h.lag:'';if(t.textContent!==v)t.textContent=v;if(akt&&h.ny&&RORELSE){k.classList.remove('hmal');void k.offsetWidth;h.ny=false;}k.classList.toggle('hmal',akt);}
-function fbAktiva(){const nu=Date.now();return [...document.querySelectorAll('.fmk[data-hn]')].some(k=>{const t=Date.parse(k.dataset.start);return nu>=t-10*6e4&&nu<=t+2.5*36e5;});}
+function fbAktiva(){const nu=Date.now();return [...document.querySelectorAll('.fmk[data-hn]')].some(k=>{const t=Date.parse(k.dataset.start);
+ const c=Object.values(FBC).find(fbPassar(k)),kl=c?fbLage(c.status).kl:'';if(kl==='slut'||kl==='ej')return false;
+ return nu>=t-10*6e4&&nu<=t+(c?4:FBBORTA)*36e5;});}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('fbstat')&&d.open)fbRita();},true);
 setInterval(()=>{fbUpdRubrik();document.querySelectorAll('.fmk[data-hn]').forEach(k=>{fbRitaHand(k,k.dataset.start+k.dataset.hn);
  const d=k.querySelector('.fbstat[open]');if(d)fbUpd(d,fbKalla(k));});},1e3);
@@ -4425,7 +4434,8 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
                 if nyckel:
                     p[nyckel] = (float(x.p_modell) if x.p_modell == x.p_modell and x.p_modell is not None else None, float(x.p_fair))
             matcher[(kod, hemma, borta)] = dict(start=t, hemma=hemma, borta=borta, p=p, kod=kod)
-    for kod, lista in ((KO.las(udata) or {}).get("fotboll") or {}).items():
+    ko = KO.las(udata) or {}
+    for kod, lista in [(k, v) for d in (ko.get("fotboll") or {}, ko.get("fotboll_startade") or {}) for k, v in d.items()]:
         for m in lista or []:
             t = _ts(m.get("start"))
             if t is None or any(k == kod and KO.samma_lag(m["home"], v["hemma"]) and abs((v["start"] - t).total_seconds()) < 3 * 3600
@@ -4442,7 +4452,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
             t = _ts(b.get("start"))
             hemma, _, borta = str(b.get("match", "")).partition(" - ")
             hemma, borta = hemma.strip() or str(b.get("home", "")), borta.strip() or str(b.get("away", ""))
-            if t is None or not borta or not (nu - pd.Timedelta(hours=8) <= t <= nu + pd.Timedelta(hours=36)):
+            if t is None or not borta or not (nu - pd.Timedelta(hours=9) <= t <= nu + pd.Timedelta(hours=36)):
                 continue
             kod = str(b.get("liga") or "")
             namn_h = sorted({n for n in (lnorm(hemma), lnorm(b.get("home"))) if n})

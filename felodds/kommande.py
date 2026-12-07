@@ -14,6 +14,7 @@ from pathlib import Path
 from . import fotbollsmodell as M
 
 FIL = "kommande.json"
+BEHALL_STARTADE_H = 9   # timmar en startad fotbollsmatch står kvar på fliken Matcher
 NHL = "icehockey_nhl"
 FOTBOLL = {"E0": ("soccer_epl", "Premier League"), "E1": ("soccer_efl_champ", "Championship"),
            "SP1": ("soccer_spain_la_liga", "La Liga"), "F1": ("soccer_france_ligue_one", "Ligue 1"),
@@ -74,6 +75,25 @@ def hamta(key: str, now: datetime, events=None) -> dict:
     return ut
 
 
+def startade(gammal: dict, ny: dict, now: datetime) -> dict:
+    """Fotbollsmatcher som har startat de senaste BEHALL_STARTADE_H timmarna och därför saknas i den nya listan.
+
+    The Odds API listar bara matcher som inte har börjat, så utan det här försvann en match från fliken Matcher vid
+    första ombyggnaden efter avspark (Serie A 2026-12-07). Används bara av fliken Matcher, aldrig för uppladdning.
+    """
+    ut: dict = {}
+    for d in (gammal.get("fotboll") or {}, gammal.get("fotboll_startade") or {}):
+        for liga, lista in d.items():
+            for m in lista or []:
+                t = _tid(m.get("start"))
+                if t is None or not (now - timedelta(hours=BEHALL_STARTADE_H) < t <= now):
+                    continue
+                if any(x["home"] == m["home"] and x["start"] == m["start"] for x in (ny.get("fotboll") or {}).get(liga, []) + ut.get(liga, [])):
+                    continue
+                ut.setdefault(liga, []).append(dict(home=m["home"], away=m["away"], start=m["start"]))
+    return ut
+
+
 def uppdatera(lage: Path, now: datetime | None = None, events=None, key: str | None = None) -> bool:
     """Hämtar listan om den är äldre än PAUS_H timmar. True om matcherna ändrades (sidan behöver byggas om)."""
     now = now or datetime.now(timezone.utc)
@@ -87,6 +107,7 @@ def uppdatera(lage: Path, now: datetime | None = None, events=None, key: str | N
     if not key or (t is not None and now - t < timedelta(hours=PAUS_H)):
         return False
     ny = hamta(key, now, events)
+    ny["fotboll_startade"] = startade(gammal, ny, now)
     data.mkdir(parents=True, exist_ok=True)
     (data / FIL).write_text(json.dumps(ny, ensure_ascii=False, indent=1), encoding="utf-8")
     nyckel = lambda d: sorted((m["home"], m["away"], m["start"]) for m in d.get("nhl", []) + [   # noqa: E731

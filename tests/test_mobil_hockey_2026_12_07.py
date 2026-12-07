@@ -101,3 +101,23 @@ def test_ingen_vit_list_i_telefonens_statusfalt():
     import inspect
     src = inspect.getsource(dashboard.build)
     assert "viewport-fit=cover" in src and "name='color-scheme' content='dark'" in src
+
+
+def test_startade_fotbollsmatcher_star_kvar_i_kommande():
+    from datetime import datetime, timezone
+    from felodds import kommande as K
+    nu = datetime(2026, 12, 7, 22, 0, tzinfo=timezone.utc)
+    gammal = {"fotboll": {"I1": [dict(home="Lecce", away="Pisa", start="2026-12-07T19:45:00Z"),
+                                 dict(home="Roma", away="Inter", start="2026-12-08T19:45:00Z")]},
+              "fotboll_startade": {"I1": [dict(home="Genoa", away="Como", start="2026-12-07T08:00:00Z")]}}
+    ny = {"fotboll": {"I1": [dict(home="Roma", away="Inter", start="2026-12-08T19:45:00Z")]}}
+    ut = K.startade(gammal, ny, nu)
+    assert [m["home"] for m in ut["I1"]] == ["Lecce"]          # Genoa startade för mer än 9 timmar sedan
+
+
+def test_fotbollens_slutresultat_sparas_och_korten_star_kvar():
+    from felodds import dashboard
+    js = dashboard.KASSA_JS
+    assert "betsystem-fbslut" in js and "fbSparaLista(LV.fb)" in js
+    assert "Object.values(FBC).find(p)" in js            # slutresultatet efter omladdning
+    assert "FBBORTA=9" in js and "2.5*36e5" not in js.split("function fbAktiva")[1][:400]

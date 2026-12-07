@@ -28,7 +28,7 @@ def test_alla_fotbollsmatcher_far_livekort_utan_tips(tmp_path):
     assert "class='fmlive' hidden" in kort and "class='nlmer fbstat' hidden" in kort
     js = dashboard.KASSA_JS
     assert "function fbAktiva(){const nu=Date.now();return [...document.querySelectorAll('.fmk[data-hn]')]" in js
-    assert "k.classList.contains('tipmatch')?8:3" in js                                      # tipsmatcherna syns längre efter slut
+    assert "k.hidden=nu-Date.parse(k.dataset.start)>FBBORTA*36e5" in js                    # alla står kvar 9 h (2026-12-07)
 
 
 def test_lagkoden_tar_ortnamnet_och_apifootballs_namn_hittas():
