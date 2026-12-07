@@ -106,7 +106,30 @@ def parse_line_combinations(pp: dict) -> tuple[str | None, dict]:
             status = "out"
         if status:
             d["status"] = status
-    return team, dict(kalla=c.get("sourceName") or "", uppdaterad=c.get("updatedAt") or "", spelare=spelare)
+    return team, dict(kalla=c.get("sourceName") or "", uppdaterad=c.get("updatedAt") or "", spelare=spelare,
+                      linjer=_linjer(c.get("players", []), spelare))
+
+
+POS_ORDNING = {"lw": 0, "c": 1, "rw": 2, "ld": 0, "rd": 1}
+
+
+def _linjer(players: list, spelare: dict) -> dict:
+    """Kedjorna i ordning för startuppställningen (2026-12-07): f1–f4 (LW, C, RW), d1–d3 (LD, RD), målvakterna och
+    PP1/PP2 (fem spelare, var och en märkt F eller D efter sin plats i fem mot fem)."""
+    ut: dict = {}
+    for p in players:
+        name, cat, grp = p.get("name"), p.get("categoryIdentifier"), p.get("groupIdentifier") or ""
+        if not name or cat not in ("ev", "pp"):
+            continue
+        pos = str(p.get("positionIdentifier") or "")
+        rad = dict(namn=name, nr=p.get("jerseyNumber"), pos=pos)
+        if cat == "pp":
+            kedja = (spelare.get(name) or {}).get("kedja") or ""
+            rad["roll"] = "D" if kedja.startswith("backpar") else "F"
+        ut.setdefault(grp, []).append(rad)
+    for grp, rader in ut.items():
+        rader.sort(key=lambda r: (POS_ORDNING.get(r["pos"], 9), r["pos"]))
+    return ut
 
 
 def read_files(paths) -> Uppstallning:

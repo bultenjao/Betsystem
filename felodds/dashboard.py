@@ -935,7 +935,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nlevass{color:var(--text-secondary);font-size:.86rem;margin-top:3px}
 .nlstj{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border)}
 .nlstj:last-child{border-bottom:none}.nlstjs{color:#facc15;letter-spacing:1px}
-@media (min-width:760px){.nlpers .nlev{padding:5px 4px;gap:12px}.nlpers .nlevb{min-height:29px}.nlpers .nlevb.utv{min-width:24px;min-height:24px;font-size:.8rem;border-radius:6px;padding:0 3px;box-shadow:0 0 0 2px var(--surface-1),0 0 0 3px var(--border)}.nlpers .nlevb.mal b{font-size:.92rem}.nlpers .nlevb svg{width:18px;height:12px}.nlpers .nlevn{font-size:.9rem;line-height:1.3}.nlpers .nlevx{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.nlpers .nlev.a .nlevx{justify-content:flex-end}.nlpers .nlevass{margin-top:0;font-size:.8rem}.nlpers .nlperh{margin:12px -4px 4px;padding:6px 14px}.nlpers .nlper:first-child .nlperh{margin-top:2px}.nlpers .nlevtom{padding:6px 4px}.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
+@media (min-width:760px){.nlpers .nlev{padding:5px 4px;gap:12px}.nlpers .nlevb{min-height:29px}.nlpers .nlevb.utv{min-width:24px;min-height:24px;font-size:.8rem;border-radius:6px;padding:0 3px;box-shadow:0 0 0 2px var(--surface-1),0 0 0 3px var(--border)}.nlpers .nlevb.mal b{font-size:.92rem}.nlpers .nlevb svg{width:18px;height:12px}.nlpers .nlevn{font-size:.9rem;line-height:1.3}.nlpers .nlevass{margin-top:1px;font-size:.8rem}.nlpers .nlperh{margin:12px -4px 4px;padding:6px 14px}.nlpers .nlper:first-child .nlperh{margin-top:2px}.nlpers .nlevtom{padding:6px 4px}.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
 .nlstj small{display:block;color:var(--text-secondary);font-size:.8rem;margin-top:2px}.nlstj .lm.logga.nhl{--s:22px;margin:0}
 /* Lag, Spelare och Målvakter */
 .nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
@@ -953,7 +953,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nllv{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:10px 14px;border-radius:14px;cursor:pointer;
  background:var(--page);border:1px solid var(--border);color:var(--text-secondary);font:inherit;opacity:.6;transition:opacity .2s,border-color .2s,background .2s}
 .nllv b{font-size:.86rem;letter-spacing:.04em}.nllv .nllvi{display:grid;place-items:center;width:44px;height:44px}
-.nllv .nllvi .lm.logga.nhl{--s:44px;margin:0}/* Momentum & Live bet (2026-12-07) */.mmdel{padding:14px 0 6px}.mmdel+.mmdel{border-top:1px solid var(--border);margin-top:10px}.mmrub{margin:0 0 10px;font:700 .78rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}.mmlag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.mmsida{display:flex;flex-direction:column;gap:2px}.mmsida.b{align-items:flex-end;text-align:right}.mmlagn{display:flex;align-items:center;gap:8px}.mmsida.b .mmlagn{flex-direction:row-reverse}.mmlagn .lm.logga.nhl{--s:30px;margin:0}.mmlagn b{font-size:.95rem;letter-spacing:.04em}.mmpct{font-family:'Inter Tight','Inter',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;color:var(--text-primary)}.mmodds{font-size:.8rem;color:var(--text-secondary)}.mmgraf{position:relative}.mmsvg{display:block;width:100%;height:150px;overflow:visible}.mmmom .mmsvg{height:120px}.mmsvg .mmh{fill:rgba(255,255,255,.025)}.mmsvg .mmmitt{stroke:var(--border);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.mmsvg .mmper{stroke:var(--grid,rgba(255,255,255,.06));vector-effect:non-scaling-stroke}.mmsvg .mmlinje{fill:none;stroke:#e8eef4;stroke-width:2.2;stroke-linejoin:round}.mmsvg .mmyta{fill:rgba(232,238,244,.07)}.mmmal{position:absolute;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--surface-1)}.mmpuck{position:absolute;width:8px;height:8px;border-radius:50%;background:#e8eef4;transform:translateX(-50%);box-shadow:0 0 0 2px var(--surface-1)}.mmpuck.h{top:-6px}.mmpuck.a{bottom:-6px}.mmax{position:relative;height:20px;margin-top:6px;font-size:.74rem;color:var(--text-secondary)}.mmax span{position:absolute;top:0;text-align:center}.mmleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:.8rem;color:var(--text-secondary)}.mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.mmleg .mmnot{margin:0}.mmnot{margin:8px 0 0;font-size:.78rem;color:var(--text-secondary)}.mmkort{margin-top:4px}
+.nllv .nllvi .lm.logga.nhl{--s:44px;margin:0}/* Startuppställningar i matchrapporten (2026-12-07): Line 1–4 och PP överst, isen head to head */.rmeny button.ejsl{opacity:.55}.rmeny button small{display:block;font-size:.66rem;font-weight:600;letter-spacing:.02em;opacity:.8;margin-top:1px}.lnej{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px;border:1px dashed var(--border);border-radius:16px;color:var(--text-secondary)}.lnej b{font-size:1.05rem;color:var(--text-primary)}.lnej span{font-size:.86rem}.lnval{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 14px}.lnval button{min-height:38px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:600 .86rem 'Inter',sans-serif;cursor:pointer;transition:background .2s,color .2s}.lnval button:hover{color:var(--text-primary)}.lnval button.vald{background:var(--text-primary);border-color:transparent;color:#0a0e13}.lnis{max-width:560px;margin:0 auto;border:1px solid var(--border);border-radius:22px;padding:14px 12px;background:linear-gradient(180deg,rgba(80,140,220,.06),rgba(255,255,255,.015) 40%,rgba(255,255,255,.015) 60%,rgba(80,140,220,.06))}.lnvy{display:flex;flex-direction:column;gap:10px}.lnvy[hidden]{display:none}.lnlag{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.86rem;letter-spacing:.05em;color:var(--text-secondary)}.lnlag .lm.logga.nhl{--s:28px;margin:0}.lnrad{display:flex;justify-content:center;gap:8px}.lnrad.ejsl{color:var(--text-secondary);font-size:.86rem;padding:10px 0}.lnsp{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:31%;max-width:150px;padding:8px 6px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border)}.lnsp i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2,#1c2430);font:700 .82rem 'Inter Tight','Inter',sans-serif;color:var(--text-primary)}.lnsp b{font-size:.84rem;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnsp em{font-style:normal;font-size:.68rem;color:var(--text-secondary)}.lnsp.tom{opacity:.4}.lnrad.g .lnsp{border-color:rgba(255,255,255,.18)}.lnmitt{position:relative;display:flex;justify-content:center;margin:4px 0}.lnmitt:before{content:'';position:absolute;left:-12px;right:-12px;top:50%;height:2px;background:rgba(229,72,77,.55)}.lnmitt span{position:relative;padding:3px 12px;border-radius:999px;background:var(--bg,#0b0f14);border:1px solid rgba(229,72,77,.55);font:700 .74rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-primary)}.lnkalla{text-align:center;margin:10px 0 0;font-size:.76rem;color:var(--text-secondary)}@media (max-width:640px){.lnis{padding:12px 6px}.lnrad{gap:5px}.lnsp{padding:7px 3px}.lnsp b{font-size:.78rem}.lnval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lnval button{min-width:0;padding:0 6px}}/* Momentum & Live bet (2026-12-07) */.mmdel{padding:14px 0 6px}.mmdel+.mmdel{border-top:1px solid var(--border);margin-top:10px}.mmrub{margin:0 0 10px;font:700 .78rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}.mmlag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.mmsida{display:flex;flex-direction:column;gap:2px}.mmsida.b{align-items:flex-end;text-align:right}.mmlagn{display:flex;align-items:center;gap:8px}.mmsida.b .mmlagn{flex-direction:row-reverse}.mmlagn .lm.logga.nhl{--s:30px;margin:0}.mmlagn b{font-size:.95rem;letter-spacing:.04em}.mmpct{font-family:'Inter Tight','Inter',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;color:var(--text-primary)}.mmodds{font-size:.8rem;color:var(--text-secondary)}.mmgraf{position:relative}.mmsvg{display:block;width:100%;height:160px;overflow:visible}.mmmom .mmsvg{height:130px}.mmsvg .mmmitt{stroke:var(--border);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.mmsvg .mmper{stroke:var(--grid,rgba(255,255,255,.06));vector-effect:non-scaling-stroke}.mmsvg .mmlinje{fill:none;stroke:#e8eef4;stroke-width:2.2;stroke-linejoin:round}.mmsvg .mmyta{fill:rgba(232,238,244,.07)}.mmpuck{position:absolute;z-index:2;width:17px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 45% at 50% 32%,#4a525c 0%,#22272d 55%,#0b0d10 100%);box-shadow:0 0 0 1.5px var(--lagf,#e8eef4),0 3px 0 -1px #050607,0 4px 10px rgba(0,0,0,.55);cursor:default}.mmpuck:after{content:'';position:absolute;left:18%;right:18%;top:18%;height:22%;border-radius:50%;background:rgba(255,255,255,.18)}.mmpuck.h{top:-4px;transform:translate(-50%,0)}.mmpuck.a{top:auto;bottom:-4px;transform:translate(-50%,0)}.mmnat{border-radius:12px;background-color:rgba(255,255,255,.012);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);padding:0}.mmhorn{position:absolute;left:8px;font:700 .66rem 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-secondary);opacity:.75;pointer-events:none}.mmhorn.t{top:6px}.mmhorn.b{bottom:6px}.mmnu{position:absolute;z-index:3;width:10px;height:10px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 12px rgba(255,255,255,.55);animation:mmpuls 1.8s ease-in-out infinite}@keyframes mmpuls{50%{box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 16px rgba(255,255,255,.35)}}.mmsplit{grid-column:1/-1;position:relative;display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:2px}.mmsplit i{display:block;height:100%;transition:flex-basis .6s ease}.mmsplit .mmhalv{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}.mmsvg .mmlinje.tunn{stroke-width:1.6;stroke:rgba(232,238,244,.85)}.mmlage{font-size:.86rem;color:var(--text-primary)}@media (prefers-reduced-motion:reduce){.mmnu{animation:none}.mmsplit i{transition:none}}.mmax{position:relative;height:20px;margin-top:6px;font-size:.74rem;color:var(--text-secondary)}.mmax span{position:absolute;top:0;text-align:center}.mmleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:.8rem;color:var(--text-secondary)}.mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.mmleg .mmnot{margin:0}.mmnot{margin:8px 0 0;font-size:.78rem;color:var(--text-secondary)}.mmkort{margin-top:4px}
 .nllv:hover{opacity:.85}.nllv.vald{opacity:1;color:var(--text-primary);border-color:var(--text-primary);background:var(--surface-2,rgba(255,255,255,.06))}
 table.nlsp{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-bottom:6px}
 table.nlsp th{color:var(--text-secondary);font-weight:600;font-size:.72rem;text-align:right;padding:7px 6px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
@@ -1642,6 +1642,8 @@ function rakna(e,fran){if(!RORELSE)return;const w=document.createTreeWalker(e,No
 function vaxIn(rot){if(!RORELSE||!rot)return;rot.querySelectorAll(STAPLAR).forEach(e=>{e.classList.remove('vx');void e.offsetWidth;e.classList.add('vx');});
  rot.querySelectorAll(TAL).forEach(e=>rakna(e));}
 function synliga(){return [...document.querySelectorAll('.flik,#fotboll,#fotbollhist,#fotbollstat,#fotbollmatch,#sammanfattning')].filter(x=>!x.hidden);}
+// startuppställningarna: en kedja i taget (2026-12-07)
+document.addEventListener('click',e=>{const b=e.target.closest('.lnval button');if(!b)return;const w=b.closest('.rdel');w.querySelectorAll('.lnval button').forEach(x=>{const ja=x===b;x.classList.toggle('vald',ja);x.setAttribute('aria-pressed',ja?'true':'false');});w.querySelectorAll('.lnvy').forEach(v=>v.hidden=v.dataset.l!==b.dataset.l);});
 // veckoknapparna: ett veckokort i taget (2026-12-07)
 document.addEventListener('click',e=>{const b=e.target.closest('.vkknapp');if(!b)return;const w=b.closest('.vkv');w.querySelectorAll('.vkknapp').forEach(x=>{const ja=x===b;x.classList.toggle('vald',ja);x.setAttribute('aria-pressed',ja?'true':'false');});w.querySelectorAll(':scope>.vk').forEach(k=>{const ja=k.dataset.v===b.dataset.v;k.hidden=!ja;if(ja)vaxIn(k);});});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tillsport]');if(!b)return;
@@ -1888,6 +1890,8 @@ function kvLag(p,g,d){const rr=d.rr||{},ts=rr.teamGameStats||[],pbp=d.pbp,bx=((d
  const v=k=>{const s=ts.find(x=>x.category===k);return s?[s.homeValue,s.awayValue]:null;};
  const rader=[];const bar=(rub,hv,av,hn,an,max)=>rader.push({rub,hv:String(hv),av:String(av),hn:Number(hn)||0,an:Number(an)||0,max});
  bar('Skott på mål',g.hs??0,g.as_??0,g.hs,g.as_);
+ if(pbp&&pbp.plays&&NHLX){const xl=kvXgLista(pbp),sum=h=>xl.filter(c=>c.hem===h).reduce((a,c)=>a+c.xg,0),fl=h=>xl.filter(c=>c.hem===h&&c.farlig).length;
+  const f1=v=>v.toFixed(1).replace('.',',');bar('Förväntade mål (xG)',f1(sum(true)),f1(sum(false)),sum(true),sum(false));bar('Farliga chanser',fl(true),fl(false),fl(true),fl(false));}
  if(pbp&&pbp.plays){const hid=(pbp.homeTeam||{}).id,aid=(pbp.awayTeam||{}).id,n=t=>pbp.plays.filter(x=>x.typeDescKey==='missed-shot'&&(x.details||{}).eventOwnerTeamId===t).length;
   bar('Skott utanför mål',n(hid),n(aid),n(hid),n(aid));}
  const bl=v('blockedShots');if(bl)bar('Blockerade skott',bl[0],bl[1],bl[0],bl[1]);
@@ -1952,6 +1956,56 @@ function kvRitaDet(det){const id=Number(det.dataset.id),g=KV.g.find(x=>x.id===id
 // och tiden kvar: återstående mål per lag är Poisson med den väntade takten gånger andelen tid kvar. Oavgjort efter
 // ordinarie tid ger hemmalaget samma andel av förlängningen som modellen gav före start. Utvisningar, tom kasse och
 // målvaktsbyten ingår inte, och modellen är inte prövad live: det är en riktlinje, ingen förutsägelse.
+// ---- xG, farlig chans och momentum (2026-12-07): modellerna i data/nhl_live.json, tränade på NHL:s play-by-play 2025/26
+// och prövade på 2026/27 (scripts/nhl_live_modell.py, version 16 i docs/backtest-resultat.md). Samma räkning som i Python.
+const NHLX=@@NHLX@@;
+const KVTYP=new Set(['shot-on-goal','missed-shot','blocked-shot','goal','faceoff','hit','giveaway','takeaway','penalty','period-start','period-end','stoppage','delayed-penalty']);
+const KVXG=new WeakMap();
+function kvTid(x){const pd=x.periodDescriptor||{};return (Math.min(pd.number||1,4)-1)*1200+kvSekP(x.timeInPeriod);}
+function kvSit(x){const s=String(x.situationCode||'1551');return /^[0-9]{4}$/.test(s)?s.split('').map(Number):[1,5,5,1];}
+function kvSpelPl(pbp){return ((pbp&&pbp.plays)||[]).filter(x=>(x.periodDescriptor||{}).periodType!=='SO'&&((x.periodDescriptor||{}).number||1)<5&&KVTYP.has(x.typeDescKey))
+ .slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));}
+// xG för varje oblockerat skott (skott mot tom kasse räknas inte): avstånd, vinkel, skottyp, retur, rusning och numerärt läge.
+function kvXgLista(pbp){if(!pbp||!pbp.plays||!NHLX)return [];const f=KVXG.get(pbp);if(f)return f;
+ const hid=(pbp.homeTeam||{}).id,W=NHLX.xg.w,ut=[];let fore=null;
+ for(const x of kvSpelPl(pbp)){const d=x.details||{},typ=x.typeDescKey,hem=d.eventOwnerTeamId===hid,t=kvTid(x);
+  const X=Number(d.xCoord),Y=Number(d.yCoord);let xs=null;
+  if(d.xCoord!=null&&isFinite(X)){const s=x.homeTeamDefendingSide==='left'?1:x.homeTeamDefendingSide==='right'?-1:0;
+   xs=s?X*(hem?s:-s):(d.zoneCode==='O'?Math.abs(X):null);}
+  const e={typ,t,hem,xs,y:d.yCoord!=null&&isFinite(Y)?Y:null};
+  if((typ==='shot-on-goal'||typ==='missed-shot'||typ==='goal')&&xs!=null&&e.y!=null){const [ag,ask,hsk,hg]=kvSit(x);
+   const egna=hem?hsk:ask,mot=hem?ask:hsk,egmv=hem?hg:ag,motmv=hem?ag:hg;
+   if(motmv!==0){const dx=89-xs,yy=Math.abs(e.y),dist=Math.hypot(dx,yy),v=Math.atan2(yy,dx)*180/Math.PI;
+    const skytt=fore&&(fore.typ==='blocked-shot'?fore.hem!==hem:fore.hem===hem);
+    const retur=!!(fore&&skytt&&['shot-on-goal','missed-shot','blocked-shot'].includes(fore.typ)&&t-fore.t>=0&&t-fore.t<=3);
+    const rus=!!(fore&&t-fore.t>=0&&t-fore.t<=4&&fore.xs!=null&&(fore.hem===hem?fore.xs:-fore.xs)<25);
+    let rv=0;if(retur&&fore.xs!=null&&fore.y!=null){const fx=fore.hem===hem?fore.xs:-fore.xs;rv=Math.abs(v-Math.atan2(Math.abs(fore.y),89-fx)*180/Math.PI);}
+    const st=NHLX.typer.includes(d.shotType)?d.shotType:'ovrig';
+    const F={dist,logdist:Math.log1p(dist),vinkel:v,vinkel2:v*v/100,bakom:dx<0?1:0,retur:+retur,retur_vinkel:retur?rv:0,rusning:+rus,
+     pp:+(egna>mot),sh:+(egna<mot),extra:+(egmv===0),ot:+(((x.periodDescriptor||{}).number||1)===4),t_ovrig:+(st==='ovrig'),
+     retur_15:+(retur&&dist<15),retur_25:+(retur&&dist<25),rus_20:+(rus&&dist<20),rus_30:+(rus&&dist<30),retur_v45:retur?rv/45:0};
+    NHLX.typer.slice(1).forEach(k=>F['t_'+k]=+(st===k));
+    NHLX.avst.forEach(([a,b])=>F['d_'+a+'_'+b]=+(dist>=a&&dist<b));NHLX.vink.forEach(([a,b])=>F['v_'+a+'_'+b]=+(v>=a&&v<b));
+    let z=NHLX.xg.intercept;for(const k in W)z+=W[k]*(F[k]||0);const xg=1/(1+Math.exp(-z));
+    ut.push({t,hem,xg,farlig:xg>=NHLX.farlig,typ,ord:x.sortOrder||0});}}
+  fore=e;}
+ KVXG.set(pbp,ut);return ut;}
+// Momentum = väntad xG-skillnad (hemma minus borta) de närmaste två minuterna, skattad ur de senaste minuternas händelser
+// med avtagande vikt: xG, vunna tekningar, tacklingar och puckvinster i anfallszonen, motståndarens puckförluster i egen
+// zon och numerärt läge. Vikterna är skattade på 2025/26 och prövade på 2026/27.
+function kvMomSerie(pbp,slut,steg){const M=NHLX.momentum,W=M.w,tau=M.tau,hid=(pbp.homeTeam||{}).id,pl=kvSpelPl(pbp),pts=[];
+ for(const s of kvXgLista(pbp))pts.push([s.t,s.hem?1:-1,'xg',s.xg]);
+ for(const x of pl){const d=x.details||{},typ=x.typeDescKey,hem=d.eventOwnerTeamId===hid,z=d.zoneCode,t=kvTid(x);
+  if(typ==='blocked-shot')pts.push([t,hem?-1:1,'block',1]);
+  else if(typ==='faceoff'&&z==='O')pts.push([t,hem?1:-1,'ozfo',1]);
+  else if(typ==='hit'&&z==='O')pts.push([t,hem?1:-1,'ozhit',1]);
+  else if(typ==='takeaway'&&z==='O')pts.push([t,hem?1:-1,'oztake',1]);
+  else if(typ==='giveaway'&&z==='D')pts.push([t,hem?-1:1,'dzgive',1]);}
+ const sit=pl.map(x=>[kvTid(x),kvSit(x)]),ut=[];
+ for(let t=0;t<=slut;t+=steg){let v=0;for(const [tt,s,k,val] of pts)if(tt<=t&&W[k])v+=W[k]*s*val*Math.pow(.5,(t-tt)/tau);
+  let si=[1,5,5,1];for(const [tt,s] of sit){if(tt<=t)si=s;else break;}
+  const [ag,ask,hsk,hg]=si;v+=(W.pp||0)*((hsk-ask)+(ag===0?1:0)-(hg===0?1:0));ut.push([t,v]);}
+ return ut;}
 const SVGNS='http://www.w3.org/2000/svg';
 function sv(tag,a){const e=document.createElementNS(SVGNS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function kvPois(l){const p=[Math.exp(-l)];for(let k=1;k<16;k++)p.push(p[k-1]*l/k);return p;}
@@ -1967,49 +2021,63 @@ function kvMalSek(m){return (Math.min(m.per,4)-1)*1200+kvSekP(m.tid);}
 function kvFarg(a,reserv){const f=String(NHLF[a]||'');const m=/^#([0-9a-f]{6})$/i.exec(f);if(!m)return reserv;
  const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255,lum=(.2126*r+.7152*g+.0722*b)/255;
  if(lum>=.32)return f;const t=.55;return 'rgb('+[r,g,b].map(c=>Math.round(c+(255-c)*t)).join(',')+')';}
-function kvLagrad(g,ph,M){const r=el('div','mmlag');
- [[g.ha,ph],[g.aa,1-ph]].forEach(([a,p],i)=>{const s=el('div','mmsida'+(i?' b':''));const t=el('div','mmlagn');t.append(nhlLogga(a),el('b','',a));
-  const pc=el('div','mmpct',Math.round(p*100)+' %');const o=el('div','mmodds',p>.01&&p<.99?'Rättvist odds '+(1/p).toFixed(2).replace('.',','):'');
-  s.append(t,pc,o);r.append(s);});return r;}
+function kvRgb(f){const m=/^#([0-9a-f]{6})$/i.exec(f);if(m){const n=parseInt(m[1],16);return [n>>16,n>>8&255,n&255];}
+ const r=/rgb[(]([0-9]+),([0-9]+),([0-9]+)[)]/.exec(f);return r?[+r[1],+r[2],+r[3]]:[232,238,244];}
+// lagens färger i graferna: bortalaget får ljust grått om färgerna ligger för nära varandra
+function kvFargPar(g){const fh=kvFarg(g.ha,'#e8eef4');let fa=kvFarg(g.aa,'#e5484d');const a=kvRgb(fh),b=kvRgb(fa);
+ if(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<90)fa=(a[0]+a[1]+a[2])/3>170?'#8b97a6':'#e8eef4';return [fh,fa];}
+let KVSVGID=0;
+function kvPuck(lag,farg,text){const p=el('i','mmpuck');p.style.setProperty('--lagf',farg);p.title=text;p.setAttribute('aria-label',text);return p;}
+function kvMaltext(g,m){return 'Mål '+m.lag+' '+(m.hs??'')+(m.hs!=null?'–':'')+(m.as_??'')+' · '+(m.ptyp==='OT'?'Förl.':'P'+m.per)+' '+(m.tid||'')+(m.namn?' · '+m.namn:'');}
+function kvLagrad(g,ph,M){const [fh,fa]=kvFargPar(g),r=el('div','mmlag');
+ [[g.ha,ph,fh],[g.aa,1-ph,fa]].forEach(([a,p,f],i)=>{const s=el('div','mmsida'+(i?' b':''));const t=el('div','mmlagn');t.append(nhlLogga(a),el('b','',a));
+  const pc=el('div','mmpct',Math.round(p*100)+' %');pc.style.color=f;const o=el('div','mmodds',p>.01&&p<.99?'Rättvist odds '+(1/p).toFixed(2).replace('.',','):'');
+  s.append(t,pc,o);r.append(s);});
+ const bar=el('div','mmsplit');const h=el('i','h'),a=el('i','a');h.style.background=fh;a.style.background=fa;h.style.flexBasis=(ph*100).toFixed(1)+'%';a.style.flexBasis=((1-ph)*100).toFixed(1)+'%';
+ bar.append(h,a,el('b','mmhalv'));r.append(bar);return r;}
 function kvAxel(box,slut){const ax=el('div','mmax');const per=slut>3600?[[0,'P1'],[1200,'P2'],[2400,'P3'],[3600,'Förl.']]:[[0,'P1'],[1200,'P2'],[2400,'P3']];
  per.forEach(([t,n],i)=>{const nx=i+1<per.length?per[i+1][0]:slut;const s=el('span','',n);s.style.left=(t/slut*100)+'%';s.style.width=((nx-t)/slut*100)+'%';ax.append(s);});box.append(ax);}
-function kvVinstkurva(box,g,l,M){const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),W=600,H=150;
- const mal=g.mal.filter(m=>m.ptyp!=='SO').map(m=>({t:kvMalSek(m),d:m.lag===g.ha?1:-1,lag:m.lag})).sort((a,b)=>a.t-b.t);
+// yta mellan kurvan och mittlinjen: hemmalagets färg ovanför, bortalagets under (klippt i två halvor)
+function kvTvafarg(s,dp,x0,x1,mitt,H,fh,fa){const id='mm'+(++KVSVGID),def=sv('defs',{});
+ [['t',0,mitt],['b',mitt,H-mitt]].forEach(([k,y,h])=>{const c=sv('clipPath',{id:id+k});c.append(sv('rect',{x:0,y,width:99999,height:h}));def.append(c);});
+ s.append(def);const yta=dp+' L'+x1.toFixed(1)+' '+mitt+' L'+x0.toFixed(1)+' '+mitt+' Z';
+ s.append(sv('path',{d:yta,fill:fh,'fill-opacity':'.32','clip-path':'url(#'+id+'t)'}),sv('path',{d:yta,fill:fa,'fill-opacity':'.32','clip-path':'url(#'+id+'b)'}));}
+function kvVinstkurva(box,g,l,M){const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),W=600,H=160,[fh,fa]=kvFargPar(g);
+ const mal=g.mal.filter(m=>m.ptyp!=='SO').map(m=>({...m,t:kvMalSek(m),d:m.lag===g.ha?1:-1})).sort((a,b)=>a.t-b.t);
  const D=t=>mal.reduce((s,m)=>s+(m.t<=t?m.d:0),0);
  const ts=new Set([0]);for(let t=30;t<Math.min(nu,3600);t+=30)ts.add(t);mal.forEach(m=>{if(m.t<=nu){ts.add(Math.max(0,m.t-.01));ts.add(m.t);}});ts.add(nu);
  const pts=[...ts].filter(t=>t<=nu).sort((a,b)=>a-b).map(t=>{let p=kvVinst(M,D(t),Math.max(0,3600-t));
   if(t>=3600&&l.kl!=='slut')p=D(t)>0?1:D(t)<0?0:M.q;return [t,p];});
  if(l.kl==='slut'&&pts.length){const hv=(g.hm??0)>(g.am??0);pts.push([nu,hv?1:0]);}
- const x=t=>t/slut*W,y=p=>(1-p)*H;
+ const x=t=>t/slut*W,y=p=>4+(1-p)*(H-8);
  const s=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'mmsvg',preserveAspectRatio:'none',role:'img','aria-label':'Vinstchans över matchen'});
- s.append(sv('rect',{x:0,y:0,width:W,height:H/2,class:'mmh'}),sv('line',{x1:0,x2:W,y1:H/2,y2:H/2,class:'mmmitt'}));
  [1200,2400,3600].forEach(t=>{if(t<slut)s.append(sv('line',{x1:x(t),x2:x(t),y1:0,y2:H,class:'mmper'}));});
+ s.append(sv('line',{x1:0,x2:W,y1:y(.5),y2:y(.5),class:'mmmitt'}));
  if(pts.length>1){const dp=pts.map((q,i)=>(i?'L':'M')+x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join(' ');
-  s.append(sv('path',{d:dp+' L'+x(pts[pts.length-1][0]).toFixed(1)+' '+H/2+' L0 '+H/2+' Z',class:'mmyta'}),sv('path',{d:dp,class:'mmlinje','vector-effect':'non-scaling-stroke'}));}
- const wrap=el('div','mmgraf');wrap.append(s);
- mal.filter(m=>m.t<=nu).forEach(m=>{const p=kvVinst(M,D(m.t),Math.max(0,3600-m.t));const d=el('i','mmmal');d.style.left=(x(m.t)/W*100)+'%';
-  d.style.top=(y(m.t>=3600?(m.d>0?1:0):p)/H*100)+'%';d.style.background=kvFarg(m.lag,'#e8eef4');d.title='Mål '+m.lag;wrap.append(d);});
- box.append(wrap);kvAxel(box,slut);return pts.length?pts[pts.length-1][1]:M.p;}
-function kvMomentumkurva(box,g,l,d){const pl=((d.pbp&&d.pbp.plays)||[]);const hid=((d.pbp||{}).homeTeam||{}).id;
- if(!d.pbp){box.append(el('p','nltom','Hämtar …'));return;}
- const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),bins=Math.ceil(slut/60),diff=new Array(bins).fill(0);
- for(const x of pl){const typ=x.typeDescKey;if(!['shot-on-goal','missed-shot','goal'].includes(typ))continue;
-  const pd=x.periodDescriptor||{};if(pd.periodType==='SO')continue;const t=(Math.min(pd.number||1,4)-1)*1200+kvSekP(x.timeInPeriod);
-  const v=1+(kvFarlig(x)?1:0),b=Math.min(bins-1,Math.floor(t/60));diff[b]+=((x.details||{}).eventOwnerTeamId===hid?v:-v);}
- const W=[1,.7,.45,.25],kurva=diff.map((_,i)=>W.reduce((s,w,k)=>s+(i-k>=0?w*diff[i-k]:0),0));
- const sist=Math.min(bins,Math.ceil(nu/60)),mx=Math.max(2,...kurva.slice(0,sist).map(Math.abs)),Wd=600,H=120,bw=Wd/bins;
- const s=sv('svg',{viewBox:'0 0 '+Wd+' '+H,class:'mmsvg',preserveAspectRatio:'none',role:'img','aria-label':'Momentum per minut'});
- s.append(sv('line',{x1:0,x2:Wd,y1:H/2,y2:H/2,class:'mmmitt'}));
- [1200,2400,3600].forEach(t=>{if(t<slut)s.append(sv('line',{x1:t/slut*Wd,x2:t/slut*Wd,y1:0,y2:H,class:'mmper'}));});
- const fh=kvFarg(g.ha,'#e8eef4'),fa=kvFarg(g.aa,'#e5484d');
- for(let i=0;i<sist;i++){const v=kurva[i];if(!v)continue;const h=Math.abs(v)/mx*(H/2-4);
-  s.append(sv('rect',{x:(i*bw+.6).toFixed(1),width:Math.max(.5,bw-1.2).toFixed(1),y:(v>0?H/2-h:H/2).toFixed(1),height:h.toFixed(1),fill:v>0?fh:fa,rx:1}));}
- const wrap=el('div','mmgraf');wrap.append(s);
- g.mal.filter(m=>m.ptyp!=='SO'&&kvMalSek(m)<=nu).forEach(m=>{const pk=el('i','mmpuck');pk.style.left=(kvMalSek(m)/slut*100)+'%';
-  pk.classList.add(m.lag===g.ha?'h':'a');pk.title='Mål '+m.lag;wrap.append(pk);});
+  kvTvafarg(s,dp,0,x(pts[pts.length-1][0]),y(.5),H,fh,fa);
+  s.append(sv('path',{d:dp,class:'mmlinje','vector-effect':'non-scaling-stroke'}));}
+ const wrap=el('div','mmgraf mmnat');wrap.append(s,el('span','mmhorn t',g.ha),el('span','mmhorn b',g.aa));
+ const sist=pts[pts.length-1];if(sist&&l.kl==='live'){const pr=el('i','mmnu');pr.style.left=(x(sist[0])/W*100)+'%';pr.style.top=(y(sist[1])/H*100)+'%';wrap.append(pr);}
+ mal.filter(m=>m.t<=nu).forEach(m=>{const p=m.t>=3600?(m.d>0?1:0):kvVinst(M,D(m.t),Math.max(0,3600-m.t));
+  const pk=kvPuck(m.lag,m.lag===g.ha?fh:fa,kvMaltext(g,m));pk.style.left=(x(m.t)/W*100)+'%';pk.style.top=(y(p)/H*100)+'%';wrap.append(pk);});
+ box.append(wrap);kvAxel(box,slut);return sist?sist[1]:M.p;}
+function kvMomentumkurva(box,g,l,d){if(!d.pbp){box.append(el('p','nltom','Hämtar …'));return;}
+ const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),W=600,H=130,[fh,fa]=kvFargPar(g);
+ const ser=kvMomSerie(d.pbp,Math.min(nu,slut),20);if(ser.length<2){box.append(el('p','nltom','Visas när matchen kommit igång.'));return;}
+ const mx=Math.max(.12,...ser.map(q=>Math.abs(q[1]))),x=t=>t/slut*W,y=v=>H/2-Math.sign(v)*Math.sqrt(Math.abs(v)/mx)*(H/2-6);   // rotskala: små skiften syns bredvid powerplay
+ const s=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'mmsvg',preserveAspectRatio:'none',role:'img','aria-label':'Momentum över matchen'});
+ [1200,2400,3600].forEach(t=>{if(t<slut)s.append(sv('line',{x1:x(t),x2:x(t),y1:0,y2:H,class:'mmper'}));});
+ s.append(sv('line',{x1:0,x2:W,y1:H/2,y2:H/2,class:'mmmitt'}));
+ const dp=ser.map((q,i)=>(i?'L':'M')+x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join(' ');
+ kvTvafarg(s,dp,0,x(ser[ser.length-1][0]),H/2,H,fh,fa);
+ s.append(sv('path',{d:dp,class:'mmlinje tunn','vector-effect':'non-scaling-stroke'}));
+ const wrap=el('div','mmgraf mmnat');wrap.append(s,el('span','mmhorn t',g.ha),el('span','mmhorn b',g.aa));
+ g.mal.filter(m=>m.ptyp!=='SO'&&kvMalSek(m)<=nu).forEach(m=>{const h=m.lag===g.ha,pk=kvPuck(m.lag,h?fh:fa,kvMaltext(g,m));
+  pk.classList.add(h?'h':'a');pk.style.left=(kvMalSek(m)/slut*100)+'%';wrap.append(pk);});
  box.append(wrap);kvAxel(box,slut);
- const lg=el('div','mmleg');[[g.ha,fh,'▲'],[g.aa,fa,'▼']].forEach(([a,f,pil])=>{const s2=el('span','');const i=el('i','');i.style.background=f;s2.append(i,document.createTextNode(pil+' '+a));lg.append(s2);});
- lg.append(el('span','mmnot','Skott per minut · farliga chanser räknas dubbelt'));box.append(lg);}
+ const nuv=ser[ser.length-1][1],led=Math.abs(nuv)<.02?'Jämnt just nu':(nuv>0?g.ha:g.aa)+' trycker på';
+ const lg=el('div','mmleg');lg.append(el('b','mmlage',l.kl==='live'?led:''));
+ lg.append(el('span','mmnot','Väntade mål (xG) närmaste två minuterna · skott, tekningar, puckvinster och powerplay'));box.append(lg);}
 function kvMomentum(p,g,d,l,det){const art=det.closest('article.match');const M=art?kvModell(art):null;
  let o=p.querySelector('.mmvin'),m2=p.querySelector('.mmmom'),sp=p.querySelector('.mmspel');
  if(!o){p.replaceChildren();o=el('section','mmdel mmvin');m2=el('section','mmdel mmmom');sp=el('section','mmdel mmspel');p.append(o,m2,sp);
@@ -2018,7 +2086,7 @@ function kvMomentum(p,g,d,l,det){const art=det.closest('article.match');const M=
  o.replaceChildren(el('h4','mmrub','Vinstchans live'));
  if(!M)o.append(el('p','nltom','Vår modell saknas för matchen.'));
  else if(l.kl==='kommer'){o.append(kvLagrad(g,M.p,M),el('p','mmnot','Före start: vår modell inklusive förlängning.'));}
- else{const b=el('div','');const ph=kvVinstkurva(b,g,l,M);o.append(kvLagrad(g,ph,M),b,el('p','mmnot','Vår modell före start, omräknad med ställning och tid kvar. Inte prövad live.'));}
+ else{const b=el('div','');const ph=kvVinstkurva(b,g,l,M);o.append(kvLagrad(g,ph,M),b,el('p','mmnot','Vår modell före start, omräknad med ställning och tid kvar. En riktlinje, ingen garanti.'));}
  m2.replaceChildren(el('h4','mmrub','Momentum'));if(l.kl==='kommer')m2.append(el('p','nltom','Visas när matchen startat.'));else kvMomentumkurva(m2,g,l,d);
  ritaLive();}
 function kvSedan(t){const s=Math.max(0,Math.round((Date.now()-t)/1e3));return s<3?'nyss':s<60?'för '+s+' s sedan':'för '+Math.round(s/60)+' min sedan';}
@@ -2086,27 +2154,21 @@ async function uppdateraKvall(){if(document.hidden||KV.hamtar||sport()!=='hockey
   catch(e){KV.fel=nu+3e4;}finally{KV.hamtar=false;}}
  kvRita();kvChanser();
  for(const d of document.querySelectorAll('.kvstat[open]'))await kvDetaljer(Number(d.dataset.id));}
-// ---- Farlig chans och mål (2026-12-06). En farlig chans = skott på mål eller utanför från det farliga området framför mål
-// (högst 22 fot från mål och högst 15 fot från mittlinjen) eller en retur (nytt skott från samma lag inom 3 sekunder).
+// ---- Farlig chans och mål (2026-12-06, skärpt 2026-12-07). En farlig chans = ett skott vars xG är minst NHLX.farlig
+// (ungefär en gång per match; i provet på 2026/27 gick ungefär vart tredje sådant skott in, mot vart fjortonde av alla skott).
 // NHL:s händelser kommer 10–30 sekunder efter det som hänt på isen: det är ett besked om en chans som just varit, ingen förutsägelse.
 function kvNyHand(id,typ,lag){const h=KV.hand[id],nu=Date.now();if(typ==='chans'&&h&&h.typ==='mal'&&h.till>nu)return;
  KV.hand[id]={typ,lag,till:nu+(typ==='mal'?3e4:15e3),ny:true};kvRitaHand();}
 function kvSekP(t){const [a,b]=String(t||'').split(':').map(Number);return (a||0)*60+(b||0);}
-function kvFarlig(x){const d=x.details||{};if(d.zoneCode!=='O')return false;const X=Math.abs(Number(d.xCoord)),Y=Math.abs(Number(d.yCoord));
- if(!isFinite(X)||!isFinite(Y)||X>89)return false;return Math.hypot(89-X,Y)<=22&&Y<=15;}
 async function kvChanser(){if(location.hash!=='#matcher'||document.hidden)return;const nu=Date.now();
  await Promise.all(KV.g.filter(g=>kvLage(g).kl==='live'&&!g.paus).map(async g=>{const st=KV.pbp[g.id]||(KV.pbp[g.id]={sist:-1,tid:0,hamtar:false});
   if(st.hamtar||nu-st.tid<9e3)return;st.hamtar=true;
   try{const d=await nhlJson('/gamecenter/'+g.id+'/play-by-play');const pl=((d&&d.plays)||[]).slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
    const hid=(d.homeTeam||{}).id,lag=t=>t===hid?g.ha:g.aa,max=pl.reduce((m,x)=>Math.max(m,x.sortOrder||0),-1);
    const baslinje=st.sist<0||nu-st.tid>6e4;
-   if(!baslinje){let sk=null;
-    for(const x of pl){const typ=x.typeDescKey,t=(x.details||{}).eventOwnerTeamId,per=(x.periodDescriptor||{}).number,sek=kvSekP(x.timeInPeriod);
-     const ny=(x.sortOrder||0)>st.sist;
-     if(typ==='goal'&&ny)kvNyHand(g.id,'mal',lag(t));
-     if(typ==='shot-on-goal'||typ==='missed-shot'){const retur=sk&&sk.t===t&&sk.per===per&&sek-sk.sek>=0&&sek-sk.sek<=3;
-      if(ny&&(kvFarlig(x)||retur))kvNyHand(g.id,'chans',lag(t));sk={t,per,sek};}
-     else if(typ==='goal'||typ==='faceoff'||typ==='stoppage')sk=null;}}
+   if(!baslinje){
+    for(const x of pl)if(x.typeDescKey==='goal'&&(x.sortOrder||0)>st.sist)kvNyHand(g.id,'mal',lag((x.details||{}).eventOwnerTeamId));
+    for(const c of kvXgLista(d))if(c.farlig&&c.typ!=='goal'&&c.ord>st.sist)kvNyHand(g.id,'chans',c.hem?g.ha:g.aa);}
    const sista=pl[pl.length-1],dd=(sista&&sista.details)||{};
    const tv=!!sista&&sista.typeDescKey==='stoppage'&&(dd.reason==='tv-timeout'||dd.secondaryReason==='tv-timeout');
    if(tv&&!g.gar){if(!KV.tv[g.id]||KV.tv[g.id+'s']!==sista.sortOrder){KV.tv[g.id]=kvTvStart(g.id,sista.sortOrder);KV.tv[g.id+'s']=sista.sortOrder;}}else delete KV.tv[g.id];
@@ -2146,7 +2208,23 @@ def _kassa_js() -> str:
     """Sidans skript med fotbollsmodellens fyllnadsord (för att känna igen lagnamn i livekällan)."""
     from .fotbollsmodell import _ORD
     from .lagmarken import NHL_FARG
-    return KASSA_JS.replace("@@ORD@@", json.dumps(sorted(_ORD))).replace("@@NHLF@@", json.dumps(NHL_FARG))
+    return (KASSA_JS.replace("@@ORD@@", json.dumps(sorted(_ORD))).replace("@@NHLF@@", json.dumps(NHL_FARG))
+            .replace("@@NHLX@@", json.dumps(nhl_live_js())))
+
+
+NHL_LIVE = Path(__file__).resolve().parents[1] / "data" / "nhl_live.json"
+
+
+def nhl_live_js() -> dict | None:
+    """Koefficienterna för xG, farlig chans och momentum till webbläsaren (data/nhl_live.json, scripts/nhl_live_modell.py).
+    Saknas filen blir det null: då visas varken xG eller farliga chanser och momentum."""
+    try:
+        d = json.loads(NHL_LIVE.read_text(encoding="utf-8"))
+        return dict(xg=dict(intercept=round(d["xg"]["intercept"], 5), w={k: round(v, 5) for k, v in d["xg"]["w"].items()}),
+                    typer=d["typer"], avst=d["avst"], vink=d["vink"], farlig=d["farlig"],
+                    momentum=dict(tau=d["momentum"]["tau"], w={k: round(v, 6) for k, v in d["momentum"]["w"].items()}))
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 LISTLANK = "https://eu-offering-api.kambicdn.com/offering/v2018/ubse/listView/ice_hockey/nhl.json?lang=sv_SE&market=SE"

@@ -1,0 +1,69 @@
+"""Startuppställningar i matchrapporten (2026-12-07, användarens önskemål; bara visning)."""
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+from felodds import dashboard as D
+from felodds.dailyfaceoff import _linjer
+from felodds.dashboard_matcher import _slappt, _uppstallning, matchkort
+
+
+def _p(namn, nr, pos, grupp, kat="ev"):
+    return dict(name=namn, jerseyNumber=nr, positionIdentifier=pos, groupIdentifier=grupp, categoryIdentifier=kat)
+
+
+def _lag(prefix, uppdaterad, start):
+    pl = []
+    for i in range(1, 5):
+        pl += [_p(f"{prefix} Vanster{i}", 10 + i, "lw", f"f{i}"), _p(f"{prefix} Center{i}", 20 + i, "c", f"f{i}"),
+               _p(f"{prefix} Hoger{i}", 30 + i, "rw", f"f{i}")]
+    for i in range(1, 4):
+        pl += [_p(f"{prefix} Back{i}", 40 + i, "rd", f"d{i}"), _p(f"{prefix} Vback{i}", 50 + i, "ld", f"d{i}")]
+    pl += [_p(f"{prefix} Malvakt", 1, "g1", "g"), _p(f"{prefix} Reserv", 30, "g2", "g")]
+    pl += [_p(f"{prefix} Center1", 21, "sk1", "pp1", "pp"), _p(f"{prefix} Vanster1", 11, "sk2", "pp1", "pp"),
+           _p(f"{prefix} Hoger1", 31, "sk3", "pp1", "pp"), _p(f"{prefix} Center2", 22, "sk4", "pp1", "pp"),
+           _p(f"{prefix} Back1", 41, "sk5", "pp1", "pp")]
+    spelare = {f"{prefix} Back1": dict(kedja="backpar 1")}
+    return dict(linjer=_linjer(pl, spelare), linjer_uppdaterad=uppdaterad,
+                startmalvakt=dict(namn=f"{prefix} Malvakt", status="Confirmed", datum=start[:10]))
+
+
+def test_linjer_sorteras_vanster_center_hoger_och_backar_vanster_hoger():
+    L = _lag("A", "", "2026-12-07")["linjer"]
+    assert [x["namn"] for x in L["f1"]] == ["A Vanster1", "A Center1", "A Hoger1"]
+    assert [x["namn"] for x in L["d1"]] == ["A Vback1", "A Back1"]
+    assert [x["roll"] for x in L["pp1"]].count("D") == 1 and len(L["pp1"]) == 5
+
+
+def test_head_to_head_malvakt_backar_forwards_mittlinje_forwards_backar_malvakt():
+    start = (datetime.now(timezone.utc) + timedelta(hours=4)).isoformat()
+    upp = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    th, ta = _lag("H", upp, start), _lag("B", upp, start)
+    html, slappt = _uppstallning(th, ta, "Edmonton Oilers", "Seattle Kraken", start)
+    assert slappt and [f"data-l='{k}'" in html for k in ("1", "2", "3", "4", "pp1", "pp2")] == [True] * 6
+    vy = html.split("<div class='lnvy' data-l='1'>", 1)[1].split("<div class='lnvy'", 1)[0]
+    ordning = [vy.index(s) for s in ("H Malvakt", "H Vback1", "H Vanster1", "lnmitt", "B Vanster1", "B Vback1", "B Malvakt")]
+    assert ordning == sorted(ordning)
+    assert "<em>bekräftad</em>" in vy and "DailyFaceoff · uppdaterad" in html
+    assert html.count("<div class='lnvy' data-l=") == 6 and html.count(" hidden>") == 5
+
+
+def test_gamla_kedjor_visas_som_inte_slappta_och_knappen_tonas():
+    start = (datetime.now(timezone.utc) + timedelta(hours=4)).isoformat()
+    gammal = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
+    th = _lag("H", gammal, start)
+    assert not _slappt(th, start) and not _slappt(dict(th, linjer={}), start)
+    html, slappt = _uppstallning(th, th, "Edmonton Oilers", "Seattle Kraken", start)
+    assert not slappt and "Inte släppta än" in html and "lnvy" not in html
+    m = dict(event_id="e1", home="Edmonton Oilers", away="Seattle Kraken", start=start, lh=3.1, la=2.8, p_goal=.6, p_elo=.6,
+             p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, p_marknad=.56, malvakter={},
+             rapport=dict(hemma=th, borta=th))
+    kort = matchkort(m, pd.DataFrame())
+    assert "ejsl' data-rd='uppstallning'>Startuppställningar<small>ej släppt</small>" in kort
+    js = D._kassa_js()
+    assert "closest('.lnval button')" in js
+
+
+def test_assist_star_under_malskytten():
+    css = D.CSS
+    assert ".nlpers .nlevx{display:flex" not in css

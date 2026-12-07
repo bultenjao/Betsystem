@@ -398,3 +398,12 @@ Favoriter får fler hörnor och skott och färre kort; öppna matcher (högt pri
 
 **Storleken.** Förbättringen är verklig men liten. Milan under 5,5 hörnor (Cagliari–Milan 2026-11-30) hade gått från 75,5 % till 72,8 % med matchbilden, mot oddsets 58 %; singeln hade fortfarande valts. Det mesta av gapet mot spelbolaget står kvar, och det är fortfarande okänt om modellen eller spelbolaget har rätt på hörnor. Det besvaras av jämförelsen mot Unibets linjer efter provperioden.
 
+
+## Version 16 – xG, farlig chans, momentum och live-vinstchans i NHL (2026-12-07, varianterna 110–112)
+
+`scripts/nhl_live_modell.py` på NHL:s play-by-play (`scripts/nhl_pbp_hamta.py`, `data/raw/nhl_pbp/`): träning grundserien 2025/26 (1 311 matcher), prov 2026/27 hittills (476 matcher). Resultat i `data/nhl_live.json`. Bara visning och information; inga spel påverkas.
+
+- **xG** (logistisk regression på avstånd och avståndszoner, vinkel, skottyp, retur, rusning, numerärt läge; skott mot tom kasse ingår inte): log loss 0,2317 mot basnivån 0,2577, AUC 0,744, 2 724 väntade mål mot 2 810 faktiska.
+- **Farlig chans** = xG minst 0,27 (lägsta tröskel där minst vart fjärde skott blev mål på träningsdatan). Prov: 0,69 per match, 32 % blev mål (alla skott: cirka 7 %). Den gamla regeln (nära mål eller retur) slog till 27 gånger per match. Inget läge i NHL blir mål "nästan varje gång": även över xG 0,35 går ungefär hälften in, och det händer en gång var femte match.
+- **Momentum** (variant 110) = väntad xG-skillnad de närmaste två minuterna ur händelserna de senaste minuterna (halveringstid 60 s, positiva vikter): R² 0,062 mot 0,006 med bara xG; skillnad i kvadratfel −0,0020 (KI −0,0024 till −0,0018). Nästan all förklaring kommer från numerärt läge och vunna tekningar i anfallszonen; skott förutsäger nästa två minuter mycket svagt.
+- **Live-vinstchans**: (A) ställning, tid kvar och lagens styrka före matchen; (B) A plus numerärt läge och tom kasse (variant 111): −0,0004 i log loss, KI −0,0010 till +0,0001; (C) B plus xG i matchen (variant 112): KI går över noll. Varken B eller C klarade kravet, så sidan behåller A. A är något överskattad sent i matcherna (högsta tiondelen: 98,4 % mot 95,7 %).

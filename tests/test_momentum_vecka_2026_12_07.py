@@ -50,7 +50,7 @@ def test_momentum_flik_modell_och_vara_spel_i_matchkortet():
     js = D._kassa_js()
     assert "['momentum','Momentum & Live bet']" in js
     for bit in ("function kvVinst(M,D,kvar)", "function kvModell(art)", "function kvMomentumkurva(", "template.kvspel",
-                "'Vinstchans live'", "'Momentum'", "'Våra spel i matchen'", "Inte prövad live", "'Rättvist odds '",
+                "'Vinstchans live'", "'Momentum'", "'Våra spel i matchen'", "En riktlinje, ingen garanti.", "'Rättvist odds '",
                 "!k.closest('.kvstat')"):
         assert bit in js, bit
     # Momentum & Live bet skriver ingen HTML från NHL som text-till-HTML

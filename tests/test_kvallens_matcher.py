@@ -56,7 +56,7 @@ def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
     from felodds import dashboard as D
     js = D._kassa_js()
     # farlig chans: skott från det farliga området eller retur inom 3 s, bara på fliken Matcher
-    assert "Math.hypot(89-X,Y)<=22&&Y<=15" in js and "sek-sk.sek<=3" in js
+    assert "c.farlig&&c.typ!=='goal'&&c.ord>st.sist" in js and "xg>=NHLX.farlig" in js       # farlig chans = xG över tröskeln (2026-12-07)
     assert "location.hash!=='#matcher'" in js and "'Farlig chans · '" in js and "'MÅL · '" in js
     # första hämtningen ger aldrig mål eller chans
     assert "const baslinje=st.sist<0||nu-st.tid>6e4;" in js and "if(!f||kvLage(g).kl==='kommer')continue;" in js

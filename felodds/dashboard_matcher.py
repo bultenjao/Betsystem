@@ -206,6 +206,97 @@ def _malvaktsblock(t: dict) -> str:
             f"<th class='num'>Senaste 5</th></tr>{per}</table><div class='roll'>Senaste starterna: {sen or '–'}</div>")
 
 
+LINJE_SLAPPT_H = 14       # kedjor uppdaterade högst så här länge före nedsläpp räknas som kvällens uppställning
+
+
+def _slappt(t: dict, start) -> bool:
+    """Kedjorna gäller den här matchen: DailyFaceoff uppdaterade dem högst LINJE_SLAPPT_H timmar före nedsläpp
+    (oftast efter morgonträningen). Äldre kedjor är från förra matchen och visas inte som startuppställning."""
+    try:
+        upp, st = pd.Timestamp(t.get("linjer_uppdaterad")), pd.Timestamp(start)
+        upp = upp.tz_localize("UTC") if upp.tzinfo is None else upp
+        st = st.tz_localize("UTC") if st.tzinfo is None else st
+    except (TypeError, ValueError):
+        return False
+    return bool(t.get("linjer")) and st - pd.Timedelta(hours=LINJE_SLAPPT_H) <= upp <= st + pd.Timedelta(hours=1)
+
+
+def _efternamn(namn: str) -> str:
+    d = str(namn).split()
+    return " ".join(d[1:]) if len(d) > 1 else str(namn)
+
+
+def _spelarbricka(p: dict | None, extra: str = "") -> str:
+    if not p:
+        return "<span class='lnsp tom'><i>–</i><b>–</b></span>"
+    nr = "" if p.get("nr") in (None, "") else str(p["nr"])
+    return (f"<span class='lnsp' title='{E(str(p['namn']))}'><i>{E(nr)}</i><b>{E(_efternamn(p['namn']))}</b>"
+            f"{extra}</span>")
+
+
+def _malvakt_i_linje(t: dict, start) -> tuple[dict | None, str]:
+    """Startmålvakten om DailyFaceoffs besked gäller matchen, annars lagets förstemålvakt utan besked."""
+    from .dailyfaceoff import galler_match
+    g = (t.get("linjer") or {}).get("g") or []
+    sm = t.get("startmalvakt")
+    if sm and galler_match(sm, start):
+        nr = next((x.get("nr") for x in g if x["namn"] == sm["namn"]), None)
+        status = MALVAKT_STATUS.get(str(sm.get("status", "")).lower(), (str(sm.get("status", "")).lower(), ""))
+        return dict(namn=sm["namn"], nr=nr), status[0]
+    return (g[0] if g else None), ""
+
+
+def _lagsida(t: dict, start, linje: str, borta: bool) -> str:
+    """En sida av isen: målvakt, backpar och kedja (bortalaget i omvänd ordning, så att kedjorna möts i mitten)."""
+    L = t.get("linjer") or {}
+    mv, mst = _malvakt_i_linje(t, start)
+    if linje.startswith("pp"):
+        fem = L.get(linje) or []
+        f = [x for x in fem if x.get("roll") == "F"]
+        d = [x for x in fem if x.get("roll") == "D"]
+    else:
+        f = L.get(f"f{linje}") or []
+        d = L.get(f"d{linje}") or []
+    rader = [f"<div class='lnrad g'>{_spelarbricka(mv, f'<em>{E(mst)}</em>' if mst else '')}</div>"]
+    if d:
+        rader.append("<div class='lnrad d'>" + "".join(_spelarbricka(x) for x in d) + "</div>")
+    rader.append("<div class='lnrad f'>" + ("".join(_spelarbricka(x) for x in f) or _spelarbricka(None)) + "</div>")
+    if borta:
+        rader.reverse()
+    return "".join(rader)
+
+
+def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str, bool]:
+    """Startuppställningar (2026-12-07, användarens önskemål): Line 1–4 och PP1–PP2 överst, sedan isen head to head:
+    hemmalagets målvakt, två backar och tre forwards, mittlinjen, bortalagets tre forwards, två backar och målvakt.
+    Källa: DailyFaceoff. Returnerar (html, släppt)."""
+    sh, sa = _slappt(th, start), _slappt(ta, start)
+    if not (sh or sa):
+        return ("<div class='lnej'><b>Inte släppta än</b><span>Kedjorna kommer oftast efter morgonträningen, "
+                "runt 17–19 svensk tid.</span></div>"), False
+    val = [(str(i), f"Line {i}") for i in range(1, 5)] + [("pp1", "PP1"), ("pp2", "PP2")]
+    knappar = "".join(f"<button type='button' class='{'vald' if i == 0 else ''}' data-l='{k}' "
+                      f"aria-pressed='{'true' if i == 0 else 'false'}'>{n}</button>" for i, (k, n) in enumerate(val))
+
+    vyer = []
+    for i, (k, n) in enumerate(val):
+        hem = (_lagsida(th, start, k, False) if sh else "<div class='lnrad ejsl'>Inte släppt än</div>")
+        bort = (_lagsida(ta, start, k, True) if sa else "<div class='lnrad ejsl'>Inte släppt än</div>")
+        vyer.append(f"<div class='lnvy' data-l='{k}'{'' if i == 0 else ' hidden'}>"
+                    f"<div class='lnlag'>{LM.marke(home)}<b>{E(LM.FULLNAME_TO_ABBR.get(home, home))}</b></div>{hem}"
+                    f"<div class='lnmitt'><span>{E(n)}</span></div>{bort}"
+                    f"<div class='lnlag'>{LM.marke(away)}<b>{E(LM.FULLNAME_TO_ABBR.get(away, away))}</b></div></div>")
+    upp = max((t.get("linjer_uppdaterad") or "" for t in (th, ta)), default="")
+    kalla = ""
+    if upp:
+        try:
+            kalla = f"DailyFaceoff · uppdaterad {_tid(upp)[0]}"
+        except (TypeError, ValueError):
+            kalla = "DailyFaceoff"
+    return (f"<div class='lnval' role='group' aria-label='Välj kedja'>{knappar}</div><div class='lnis'>{''.join(vyer)}</div>"
+            + (f"<p class='lnkalla'>{E(kalla)}</p>" if kalla else "")), True
+
+
 def matchkort(m: dict, jf: pd.DataFrame) -> str:
     from .livemodel import FULLNAME_TO_ABBR
     h, a = FULLNAME_TO_ABBR.get(m["home"], m["home"]), FULLNAME_TO_ABBR.get(m["away"], m["away"])
@@ -244,17 +335,21 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
     # matchrapporten: en meny med en del i taget i stället för allt under varandra (användarens önskemål, plan avsnitt 48)
+    # ordningen Lagen, Spelare, Målvakter, Startuppställningar (användarens önskemål 2026-12-07)
+    upst, slappt = _uppstallning(th, ta, m["home"], m["away"], m.get("start"))
     delar = [
         ("lagen", "Lagen", (_jamfor(th, ta) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
          + f"<div class='roll rinb'>Inbördes i år: {inb_txt}</div>"),
-        ("malvakter", "Målvakter", f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>"
-         f"{_malvaktsblock(th)}</div><div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_malvaktsblock(ta)}</div></div>"),
         ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
          f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>{_spelartabell(th, 'h')}</div>"
          f"<div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_spelartabell(ta, 'a')}</div></div>"),
+        ("malvakter", "Målvakter", f"<div class='tva'><div><div class='rlag'><span class='dot h'></span>{E(h)}</div>"
+         f"{_malvaktsblock(th)}</div><div><div class='rlag'><span class='dot a'></span>{E(a)}</div>{_malvaktsblock(ta)}</div></div>"),
+        ("uppstallning", "Startuppställningar", upst),
     ]
     meny = "".join(f"<button type='button' role='tab' aria-selected='{'true' if i == 0 else 'false'}' "
-                   f"class='{'vald' if i == 0 else ''}' data-rd='{k}'>{E(n)}</button>"
+                   f"class='{'vald' if i == 0 else ''}{' ejsl' if k == 'uppstallning' and not slappt else ''}' data-rd='{k}'>{E(n)}"
+                   + ("<small>ej släppt</small>" if k == "uppstallning" and not slappt else "") + "</button>"
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")

@@ -3326,5 +3326,53 @@
    "klarar_krav": false
   },
   "kommentar": "Farliga anfall tillför inget utöver matchbilden; kombinationen används inte."
+ },
+ {
+  "namn": "nhl_live_momentum_alla_handelser",
+  "parametrar": {
+   "avsnitt": "57",
+   "nr": 110
+  },
+  "matt": {
+   "tau": 60,
+   "r2_test": 0.061668304295375065,
+   "r2_test_bara_xg": 0.006178618133289904,
+   "mse_skillnad": -0.002046124448493862,
+   "mse_skillnad_ki": [
+    -0.002356580896440136,
+    -0.0017609307396592743
+   ],
+   "behall_alla": true,
+   "punkter_test": 27132
+  }
+ },
+ {
+  "namn": "nhl_live_vinst_numerart_lage",
+  "parametrar": {
+   "avsnitt": "57",
+   "nr": 111
+  },
+  "matt": {
+   "B_mot_A": [
+    -0.00037463480638831495,
+    -0.0009994907941101741,
+    0.00011560604163680235
+   ]
+  }
+ },
+ {
+  "namn": "nhl_live_vinst_xg_i_matchen",
+  "parametrar": {
+   "avsnitt": "57",
+   "nr": 112
+  },
+  "matt": {
+   "C_mot_B": [
+    -0.0010576313636985178,
+    -0.003782791751636533,
+    0.0016521040217255575
+   ],
+   "k": 9600
+  }
  }
 ]

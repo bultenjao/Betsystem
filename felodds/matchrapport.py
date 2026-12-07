@@ -182,6 +182,11 @@ def lagrapport(u: Underlag, team: str, matchdag, hemma: bool) -> dict:
                          if p.get("status") in ("out", "ir", "ltir", "dtd", "gtd", "suspended")]
         out["pp1"] = [n for n, p in sp.items() if p.get("pp") == "pp1"]
         out["uppstallning_kalla"] = u.dfo.lag[team].get("kalla", "")
+        out["linjer"] = u.dfo.lag[team].get("linjer") or {}
+        out["linjer_uppdaterad"] = u.dfo.lag[team].get("uppdaterad", "")
+        st = u.dfo.starter(team)
+        if st:
+            out["startmalvakt"] = dict(namn=st["namn"], status=st.get("status", ""), datum=st.get("datum"))
     return out
 
 
