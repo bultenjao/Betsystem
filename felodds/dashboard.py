@@ -405,7 +405,7 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .fbkk.gul,.fbkort i.gul{background:#facc15}.fbkk.rod,.fbkort i.rod{background:#ef4444}
 .fbkk.gulrod,.fbkort i.gulrod{background:linear-gradient(135deg,#facc15 50%,#ef4444 50%)}
 .fmvs.res{color:var(--text-primary);font:800 1.9rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fmlive{margin-top:10px;text-align:center;font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}.fmlive[hidden]{display:none}
+.fmlive{margin-top:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;font-variant-numeric:tabular-nums}.fmlive[hidden]{display:none}.fmst{display:inline-flex;align-items:center;gap:7px}.fmst b{font-weight:700}.fmik{display:inline-flex;align-items:center}.fmik svg{width:17px;height:17px}.fmik svg.boll{fill:var(--text-primary)}.fmik svg.boll path{fill:var(--surface-1)}.fmik svg.flagga{stroke:var(--text-primary);fill:none}.fmik svg.flagga .duk{fill:#f43f5e;stroke:none}.fmik .fbkk{width:11px;height:15px}
 .fmhand{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;color:#052e16;background:#4ade80;margin-left:auto;margin-right:8px}
 .fmhand:empty{display:none}
 .fmk.hmal{border-color:rgba(74,222,128,.8);animation:hmal 1.2s ease-out 3}.fmk.hmal .fmvs{color:#4ade80;transition:color .3s}
@@ -1758,6 +1758,7 @@ const LV={nhl:[],box:{},fb:[],kalla:'',tid:null,nhlFel:0,fbFel:0,fbTid:0};
 // fotbollens tipsmatcher på fliken Matcher (se fbRita längre ned)
 const FB={det:{},hamt:{},tid:{},fel:{},mal:{},hand:{}};
 {try{const d=JSON.parse((document.getElementById('fbdet')||{}).textContent||'{}');for(const k in d)FB.det[k]=d[k];}catch(e){}}
+const FLAGGA="<svg viewBox='0 0 24 24' aria-hidden='true' class='flagga'><path d='M6 21V3' stroke-width='2' stroke-linecap='round'/><path d='M7 3.5l11 3.6-11 3.9z' class='duk'/><path d='M2 21.5a7 7 0 0 1 8.5-5' fill='none' stroke-width='2' stroke-linecap='round'/></svg>";
 const BOLL="<svg viewBox='0 0 24 24' aria-hidden='true' class='boll'><circle cx='12' cy='12' r='10'/><path d='M12 7.2l4.2 3-1.6 5h-5.2l-1.6-5z'/></svg>";
 const FBTYP=[['Ball Possession','Bollinnehav',1],['Shots Total','Skott'],['Shots On Goal','Skott på mål'],['Shots Off Goal','Skott utanför mål'],
  ['Shots Blocked','Blockerade skott'],['Shots Inside Box','Skott i straffområdet'],['Corners','Hörnor'],['Saves','Räddningar'],
@@ -2421,9 +2422,12 @@ function fbRita(){const nu=Date.now();document.querySelectorAll('.fmk.tipmatch')
  fbRitaHand(k,nyckel);
  const s=fbStat(c),rk=k.querySelectorAll('.fmrk'),roda=[0,1].map(i=>fbNum((s['Red Cards']||[0,0])[i]));
  rk.forEach((e,i)=>{const n=igang?roda[i]:0;if(e.childElementCount!==n){e.replaceChildren();for(let j=0;j<n;j++)e.append(el('i','fbkk rod'));}});
- const lv=k.querySelector('.fmlive');if(lv){const del=[];const par=(t,r)=>{const v=s[t];if(v)del.push(r+' '+Math.round(fbNum(v[0]))+'–'+Math.round(fbNum(v[1])));};
-  if(igang){par('Corners','Hörnor');par('Shots On Goal','Skott på mål');par('Yellow Cards','Gula kort');}
-  const v=del.join(' · ');lv.hidden=!v;if(lv.textContent!==v)lv.textContent=v;}
+ // ikoner i stället för ord (2026-12-07, användarens önskemål): boll = skott på mål, hörnflagga = hörnor, gult kort
+ const lv=k.querySelector('.fmlive');if(lv){const del=[];const par=(t,ikon,namn)=>{const v=s[t];if(v)del.push([ikon,namn,Math.round(fbNum(v[0]))+'–'+Math.round(fbNum(v[1]))]);};
+  if(igang){par('Shots On Goal',BOLL,'Skott på mål');par('Corners',FLAGGA,'Hörnor');par('Yellow Cards',"<i class='fbkk gul'></i>",'Gula kort');}
+  const nyckel=del.map(x=>x[1]+x[2]).join('|');lv.hidden=!del.length;
+  if(lv.dataset.v!==nyckel){lv.dataset.v=nyckel;lv.replaceChildren(...del.map(([ikon,namn,tal])=>{const e=el('span','fmst');e.title=namn;e.setAttribute('aria-label',namn+' '+tal);
+   const i=el('span','fmik');i.innerHTML=ikon;e.append(i,el('b','',tal));return e;}));}}
  const det=k.querySelector('.fbstat');if(det){const elva=c.det&&c.det.elva&&(((c.det.elva.h||{}).start||[]).length||((c.det.elva.a||{}).start||[]).length);
   det.hidden=!(igang&&l.kl!=='ej'||elva);
   if(det.open){if(l.kl==='kommer'&&!det.dataset.valt){det.dataset.valt='1';kvValjDel(det,'elva');}
