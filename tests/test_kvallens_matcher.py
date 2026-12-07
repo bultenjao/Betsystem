@@ -174,3 +174,12 @@ def test_powerplay_och_tom_kasse_pa_livekortet():
              p_goal=.6, p_elo=.6, p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, p_marknad=.56, malvakter={})
     kort = matchkort(m, pd.DataFrame())
     assert "<div hidden class='kvsit' data-sida='h'></div>" in kort and "<div hidden class='kvsit' data-sida='a'></div>" in kort
+
+
+def test_momentum_v2_visar_powerplay_farliga_chanser_och_minut():
+    js = dashboard.KASSA_JS
+    assert "function kvPpBand(" in js and "function kvMinutText(" in js
+    assert "'Tom kasse'" in js and "mmfarlig" in js and "mmnulinje" in js
+    assert "Tryck på en minut" in js
+    # etiketter som skulle krocka hoppas över, Tom kasse går före PP
+    assert "lagd[b.s].some(" in js

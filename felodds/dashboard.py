@@ -1038,6 +1038,24 @@ table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
 .hlmsep{display:inline-block;width:6px}
 section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
 .mmhorn{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}.mmstap{transition:fill-opacity .3s}
+/* momentum v2 (2026-12-07): powerplay-band, farliga chanser, nu-linje, tryck på en minut */
+.mmv2{touch-action:pan-y;cursor:crosshair;user-select:none}
+.mmppt{position:absolute;z-index:2;transform:translateX(-50%);font:800 .6rem 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-primary);opacity:.85;pointer-events:none}
+.mmppt.t{top:6px}.mmppt.b{bottom:6px}
+.mmfarlig{position:absolute;z-index:2;width:8px;height:8px;border-radius:50%;background:#facc15;box-shadow:0 0 0 2px var(--lagf,#fff),0 0 8px rgba(250,204,21,.6);transform:translateX(-50%);pointer-events:none}
+.mmfarlig.h{top:18px}.mmfarlig.a{bottom:18px}
+.mmnulinje{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,255,255,.55);z-index:2;pointer-events:none}
+.mmval{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.10);border-left:1px solid rgba(255,255,255,.45);border-right:1px solid rgba(255,255,255,.45);z-index:1;pointer-events:none}
+.mmval[hidden]{display:none}
+.mmlt{display:inline-flex;align-items:center;gap:6px}.mmlt .lt{display:inline-block}
+.mmlt .lt.puck{width:14px;height:10px;border-radius:50%;background:radial-gradient(ellipse 60% 45% at 50% 32%,#4a525c 0%,#22272d 55%,#0b0d10 100%);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.mmlt .lt.farlig{width:8px;height:8px;border-radius:50%;background:#facc15}
+.mmlt .lt.band{width:16px;height:10px;border-radius:2px;background:rgba(255,255,255,.14);border-top:3px solid rgba(255,255,255,.7)}
+.mminfobox{margin-top:10px}.mmtips{margin:0;font-size:.8rem;color:var(--text-secondary)}
+.mminfo{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-size:.84rem;animation:intona .2s ease-out}
+.mminfo>b{display:block;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.mminfr{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.mminfh{margin-top:4px;color:var(--text-primary)}
 @media (max-width:640px){
  html{font-size:15px}body{font-size:14px}
  .wrap{padding:8px 12px 88px}
@@ -2186,21 +2204,66 @@ function kvMomStaplar(s,ser,x,y,H,fh,fa){const min=new Map();
  for(const [i,[sum,n]] of min){const v=sum/n;if(Math.abs(v)<1e-4)continue;const yy=y(v),top=Math.min(yy,H/2),h=Math.max(1,Math.abs(yy-H/2));
   s.append(sv('rect',{x:(x(i*60)+gap/2).toFixed(2),y:top.toFixed(2),width:Math.max(.6,bw-gap).toFixed(2),height:h.toFixed(2),
    fill:v>0?fh:fa,'fill-opacity':i===sista?'.6':'.92',rx:Math.min(1.2,bw*.12).toFixed(2),class:'mmstap'}));}}
+// Momentum v2 (2026-12-07, användarens önskemål): staplarna kvar, och nu syns varför. Powerplay och extra utespelare som
+// band i lagets färg, farliga chanser som gula prickar, mål som puckar, en nu-linje under matchen, och ett tryck på en
+// minut visar vad som hände (skott, xG, farliga chanser, utvisningar, mål). Bara visning; modellen är oförändrad.
+const KVMOM={};
+function kvPpBand(pl,nu){const ut=[];let cur=null;
+ const stang=t=>{if(cur){cur.t1=Math.max(cur.t0,t);if(cur.t1-cur.t0>=5)ut.push(cur);cur=null;}};
+ for(const x of pl){const t=kvTid(x);if(t>nu)break;const [ag,ask,hsk,hg]=kvSit(x);
+  const s=hsk>ask?'h':ask>hsk?'a':null,typ=s&&((s==='h'&&hg===0)||(s==='a'&&ag===0))?'tom':'pp';
+  if(cur&&(cur.s!==s||cur.typ!==typ))stang(t);if(s&&!cur)cur={t0:t,s,typ,styrka:s==='h'?hsk+' mot '+ask:ask+' mot '+hsk};}
+ stang(nu);return ut;}
+function kvMinut(pbp,g,i){const hid=(pbp.homeTeam||{}).id,t0=i*60,t1=t0+60,r={h:{sk:0,xg:0,f:0},a:{sk:0,xg:0,f:0},utv:[],mal:[]};
+ for(const s of kvXgLista(pbp))if(s.t>=t0&&s.t<t1){const q=r[s.hem?'h':'a'];q.sk++;q.xg+=s.xg;if(s.farlig)q.f++;}
+ for(const x of kvSpelPl(pbp)){const t=kvTid(x);if(t<t0||t>=t1)continue;const d=x.details||{},hem=d.eventOwnerTeamId===hid;
+  if(x.typeDescKey==='blocked-shot')r[hem?'a':'h'].sk++;
+  else if(x.typeDescKey==='penalty')r.utv.push((hem?g.ha:g.aa)+' utvisning'+(d.descKey?' ('+straff(d.descKey)+')':''));}
+ for(const m of g.mal)if(m.ptyp!=='SO'){const t=kvMalSek(m);if(t>=t0&&t<t1)r.mal.push('Mål '+m.lag+(m.namn?' · '+m.namn:''));}
+ return r;}
+function kvMinutText(pbp,g,i){const r=kvMinut(pbp,g,i),per=Math.min(4,Math.floor(i/20)+1),m=i-(per-1)*20;
+ const f1=v=>v.toFixed(2).replace('.',','),lag=(a,q)=>a+': '+q.sk+' skott'+(q.f?' ('+q.f+' farlig'+(q.f>1?'a':'')+')':'')+' · xG '+f1(q.xg);
+ const box=el('div','mminfo');box.append(el('b','',(per>3?'Förl.':'P'+per)+' · '+m+':00–'+(m+1)+':00'));
+ const rad=el('div','mminfr');rad.append(el('span','',lag(g.ha,r.h)),el('span','',lag(g.aa,r.a)));box.append(rad);
+ const hand=r.mal.concat(r.utv);if(hand.length)box.append(el('div','mminfh',hand.join(' · ')));return box;}
 function kvMomentumkurva(box,g,l,d){if(!d.pbp){box.append(el('p','nltom','Hämtar …'));return;}
- const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),W=600,H=130,[fh,fa]=kvFargPar(g);
+ const nu=kvSpeltid(g,l),slut=Math.max(3600,nu>3600?3900:3600),W=600,H=150,[fh,fa]=kvFargPar(g);
  const ser=kvMomSerie(d.pbp,Math.min(nu,slut),20);if(ser.length<2){box.append(el('p','nltom','Visas när matchen kommit igång.'));return;}
- const mx=Math.max(.12,...ser.map(q=>Math.abs(q[1]))),x=t=>t/slut*W,y=v=>H/2-Math.sign(v)*Math.sqrt(Math.abs(v)/mx)*(H/2-6);   // rotskala: små skiften syns bredvid powerplay
+ const mx=Math.max(.12,...ser.map(q=>Math.abs(q[1]))),x=t=>t/slut*W,y=v=>H/2-Math.sign(v)*Math.sqrt(Math.abs(v)/mx)*(H/2-8);   // rotskala: små skiften syns bredvid powerplay
  const s=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'mmsvg',preserveAspectRatio:'none',role:'img','aria-label':'Momentum över matchen'});
+ const band=kvPpBand(kvSpelPl(d.pbp),Math.min(nu,slut));
+ for(const b of band){const h=b.s==='h';s.append(sv('rect',{x:x(b.t0).toFixed(2),y:h?0:H/2,width:Math.max(1,x(b.t1)-x(b.t0)).toFixed(2),height:H/2,
+  fill:h?fh:fa,'fill-opacity':b.typ==='tom'?'.16':'.11',class:'mmband'}));
+  s.append(sv('rect',{x:x(b.t0).toFixed(2),y:h?0:H-3,width:Math.max(1,x(b.t1)-x(b.t0)).toFixed(2),height:3,fill:h?fh:fa,'fill-opacity':'.85'}));}
  [1200,2400,3600].forEach(t=>{if(t<slut)s.append(sv('line',{x1:x(t),x2:x(t),y1:0,y2:H,class:'mmper'}));});
  s.append(sv('line',{x1:0,x2:W,y1:H/2,y2:H/2,class:'mmmitt'}));
  kvMomStaplar(s,ser,x,y,H,fh,fa);
- const wrap=el('div','mmgraf mmnat');wrap.append(s,el('span','mmhorn t',g.ha),el('span','mmhorn b',g.aa));
+ const wrap=el('div','mmgraf mmnat mmv2');wrap.append(s,el('span','mmhorn t',g.ha),el('span','mmhorn b',g.aa));
+ const bpx=box.clientWidth||340,lagd={h:[],a:[]};   // etiketter som skulle krocka hoppas över (Tom kasse går före PP)
+ for(const b of band.slice().sort((p,q)=>(p.typ==='tom'?0:1)-(q.typ==='tom'?0:1))){if(x(b.t1)-x(b.t0)<14)continue;
+  const pc=(x(b.t0)+x(b.t1))/2/W*100,bw=b.typ==='tom'?66:24,mpx=Math.min(bpx-bw/2-3,Math.max(bw/2+3,pc/100*bpx));
+  if(lagd[b.s].some(([l,r])=>mpx+bw/2+4>l&&mpx-bw/2-4<r))continue;lagd[b.s].push([mpx-bw/2,mpx+bw/2]);
+  const e=el('span','mmppt '+(b.s==='h'?'t':'b'),b.typ==='tom'?'Tom kasse':'PP');if(pc>88){e.style.right='3px';e.style.transform='none';}else if(pc<8){e.style.left='3px';e.style.transform='none';}else e.style.left=pc+'%';
+  e.title=(b.s==='h'?g.ha:g.aa)+' '+b.styrka;wrap.append(e);}
+ for(const c of kvXgLista(d.pbp))if(c.farlig&&c.typ!=='goal'&&c.t<=nu){const e=el('i','mmfarlig '+(c.hem?'h':'a'));e.style.left=(x(c.t)/W*100)+'%';
+  e.style.setProperty('--lagf',c.hem?fh:fa);e.title='Farlig chans '+(c.hem?g.ha:g.aa)+' · xG '+c.xg.toFixed(2).replace('.',',');wrap.append(e);}
  g.mal.filter(m=>m.ptyp!=='SO'&&kvMalSek(m)<=nu).forEach(m=>{const h=m.lag===g.ha,pk=kvPuck(m.lag,h?fh:fa,kvMaltext(g,m));
   pk.classList.add(h?'h':'a');pk.style.left=(kvMalSek(m)/slut*100)+'%';wrap.append(pk);});
- box.append(wrap);kvAxel(box,slut);
+ if(l.kl==='live'){const n=el('i','mmnulinje');n.style.left=(x(Math.min(nu,slut))/W*100)+'%';wrap.append(n);}
+ // tryck (eller dra) på grafen: minuten markeras och vad som hände visas under
+ const mark=el('i','mmval');wrap.append(mark);const info=el('div','mminfobox');const sistaMin=Math.max(0,Math.ceil(Math.min(nu,slut)/60)-1);
+ const valj=i=>{i=Math.max(0,Math.min(sistaMin,i));KVMOM[g.id]=i;mark.hidden=false;mark.style.left=(x(i*60)/W*100)+'%';mark.style.width=(x(60)/W*100)+'%';
+  info.replaceChildren(kvMinutText(d.pbp,g,i));};
+ const fran=e=>{const r=wrap.getBoundingClientRect();return Math.floor((e.clientX-r.left)/r.width*slut/60);};
+ wrap.addEventListener('pointerdown',e=>{valj(fran(e));wrap.setPointerCapture&&wrap.setPointerCapture(e.pointerId);});
+ wrap.addEventListener('pointermove',e=>{if(e.buttons)valj(fran(e));});
+ mark.hidden=true;box.append(wrap);kvAxel(box,slut);
+ if(KVMOM[g.id]!=null)valj(KVMOM[g.id]);else info.append(el('p','mmtips','Tryck på en minut för att se vad som hände.'));
  const nuv=ser[ser.length-1][1],led=Math.abs(nuv)<.02?'Jämnt just nu':(nuv>0?g.ha:g.aa)+' trycker på';
  const lg=el('div','mmleg');lg.append(el('b','mmlage',l.kl==='live'?led:''));
- lg.append(el('span','mmnot','Väntade mål (xG) närmaste två minuterna · skott, tekningar, puckvinster och powerplay'));box.append(lg);}
+ const tecken=(k,t)=>{const s2=el('span','mmlt');s2.append(el('i',k),document.createTextNode(t));return s2;};
+ lg.append(tecken('lt puck','Mål'),tecken('lt farlig','Farlig chans'),tecken('lt band','Powerplay'));
+ box.append(lg,info,el('p','mmnot','Staplarna: väntade mål (xG) närmaste två minuterna enligt skott, tekningar, puckvinster och numerärt läge.'));}
 function kvMomentum(p,g,d,l,det){const art=det.closest('article.match');const M=art?kvModell(art):null;
  let o=p.querySelector('.mmvin'),m2=p.querySelector('.mmmom'),sp=p.querySelector('.mmspel');
  if(!o){p.replaceChildren();o=el('section','mmdel mmvin');m2=el('section','mmdel mmmom');sp=el('section','mmdel mmspel');p.append(o,m2,sp);
