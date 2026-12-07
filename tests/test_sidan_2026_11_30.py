@@ -109,8 +109,9 @@ def test_tidslinjen_visar_bara_det_narmaste_dygnet_och_samlar_samtidiga_starter(
     # fotboll: startelvan väntas en timme före avspark för matcher med spel, och uppladdningen föreslås före första oanalyserade
     filer = dict(tips=[tips(start.to_pydatetime())], kombos=[], matcher=[], forsta_oanalyserad=nu + pd.Timedelta(hours=6))
     fot = dashboard._tidslinje_fotboll(filer, pd.DataFrame())
-    assert "Startelvan väntas · Cagliari - AC Milan" in fot and "Avspark · Cagliari - AC Milan" in fot
-    assert "Ladda upp fotbollsfiler" in fot and fot.index("Startelvan väntas") < fot.index("Avspark · Cagliari")
+    # avsparken som en ruta med matchen på en egen rad som fylls i live (2026-12-07, som hockeyns nedsläpp)
+    assert "Startelvan väntas · Cagliari - AC Milan" in fot and "<span>Avspark</span>" in fot and "data-ftlm=" in fot
+    assert "Ladda upp fotbollsfiler" in fot and fot.index("Startelvan väntas") < fot.index("data-ftlm=")
     hockey = dashboard._tidslinje_hockey([dict(home="New York Rangers", away="Carolina Hurricanes", start=start.isoformat())],
                                          dict(inne=False), (nu - pd.Timedelta(hours=10)).strftime("%Y-%m-%d"))
     assert "Nedsläpp" in hockey

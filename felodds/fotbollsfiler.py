@@ -438,7 +438,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         if skal:
             avvisade.append(skal)
             continue
-        matcher.append(dict(match=f"{fil['hemma']} - {fil['borta']}", start=fil["start"], marknader=len(b)))
+        mb = matchbild(fil)            # marknadens bild före matchen, även till vinstchansen live (plan avsnitt 58)
+        matcher.append(dict(match=f"{fil['hemma']} - {fil['borta']}", start=fil["start"], marknader=len(b),
+                            **({"odds": {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")}} if mb else {})))
         bets += b
     cl = classify(bets)
     valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"])}     # högst ett tips per match och fem per uppladdning

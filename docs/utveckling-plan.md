@@ -1083,3 +1083,23 @@ Svagheten i A: samma måltakt i alla lägen. I verkligheten ändras takten med p
 - **F (variant 115): kalibrering sent i matcher, bara om D inte klarar kravet.** A:s sannolikhet räknas om med logistisk kalibrering (a + b · logit p) skattad på träningsdatan för de sista 20 minuterna.
 
 Prov: grundserien 2026/27 hittills (matcher modellen inte sett), en punkt per minut i ordinarie tid, utfall = hemmaseger (inklusive förlängning och straffar), log loss. Bootstrap per match (1 000 dragningar). D ersätter A på sidan bara om skillnaden D − A har ett 95 % intervall helt under noll. E ersätter D bara om E − D har intervallet helt under noll. F prövas mot A på samma sätt och används bara om D inte klarade kravet. Redovisas även: kalibrering i tio grupper, högsta tiondelen och de sista fem minuterna för varje variant. Inget ändras i urval, rättning eller pappersböcker. Varianterna räknas in i den samlade räkningen (113–115).
+
+## 58. Vinstchans live och momentum i fotboll (2026-12-07; bara visning)
+
+Användarens val efter hockeyn: vinstchans live och momentum även för fotboll. Inget ändras i urval, rättning eller pappersböcker.
+
+### Vinstchans live (förregistrerat 2026-12-07, innan någon siffra räknats)
+
+- **Data:** apifootball.com:s matcher med målminuter och röda kort (`data/fotboll_lineups/`, Championship, Ligue 1 och La Liga från 2021/22) kopplade till football-data.co.uk (samma koppling som i avsnitt 35). Lagens väntade mål före matchen ur Pinnacles slutodds utan marginal: 1X2 och över/under 2,5 (saknas Pinnacle används Bet365, saknas över/under används ligans snitt). Träning 2021/22–2024/25, prov 2025/26 och 2026/27 hittills (matcher modellen inte sett).
+- **Bas:** ställning och tid kvar med ligans snittakt för hemma- och bortalag (ingen styrka före matchen).
+- **A (variant 116):** ställning, tid kvar och lagens väntade mål ur marknaden, samma takt hela matchen (Poisson). Motsvarar hockeyns A.
+- **B (variant 117):** A plus takt per kvart (tilläggstid räknas till kvarten före), ställningen (leder/ligger under med ett eller minst två mål) och röda kort (lag med en spelare mindre och motståndaren). Takterna skattas på träningsdatan med Poissonregression med A:s takt som utgångspunkt. Vinstchansen räknas minut för minut baklänges, så att varje mål ändrar takten resten av matchen.
+- **C (variant 118):** den bästa av A och B med oavgjortkorrigering (Dixon–Coles ρ för låga resultat, skattad på träningsdatan).
+- **Prov:** en punkt per minut 0–89, utfall = hemmaseger, oavgjort eller bortaseger efter full tid, log loss över tre utfall, bootstrap per match (1 000 dragningar). A visas bara om A − Bas har ett 95 % intervall helt under noll. B ersätter A bara om B − A har intervallet helt under noll; C ersätter den som visas på samma sätt. Redovisas även: kalibrering i tio grupper, minut 0 mot marknadens eget pris och den del av provet där bara 1X2 finns (ligans snitt för totalen, som sidan gör när över/under saknas).
+- **Sidan:** vinstchansen visas bara för matcher där marknadens 1X2 före matchen finns (Pinnacle i jämförelserna eller Unibets uppladdade fil); annars står det att odds saknas.
+
+**Resultat (version 18 i `docs/backtest-resultat.md`):** A slog basnivån och B slog A; C (ρ = 0) tillförde inget. Sidan visar B, bara för Championship, Ligue 1 och La Liga.
+
+### Momentum (beskrivande, ingen modell)
+
+Gratiskällan har ingen händelselista minut för minut, bara lagens löpande summor (farliga anfall, skott, skott på mål, hörnor). Momentum = förändringen i de summorna mellan sidans hämtningar (var 20:e sekund), farliga anfall och skott på mål vägda högst, sparat i webbläsaren per match. Det går inte att pröva bakåt och visas därför som en beskrivning av det sidan sett medan den varit öppen, inte som en prognos. Inga varianter räknas för det.

@@ -83,3 +83,7 @@ Medan fliken Matcher är öppen hämtar sidan `/nhl/gamecenter/{id}/play-by-play
 (via Render-regeln). Skott på mål eller utanför från det farliga området (högst 22 fot från mål, högst 15 fot från
 mittlinjen) eller en retur inom 3 sekunder ger "Farlig chans"; ändrad ställning ger "MÅL". NHL:s händelser kommer
 10–30 sekunder efter det som hänt på isen.
+
+## Momentum i fotboll (2026-12-07)
+
+Tjänsten skickar nu även lagens farliga anfall (`farliga`) och anfall (`anfall`) i listan `/fotboll`. Sidan använder dem till momentum under Matchstatistik → Momentum & Live bet. Lägg in den nya `live/worker.js` i Cloudflare (samma steg som ovan) för att momentum ska byggas medan sidan är öppen, även när Matchstatistik inte är utfälld. Utan den nya versionen fungerar allt annat som förut.

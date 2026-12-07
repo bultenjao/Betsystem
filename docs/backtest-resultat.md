@@ -420,3 +420,18 @@ Förregistrerat i plan avsnitt 57 innan något räknades. `python3 scripts/nhl_l
 | F (115): A kalibrerad sent i matcher (sista 20 min) | 0,5015 | −0,0015 mot A | −0,0034 till +0,0001 | nej |
 
 Alla tre ligger lägre än A i punktskattningen, men ingen klarar kravet: sidan behåller A. De sista fem minuterna, när matchen inte redan är avgjord: A 0,464, D 0,448, E 0,444, F 0,445 i log loss. Där underskattar A laget som ligger under (gruppen där A säger 25 % gick in 37 %), och de nya varianterna rättar bara en del av det. Takten skiljer sig tydligt mellan lägena (mål per 60 minuter och lag i träningsdatan): period 1 vid oavgjort cirka 2,6, period 2 cirka 3,1, period 3 vid oavgjort cirka 2,3. Sista minuten när hemmalaget leder med ett mål: hemmalaget 15,6 och bortalaget 5,8, eftersom laget som leder oftast skjuter in pucken i tom kasse. Det är alltså inte bara laget som ligger under som gör fler mål när målvakten tas ut. Provet har bara 476 matcher; samma modeller kan prövas igen oförändrade när säsongen 2026/27 är längre, som ett nytt förregistrerat prov.
+
+## Version 18 – vinstchans live i fotboll, förregistrerad (2026-12-07, varianterna 116–118)
+
+Förregistrerat i plan avsnitt 58 innan något räknades. `python3 scripts/fotboll_live_modell.py data/fotboll_historik data/fotboll_lineups`: apifootball.com:s matcher med målminuter och röda kort kopplade till football-data.co.uk (Championship, Ligue 1, La Liga). Lagens väntade mål före matchen ur Pinnacles slutodds utan marginal (1X2 och över/under 2,5). Träning 2021/22–2024/25 (5 077 matcher), prov 2025/26 och 2026/27 hittills (1 692 matcher, 152 280 punkter, en per minut 0–89). Utfall: hemmaseger, oavgjort eller bortaseger efter full tid. Kravet: 95 % intervall (bootstrap per match) helt under noll.
+
+| Variant | Log loss | Mot jämförelsen | 95 % intervall | Klarar |
+|---|---|---|---|---|
+| Bas: ställning, tid kvar, ligans snittakt | 0,8390 | – | – | – |
+| A (116): ställning, tid kvar, lagens väntade mål ur marknaden | 0,8006 | −0,0384 mot Bas | −0,0477 till −0,0289 | ja |
+| B (117): A plus takt per kvart, ställningen och röda kort | 0,7888 | −0,0118 mot A | −0,0159 till −0,0081 | ja |
+| C (118): B med Dixon–Coles ρ | 0,7888 | 0,0000 mot B | ρ = 0 skattades bäst | nej |
+
+Sidan visar B. Takterna (gånger A:s takt, träningsdatan): första kvarten 0,79, andra 0,84, därefter cirka 1,0, sista kvarten inklusive tilläggstid 1,34. Laget som leder med ett mål 0,93, med två eller fler 0,95; laget som ligger under med ett mål 1,07, med två eller fler 1,15. Ett lag med en spelare mindre gör 0,54 gånger så många mål, motståndaren 1,63 gånger. Vid avspark ligger B nära marknaden (log loss 0,9977 mot marknadens 0,9972; skillnaden är att två oberoende Poissonfördelningar ger något för få oavgjorda). Med bara 1X2 och ligans snitt för totalen (som sidan gör när ingen Unibet-fil finns) blir A:s log loss 0,8035 mot 0,8006. Kalibreringen är god: lägsta tiondelen 1,2 % mot 1,7 % utfall, högsta 97,5 % mot 96,6 %. Bara prövad på de tre ligorna; sidan visar därför vinstchansen bara för Championship, Ligue 1 och La Liga. En riktlinje under matchen, inga spel påverkas.
+
+Momentum i fotboll är beskrivande (förändringen i farliga anfall, skott och hörnor mellan sidans hämtningar) och prövas inte.
