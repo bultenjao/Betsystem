@@ -2583,7 +2583,7 @@ function fbSeg(m){return Math.min(5,Math.max(0,Math.floor((m-1)/15)));}
 function fbMult(b,seg,d,rd){if(!b)return 1;let x=b[seg];if(d===1)x+=b[6];else if(d>=2)x+=b[7];else if(d===-1)x+=b[8];else if(d<=-2)x+=b[9];
  if(rd>0)x+=b[10];else if(rd<0)x+=b[11];return Math.exp(x);}
 // baklänges minut för minut över ställningen (0–12 mål per lag); svar för punkterna [t, mål hemma, mål borta]
-function fbBak(lh,la,rd,punkter){const N=13,b=FBL&&FBL.visas!=='A'?FBL.b:null,rho=(FBL&&FBL.rho)||0;let V=new Float64Array(N*N*4);
+function fbBak(lh,la,rd,punkter,bb){const N=13,b=bb!==undefined?bb:(FBL&&FBL.visas!=='A'?FBL.b:null),rho=(FBL&&FBL.rho)||0;let V=new Float64Array(N*N*4);
  for(let h=0;h<N;h++)for(let a=0;a<N;a++){let w=1;if(rho){if(!h&&!a)w=1-lh*la*rho;else if(!h&&a===1)w=1+lh*rho;else if(h===1&&!a)w=1+la*rho;else if(h===1&&a===1)w=1-rho;w=Math.max(1e-6,w);}
   const i=(h*N+a)*4;V[i]=h>a?w:0;V[i+1]=h===a?w:0;V[i+2]=h<a?w:0;V[i+3]=w;}
  const beh=new Map();for(const p of punkter){if(!beh.has(p[0]))beh.set(p[0],[]);beh.get(p[0]).push(p);}
@@ -2614,7 +2614,7 @@ function fbVinstSerie(k,c){let M;try{M=JSON.parse(k.dataset.vinst||'');}catch(e)
   if(t===nu){h=Math.max(h,hm);a=Math.max(a,am);rh=Math.max(rh,fbNum(rn[0]));ra=Math.max(ra,fbNum(rn[1]));}   // källans ställning går före händelselistan
   pkt.push([t,h,a,rh-ra]);}
  const grupper=new Map();for(const p of pkt){if(!grupper.has(p[3]))grupper.set(p[3],[]);grupper.get(p[3]).push(p);}
- const svar=new Map();for(const [rd,lista] of grupper){const s=fbBak(M.lh,M.la,rd,lista.map(p=>[p[0],p[1],p[2]]));for(const p of lista)svar.set(p.join('|'),s.get(p[0]+'|'+p[1]+'|'+p[2]));}
+ const svar=new Map();for(const [rd,lista] of grupper){const s=fbBak(M.lh,M.la,rd,lista.map(p=>[p[0],p[1],p[2]]),M.b);for(const p of lista)svar.set(p.join('|'),s.get(p[0]+'|'+p[1]+'|'+p[2]));}
  let serie=pkt.map(p=>[p[0],...svar.get(p.join('|'))]);
  if(c.l.kl==='slut'){const f=hm>am?[1,0,0]:hm===am?[0,1,0]:[0,0,1];serie.push([90,...f]);}
  const v={serie,mal,nu,M};FBV[k.dataset.start+k.dataset.hn]={n:nyckel,v};return v;}
@@ -4433,7 +4433,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
                 f" data-farg='{E(LM.info(m['hemma'])['farg'])}|{E(LM.info(m['borta'])['farg'])}'")
         lam = fore(m, m.get("kod", ""))
         if lam:
-            attr += f" data-vinst='{E(json.dumps({'lh': lam[0], 'la': lam[1]}))}'"
+            attr += f" data-vinst='{E(json.dumps({'lh': lam[0], 'la': lam[1], **FL.takter_for(fparam, m.get('kod', ''))}))}'"
         return (f"<article class='fmk{' tipmatch' if m.get('tips') else ''}' data-start='{E(iso)}'{attr}>"
                 f"<span class='kvpuls'></span><div class='fmkt'><span class='fmtid'>{E(dag[:3])} {E(kl)}</span>"
                 f"<span class='nedr' data-start='{E(iso)}'></span></div>"

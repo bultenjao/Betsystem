@@ -163,13 +163,25 @@ def las_param(path) -> dict | None:
     if d.get("visas") not in ("A", "B", "C"):
         return None
     b = d.get("b") or {}
+    total, bl = dict(d.get("total") or {}), {}
+    for liga, x in (d.get("ligor") or {}).items():          # plan avsnitt 59: egna takter per liga
+        if isinstance(x, dict) and x.get("visas") in ("A", "B") and x.get("total"):
+            total[liga] = float(x["total"])
+            bl[liga] = [float((x.get("b") or {}).get(k, 0.0)) for k in FEAT] if x["visas"] == "B" and x.get("b") else None
     return dict(visas=d["visas"], b=[float(b.get(k, 0.0)) for k in FEAT] if b else None,
-                rho=float(d.get("rho") or 0.0), total=d.get("total") or {})
+                rho=float(d.get("rho") or 0.0), total=total, bl=bl)
 
 
 def fore_match(param: dict | None, liga: str, ph: float | None, pa: float | None, po: float | None) -> tuple[float, float] | None:
-    """Lagens väntade mål före matchen, bara i ligorna modellen prövats på (Championship, Ligue 1, La Liga)."""
+    """Lagens väntade mål före matchen, bara i ligorna där modellen klarat kravet (avsnitt 58 och 59)."""
     if not param or liga not in (param.get("total") or {}) or ph is None or pa is None or not (0 < ph < 1 and 0 < pa < 1):
         return None
     lh, la = lambdas(ph, pa, po, float(param["total"][liga]))
     return round(lh, 4), round(la, 4)
+
+
+def takter_for(param: dict | None, liga: str) -> dict:
+    """Ligor med egen skattning (avsnitt 59) får sina takter med till sidan ({"b": lista eller None för A});
+    övriga använder de gemensamma (tom dict)."""
+    bl = (param or {}).get("bl") or {}
+    return {"b": bl[liga]} if liga in bl else {}

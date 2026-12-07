@@ -22,6 +22,8 @@ from felodds import fotboll_live as FL  # noqa: E402
 from felodds import startelvor as SE  # noqa: E402
 
 LIGOR = ("E1", "F1", "SP1")
+EXTRA = ("E0", "I1", "D1")      # plan avsnitt 59: skattas och prövas var för sig
+API_KOD = {**SE.LIGA_KOD, "premierleague": "E0", "seriea": "I1", "bundesliga": "D1"}
 TRAN = ("2122", "2223", "2324", "2425")
 PROV = ("2526", "2627")
 UT = ROT / "data" / "fotboll_live.json"
@@ -35,11 +37,11 @@ def _minut(s) -> int | None:
     return int(s) if s.isdigit() else None
 
 
-def las_fd(mapp: Path) -> pd.DataFrame:
+def las_fd(mapp: Path, ligor=LIGOR) -> pd.DataFrame:
     delar = []
     for f in sorted(mapp.glob("*_*.csv")):
         liga, sas = f.stem.split("_")[:2]
-        if liga not in LIGOR or sas not in TRAN + PROV:
+        if liga not in ligor or sas not in TRAN + PROV:
             continue
         d = pd.read_csv(f, encoding="latin-1", on_bad_lines="skip")
         with warnings.catch_warnings():
@@ -65,7 +67,7 @@ def las_handelser(mapp: Path) -> pd.DataFrame:
     rader = []
     for f in sorted(mapp.glob("*_*.json.gz")):
         namn, ar = f.name.split(".")[0].rsplit("_", 1)
-        if namn not in SE.LIGA_KOD:
+        if namn not in API_KOD:
             continue
         with gzip.open(f, "rt", encoding="utf-8") as fh:
             matcher = json.load(fh)
@@ -93,7 +95,7 @@ def las_handelser(mapp: Path) -> pd.DataFrame:
                 if m is None:
                     continue
                 (rh if k.get("home_fault") else ra).append(min(90, max(1, m)))
-            rader.append(dict(liga=SE.LIGA_KOD[namn], sasong=f"{int(ar) % 100:02d}{(int(ar) + 1) % 100:02d}",
+            rader.append(dict(liga=API_KOD[namn], sasong=f"{int(ar) % 100:02d}{(int(ar) + 1) % 100:02d}",
                               datum=pd.Timestamp(e["match_date"]), match_id=str(e.get("match_id")),
                               home_id=str(e.get("match_hometeam_id")), away_id=str(e.get("match_awayteam_id")),
                               hg=hg, ag=ag, mh=sorted(mh), ma=sorted(ma), rh=sorted(rh), ra=sorted(ra)))
@@ -319,5 +321,54 @@ def main(argv):
     VARIANTER.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+def main_extra(argv):
+    """Plan avsnitt 59: Premier League, Serie A och Bundesliga, var för sig. A mot basnivån (varianterna 119–121) och
+    B skattad på ligans egna träningssäsonger mot A (122–124). Resultatet sparas under "ligor" i fotboll_live.json."""
+    fd = las_fd(Path(argv[0]), ligor=EXTRA)
+    ev = las_handelser(Path(argv[1]))
+    d0 = koppla(fd, ev)
+    ut = json.loads(UT.read_text(encoding="utf-8"))
+    ligor, varianter = {}, []
+    for i, liga in enumerate(EXTRA):
+        d = d0[d0["liga"] == liga]
+        tr0 = d[d["sasong"].isin(TRAN)]
+        snitt = {liga: (float(tr0["hg"].mean()), float(tr0["ag"].mean()))}
+        total = {liga: sum(snitt[liga])}
+        d = marknad(d, total)
+        tr, te = d[d["sasong"].isin(TRAN)].reset_index(drop=True), d[d["sasong"].isin(PROV)].reset_index(drop=True)
+        print(f"{liga}: träning {len(tr)}, prov {len(te)}; källa prov: {te['kalla'].value_counts().to_dict()}")
+        b = skatta_b(tr)
+        print(" B:", dict(zip(FEAT, np.round(np.exp(b), 3))))
+        res = {}
+        for namn, typ in (("bas", "bas"), ("A", "a"), ("B", "b")):
+            P, Y, M = prognoser(te, typ, b=b, snitt=snitt)
+            res[namn] = (P, Y, M, logloss(P, Y))
+        M = res["A"][2]
+        a_bas = bootstrap(res["A"][3] - res["bas"][3], M)
+        b_a = bootstrap(res["B"][3] - res["A"][3], M)
+        visas = "A" if a_bas[2] < 0 else None
+        if visas and b_a[2] < 0:
+            visas = "B"
+        matt = {"traning": int(len(tr)), "prov": int(len(te)), "punkter": int(len(M)),
+                "log_loss": {k: round(float(v[3].mean()), 5) for k, v in res.items()},
+                "A_mot_bas": a_bas, "B_mot_A": b_a,
+                "kalibrering_hemma": {k: kalibrering(v[0], v[1], 0) for k, v in res.items() if k in ("A", "B")}, "visas": visas}
+        print(" ", json.dumps(matt, ensure_ascii=False)[:1500])
+        ligor[liga] = {"visas": visas, "total": round(total[liga], 4), "snitt": [round(x, 4) for x in snitt[liga]],
+                       "b": dict(zip(FEAT, [round(float(x), 5) for x in b])) if visas == "B" else None, "matt": matt}
+        varianter += [{"namn": f"fotboll_live_vinst_a_{liga}", "parametrar": {"avsnitt": "59", "nr": 119 + i, "liga": liga},
+                       "matt": {"A_mot_bas": a_bas}},
+                      {"namn": f"fotboll_live_vinst_b_{liga}", "parametrar": {"avsnitt": "59", "nr": 122 + i, "liga": liga},
+                       "matt": {"B_mot_A": b_a}}]
+    ut["ligor"] = ligor
+    UT.write_text(json.dumps(ut, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    v = json.loads(VARIANTER.read_text(encoding="utf-8"))
+    v = [x for x in v if x.get("parametrar", {}).get("nr") not in range(119, 125)] + varianter
+    VARIANTER.write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if sys.argv[1:2] == ["--extra"]:
+        main_extra(sys.argv[2:])
+    else:
+        main(sys.argv[1:])

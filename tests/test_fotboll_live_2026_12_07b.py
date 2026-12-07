@@ -88,3 +88,18 @@ def test_webblasarens_rakning_stammer_med_python(tmp_path):
     p = FL.las_param(ROT / "data" / "fotboll_live.json")
     s = FL.baklanges(F.takt_b(np.array(p["b"]), 1.55, 1.05, -1), 0.0, 1.55, 1.05, [(66, 2, 1)])
     assert np.allclose(ut, s[(66, 2, 1)], atol=1e-6)
+
+
+def test_egna_takter_per_liga_avsnitt_59(tmp_path):
+    d = json.loads((ROT / "data" / "fotboll_live.json").read_text(encoding="utf-8"))
+    d["ligor"] = {"E0": {"visas": "B", "total": 2.9, "b": {k: 0.1 for k in FL.FEAT}},
+                  "I1": {"visas": "A", "total": 2.6, "b": None},
+                  "D1": {"visas": None, "total": 3.1, "b": None}}
+    f = tmp_path / "fl.json"
+    f.write_text(json.dumps(d), encoding="utf-8")
+    p = FL.las_param(f)
+    assert {"E0", "I1"} <= set(p["total"]) and "D1" not in p["total"]
+    assert FL.takter_for(p, "E0") == {"b": [0.1] * len(FL.FEAT)} and FL.takter_for(p, "I1") == {"b": None}
+    assert FL.takter_for(p, "SP1") == {} and FL.fore_match(p, "D1", 0.45, 0.28, None) is None
+    assert FL.fore_match(p, "I1", 0.45, 0.28, None) is not None
+    assert "function fbBak(lh,la,rd,punkter,bb)" in D._kassa_js()
