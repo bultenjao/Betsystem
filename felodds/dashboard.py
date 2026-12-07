@@ -838,7 +838,7 @@ button.tillsport{margin-top:14px;padding:8px 14px;border-radius:999px;border:1px
 .toppstatusin{max-width:1180px;margin:0 auto;padding:6px 24px;font-size:.82rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ts{display:none;align-items:center;gap:8px}.ts i{font-style:normal}
 .ts.vis{display:inline-flex}
-.tslive{display:inline-flex;align-items:center;gap:6px;margin-left:12px;color:#f43f5e;font-weight:700}
+.tslive{display:inline-flex;align-items:center;gap:6px;margin-left:12px;color:#f43f5e;font-weight:700}.tslive[hidden]{display:none}
 .tslive::before{content:"";width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
 /* glöd runt kort med högt värde */
 article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transparent),0 0 32px -10px rgba(34,197,94,.55);
@@ -999,6 +999,50 @@ table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
  footer{font-size:.84rem;line-height:1.6}.jhuvud small,footer small{font-size:max(.75rem,11.5px)}
  footer a{display:inline-block;padding:10px 4px}
  .wrap{padding-left:16px;padding-right:16px}
+}
+/* Mobil v2 (2026-12-07, användarens skärmbilder och svar): tätare som Översikten (text cirka 14 px, rubriker 17–20 px),
+   kompakta 1X2-rader utan staplar, inga tomlägen, smalare marginaler */
+.hlmsep{display:inline-block;width:6px}
+section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
+@media (max-width:640px){
+ html{font-size:15px}body{font-size:14px}
+ .wrap{padding:8px 12px 88px}
+ .hero{margin:10px 0 0}.hero h1{display:none}.hero .status-rad{margin-top:0}
+ .morgon{margin-top:8px;padding:8px 12px;font-size:.86rem;border-radius:10px}
+ .tl{margin-top:10px}.tlh{padding:7px 10px;max-width:156px;font-size:.86rem}
+ .tomt.tomspel{display:none}
+ .sektion{margin-top:22px}.sekhuvud{margin-bottom:8px}.sekhuvud h2{font-size:1.15rem}.sekhuvud .sub{font-size:.8rem;margin-top:2px}
+ .blkh{margin:24px 0 10px}.blkrub{font-size:1.2rem}
+ .pagrid,.tkgrid{gap:10px}.tkgrid{margin-top:8px}
+ .pk{padding:11px 13px;border-radius:14px}.pkh{margin-bottom:4px}.pkn{font-size:.98rem}.pkm{font-size:.8rem;margin-top:3px}
+ .pkl{padding-top:8px}.pkben{margin-top:8px;padding-top:8px}
+ .tk{padding:12px 13px}.tkh{margin-bottom:8px}.tkn{font-size:1.02rem}.tksek{margin-top:10px}.tkf{margin-top:8px}.tke{margin-top:8px;padding-top:8px}
+ details.tkmer{margin-top:8px;padding-top:4px}
+ /* 1X2: en kompakt rad per match, oddsen bredvid, inga staplar */
+ .fliga .frad{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fm fodds" "ft fodds";column-gap:10px;row-gap:3px;padding:9px 0;align-items:center}
+ .fliga .frad .fm{grid-area:fm;min-width:0}.fliga .frad .ft{grid-area:ft;font-size:.76rem}.fliga .frad .fodds{grid-area:fodds}
+ .fbar,.fforkl{display:none}
+ .fnamn{flex-direction:column;align-items:stretch;gap:3px;margin:0;font-size:.88rem}
+ .fnamn span,.fnamn span.b{flex:none;justify-content:flex-start;flex-direction:row}.fnamn span.b .lm{order:-1}
+ .fnamn span.b em{text-align:left}.fnamn .lm,.fnamn .lm.logga.nhl{--s:20px;margin:0}
+ .fodds{gap:5px;justify-content:flex-end}.fo{flex:none;width:52px;min-width:0;padding:5px 2px;border-radius:9px}.fo.tom{display:none}
+ .fo i{font-size:.64rem}.fo b{font-size:.9rem}.fo small{font-size:.66rem}
+ .ft .kvlive{flex-direction:row;align-items:baseline;gap:6px}.ft .kvlive b{font-size:.9rem}.frad.kvpagar .kvlive{padding-left:6px}
+ /* Att ladda upp, Unibet, sidfot */
+ .al{padding:12px 13px;border-radius:12px}
+ .panel{gap:8px;padding:12px 13px}.fliga.panel{padding:4px 13px}
+ footer{margin-top:24px;padding-top:12px;font-size:.78rem;line-height:1.5}footer a{padding:6px 4px}
+ /* Historik: bara utfallet */
+ .kpi{gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ .hlm .lm,.hlm .lm.logga.nhl{--s:20px}.hlm{vertical-align:-3px;margin-right:6px}.hrad b{line-height:1.35}
+ .hrad{padding:9px 0;gap:10px}.hrad b{font-size:.9rem}.hrad .tkm{font-size:.8rem;margin-top:2px}
+ .hho .uodds{font-size:1rem}.hvarde{font-size:.72rem}.hkr{font-size:.78rem}
+ .hdag{margin:12px 0 0}
+ /* Sammanfattning och statistik */
+ .sfrad{padding:10px 11px;border-radius:12px}
+ .kort{padding:12px 13px}
+ .vk{padding:14px 14px;border-radius:14px}
+ .match{padding:14px 14px 6px;margin:10px 0}.kvstat{margin-top:10px}
 }
 """
 
@@ -1700,7 +1744,8 @@ function benLage(d){const nu=Date.now(),st=Date.parse(d.start);
   else if(d.typ.startsWith('p_')){const p=spelare(LV.box[g.id],d.namn);if(p)v=p[{p_sog:'sog',p_points:'points',p_assists:'assists',p_goals:'goals'}[d.typ]];}
   const per=g.period>3?(g.ptyp==='SO'?'Straffar':'Förl.'):'P'+g.period;
   const kl=klar?'Slut':g.paus?kvPaus(g):per+' '+g.klocka;let andel=null;
-  if(!klar&&g.period>=1&&g.period<=3){const [mm,ss]=String(g.klocka).split(':').map(Number);andel=((g.period-1)*20+(20-(mm+(ss||0)/60)))/60;}
+  if(!klar&&g.paus&&g.period>=1)andel=Math.min(1,g.period/3);
+  else if(!klar&&g.period>=1&&g.period<=3){const [mm,ss]=String(g.klocka).split(':').map(Number);andel=((g.period-1)*20+(20-(mm+(ss||0)/60)))/60;}
   return {klar,live:!klar,varde:v,klocka:kl,andel,res:d.typ==='res'?(g.ha+' '+(g.hm??0)+'–'+(g.am??0)+' '+g.aa):''};}
  const m=LV.fb.find(m=>sammaLag(m.home,d.hn)&&sammaLag(m.away,d.an));if(!m)return null;
  const s=String(m.status||'').trim(),klar=/finish|after|pen/i.test(s);const min=parseInt(s,10);
@@ -3544,11 +3589,30 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
 
 
 def _hmarken(r: dict) -> str:
-    """Lagmärken framför en singel i historiken (en match: båda lagen)."""
-    hemma, sep, borta = str(r.get("under") or "").partition(" - ")
-    if r.get("typ") != "singel" or not sep or " · " in borta:
+    """Lagmärken framför raden i historiken: båda lagen per match (kombon: en grupp per match)."""
+    grupper = []
+    for match in str(r.get("under") or "").split(" · "):
+        hemma, sep, borta = match.partition(" - ")
+        if sep:
+            grupper.append(f"{LM.marke(hemma, 'liten')}{LM.marke(borta, 'liten')}")
+    if not grupper or (r.get("typ") == "singel" and len(grupper) != 1):
         return ""
-    return f"<span class='hlm'>{LM.marke(hemma, 'liten')}{LM.marke(borta, 'liten')}</span>"
+    return "<span class='hlm'>" + "<i class='hlmsep'></i>".join(grupper) + "</span>"
+
+
+def _hutfall(r: dict, typnamn: dict, ord_: dict) -> str:
+    """Raden under rubriken i historiken: bara utfallet ("39 skott på mål", "13 hörnor"), utan matchnamn och
+    rättningens förklaring (2026-12-07, användarens val); kombo och systemspel märks med typen."""
+    delar = []
+    for d in str(r.get("detalj") or "").split(" · "):
+        d = re.sub(r"\s*\(.*$", "", d).strip()
+        d = re.sub(r"^slutade\s+", "", d)
+        if d:
+            delar.append(d)
+    typ = "" if r.get("typ") == "singel" else typnamn.get(r.get("typ"), "")
+    if not delar:
+        delar = [ord_.get(r.get("status"), "")] if r.get("status") in ("oppen", "ogiltigt") else []
+    return " · ".join(x for x in [typ] + delar if x)
 
 
 def _hvarde(ev) -> str:
@@ -3599,7 +3663,7 @@ def _historik_html(rader: list[dict]) -> str:
         vecka = "" if t is None else f"{t.isocalendar()[0]}-{t.isocalendar()[1]:02d}"
         kr = "" if r["kr"] is None or r["status"] == "oppen" else \
             f"<span class='hkr {'pos' if r['kr'] > 0 else 'neg' if r['kr'] < 0 else ''}'>{_fmt_kr(float(r['kr']))} kr</span>"
-        under = " · ".join(x for x in (typnamn[r["typ"]], r["under"], ord_[r["status"]], r["detalj"]) if x)
+        under = _hutfall(r, typnamn, ord_)
         ut.append(f"<div class='hrad {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
                   f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'>"
                   f"<span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
@@ -3851,7 +3915,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                 for i, x in enumerate(spel, 1)]
         ut.append("<div class='picks'>" + "".join(kort) + "</div>")
     elif an and not filer["spel"]:
-        ut.append("<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
+        ut.append("<div class='tomt stort tomspel'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                   "Systemet kollar igen vid nästa körning.</div>")
     ut.append(filer["spel"])                 # 2. dagens spel: systemets spel, singlar och kombos
     sk_fot = _las_skanningar(dbp)
@@ -3986,7 +4050,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
     elif an and not filer["spel"]:
-        idag.append(f"<div class='tomt stort'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
+        idag.append(f"<div class='tomt stort tomspel'><div class='tomikon'>⏸</div><b>Inget värt att spela just nu</b>"
                     f"Systemet kollar igen {E(_nasta_korning(nu))}.</div>")
     elif not an:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")

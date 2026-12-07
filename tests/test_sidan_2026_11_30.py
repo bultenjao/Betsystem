@@ -131,7 +131,7 @@ def test_historiken_visar_hur_singlar_och_kombos_gick(tmp_path):
     rader = dashboard._historik_fotboll(tmp_path, [])
     assert sorted(r["typ"] for r in rader) == ["kombo", "singel", "singel"]          # bara det som visats som tips
     html = dashboard._historik_html(rader)
-    assert "slutade 3 hörnor" in html and "slutade 7 hörnor · slutade 2 hörnor" in html
+    assert ">3 hörnor<" in html and "Kombo · 7 hörnor · 2 hörnor" in html and "slutade" not in html
     assert "Visas" not in html and html.index("Ipswich Town") < html.index("AC Milan under 5,5 hörnor")   # nyast först
     assert "<div class='tal'>1 av 1</div>" in html and "1 väntar" in html and "+71 kr" in html and "−100 kr" in html.replace("-", "−")
     assert "För få avgjorda spel" not in html and "class='hrad vann'" in html and "class='hrad oppen'" in html

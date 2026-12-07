@@ -25,7 +25,7 @@ def _lag(prefix, uppdaterad, start):
            _p(f"{prefix} Back1", 41, "sk5", "pp1", "pp")]
     spelare = {f"{prefix} Back1": dict(kedja="backpar 1")}
     return dict(linjer=_linjer(pl, spelare), linjer_uppdaterad=uppdaterad,
-                startmalvakt=dict(namn=f"{prefix} Malvakt", status="Confirmed", datum=start[:10]))
+                startmalvakt=dict(namn=f"{prefix} Malvakt", status="Confirmed", datum=start))
 
 
 def test_linjer_sorteras_vanster_center_hoger_och_backar_vanster_hoger():
