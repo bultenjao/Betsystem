@@ -161,6 +161,27 @@ def _spelare(u: Underlag, team: str, fore: pd.Timestamp, n: int = 8) -> list[dic
     return rows[:n]
 
 
+def _franvaro_siffror(u: Underlag, team: str, fore: pd.Timestamp, skador: list[dict]) -> None:
+    """Säsongens siffror för spelare som saknas (Att notera i matchrapporten, 2026-12-07): matcher, mål, poäng och
+    istid per match ur MoneyPucks spelarloggar, bara matcher före matchdagen. Lägger till nycklar i varje post."""
+    s = u.spelare
+    if s is None or s.empty or not skador:
+        return
+    s = s[(s["date"] < fore) & (s["team"] == team)]
+    if s.empty:
+        return
+    from .spelarlogg import match_names
+    namn = list(dict.fromkeys(s["namn"].astype(str)))
+    par = match_names([x["namn"] for x in skador], namn)
+    for x in skador:
+        m = par.get(x["namn"])
+        if not m:
+            continue
+        d = s[s["namn"] == m]
+        x.update(matcher=int(len(d)), mal=int(d["mal"].sum()), poang=int(d["poang"].sum()),
+                 istid=float(d["toi"].mean()), pos=str(d["position"].iloc[-1]), senast=str(d["date"].max().date()))
+
+
 def lagrapport(u: Underlag, team: str, matchdag, hemma: bool) -> dict:
     fore = pd.Timestamp(matchdag).tz_localize(None).normalize() if pd.Timestamp(matchdag).tzinfo is None \
         else pd.Timestamp(matchdag).tz_convert("America/New_York").tz_localize(None).normalize()
@@ -180,6 +201,7 @@ def lagrapport(u: Underlag, team: str, matchdag, hemma: bool) -> dict:
         sp = u.dfo.spelare(team)
         out["skador"] = [dict(namn=n, status=p["status"]) for n, p in sp.items()
                          if p.get("status") in ("out", "ir", "ltir", "dtd", "gtd", "suspended")]
+        _franvaro_siffror(u, team, fore, out["skador"])
         out["pp1"] = [n for n, p in sp.items() if p.get("pp") == "pp1"]
         out["uppstallning_kalla"] = u.dfo.lag[team].get("kalla", "")
         out["linjer"] = u.dfo.lag[team].get("linjer") or {}

@@ -127,34 +127,150 @@ def _lagruta(t: dict, abbr: str, sida: str, mv: dict | None) -> str:
         text, klass = MALVAKT_STATUS.get(str(start.get("status", "")).lower(), (str(start.get("status", "")).lower(), ""))
         rp = f" <small>{_procent1(mv['raddning'])}</small>" if (mv or {}).get("raddning") is not None else ""
         delar.append(f"<div class='lrm'><span class='lrml'>Målvakt</span> <b>{E(start['namn'])}</b>"
-                     + (f" <span class='mvs {klass}'>{E(text)}</span>" if text else "") + f"{rp}</div>")
+                     + (f" <span class='mvs {klass}'>{E(text)}</span>" if text and text not in ("okänd", "unknown") else "")
+                     + f"{rp}</div>")
     else:
         delar.append("<div class='lrm'><span class='lrml'>Målvakt</span> <span class='lkl'>inte känd än</span></div>")
     namn = next((n for n, k in LM.FULLNAME_TO_ABBR.items() if k == abbr), abbr)
     return f"<div class='lrad'><div class='lrl'>{LM.marke(namn)}<b>{E(abbr)}</b></div>{''.join(delar)}</div>"
 
 
-def _signaler(r: dict | None, mv: dict) -> list[str]:
-    """Att notera på en rad (2026-12-06): frånvaro bland lagets mest tongivande, samlad per lag ("Saknas MTL: Matheson,
-    Kreider"), och övriga signaler. Målvakten och back-to-back står redan på lagets rad och upprepas inte."""
-    out = []
-    if not r:
-        return out
-    for side in ("hemma", "borta"):
-        t = r.get(side) or {}
-        lag = t.get("lag", "")
-        borta = []
-        for sk in t.get("skador", []):
-            if sk["status"] in ("out", "ir", "ltir", "suspended"):
-                spl = next((p for p in t.get("spelare", []) if p["namn"] == sk["namn"]), None)
-                if spl:  # bara frånvaro som spelar roll: bland lagets 8 mest tongivande
-                    borta.append(sk["namn"].split(" ", 1)[-1] if " " in sk["namn"] else sk["namn"])
-        if borta:
-            out.append(f"Saknas {lag}: {', '.join(borta)}")
-        for s in t.get("signaler", []):
-            if not _om_malvakt(s) and "spelade igår" not in s.lower() and "back-to-back" not in s.lower():
-                out.append(f"{lag}: {s}")
-    return out
+def _komma(x, d=1) -> str:
+    return f"{x:.{d}f}".replace(".", ",")
+
+
+def _istid(minuter) -> str:
+    try:
+        sek = int(round(float(minuter) * 60))
+    except (TypeError, ValueError):
+        return ""
+    return f"{sek // 60}:{sek % 60:02d}"
+
+
+def _svit(form: list[dict]) -> str:
+    """Pågående svit ur formen (nyast sist): vinster i rad eller förluster i rad (förlust efter förlängning räknas som
+    förlust här), från tre matcher."""
+    if not form:
+        return ""
+    vann = form[-1]["res"] == "V"
+    n = 0
+    for f in reversed(form):
+        if (f["res"] == "V") != vann:
+            break
+        n += 1
+    if n < 3:
+        return ""
+    return f"{n} vinster i rad" if vann else f"{n} förluster i rad"
+
+
+def _notera_lag(t: dict, abbr: str, namn: str, mv: dict | None) -> str:
+    """Ett lags del av Att notera: frånvaro med spelarens siffror, målvakt, schema, form, specialteams och spelare som
+    går varmt eller kallt. Bara fakta ur matcher före matchdagen; inget av det påverkar modellen."""
+    rader = []
+    # frånvaro: alla med status ur DailyFaceoff, de viktigaste först
+    topp = {p["namn"]: p for p in t.get("spelare") or []}
+    ordning = {"out": 0, "ir": 0, "ltir": 0, "suspended": 0, "dtd": 1, "gtd": 1}
+    sk = sorted(t.get("skador") or [], key=lambda x: (ordning.get(x.get("status"), 2), -(x.get("poang")
+                or (topp.get(x["namn"]) or {}).get("poang") or 0)))
+    if sk:
+        delar = []
+        for x in sk:
+            p = topp.get(x["namn"]) or {}
+            poang, matcher = x.get("poang", p.get("poang")), x.get("matcher", p.get("matcher"))
+            istid = x.get("istid", p.get("istid_10"))
+            sifr = []
+            if poang is not None and matcher:
+                sifr.append(f"{poang} p på {matcher} matcher")
+            if istid:
+                sifr.append(f"{_istid(istid)} istid")
+            delar.append(f"<span class='anp'><b>{E(x['namn'])}</b> <span class='ans {E(x.get('status', ''))}'>"
+                         f"{E(STATUS_SV.get(x.get('status'), x.get('status', '')))}</span>"
+                         + (f" <small>{E(' · '.join(sifr))}</small>" if sifr else "") + "</span>")
+        rader.append(("Saknas", "".join(delar)))
+    elif "skador" in t:
+        rader.append(("Saknas", "<span class='anlugn'>Inga kända frånvarande</span>"))
+    # målvakt
+    start = mv or t.get("trolig_start") or {}
+    mvtxt = []
+    if start.get("namn"):
+        status = MALVAKT_STATUS.get(str(start.get("status", "")).lower(), (str(start.get("status", "")).lower(), ""))[0]
+        g = next((x for x in t.get("malvakter") or [] if x["namn"] == start["namn"]), None)
+        rad = f"<b>{E(start['namn'])}</b>" + (f" ({E(status)})" if status and status not in ("okänd", "unknown") else "")
+        if g and g.get("raddning") is not None:
+            rad += f" · {_procent1(g['raddning'])} räddningar på {g['starter']} starter"
+            if g.get("raddning_5") is not None:
+                rad += f", {_procent1(g['raddning_5'])} de senaste fem"
+        mvtxt.append(rad)
+    for sig in t.get("signaler") or []:
+        if _om_malvakt(sig):
+            sig = sig.replace(" (okänd)", "").replace(" (unknown)", "")
+            mvtxt.append(E(sig[:1].upper() + sig[1:]))
+    if mvtxt:
+        rader.append(("Målvakt", "<br>".join(mvtxt)))
+    # schema
+    sch = []
+    if t.get("back_to_back"):
+        sch.append("Spelade igår")
+    elif t.get("vila_dagar") is not None:
+        d = t["vila_dagar"]
+        sch.append(f"{d} {'dags' if d == 1 else 'dagars'} vila")
+    if (t.get("matcher_7d") or 0) >= 3:
+        sch.append(f"{t['matcher_7d']} matcher de senaste 7 dagarna")
+    pl = t.get("plats") or {}
+    if pl.get("matcher"):
+        sch.append(f"{t.get('plats_namn', '').capitalize()} i år: {pl['v']}–{pl['f']}–{pl['fo']}")
+    if sch:
+        rader.append(("Schema", E(" · ".join(sch))))
+    # form
+    sen, sas = t.get("senaste") or {}, t.get("sasong") or {}
+    form = []
+    sv = _svit(t.get("form") or [])
+    if sv:
+        form.append(sv)
+    if sen.get("matcher"):
+        form.append(f"{sen['v']}–{sen['f']}–{sen['fo']} senaste {sen['matcher']}")
+        if sen.get("gm") is not None and sas.get("gm") is not None:
+            form.append(f"{_komma(sen['gm'])} gjorda och {_komma(sen['im'])} insläppta per match "
+                        f"(säsong {_komma(sas['gm'])} och {_komma(sas['im'])})")
+    if form:
+        rader.append(("Form", E(" · ".join(form))))
+    # specialteams: bara när de senaste tio skiljer sig tydligt från säsongen (minst 8 procentenheter)
+    spec = []
+    for k, namn_k in (("pp", "Powerplay"), ("bp", "Boxplay")):
+        a_, b_ = sen.get(k), sas.get(k)
+        if a_ is not None and b_ is not None and abs(a_ - b_) >= 0.08:
+            spec.append(f"{namn_k} {a_ * 100:.0f} % senaste 10 (säsong {b_ * 100:.0f} %)")
+    if spec:
+        rader.append(("Special", E(" · ".join(spec))))
+    # spelare som går varmt eller kallt jämfört med säsongen
+    het, kall = [], []
+    for p in t.get("spelare") or []:
+        m = p.get("matcher") or 0
+        takt = p["poang"] / m if m else 0
+        if p.get("poang_10", 0) >= 8 and p["poang_10"] >= 10 * takt + 2:
+            het.append(f"{_efternamn(p['namn'])} {p['poang_10']} p på 10")
+        elif m >= 15 and takt >= 0.8 and p.get("poang_10", 99) <= max(3, 10 * takt - 5):
+            kall.append(f"{_efternamn(p['namn'])} {p['poang_10']} p på 10 (säsong {_komma(takt, 2)} per match)")
+    if het:
+        rader.append(("Varm", E(" · ".join(het))))
+    if kall:
+        rader.append(("Kall", E(" · ".join(kall))))
+    ovr = [s_ for s_ in t.get("signaler") or [] if not _om_malvakt(s_) and "spelade igår" not in s_.lower()
+           and "back-to-back" not in s_.lower()]
+    if ovr:
+        rader.append(("Övrigt", E(" · ".join(ovr))))
+    if not rader:
+        return ""
+    inne = "".join(f"<div class='anr'><span class='anl'>{E(k)}</span><span class='anx'>{v}</span></div>" for k, v in rader)
+    return f"<div class='anlag'><div class='anrub'>{LM.marke(namn)}<b>{E(abbr)}</b></div>{inne}</div>"
+
+
+def _att_notera(r: dict, mv: dict, h: str, a: str, home: str, away: str, inb_txt: str) -> str:
+    th, ta = r.get("hemma") or {}, r.get("borta") or {}
+    delar = _notera_lag(th, h, home, mv.get(h)) + _notera_lag(ta, a, away, mv.get(a))
+    if not delar:
+        return "<p class='sub'>Inget underlag än.</p>"
+    return f"<div class='anot'>{delar}</div><div class='roll rinb'>Inbördes i år: {inb_txt}</div>"
 
 
 def _jamfor(h: dict, a: dict) -> str:
@@ -318,8 +434,6 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         pass
     godk = int(j["godkand"].sum()) if not j.empty else 0
     best = j["ev"].max() if not j.empty else None
-    sig = _signaler(r, m.get("malvakter") or {})
-    chips = " · ".join(E(s) for s in sig)
     huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
              f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='h'></div></div></div>"
              f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div>"
@@ -338,6 +452,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     # ordningen Lagen, Spelare, Målvakter, Startuppställningar (användarens önskemål 2026-12-07)
     upst, slappt = _uppstallning(th, ta, m["home"], m["away"], m.get("start"))
     delar = [
+        ("notera", "Att notera", _att_notera(r, mv, h, a, m["home"], m["away"], inb_txt)),
         ("lagen", "Lagen", (_jamfor(th, ta) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
          + f"<div class='roll rinb'>Inbördes i år: {inb_txt}</div>"),
         ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
@@ -353,7 +468,8 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
-    notera = f"<div class='notera'><span class='lke'>Att notera</span><span class='notx'>{chips}</span></div>" if chips else ""
+    # Att notera ligger sedan 2026-12-07 först i Matchrapport (användarens önskemål: plats för mer än en spelare)
+    notera = ""
     nyckel = E(f"{h}|{a}|{m.get('start', '')}")
     # modellen före start till fliken Momentum & Live bet (2026-12-07): väntade mål och vinstchans inkl. förlängning
     try:

@@ -228,9 +228,10 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     assert "spelade igår" not in html and "startad" not in html            # back-to-back står i vilan, inte i Att notera
     # matchrapporten har en meny med en del i taget; bara den första visas från början
     # ordning 2026-12-07: lagen, spelare, målvakter, startuppställningar (ej släppta: tonad knapp med "ej släppt")
-    assert re.findall(r"data-rd='(\w+)'>", html.split("role='tablist'", 1)[1])[:4] == ["lagen", "spelare", "malvakter", "uppstallning"]
+    # Att notera först (2026-12-07): flyttad från kortet till Matchrapport för att få plats med mer
+    assert re.findall(r"data-rd='(\w+)'>", html.split("role='tablist'", 1)[1])[:5] == ["notera", "lagen", "spelare", "malvakter", "uppstallning"]
     assert "class=' ejsl' data-rd='uppstallning'>Startuppställningar<small>ej släppt</small>" in html
-    assert html.count("class='rdel'") == 4 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 3
+    assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='notera'>") == 1 and html.count("' hidden>") == 4
     assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" not in html and "data-rd='odds'" not in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
     assert "nästan överens" not in nara and "· startad" in nara
@@ -239,7 +240,8 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     b2b = matchkort(dict(m, rapport=dict(m["rapport"], hemma=dict(m["rapport"]["hemma"], back_to_back=True, signaler=[],
                                                                     skador=[dict(namn="Roman Josi", status="ir")],
                                                                     spelare=[dict(namn="Roman Josi", pos="D", poang_10=6, skott_10=2.1, istid_10=24.0, poang=20)]))), pd.DataFrame())
-    assert "Spelade igår" in b2b and "Saknas NSH: Josi" in b2b and "Att notera" in b2b
+    assert "Spelade igår" in b2b and "<b>Roman Josi</b> <span class='ans ir'>skadad (IR)</span>" in b2b and "Att notera" in b2b
+    assert "class='notera'" not in b2b                                       # inte längre en rad på kortet
 
 
 def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
@@ -310,3 +312,23 @@ def test_sidan_har_ny_data_svep_och_kassans_fordelning(tmp_path):
     assert "cache:'no-store'" in html and "touchstart" in html and "function ritaHist(" in html and "function ritaNedr(" in html
     assert "data-per='sport'" not in html and "<select name='bolag'" not in html     # Min kassa borttagen 2026-12-06
     assert "function ritaAttLadda(" in html and "function ritaPer(" not in html
+
+
+def test_att_notera_i_matchrapporten_visar_franvaro_malvakt_schema_och_form():
+    """Att notera (2026-12-07): alla frånvarande med siffror, målvakt, schema, svit och spelare i form."""
+    from felodds.dashboard_matcher import _notera_lag, _svit
+    t = dict(lag="NYI", skador=[dict(namn="Anthony Duclair", status="out", matcher=26, poang=11, istid=12.83),
+                                dict(namn="Ryan Pulock", status="dtd")],
+             spelare=[dict(namn="Bo Horvat", poang_10=12, poang=20, matcher=25, istid_10=19.0)],
+             malvakter=[dict(namn="Ilya Sorokin", starter=20, raddning=0.915, raddning_5=0.904)],
+             signaler=["målvaktsbyte senaste matchen: A → B"], vila_dagar=3, matcher_7d=3, plats_namn="hemma",
+             plats=dict(matcher=15, v=6, f=7, fo=2), senaste=dict(matcher=10, v=5, f=4, fo=1, gm=2.6, im=2.8, pp=0.30, bp=0.74),
+             sasong=dict(gm=2.9, im=2.8, pp=0.21, bp=0.83),
+             form=[dict(res="F"), dict(res="V"), dict(res="V"), dict(res="V")], trolig_start=dict(namn="Ilya Sorokin", status="okänd"))
+    h = _notera_lag(t, "NYI", "New York Islanders", None)
+    assert "11 p på 26 matcher · 12:50 istid" in h and "<span class='ans dtd'>osäker</span>" in h
+    assert h.index("Anthony Duclair") < h.index("Ryan Pulock")                     # borta före osäker
+    assert "91,5 % räddningar på 20 starter" in h and "(okänd)" not in h and "Målvaktsbyte senaste matchen" in h
+    assert "3 dagars vila · 3 matcher de senaste 7 dagarna · Hemma i år: 6–7–2" in h
+    assert "3 vinster i rad" in h and "Powerplay 30 % senaste 10 (säsong 21 %)" in h and "Horvat 12 p på 10" in h
+    assert _svit([dict(res="V"), dict(res="F"), dict(res="FO")]) == ""

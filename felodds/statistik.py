@@ -274,7 +274,7 @@ def kompakt_html(rader: list[dict], namn: str, ikon: str, sport: str) -> str:
                   f"<div class='vkleg'><span>Modellen väntade <b>{_tal1(t['modell'])}</b></span></div>")
     else:
         stapel = ""
-    return (f"<div class='panel skomp'><div class='skh'><b>{E(ikon)} {E(namn)}</b><span class='dom {farg}'>{E(etikett)}</span></div>"
+    return (f"<div class='panel skomp'><div class='skh'><b>{E((ikon + ' ') if ikon else '')}{E(namn)}</b><span class='dom {farg}'>{E(etikett)}</span></div>"
             f"<div class='vkmitt'><div><div class='vktal'><b class='rakna'>{t['vunna']}</b> av {t['n']} gick in</div>{stapel}</div>"
             f"<div class='vkkr {kl}'><b class='rakna'>{_kr(kr)} kr</b><small>{len(klara)} avgjorda</small></div></div>"
             f"<button type='button' class='tillsport' data-tillsport='{E(sport)}'>Visa {E(namn.lower())} →</button></div>")
