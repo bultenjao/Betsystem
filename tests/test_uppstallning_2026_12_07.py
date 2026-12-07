@@ -55,7 +55,11 @@ def test_isen_malvakt_backar_forwards_mittlinje_forwards_backar_malvakt():
     assert "<em>bekräftad</em>" in vy and "DailyFaceoff · uppdaterad" in html
     assert html.count("<div class='lnvy' data-l=") == 6 and html.count(" hidden>") == 5
     pp = html.split("<div class='lnvy' data-l='pp1' hidden>", 1)[1].split("<div class='lnvy'", 1)[0]
-    assert pp.count("class='lnsp tat'") == 8          # fyra forwards i PP per lag får tätare etiketter
+    assert "Malvakt" not in pp                        # ingen målvakt i powerplay
+    # 1-3-1: pointen (backen) närmast mittlinjen, kanterna och slottet vid cirklarna, en framför mål; bortalaget speglat
+    hp, ha = (_topp(pp, n) for n in ("H Back1", "B Back1"))
+    hn, bn = (_topp(pp, n) for n in ("H Center2", "B Center2"))
+    assert hn < _topp(pp, "H Vanster1") == _topp(pp, "H Center1") == _topp(pp, "H Hoger1") < hp < 50 < ha < bn
 
 
 def test_sidans_skript_fyller_bilder_och_handelser():

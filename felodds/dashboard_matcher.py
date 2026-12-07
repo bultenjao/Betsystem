@@ -380,7 +380,8 @@ def _malvakt_i_linje(t: dict, start) -> tuple[dict | None, str]:
 # Isen ritas i en yta 100 × LN_H (bredd × höjd); spelarnas lägen räknas i samma enheter.
 LN_H = 170
 # Etikettens mitt: målvakt vid mållinjen, backar i tekningscirklarna, forwards på blålinjen (hemma överst, borta nederst).
-LN_Y = {False: (20, 46, 74), True: (LN_H - 11, LN_H - 38, LN_H - 64)}
+# Backarna står mitt i tekningscirklarna (bild + etikett är cirka 19 enheter hög och mäts från etikettens nederkant).
+LN_Y = {False: (20, 49, 74), True: (LN_H - 11, LN_H - 35, LN_H - 64)}
 
 
 def _rink_svg() -> str:
@@ -409,19 +410,34 @@ def _lagsida(t: dict, start, linje: str, borta: bool) -> str:
     """En sida av isen: målvakten vid mållinjen, backarna i tekningscirklarna och forwards på blålinjen.
     Hemmalaget överst och bortalaget spegelvänt nederst, så att kedjorna möts vid mittlinjen."""
     L = t.get("linjer") or {}
-    mv, mst = _malvakt_i_linje(t, start)
-    if linje.startswith("pp"):
-        fem = L.get(linje) or []
-        f = [x for x in fem if x.get("roll") == "F"]
-        d = [x for x in fem if x.get("roll") == "D"]
-    else:
-        f = L.get(f"f{linje}") or []
-        d = L.get(f"d{linje}") or []
     yg, yd, yf = (100 * v / LN_H for v in LN_Y[borta])
+    if linje.startswith("pp"):
+        return _pp_sida(L.get(linje) or [], yg, yd, yf)
+    mv, mst = _malvakt_i_linje(t, start)
+    f = L.get(f"f{linje}") or []
+    d = L.get(f"d{linje}") or []
     delar = [_spelarbricka(mv, 50, yg, f"<em>{E(mst)}</em>" if mst else "")]
     delar += [_spelarbricka(p, x, yd) for p, x in zip(d, _xled(len(d)))]
     delar += ([_spelarbricka(p, x, yf, tat=len(f) > 3) for p, x in zip(f, _xled(len(f)))] or [_spelarbricka(None, 50, yf)])
     return "".join(delar)
+
+
+def _pp_sida(fem: list, yg: float, yd: float, yf: float) -> str:
+    """Powerplay utan målvakt, uppställt som ett vanligt powerplay (1-3-1; användarens önskemål 2026-12-07): pointen
+    (backen) närmast mittlinjen, två på kanterna och en i slottet vid tekningscirklarna, en framför mål. Med två backar
+    står båda på blålinjen och tre forwards på kanterna och framför mål. Vilken forward som står var är en schematisk
+    gissning i DailyFaceoffs ordning; källan anger inte platserna."""
+    f = [x for x in fem if x.get("roll") == "F"]
+    d = [x for x in fem if x.get("roll") == "D"]
+    if not fem:
+        return _spelarbricka(None, 50, yd)
+    if len(d) >= 2:
+        platser = [(33.0, yf), (67.0, yf)][:len(d)] + [(17.0, yd), (83.0, yd), (50.0, yg)][:len(f)]
+        spelare = d[:2] + f[:3]
+    else:
+        platser = [(50.0, yf)] * len(d) + [(17.0, yd), (50.0, yd), (83.0, yd), (50.0, yg)][:len(f)]
+        spelare = d + [f[i] for i in (0, 1, 2, 3) if i < len(f)]
+    return "".join(_spelarbricka(p, x, y) for p, (x, y) in zip(spelare, platser))
 
 
 def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str, bool]:
