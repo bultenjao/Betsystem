@@ -82,7 +82,7 @@ def test_gamla_kedjor_visas_som_inte_slappta_och_knappen_tonas():
              p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, p_marknad=.56, malvakter={},
              rapport=dict(hemma=th, borta=th))
     kort = matchkort(m, pd.DataFrame())
-    assert "ejsl' data-rd='uppstallning'>Startuppställningar<small>ej släppt</small>" in kort
+    assert "ejsl' data-rd='uppstallning'><span class='rlang'>Startuppställningar</span><span class='rkort'>Kedjor</span><small>ej släppt</small>" in kort
     js = D._kassa_js()
     assert "closest('.lnval button')" in js
 

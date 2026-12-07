@@ -47,7 +47,7 @@ def test_kombokortet_visar_benen_uträkningen_och_utbetalningen():
                        p=0.82, oddschans=0.76, traff=8, matcher=10, start="2026-12-06T16:30:00Z")])
     html = D._kombokort(c)
     assert "Båda spelen måste gå in" in html and html.count("class='kben'") == 2
-    assert "1.83 × 1.32" in html and "242 kr" in html and "Modellen <b>59%</b>" in html
+    assert "1.83 × 1.32" in html and "242 kr" in html and "Modellen <b>59 %</b>" in html
 
 
 def test_singelkortet_visar_vad_100_kr_ger():

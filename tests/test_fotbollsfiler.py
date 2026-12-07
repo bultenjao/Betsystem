@@ -274,8 +274,8 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
                    matcher=10, oddschans=1 / 1.65)])), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
     assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
-    assert "Pastrnak över 2,5 skott" in html and "Oddset <b>61%</b>" in html and "Modellen <b>68%</b>" in html and "8 av 10 senaste gick in" in html
-    assert "<b>1</b> singlar" in html and "<b>0</b> kombos" in html and "Dagens singlar" in html
+    assert "Pastrnak över 2,5 skott" in html and "Oddset <b>61 %</b>" in html and "Modellen <b>68 %</b>" in html and "8 av 10 senaste gick in" in html
+    assert "1 tips" in html and "kombo" not in html.split("Unibet</span>")[1][:200] and "Dagens singlar" in html
     assert "<span class='rang'>1</span><b>Pastrnak över 2,5 skott</b>" in html and "Värt att ta ned till odds 1,54" in html
     assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Jämnt underlag" in html
     assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
@@ -285,10 +285,10 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     d["tipskombos"] = [dict(odds=2.325, p=0.504, ev=0.172, ben=ben)]
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(d), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
-    assert "Dagens kombos" in html and "2.33" in html and "Modellen <b>50%</b>" in html and "<b>1</b> kombos" in html
+    assert "Dagens kombos" in html and "2.33" in html and "Modellen <b>50 %</b>" in html and "1 kombo" in html
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[])),
                                                     encoding="utf-8")
-    assert "Inget speltips i filerna" in dashboard._unibet_sektion(tmp_path, idag)
+    assert "0 tips" in dashboard._unibet_sektion(tmp_path, idag)   # raden säger antalet (2026-12-07)
 
 
 def test_nya_ligor_har_egna_godkanda_linjer_och_egen_historik(tmp_path):
@@ -360,7 +360,7 @@ def test_matchbild_ur_filens_odds_justerar_lagens_vantade_antal(tmp_path):
     from felodds import dashboard
     kortet = dashboard._listor_html([dict(rad, match="Leeds - Hull", start=(datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(),
                                           traff=8, matcher=10, tips=True)], [])
-    assert "Matchbild: Hull vinner 55% enligt oddset, över 2,5 mål 50%." in kortet
+    assert "Matchbild: Hull vinner 55 % enligt oddset, över 2,5 mål 50 %." in kortet
 
 
 def _skriv(path, d):

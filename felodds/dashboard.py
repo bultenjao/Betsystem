@@ -136,6 +136,7 @@ details.rapport h4{margin:16px 0 8px;font-size:.9rem}
 .tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .jamfor .jhuvud{display:grid;grid-template-columns:1fr 2fr 1fr;color:var(--text-secondary);font-size:.72rem}
 .jamfor .jhuvud span:last-child{text-align:right}
+.jamfor .jhuvud{align-items:end;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--grid)}.jamfor .jhuvud:has(.jlag){grid-template-columns:1fr 1fr}.jamfor .jhuvud:has(.jlag)>span:nth-child(2){display:none}.jlag small{white-space:nowrap}.jlag{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}.jlag .lm{--s:26px;grid-row:span 2;margin:0}.jlag b{font-size:.92rem;color:var(--text-primary);letter-spacing:.02em}.jlag small{font-size:.7rem;color:var(--text-secondary)}.jlag.a{grid-template-columns:1fr auto;text-align:right}.jlag.a .lm{grid-column:2;grid-row:1/span 2}.jlag.a b,.jlag.a small{grid-column:1;grid-row:auto}
 .jr{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--grid)}
 .jv{font-weight:600;font-size:.92rem}.jv small{display:block;font-weight:400;color:var(--text-secondary);font-size:.72rem}
 .jv.a{text-align:right}.jv.b::before{content:"● ";font-size:.6rem;vertical-align:2px}
@@ -396,6 +397,7 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .tkb .num{font-weight:800;font-family:"Inter Tight","Inter",sans-serif}
 .tl{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding:2px 2px 6px;scrollbar-width:none}
 .tl::-webkit-scrollbar{display:none}
+.tl{scroll-snap-type:x proximity}.tlh{scroll-snap-align:start}@media (max-width:640px){.herodag .tl{margin-top:6px}}
 .tlh{flex:0 0 auto;max-width:176px;padding:9px 12px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border)}
 .tlh b{display:block;font-family:"Inter Tight","Inter",sans-serif;font-size:1.05rem}
 .tlh>span{display:block;font-size:.76rem;line-height:1.3;color:var(--text-secondary)}
@@ -474,7 +476,10 @@ details.uladd>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap
  color:var(--text-secondary);font-size:.9rem}details.uladd>summary::-webkit-details-marker{display:none}
 details.uladd>summary .mer{margin-left:auto;color:var(--text-primary);font-weight:600;font-size:.85rem;padding:6px 14px;
  border-radius:10px;border:1px solid var(--axis);background:var(--surface-2)}
-details.uladd[open]>summary{margin-bottom:8px}details.uladd[open]>summary .mer{display:none}
+details.uladd[open]>summary{margin-bottom:8px}
+/* Unibet som en rad när kvällens filer är inne (användaren 2026-12-07) */.u1{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--text-primary);flex:none}.u1 i{width:7px;height:7px;border-radius:50%;background:var(--good)}.u1t{min-width:0;color:var(--text-secondary);font-size:.86rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u1pil{margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}details.uladd[open]>summary .u1pil{transform:rotate(-135deg);margin-top:4px}details.uladd>summary:has(.u1){flex-wrap:nowrap;margin-bottom:0}.u1inne{margin-top:12px}.u1rub{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--grid);font-weight:700;font-size:.92rem;color:var(--text-primary)}.uett{margin-top:18px}.uett>details.uladd{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px 16px}.uett .attladda{margin-top:0}.uett .al{border:0;background:none;padding:0;border-radius:0;box-shadow:none}.uett .alknapp{display:none}@media (max-width:640px){.uett>details.uladd{padding:12px 13px;border-radius:12px}}
+/* Historik på mobilen (2026-12-07): sammanfattningen som en rad, "6 av 9 gick in · +210 kr (+23 %)" */@media (max-width:640px){.hlada .kpi{gap:8px}.hlada .kpi .kort{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;column-gap:7px;row-gap:2px;padding:11px 13px;min-width:0}.hlada .kpi .kort .etikett{grid-column:1/-1}.hlada .kpi .kort .tal{font-size:1.25rem;margin:0}.hlada .kpi .kort .liten{margin:0;font-size:.84rem}.hlada .kpi .kort .sub{margin:0;justify-self:end;text-align:right;font-size:.84rem}.hkurvbox .dtitel{margin-bottom:4px}}
+details.uladd[open]>summary .mer{display:none}
 .vantar{margin:28px 0 0;text-align:center}
 .hist{margin-top:16px;padding-top:6px}
 .hdag{margin:16px 0 2px;font-size:.72rem;font-weight:700;letter-spacing:0;color:var(--text-secondary)}
@@ -595,6 +600,7 @@ details.rapport > summary::-webkit-details-marker{display:none}
 details.rapport > summary::after{content:"▾";color:var(--text-secondary)}details.rapport[open] > summary::after{content:"▴"}
 .rmeny{display:flex;gap:8px;overflow-x:auto;margin:16px 0 14px;padding-bottom:2px;scrollbar-width:none}
 .rmeny::-webkit-scrollbar{display:none}
+.rmeny .rkort{display:none}.lagkol.lagrader .lrad:last-child{border-bottom:0}.lagrader+details.rapport{margin-top:2px}@media (max-width:640px){.rmeny .rlang{display:none}.rmeny .rkort{display:inline}details.rapport .rmeny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;margin:14px 0 12px}details.rapport .rmeny button{min-width:0;padding:8px 2px;font-size:.8rem;text-align:center;white-space:nowrap;line-height:1.15}details.rapport .rmeny button small{font-size:.6rem;letter-spacing:0}}
 .rmeny button{flex:0 0 auto;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;padding:7px 16px;border-radius:999px;
  background:transparent;border:1px solid var(--axis);color:var(--text-secondary)}
 .rmeny button:hover{color:var(--text-primary)}.rmeny button.vald{background:var(--text-primary);border-color:transparent;color:#0a0e13}
@@ -774,7 +780,7 @@ article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255
 .ksum .kut{margin-top:10px}
 .tavla .lag{gap:14px}
 /* Statistik (2026-12-06): träffar modellen överst, uppdelningar, tekniken hopfälld längst ned. */
-.sttraff{display:flex;flex-direction:column;gap:12px}
+.sttraff{display:flex;flex-direction:column;gap:12px}.sttraff>p.sub{margin:0}.sttraff>details.stklass{margin-top:-6px;border-top:1px solid var(--grid)}
 .sttopp{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sttal{font-size:1rem;color:var(--text-secondary)}.sttal b{font-size:2rem;color:var(--text-primary);margin-right:4px;
  font-family:"Inter Tight","Inter",sans-serif}
@@ -894,6 +900,7 @@ button.tillsport{margin-top:14px;padding:8px 14px;border-radius:999px;border:1px
 .toppstatusin{max-width:1180px;margin:0 auto;padding:6px 24px;font-size:.82rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ts{display:none;align-items:center;gap:8px}.ts i{font-style:normal}
 .ts.vis{display:inline-flex}
+.tsm{color:var(--text-secondary)}.tsm::before{content:'·';margin-right:7px;color:var(--axis)}.tsm b{font-weight:600;color:var(--text-primary)}.tsupp.gul,.tsupp.gul b{color:var(--warning)}.tsupp.rod,.tsupp.rod b{color:var(--neg)}
 .tslive{display:inline-flex;align-items:center;gap:6px;margin-left:12px;color:#f43f5e;font-weight:700}.tslive[hidden]{display:none}.spelansvar{margin:14px 0 4px;font-size:12px;color:var(--text-secondary);text-align:center}
 .tslive::before{content:"";width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
 /* glöd runt kort med högt värde */
@@ -1155,7 +1162,7 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .anr{padding:10px 0;border-top:1px solid var(--border);font-size:.88rem;line-height:1.4}
 .anl{text-align:center;color:var(--text-secondary);font-size:.76rem;padding-top:2px}
 .anv{min-width:0;display:flex;flex-direction:column;gap:4px}.anv.a{align-items:flex-end;text-align:right}
-.anp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.anv.a .anp{justify-content:flex-end}
+.anp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.anv.a .anp{justify-content:flex-end}.anp.anfr{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:7px;row-gap:1px;margin-bottom:7px}.anv.a .anp.anfr{justify-content:end}.anp.anfr small{grid-column:1/-1}.anv.a .anp.anfr small{text-align:right}.anp.anfr:last-child{margin-bottom:0}
 .anv small{color:var(--text-secondary);font-size:.78rem;font-variant-numeric:tabular-nums}.anv b{font-weight:600}
 .anrd{display:block}.anfl{display:flex;flex-wrap:wrap;gap:4px}.anv.a .anfl{justify-content:flex-end}
 .anc{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:600;line-height:1.5;color:var(--text-secondary);background:var(--surface-2,#1b2430)}
@@ -1227,6 +1234,16 @@ def _fmt_kr(x: float) -> str:
     return "0" if round(x) == 0 else f"{x:+,.0f}".replace(",", " ")
 
 
+def _p(x, d: int = 0, tecken: bool = False) -> str:
+    """Procent på svenska: decimalkomma, mellanrum före tecknet och riktigt minustecken (−4,0 %, +1,5 %, 62 %).
+    Odds skrivs däremot med punkt, som hos spelbolagen (användarens val 2026-12-07)."""
+    v = float(x) * 100
+    t = f"{abs(v):.{d}f}"
+    noll = float(t) == 0
+    tecken_ = "" if noll else "−" if v < 0 else "+" if tecken else ""
+    return f"{tecken_}{t.replace('.', ',')} %"
+
+
 def _pct(x: float) -> str:
     """Procent med tecken och svenskt mellanrum, samma minustecken som kronorna: +12 %, -4 %, 0 %."""
     v = round(float(x) * 100)
@@ -1275,12 +1292,12 @@ def _dagens_spel(udata: Path, sb: Spelbok) -> str:
         p.append("<p>Inget spel klarar kraven idag.</p>")
     for x in idag:
         rows = "".join(f"<tr><td>{E(b['match'])}</td><td>{E(b['val'])}</td><td>{E(_bolag(b['bolag']))}</td>"
-                       f"<td>{b['odds']:.2f}</td><td>{1 / b['p_fair']:.2f}</td><td>{b['ev']:+.1%}</td>"
+                       f"<td>{b['odds']:.2f}</td><td>{1 / b['p_fair']:.2f}</td><td>{_p(b['ev'], 1, True)}</td>"
                        f"<td>{'–' if b.get('p_modell') is None else format(b['p_modell'], '.1%')}</td></tr>"
                        for b in x["ben"])
         p.append(f"<div class='panel spelkort'><div class='spelhuvud'><span class='spelnr'>Spel {x['nr']}</span>"
                  f"<span class='bricka'>{E(x['typ'])}</span><span class='speltal'><b>{x['odds']:.2f}</b> odds</span>"
-                 f"<span class='speltal'><b>{x['ev']:+.1%}</b> väntevärde (nedre {x['ev_lag']:+.1%})</span>"
+                 f"<span class='speltal'><b>{_p(x['ev'], 1, True)}</b> väntevärde (nedre {_p(x['ev_lag'], 1, True)})</span>"
                  f"<span class='speltal'><b>{(x['insats'] or 0):.0f} kr</b> papperspengar</span></div>"
                  f"<table><tr><th>Match</th><th>Spel</th><th>Bolag</th>"
                  f"<th>Odds</th><th>Pinnacle rättvist</th><th>EV</th><th>Vår modell</th></tr>{rows}</table></div>")
@@ -1291,11 +1308,11 @@ def _dagens_spel(udata: Path, sb: Spelbok) -> str:
     ins = sum(x["insats"] for x in avg)
     p.append("<div class='rad'>" + _kort("Dagens spel totalt", f"{len(alla)}",
                                          f"{len(avg)} avgjorda, {sum(1 for x in avg if x['utfall'] > 0)} vunna") +
-             _kort("Resultat (papperspengar)", _fmt_kr(res), f"ROI {res / ins:+.1%}" if ins else ""))
+             _kort("Resultat (papperspengar)", _fmt_kr(res), f"ROI {_p(res / ins, 1, True)}" if ins else ""))
     if not clv.empty:
         m, lo, hi = bootstrap_ci(clv["clv"].to_numpy())
-        p.append(_kort("CLV mot Pinnacles stängning", f"{m:+.1%}",
-                       f"{len(clv)} ben, 95 % KI {lo:+.1%} till {hi:+.1%}; kriterium: minst 300 ben, KI över 0",
+        p.append(_kort("CLV mot Pinnacles stängning", f"{_p(m, 1, True)}",
+                       f"{len(clv)} ben, 95 % KI {_p(lo, 1, True)} till {_p(hi, 1, True)}; kriterium: minst 300 ben, KI över 0",
                        _mater(len(clv) / 300)))
     else:
         p.append(_kort("CLV mot Pinnacles stängning", "–", "kör scripts/dagens.py --stangning nära nedsläpp"))
@@ -1411,7 +1428,7 @@ def _dagens_matcher(udata: Path) -> str:
         godk = int(j["godkand"].sum()) if not j.empty else 0
         start = _svensk(m.get("start", ""))
         summ = (f"<b>{E(m['home'])} – {E(m['away'])}</b> <span class='sub'>{E(start)} · vår modell hemmaseger "
-                f"{m['p_cal']:.1%} · bästa EV {'–' if best is None else f'{best:+.1%}'}"
+                f"{_p(m['p_cal'], 1)} · bästa EV {'–' if best is None else f'{_p(best, 1, True)}'}"
                 f"{' · ' + str(godk) + ' godkända ben' if godk else ''}</span>")
         mv = m.get("malvakter") or {}
         mv_txt = "; ".join(f"{ab}: {v['namn']} ({v['status']}"
@@ -1423,10 +1440,10 @@ def _dagens_matcher(udata: Path) -> str:
                 f"<li>Målmodellen (lagens anfalls- och försvarsstyrka ur alla tidigare matcher, nya väger tyngst) "
                 f"ger väntade mål i ordinarie tid: <b>{m['lh']:.2f}</b> – <b>{m['la']:.2f}</b>.</li>"
                 f"<li>Ur dem räknas sannolikheten för varje slutresultat (Dixon–Coles; oavgjort-faktor "
-                f"{m['oavgjort_faktor']:.2f}): 1X2 i ordinarie tid {r['1']:.1%} / {r['X']:.1%} / {r['2']:.1%}; "
-                f"över 5,5 mål {m['over_55']:.1%}, över 6,5 mål {m['over_65']:.1%}.</li>"
-                f"<li>Hemmaseger inkl. förlängning: målmodellen {m['p_goal']:.1%}, Elo {m['p_elo']:.1%}, "
-                f"sammanvägt och kalibrerat <b>{m['p_cal']:.1%}</b>.</li>"
+                f"{m['oavgjort_faktor']:.2f}): 1X2 i ordinarie tid {_p(r['1'], 1)} / {_p(r['X'], 1)} / {_p(r['2'], 1)}; "
+                f"över 5,5 mål {_p(m['over_55'], 1)}, över 6,5 mål {_p(m['over_65'], 1)}.</li>"
+                f"<li>Hemmaseger inkl. förlängning: målmodellen {_p(m['p_goal'], 1)}, Elo {_p(m['p_elo'], 1)}, "
+                f"sammanvägt och kalibrerat <b>{_p(m['p_cal'], 1)}</b>.</li>"
                 f"<li>Målvakter: {E(mv_txt)}.</li>"
                 f"<li>Varje utfall jämförs nedan med Pinnacles pris utan marginal (marknadens rättvisa sannolikhet) "
                 f"och bästa odds hos de svenska bolagen. EV = odds × rättvis sannolikhet − 1.</li></ol>")
@@ -1437,8 +1454,8 @@ def _dagens_matcher(udata: Path) -> str:
             status = "<b>godkänt</b>" if x.godkand else E(x.skal or "")
             rows.append(f"<tr><td>{E(_MARKNAD.get(x.market, x.market))}</td><td>{E(x.val)}</td><td>{E(bolag)}</td>"
                         f"<td>{x.odds:.2f} ({E(_bolag(x.bolag))})</td><td>{1 / x.p_fair:.2f} "
-                        f"({x.p_fair:.1%})</td><td>{'–' if x.p_modell is None or pd.isna(x.p_modell) else f'{x.p_modell:.1%}'}"
-                        f"</td><td>{x.ev:+.1%}</td><td>{status}</td></tr>")
+                        f"({_p(x.p_fair, 1)})</td><td>{'–' if x.p_modell is None or pd.isna(x.p_modell) else f'{_p(x.p_modell, 1)}'}"
+                        f"</td><td>{_p(x.ev, 1, True)}</td><td>{status}</td></tr>")
         tab = ("<table><tr><th>Marknad</th><th>Utfall</th><th>Alla bolag</th><th>Bästa spelbara</th>"
                "<th>Pinnacle rättvist</th><th>Vår modell</th><th>EV</th><th>Bedömning</th></tr>" + "".join(rows)
                + "</table>") if rows else "<p class='sub'>Inga jämförbara odds för matchen.</p>"
@@ -1476,7 +1493,7 @@ def _matning(udata: Path) -> str:
             return _kort(namn, "–", forkl)
         m, lo, hi = bootstrap_ci(d["clv"].to_numpy())
         st = _status(len(d), (lo, hi))
-        return _kort(namn, f"{m:+.1%}", f"{len(d)} ben, 95 % KI {lo:+.1%} till {hi:+.1%}. {st[0]}: {st[2]}. {forkl}",
+        return _kort(namn, f"{_p(m, 1, True)}", f"{len(d)} ben, 95 % KI {_p(lo, 1, True)} till {_p(hi, 1, True)}. {st[0]}: {st[2]}. {forkl}",
                      _mater(len(d) / 300))
     return ("<h2 id='matning'>Mätning: slår vi marknaden?</h2><p class='sub'>CLV = vårt odds × Pinnacles rättvisa "
             "sannolikhet vid stängning − 1. Positivt betyder att vi fick bättre pris än marknadens slutbud, oavsett "
@@ -1618,14 +1635,14 @@ def _spelkort(p: dict, nr: int) -> str:
     return (f"<article class='pick' data-id='{p['id']}' data-odds='{p['odds']}' data-start='{E(p['start'])}'>"
             f"<div class='pt'><span class='picknr'>{nr}</span><span class='pchip'>{E(p['typ'])}</span>{_nedr(p.get('start'))}"
             f"<span class='pvalue{'' if ev >= 0.05 else ' svag'}'>{'Bra värde' if ev >= 0.05 else 'Litet värde'} "
-            f"{ev:+.0%}</span></div>"
+            f"{_p(ev, 0, True)}</span></div>"
             f"<div class='pmid'><div><div class='plabel'>Odds</div><div class='pickodds'>{p['odds']:.2f}</div></div>"
-            f"<div><div class='plabel'>Chans</div><div class='pchans'>{chans:.0%}</div></div>"
+            f"<div><div class='plabel'>Chans</div><div class='pchans'>{_p(chans, 0)}</div></div>"
             f"<div><div class='plabel'>Väntat</div><div class='pvant'>{ev * 100:+.0f} kr</div></div></div>"
             f"<div class='pbar'><span class='fyll' style='width:{chans * 100:.1f}%'></span>"
             f"<span class='bolag' style='left:{impl * 100:.1f}%'></span></div>"
-            f"<div class='pbarleg'><span class='y'>▍ bolagets pris {impl:.0%}</span>"
-            f"<span class='g'>rättvis chans {chans:.0%}</span></div>"
+            f"<div class='pbarleg'><span class='y'>▍ bolagets pris {_p(impl, 0)}</span>"
+            f"<span class='g'>rättvis chans {_p(chans, 0)}</span></div>"
             f"<ul class='ben'>{ben}</ul></article>")
 
 
@@ -1646,9 +1663,9 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
         from .livemodel import FULLNAME_TO_ABBR as A
         ph = m["p_cal"]
         rows.append(f"<a class='krad' href='#matcher'><span class='kt'><small>{E(_[:3])}</small> {E(kl)}</span>"
-                    f"<span class='kl h'><b>{E(A.get(m['home'], m['home']))}</b> {ph:.0%}</span>"
+                    f"<span class='kl h'><b>{E(A.get(m['home'], m['home']))}</b> {_p(ph, 0)}</span>"
                     f"<span class='kb'><span class='h' style='width:{ph * 100:.1f}%'></span><span class='mitt50'></span>"
-                    f"{mark}</span><span class='kl a'>{1 - ph:.0%} <b>{E(A.get(m['away'], m['away']))}</b></span></a>")
+                    f"{mark}</span><span class='kl a'>{_p(1 - ph, 0)} <b>{E(A.get(m['away'], m['away']))}</b></span></a>")
     return ("<section class='sektion'><div class='sekhuvud'><h2>Kvällens matcher</h2><p class='sub'>Vår modells chans "
             "att vinna · gult streck = marknaden · mitten = 50/50</p></div>"
             f"<div class='kompakt'>{''.join(rows)}</div></section>")
@@ -1731,7 +1748,7 @@ function ritaTidslinje(){const nu=Date.now();document.querySelectorAll('.tl').fo
   const m=Math.max(1,Math.round((Date.parse(nasta.dataset.t)-nu)/6e4)),h=Math.floor(m/60);n.textContent='om '+(h?h+' h '+(m%60)+' min':m+' min');}
  tlAxel(tl,nu);
  const mal=forsta||nasta,steg=forsta?'p':'n';   // en pågående match går före nästa händelse
- if(mal&&tl.offsetParent&&tl.dataset.rullad!==steg&&tl.dataset.rullad!=='p'){tl.dataset.rullad=steg;tl.scrollLeft=Math.max(0,mal.offsetLeft-12);}});}
+ if(mal&&tl.offsetParent&&tl.dataset.rullad!==steg&&tl.dataset.rullad!=='p'){tl.dataset.rullad=steg;tl.scrollLeft=Math.max(0,mal.offsetLeft-tl.querySelector('.tlh').offsetLeft);}});}
 // Vågrät linje under korten med en prick där klockan är just nu, mellan föregående och nästa händelse (2026-12-07, användarens önskemål)
 function tlAxel(tl,nu){const kort=[...tl.querySelectorAll('.tlh')];if(!kort.length||!tl.offsetParent)return;
  let ax=tl.querySelector('.tlaxel');if(!ax){ax=el('div','tlaxel');ax.setAttribute('aria-hidden','true');ax.append(el('i','tlfyll'),el('i','tlpunkt'));tl.append(ax);}
@@ -1801,20 +1818,21 @@ if('ResizeObserver' in window){const RO=new ResizeObserver(es=>{for(const e of e
    const ny=lankar[i+(dx<0?1:-1)];if(i<0||!ny)return;document.body.dataset.svep=dx<0?'v':'h';location.hash=ny.getAttribute('href');
    window.scrollTo({top:0,behavior:'instant'});setTimeout(()=>{delete document.body.dataset.svep;},400);},{passive:true});}}
 // Att ladda upp: matcher som startat räknas bort, och varje liga visar hur många som är inne (plan avsnitt 50)
-function ritaAttLadda(){const nu=Date.now();document.querySelectorAll('.al').forEach(al=>{let kvar=0,alla=0;
+function ritaAttLadda(){const nu=Date.now(),sd=new Date(nu-36e6).toISOString().slice(0,10);document.querySelectorAll('.al').forEach(al=>{let kvar=0,alla=0,idag=0;
  al.querySelectorAll('.algrupp').forEach(g=>{let k=0,n=0;g.querySelectorAll('.alc').forEach(c=>{const ute=!(Date.parse(c.dataset.start)>nu);
    c.hidden=ute;if(ute)return;n++;if(!c.classList.contains('klar'))k++;});
-  g.hidden=!n;kvar+=k;alla+=n;const a=g.querySelector('.alant');if(a)a.textContent=(n-k)+'/'+n;
+  // NHL: bara kvällens speldag räknas som kvar; senare speldagar visas lugnt tills det är deras kväll (användaren 2026-12-07)
+  const dd=g.dataset.dag?Math.round((Date.parse(g.dataset.dag)-Date.parse(sd))/864e5):0,sen=dd>0;
+  g.hidden=!n;alla+=n;if(!sen){kvar+=k;idag+=n;}g.classList.toggle('senare',sen);const a=g.querySelector('.alant');if(a)a.textContent=(n-k)+'/'+n;
   const f=g.querySelector('.albar i');if(f)f.style.width=(n?(n-k)/n*100:0)+'%';g.classList.toggle('klar',n>0&&!k);
-  if(!g.dataset.init){g.dataset.init='1';g.open=!!k;}      // ligor där allt är inne fälls ihop
-  if(g.dataset.dag){const sd=new Date(nu-36e6).toISOString().slice(0,10),dd=Math.round((Date.parse(g.dataset.dag)-Date.parse(sd))/864e5);
-   const l=g.querySelector('.alliga');if(l&&(dd===0||dd===1))l.textContent='NHL '+(dd?'i morgon':'ikväll');}});
+  if(!g.dataset.init){g.dataset.init='1';g.open=!!k&&!sen;}      // ligor där allt är inne och senare speldagar fälls ihop
+  if(g.dataset.dag){const l=g.querySelector('.alliga');if(l&&(dd===0||dd===1))l.textContent='NHL '+(dd?'i morgon':'ikväll');}});
  const sek=al.closest('.attladda');if(sek)sek.hidden=!alla;const sum=al.querySelector('.alsum');
- // påminnelse: NHL efter kl. 18 svensk tid, fotboll när en match som inte är inne börjar inom två timmar
+ // påminnelse: NHL efter kl. 18 svensk tid samma kväll, fotboll när en match som inte är inne börjar inom två timmar
  const tim=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',hour12:false}));
- const snart=[...al.querySelectorAll('.alc:not(.klar):not([hidden])')].some(c=>Date.parse(c.dataset.start)-nu<72e5);
+ const snart=[...al.querySelectorAll('.algrupp:not(.senare) .alc:not(.klar):not([hidden])')].some(c=>Date.parse(c.dataset.start)-nu<72e5);
  const dags=kvar>0&&(al.dataset.sport==='hockey'?tim>=18:snart);al.classList.toggle('dags',dags);
- if(sum){sum.textContent=kvar?(dags?'Dags att ladda upp · ':'')+(kvar===1?'1 match kvar':kvar+' matcher kvar'):'Allt är inne';
+ if(sum){sum.textContent=kvar?(dags?'Dags att ladda upp · ':'')+(kvar===1?'1 match kvar':kvar+' matcher kvar'):idag?'Allt är inne':'';
   sum.classList.toggle('klar',!kvar);}});}
 setInterval(ritaAttLadda,60000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tillmal]');if(!b)return;const m=document.getElementById(b.dataset.tillmal);
@@ -1855,7 +1873,10 @@ function lnBild(s,nr,namn){const n=lnNorm(namn);let p=s.find(x=>String(x[0])===S
  if(!p){const f=s.filter(x=>x[1]===n);if(f.length===1)p=f[0];}return p&&p[2]&&p[2].indexOf('https://assets.nhle.com/')===0?p[2]:'';}
 async function lnFoton(is){const lag=[...new Set([...is.querySelectorAll('.lnhalva[data-lag]')].map(h=>h.dataset.lag))];
  for(const ab of lag){const s=await lnTrupp(ab);if(!s)continue;
-  is.querySelectorAll('.lnhalva[data-lag="'+ab+'"] .lnsp[data-namn]').forEach(sp=>{const b=sp.querySelector('.lnbild');if(b.classList.contains('foto'))return;
+  is.querySelectorAll('.lnhalva[data-lag="'+ab+'"] .lnsp[data-namn]').forEach(sp=>{const b=sp.querySelector('.lnbild');
+   // tröjnumret ur NHL:s trupplista när DailyFaceoff saknar det (bara vid entydigt efternamn)
+   if(!sp.dataset.nr){const f=s.filter(x=>x[1]===lnNorm(sp.dataset.namn));if(f.length===1&&f[0][0]){sp.dataset.nr=String(f[0][0]);const i=sp.querySelector('.lnetk i');if(i)i.textContent=String(f[0][0]);}}
+   if(b.classList.contains('foto'))return;
    const u=lnBild(s,sp.dataset.nr,sp.dataset.namn);if(u){b.style.backgroundImage="url('"+u+"')";b.classList.add('foto');}});}}
 const LNPUCK="<svg viewBox='0 0 20 20' aria-hidden='true'><ellipse cx='10' cy='12.5' rx='8' ry='3.6' fill='#0b0f14'/><rect x='2' y='8' width='16' height='4.5' fill='#0b0f14'/><ellipse cx='10' cy='8' rx='8' ry='3.6' fill='#3a424c'/></svg>";
 function lnMarke(inn,antal,titel){const s=document.createElement('span');s.title=titel;s.innerHTML=inn;if(antal>1){const u=document.createElement('sup');u.textContent=String(antal);s.append(u);}return s;}
@@ -2835,7 +2856,7 @@ ULADDA_JS = """<script>
   // varning när sidan inte uppdaterats på länge: pillret blir gult efter 10 timmar och rött efter ett dygn
   // (mellan förmiddagens analys och uppdateringen kl. 18:00 svensk tid går det upp till nio timmar utan någon körning)
   function farskhet() {
-    document.querySelectorAll('.pill[data-uppd]').forEach(function(p) {
+    document.querySelectorAll('[data-uppd]').forEach(function(p) {
       var t = Date.parse(p.getAttribute('data-uppd')), h = (Date.now() - t) / 3600e3, b = p.querySelector('b');
       if (!t || h <= 10 || !b) return;
       p.classList.remove('gron'); p.classList.add(h > 24 ? 'rod' : 'gul');
@@ -3121,8 +3142,8 @@ def _gapstapel(x: dict) -> str:
     if not (0 < o < 1 and 0 < m < 1):
         return ""
     lag, hog = min(o, m), max(o, m)
-    return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{o:.0%}</b></span><span>Modellen <b>{m:.0%}</b></span></div>"
-            f"<div class='gaps' role='img' aria-label='Oddset {o:.0%}, modellen {m:.0%}'><i class='o' style='width:{lag:.1%}'></i>"
+    return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{_p(o, 0)}</b></span><span>Modellen <b>{_p(m, 0)}</b></span></div>"
+            f"<div class='gaps' role='img' aria-label='Oddset {_p(o, 0)}, modellen {_p(m, 0)}'><i class='o' style='width:{lag:.1%}'></i>"
             f"<i class='m{'' if m >= o else ' under'}' style='left:{lag:.1%};width:{hog - lag:.1%}'></i></div></div>")
 
 
@@ -3158,7 +3179,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     if mb.get("ph") is not None:       # matchbilden ur Unibets odds (plan avsnitt 51)
         hemma, _, borta = str(x.get("match", "")).partition(" - ")
         fav, pf = (hemma, mb["ph"]) if mb["ph"] >= mb["pa"] else (borta, mb["pa"])
-        matchbild_txt = (f"Matchbild: {fav} vinner {pf:.0%} enligt oddset, över 2,5 mål {float(mb['po']):.0%}. "
+        matchbild_txt = (f"Matchbild: {fav} vinner {_p(pf, 0)} enligt oddset, över 2,5 mål {_p(float(mb['po']), 0)}. "
                          "Modellen tar hänsyn till det.")
     else:
         matchbild_txt = ""
@@ -3211,12 +3232,12 @@ def _chansstapel(etikett: str, p, o=None) -> str:
         return ""
     if not 0 < p < 1:
         return ""
-    streck = (f"<i class='ostreck' style='left:{float(o):.1%}' title='Oddsets chans {float(o):.0%}'></i>"
+    streck = (f"<i class='ostreck' style='left:{float(o):.1%}' title='Oddsets chans {_p(float(o), 0)}'></i>"
               if o is not None and 0 < float(o) < 1 else "")
     return (f"<div class='kchans'><div class='tkl'>{E(etikett)}</div>"
-            f"<div class='kbar' role='img' aria-label='Modellen {p:.0%}'><i class='kfyll' style='width:{p:.1%}'></i>{streck}</div>"
-            f"<div class='kleg'><span><i class='lp m'></i>Modellen <b>{p:.0%}</b></span>"
-            + (f"<span><i class='lp o'></i>Oddset <b>{float(o):.0%}</b></span>" if streck else "") + "</div></div>")
+            f"<div class='kbar' role='img' aria-label='Modellen {_p(p, 0)}'><i class='kfyll' style='width:{p:.1%}'></i>{streck}</div>"
+            f"<div class='kleg'><span><i class='lp m'></i>Modellen <b>{_p(p, 0)}</b></span>"
+            + (f"<span><i class='lp o'></i>Oddset <b>{_p(float(o), 0)}</b></span>" if streck else "") + "</div></div>")
 
 
 def _kombokort(c: dict) -> str:
@@ -3226,9 +3247,9 @@ def _kombokort(c: dict) -> str:
     rutor = []
     for n, b in enumerate(ben_l, 1):
         t, antal = int(b.get("traff") or 0), int(b.get("matcher") or 0)
-        tal = [f"modellen <b>{float(b.get('p', 0)):.0%}</b>"]
+        tal = [f"modellen <b>{_p(float(b.get('p', 0)), 0)}</b>"]
         if b.get("oddschans"):
-            tal.append(f"oddset <b>{float(b['oddschans']):.0%}</b>")
+            tal.append(f"oddset <b>{_p(float(b['oddschans']), 0)}</b>")
         if antal:
             tal.append(f"<b>{t} av {antal}</b> senaste")
         rutor.append(
@@ -3488,10 +3509,29 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
     return d["spel"] + d["uppladdning"]
 
 
-def _hockeyfiler(udata: Path, idag: str) -> dict:
+def _nhl_saknas_ikvall(udata: Path) -> int:
+    """Antal av kvällens NHL-matcher (speldagen byter kl. 10 UTC) som inte har startat och saknar uppladdad fil."""
+    from . import kommande as K
+    nu = pd.Timestamp.now(tz="UTC")
+    dag = (nu - pd.Timedelta(hours=10)).date()
+    n = 0
+    for m in K.las(udata).get("nhl") or []:
+        try:
+            t = pd.Timestamp(m["start"])
+            t = t.tz_localize("UTC") if t.tzinfo is None else t
+        except (KeyError, ValueError, TypeError):
+            continue
+        if not m.get("inne") and t > nu and (t.tz_convert("UTC") - pd.Timedelta(hours=10)).date() == dag:
+            n += 1
+    return n
+
+
+def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
     """Hela marknaden från Unibet-filer som användaren själv laddar upp i inkorg/ (plan avsnitt 18).
 
-    Returnerar delarna var för sig, som _fotbollsfiler: spel, uppladdning, tips, kombos och inne.
+    Returnerar delarna var för sig, som _fotbollsfiler: spel, uppladdning, tips, kombos och inne. När alla kvällens filer
+    är inne blir uppladdningen en enda rad, "Unibet · 4 matcher granskade 14:59 · 0 tips", och listan Att ladda upp (al)
+    ligger bakom den (ihop = True; användarens val 2026-12-07).
     """
     from .dashboard_matcher import _tid
     repo = ""
@@ -3550,28 +3590,22 @@ def _hockeyfiler(udata: Path, idag: str) -> dict:
     if inne:
         fel = last.get("felodds") or []
         tipsen, tkombos = _visade(last.get("tips") or [], last.get("tipskombos") or [])
-        res = (f"<div class='ures'>" + (f"<span class='pill ugransk'><i></i>Granskade <b>{E(gr_txt)}</b></span>" if gr_txt else "")
-               + f"<span class='pill gron'><i></i><b>{last.get('antal_filer')}</b> matcher lästa</span>"
-               f"<span class='pill'><i></i><b>{last.get('antal_granskade', 0)}</b> spel granskade</span>"
-               f"<span class='pill {'gron' if fel else ''}'><i></i><b>{len(fel)}</b> felodds</span>"
-               f"<span class='pill {'gron' if tipsen else ''}'><i></i><b>{len(tipsen)}</b> singlar</span>"
-               f"<span class='pill {'gron' if tkombos else ''}'><i></i><b>{len(tkombos)}</b> kombos</span></div>")
+        # en sammanfattning i raden i stället för sex brickor (användaren 2026-12-07: samma siffror stod tre gånger)
+        res = ""
         rader_fel = ""
         for x in fel[:6]:
             rader_fel += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
                           f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
                           f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
-                          f"<div class='pvalue'>{float(x.get('ev', 0)):+.0%}</div></div>")
+                          f"<div class='pvalue'>{_p(float(x.get('ev', 0)), 0, True)}</div></div>")
         for c in (last.get("kombos") or [])[:3]:
             ben = " + ".join(f"{E(str(b.get('val', '')))} ({float(b.get('odds', 0)):.2f})" for b in c.get("ben", []))
             rader_fel += (f"<div class='ufel'><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
                           f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
-                          f"<div class='pvalue'>{float(c.get('ev', 0)):+.0%}</div></div>")
+                          f"<div class='pvalue'>{_p(float(c.get('ev', 0)), 0, True)}</div></div>")
         if rader_fel:
             spel += f"<div class='urub'>Felodds i filerna</div><div class='panel'>{rader_fel}</div>"
         spel += _listor_html(tipsen, tkombos, med_marknad=True)
-        if not fel and not tipsen:
-            res += "<div class='sub' style='margin-top:8px'>Inget speltips i filerna.</div>"
     mp = _read_json(udata / "unibet_marknad.json") or {}
     if str(mp.get("datum") or "") >= idag:   # vinnare, totalmål och handikapp mot Pinnacle (plan avsnitt 24)
         res += (f"<div class='umot'><div class='dtitel'>Mot Pinnacle: vinnare, totalmål och handikapp</div>"
@@ -3581,20 +3615,33 @@ def _hockeyfiler(udata: Path, idag: str) -> dict:
         for x in [x for x in (mp.get("rader") or []) if x.get("godkand")][:6]:   # bara fynd listas (plan avsnitt 39 A)
             rader_p += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>{E(str(x.get('match', '')))}"
                         f" · rättvist {float(x.get('rattvist', 0)):.2f}</div></div><div class='uodds'>"
-                        f"{float(x.get('odds', 0)):.2f}</div><div class='pvalue'>{float(x.get('ev', 0)):+.1%}</div></div>")
+                        f"{float(x.get('odds', 0)):.2f}</div><div class='pvalue'>{_p(float(x.get('ev', 0)), 1, True)}</div></div>")
         if rader_p:
             spel += f"<div class='urub'>Fynd mot Pinnacle</div><div class='panel'>{rader_p}</div>"
     inre = f"{steg}{''.join(rader)}{res}"
+    ihop = False
     if inne:      # dagens filer är inne: uppladdningen fälls ihop till en rad
-        inre = (f"<details class='uladd'><summary><span class='pill gron'><i></i><b>Filerna är inne</b></span> "
-                f"{last.get('antal_filer')} matcher · {last.get('antal_granskade', 0)} spel granskade"
-                + (f" · kl. {E(gr_txt)}" if gr_txt else "")
-                +                 f"<span class='mer'>Ladda upp fler</span></summary>{inre}</details>")
+        n_fel = len(last.get("felodds") or [])
+        delar = [f"{last.get('antal_filer')} {'match' if last.get('antal_filer') == 1 else 'matcher'} granskade"
+                 + (f" {E(gr_txt)}" if gr_txt else ""), f"{len(tipsen)} tips"]
+        if tkombos:
+            delar.append(f"{len(tkombos)} {'kombo' if len(tkombos) == 1 else 'kombos'}")
+        if n_fel:
+            delar.append(f"{n_fel} felodds")
+        rad = (f"<summary><span class='u1'><i></i>Unibet</span><span class='u1t'>{' · '.join(delar)}</span>"
+               f"<span class='u1pil' aria-hidden='true'></span></summary>")
+        ihop = bool(al) and _nhl_saknas_ikvall(udata) == 0
+        if ihop:   # allt för kvällen är inne: en rad, med listan och stegen bakom (Ladda upp fler)
+            return dict(spel=f"<section class='sektion filspel'>{spel}</section>" if spel else "", tips=tipsen, kombos=tkombos,
+                        inne=inne, ihop=True,
+                        uppladdning=(f"<section class='sektion uett' id='unibet'><details class='uladd ett'>{rad}"
+                                     f"<div class='u1inne'>{al}<div class='u1rub'>Ladda upp fler</div>{inre}</div></details></section>"))
+        inre = f"<details class='uladd'>{rad}<div class='u1inne'>{inre}</div></details>"
     uppladdning = ("<section class='sektion' id='unibet'><div class='sekhuvud'><h2>Hela marknaden från Unibet</h2>"
                    "</div>"
                    f"<div class='panel'>{inre}</div></section>")
     spel = f"<section class='sektion filspel'>{spel}</section>" if spel else ""
-    return dict(spel=spel, uppladdning=uppladdning, tips=tipsen, kombos=tkombos, inne=inne)
+    return dict(spel=spel, uppladdning=uppladdning, tips=tipsen, kombos=tkombos, inne=inne, ihop=ihop)
 
 
 def _unibet_sektion(udata: Path, idag: str) -> str:
@@ -3614,8 +3661,8 @@ def _slar_vi_marknaden(clv: pd.DataFrame) -> str:
     else:
         from .evaluate import bootstrap_ci
         m, lo, hi = bootstrap_ci(clv["clv"].to_numpy())
-        tal = f"{m:+.1%}"
-        under = f"Troligt intervall {lo:+.1%} till {hi:+.1%}" if n >= 10 else "För få ben för att ge ett intervall"
+        tal = f"{_p(m, 1, True)}"
+        under = f"Troligt intervall {_p(lo, 1, True)} till {_p(hi, 1, True)}" if n >= 10 else "För få ben för att ge ett intervall"
         if n < MAL_BEN:
             dom, farg = "För tidigt att säga", "gul"
         elif lo > 0:
@@ -3661,7 +3708,7 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
         farg = "var(--good)" if r.basta >= 0.03 else "var(--warning)" if r.basta >= 0 else "var(--neg)"
         rader.append(f"<div class='drad'><span class='dt'>{E(tid)}</span><span class='db'><i style='width:"
                      f"{r.snitt / top * 100:.0f}%'></i></span><span class='dn'>{r.snitt:.1f} ben</span>"
-                     f"<span class='de' style='color:{farg}'>{r.basta:+.1%}</span></div>")
+                     f"<span class='de' style='color:{farg}'>{_p(r.basta, 1, True)}</span></div>")
     return _sektion("dygnet", "Värde under dygnet", f"Senaste {dagar} dagarna · {antal_hamtningar} hämtningar · odds 1,20–2,29",
                     "<div class='panel dygn'><div class='drad dh'><span>Tid</span><span>Godkända ben per hämtning</span>"
                     "<span></span><span>Bästa EV</span></div>" + "".join(rader) + "</div>")
@@ -3700,10 +3747,10 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
         celler, bar, mbar = [], [], []
         for utfall, etikett, klass in ((home, "1", "h"), ("Draw", "X", "x"), (away, "2", "a")):
             if p[utfall] is not None:
-                bar.append(f"<span class='{klass}' style='width:{p[utfall] * 100:.1f}%' data-tip='{p[utfall]:.0%}|"
+                bar.append(f"<span class='{klass}' style='width:{p[utfall] * 100:.1f}%' data-tip='{_p(p[utfall], 0)}|"
                            f"Marknadens chans: {etikett}'></span>")
             if all(v is not None for v in pm.values()):
-                mbar.append(f"<span class='{klass}' style='width:{pm[utfall] * 100:.1f}%' data-tip='{pm[utfall]:.0%}|"
+                mbar.append(f"<span class='{klass}' style='width:{pm[utfall] * 100:.1f}%' data-tip='{_p(pm[utfall], 0)}|"
                             f"Vår modell: {etikett}'></span>")
             r = g[g["outcome"] == utfall]
             if r.empty:
@@ -3713,7 +3760,7 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
             # markeras bara inom användarens odds (avsnitt 36): grönt = fynd, gult = möjligt fynd (allt utom BH)
             mojlig = bool(r.godkand) or str(getattr(r, "skal", "") or "") == BARA_BH
             farg = ("bra" if r.godkand else "nara" if mojlig else "") if inom_odds(float(r.odds)) else ""
-            celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{r.ev:+.1%}</small></span>")
+            celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{_p(r.ev, 1, True)}</small></span>")
         visa = forkorta or (lambda x: x)
         tid = f"<small>{E(dag[:3])}</small> {E(kl)}"
         attr = ""
@@ -3769,13 +3816,13 @@ def _just_nu_html(*skanningar: pd.DataFrame) -> str:
         strikt = bool(r.godkand)
         stark = " · starkt" if float(r.ev) >= STARKT_EV else ""
         if float(r.p_fair) >= MIN_CHANS and inom_odds(float(r.odds)) == "singel":
-            stark = f" · <b class='pos'>speltips</b> · chans {float(r.p_fair):.0%}" + stark
+            stark = f" · <b class='pos'>speltips</b> · chans {_p(float(r.p_fair), 0)}" + stark
         rader.append(f"<div class='ufel'><div><b>{E(str(r.val))}</b><div class='sub'>{E(str(r.match))} · "
                      f"{E(_bolag(r.bolag))} · hittat {E(t)} · {'fynd' if strikt else 'möjligt fynd'}{stark}"
                      f"{' · bara i dubbel' if inom_odds(float(r.odds)) == 'dubbel' else ''} · värde ned till "
                      f"{lagsta_odds(float(r.p_fair)):.2f} · pappersinsats {pappersinsats(strikt, float(r.ev))} kr</div></div>"
                      f"<div class='uodds'>{float(r.odds):.2f}</div>"
-                     f"<div class='pvalue{'' if strikt else ' svag'}'>{float(r.ev):+.0%}</div></div>")
+                     f"<div class='pvalue{'' if strikt else ' svag'}'>{_p(float(r.ev), 0, True)}</div></div>")
     return ("<section class='sektion justnu'><div class='sekhuvud'><h2><span class='puls'></span>Just nu</h2>"
             "<p class='sub'><b class='pos'>Grönt</b> = fynd, <b style='color:var(--warning)'>gult</b> = möjligt fynd. "
             "Kolla oddset hos bolaget innan du spelar.</p></div>"
@@ -3822,9 +3869,9 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
     res, roi = s["resultat"], s["roi"]
     farg = "pos" if res > 0 else "neg" if res < 0 else ""
     bok = (_kort("Fyndboken", f"<span class='{farg}'>{_fmt_kr(res)} kr</span>",
-                 "inga avgjorda spel än" if roi is None else f"{roi:+.1%} på {s['insatt']:.0f} kr insatt")
+                 "inga avgjorda spel än" if roi is None else f"{_p(roi, 1, True)} på {s['insatt']:.0f} kr insatt")
            + _kort("Spel", str(s["spel"]), f"{s['avgjorda']} avgjorda · {s['oppna']} öppna")
-           + _kort("Mot slutpriset", "–" if s["clv"] is None else f"{s['clv']:+.1%}",
+           + _kort("Mot slutpriset", "–" if s["clv"] is None else f"{_p(s['clv'], 1, True)}",
                    "mäts när en senare hämtning finns" if s["clv"] is None else f"{s.get('clv_n', 0)} mätta spel"))
     if fyndbok:   # fyndbokens tre kort ligger under Teknik (användarens önskemål 2026-12-07)
         return f"<section class='sektion'><div class='sekhuvud'><h2>Fyndboken</h2></div><div class='kpi'>{bok}</div></section>"
@@ -3833,11 +3880,11 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
         for niva, rubrik in (("fynd", "Varav fynd"), ("mojligt", "Varav möjliga fynd")):
             x = pappersbok.sammanfatta(d[d["niva"] == niva])
             kort += _kort(rubrik, f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel"
-                          + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
+                          + ("" if x["roi"] is None else f" · {_p(x['roi'], 1, True)}"))
         from .dagens import MIN_CHANS      # speltips: värde och hög chans (plan avsnitt 38 E)
         x = pappersbok.sammanfatta(d[(d["p_fair"] >= MIN_CHANS) & (d["odds"] <= 2.0)])
-        kort += _kort("Varav speltips", f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel med minst {MIN_CHANS:.0%} chans"
-                      + ("" if x["roi"] is None else f" · {x['roi']:+.1%}"))
+        kort += _kort("Varav speltips", f"{_fmt_kr(x['resultat'])} kr", f"{x['spel']} spel med minst {_p(MIN_CHANS, 0)} chans"
+                      + ("" if x["roi"] is None else f" · {_p(x['roi'], 1, True)}"))
     try:   # filboken: Unibet-filernas marknader mot våra modeller (plan avsnitt 30). Bara provperiodens spel räknas.
         fil = udata / "spelbok_mojliga.json"
         alla = Spelbok.load(fil).spel if fil.exists() and sport != "fotboll" else []
@@ -3853,7 +3900,7 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
         klara = [x for x in rader if x.get("utfall") is not None and x.get("status") != "ogiltigt"]
         fr, ins = sum(float(x["utfall"]) for x in klara), sum(float(x["insats"]) for x in klara)
         kort += _kort(rubrik, f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
-                      f"{len(rader)} spel · {len(klara)} avgjorda" + (f" · {fr / ins:+.1%}" if ins else ""))
+                      f"{len(rader)} spel · {len(klara)} avgjorda" + (f" · {_p(fr / ins, 1, True)}" if ins else ""))
     from . import fotbollsfiler as FF      # fotbollsfilerna: hörnor, kort, skott och skott på mål (plan avsnitt 38)
     spel = FF.las_bok(udata) if sport != "hockey" else []
     if spel:
@@ -3861,7 +3908,7 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
         x = FF.sammanfatta(spel, start.isoformat(), (start + pd.Timedelta(days=pappersbok.PROVPERIOD_DAGAR)).isoformat())
         fr = x["resultat"]
         kort += _kort("Fotbollsfilerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
-                      f"{x['spel']} spel · {x['avgjorda']} avgjorda" + (f" · {x['roi']:+.1%}" if x["roi"] is not None else "")
+                      f"{x['spel']} spel · {x['avgjorda']} avgjorda" + (f" · {_p(x['roi'], 1, True)}" if x["roi"] is not None else "")
                       + f" · {x['tips']['spel']} speltips")
     if not kort:
         return ""
@@ -4238,13 +4285,16 @@ def _livemeta() -> str:
 
 
 
-def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict]) -> str:
-    """Dagens läge på en rad under sidhuvudet, per sport (webbläsaren visar den som är vald och räknar det som pågår)."""
-    def rad(sport, ikon, text):
+def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict], h_tider: str = "") -> str:
+    """Dagens läge på en rad under sidhuvudet, per sport (webbläsaren visar den som är vald och räknar det som pågår).
+
+    Hockeyn har också när sidan byggdes och nästa körning på samma rad (h_tider, färdig html): "Inget spel idag ·
+    uppdaterad 20:05 · nästa 20:30" (användarens val 2026-12-07: en statusrad i stället för tre)."""
+    def rad(sport, ikon, text, extra=""):
         n = sum(1 for p in poster if p["sport"] == sport and p["status"] == "oppen")
-        return (f"<span class='ts' data-sport='{sport}'>{E(text)}"
+        return (f"<span class='ts' data-sport='{sport}'>{E(text)}{extra}"
                 f"<span class='tslive' data-sport='{sport}'{'' if n else ' hidden'}></span></span>")
-    return ("<div class='toppstatus'><div class='toppstatusin'>" + rad("hockey", "🏒", h_rubrik) + rad("fotboll", "⚽", f_rubrik)
+    return ("<div class='toppstatus'><div class='toppstatusin'>" + rad("hockey", "🏒", h_rubrik, h_tider) + rad("fotboll", "⚽", f_rubrik)
             + f"<span class='ts' data-sport='sammanfattning'>Hockey: {E(h_rubrik[:1].lower() + h_rubrik[1:])} · Fotboll: {E(f_rubrik[:1].lower() + f_rubrik[1:])}"
             + "<span class='tslive' data-sport='alla' hidden></span></span></div></div>")
 
@@ -4598,7 +4648,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                    "föreslagna spel à 100 kr.</p></div><div class='rad'>"
                    + _kort("Resultat", f"<span class='{kl}'>{_fmt_kr(vinst)} kr</span>", "")
                    + _kort("Spel", str(len(alla_spel)), f"{len(alla_spel) - len(resultat)} öppna · {len(resultat)} avgjorda")
-                   + _kort("Träff", f"{vunna / len(resultat):.0%}" if resultat else "–", f"{vunna} vunna") + "</div></section>")
+                   + _kort("Träff", f"{_p(vunna / len(resultat), 0)}" if resultat else "–", f"{vunna} vunna") + "</div></section>")
     if "".join(mer):
         ut.append(f"<details class='mer'><summary>Mätningar mot marknaden</summary>{''.join(mer)}</details>")
     ut.append("</div>")
@@ -4676,22 +4726,24 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if not alla_clv.empty:
         from .evaluate import bootstrap_ci
         m, lo, hi = bootstrap_ci(alla_clv["clv"].to_numpy())
-        clv_txt, clv_sub = f"{m:+.1%}", f"{len(alla_clv)} ben, KI {lo:+.1%} till {hi:+.1%}"
+        clv_txt, clv_sub = f"{_p(m, 1, True)}", f"{len(alla_clv)} ben, KI {_p(lo, 1, True)} till {_p(hi, 1, True)}"
     an = db["analys"]
     from datetime import timedelta   # NHL-speldagen byter 10:00 UTC, så nattens matcher hör till kvällen före
     speldag = (datetime.now(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d")
-    filer = _hockeyfiler(udata, speldag)
+    al_hockey = _att_ladda_upp(udata, "hockey")
+    filer = _hockeyfiler(udata, speldag, al_hockey)
     rubrik = _rubrik_idag(int(an[3]) if an else 0, len(filer["tips"]), len(filer["kombos"]),
                           "Inget spel idag" if an or filer["inne"] else "Ingen analys körd än")
     dagar = sb.per_dag()
     igar = f" · senaste dagen {_fmt_kr(dagar[-1]['resultat'])} kr" if dagar else ""
     idag_spel = [x for x in _picks_data(db, sb) if an and x["datum"] == an[0]]
-    pills = [f"<span class='pill gron' data-uppd='{E(datetime.now(timezone.utc).isoformat(timespec='seconds'))}'><i></i>"
-             f"Uppdaterad <b>{now[11:]}</b></span>",
-             f"<span class='pill'><i></i>Nästa <b>{E(_nasta_korning(nu))}</b></span>"]
+    # En statusrad (användarens val 2026-12-07): rubriken, när sidan byggdes och nästa körning står i raden under
+    # sidhuvudet; gårdagens tips syns under Avgjort och det som återstår att ladda upp under Att ladda upp.
+    # Tiden blir gul efter 10 timmar och röd efter ett dygn (farskhet i KASSA_JS).
+    h_tider = (f"<span class='tsm'><span class='tsupp' data-uppd='{E(datetime.now(timezone.utc).isoformat(timespec='seconds'))}'>"
+               f"uppdaterad <b>{now[11:]}</b></span> · nästa <b>{E(_nasta_korning(nu).split()[0])}</b></span>")
     # anropen som återstår visas bara under Statistik → Teknik (användarens önskemål 2026-12-07)
-    idag = [f"<div class='hero herodag'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
-            f"{_morgonrad(_historik_hockey(udata, []), udata, 'hockey')}{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
+    idag = [f"<div class='hero herodag'><h1>{E(rubrik)}</h1>{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
     from . import livelage as LL
     from . import statistik as ST
     from . import vecka as VK
@@ -4701,7 +4753,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
     elif an and not filer["spel"]:
-        idag.append(f"<p class='lugnrad tomspel'><i></i>Inga spel just nu<span>nästa koll {E(_nasta_korning(nu).split()[0])}</span></p>")
+        idag.append("<p class='lugnrad tomspel'><i></i>Inga spel just nu</p>")
     elif not an:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     idag.append(filer["spel"])
@@ -4714,8 +4766,9 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     idag.append(hl_html)
     idag.append(X12_FORKLARING)
-    idag.append(_att_ladda_upp(udata, "hockey"))               # 4. att ladda upp, precis ovanför uppladdningen
-    idag.append(filer["uppladdning"])
+    if not filer.get("ihop"):                                   # 4. att ladda upp, precis ovanför uppladdningen
+        idag.append(al_hockey)
+    idag.append(filer["uppladdning"])                           # (en rad med listan bakom när kvällens filer är inne)
     # Statistik (2026-12-06): veckan och träffar modellen först, tekniken hopfälld längst ned
     system.append("<div class='hero'><h1>Statistik</h1></div>")
     system.append(VK.veckoval(hrader))
@@ -4729,7 +4782,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                         "" if kvar is None else _mater(kvar / KVOT))
     teknik.append("<div class='kpi'>"
              + _kort("Systemets resultat", f"<span class='{'pos' if s['resultat'] > 0 else 'neg' if s['resultat'] < 0 else ''}'>"
-                     f"{_fmt_kr(s['resultat'])} kr</span>", f"ROI {s['roi']:+.1%}" if s["avgjorda"] else "inga avgjorda spel")
+                     f"{_fmt_kr(s['resultat'])} kr</span>", f"ROI {_p(s['roi'], 1, True)}" if s["avgjorda"] else "inga avgjorda spel")
              + _kort("Dagens spel", "–" if not an else f"{an[3]} av 3",
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
@@ -4753,9 +4806,9 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     # ---- systemets kassa (alla föreslagna spel à 100 kr), resultat från 0
     avg_n = max(1, s["avgjorda"] - s["ogiltiga"])
     kort = (_kort("Resultat", f"<span class='{'pos' if s['resultat'] > 0 else 'neg' if s['resultat'] < 0 else ''}'>"
-                  f"{_fmt_kr(s['resultat'])} kr</span>", f"ROI {s['roi']:+.1%}" if s["avgjorda"] else "")
+                  f"{_fmt_kr(s['resultat'])} kr</span>", f"ROI {_p(s['roi'], 1, True)}" if s["avgjorda"] else "")
             + _kort("Spel", f"{s['antal']}", f"{s['oppna']} öppna · {s['avgjorda']} avgjorda")
-            + _kort("Träff", f"{s['vunna'] / avg_n:.0%}" if s["avgjorda"] else "–", f"{s['vunna']} vunna"))
+            + _kort("Träff", f"{_p(s['vunna'] / avg_n, 0)}" if s["avgjorda"] else "–", f"{s['vunna']} vunna"))
     kassa_grid = ("<div class='grid2'>"
                   + _diagram("Resultat över tid", "", G.linje(sb.kurva(), ref=0.0, ref_text="0", fmt="kr", enhet=" kr",
                                                              tom="Kurvan visas när minst två spel är avgjorda."))
@@ -4838,8 +4891,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                                                                   border=0, escape=True) + "</div>")
     n_fl, clv_fl, ki_fl = fw.get("antal_flaggor", 0), fw.get("clv"), fw.get("clv_ki")
     md.append("<div class='rad'>" + _kort("Flaggor med stängningsodds (matchdag)", f"{n_fl}",
-                                          "" if clv_fl is None else f"CLV {clv_fl:+.1%}, KI {ki_fl[0]:+.1%} till "
-                                          f"{ki_fl[1]:+.1%}") + "</div>")
+                                          "" if clv_fl is None else f"CLV {_p(clv_fl, 1, True)}, KI {_p(ki_fl[0], 1, True)} till "
+                                          f"{_p(ki_fl[1], 1, True)}") + "</div>")
     system_mer.append(_sektion("modell", "Modellen", "Hur bra vår egen sannolikhetsmodell är, mätt på matcher den inte sett.",
                       "".join(mod) + "<h3>Matchdag med Kambi-filer</h3>" + "".join(md)))
 
@@ -4857,7 +4910,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     f_rubrik = re.search(r"<div id='fotboll' hidden><div class='hero[^']*'><h1>(.*?)</h1>", fotboll_html)
     f_rubrik = html.unescape(f_rubrik.group(1)) if f_rubrik else "Fotboll"
     p.append(_sammanfattning_html(udata, hrader, frader, h_poster, filer.get("tips"), filer.get("kombos")))
-    p[0] = p[0].replace("@@TOPPSTATUS@@", _toppstatus(rubrik, f_rubrik, h_poster + LL.poster(udata, "fotboll")))
+    p[0] = p[0].replace("@@TOPPSTATUS@@", _toppstatus(rubrik, f_rubrik, h_poster + LL.poster(udata, "fotboll"), h_tider))
     live_js = json.dumps(LL.las(udata), ensure_ascii=False).replace("</", "<\\/")
     from . import fotboll_detalj as FD
     igar = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=1)).strftime("%Y-%m-%d")

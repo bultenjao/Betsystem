@@ -41,7 +41,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     assert [k for k, _ in varden].count("ut") == 2                        # 7 och 8 hörnor gick emot ett under 5,5
     assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Värt att ta ned till odds" in html
     # de tre talen står kvar (plan avsnitt 39): oddset och modellen på en stapel, träffen som text vid brickorna
-    assert "Oddset <b>58%</b>" in html and "Modellen <b>76%</b>" in html and "8 av 10 senaste gick in · nyast till höger" in html
+    assert "Oddset <b>58 %</b>" in html and "Modellen <b>76 %</b>" in html and "8 av 10 senaste gick in · nyast till höger" in html
     assert "class='o' style='width:58.5%'" in html and "class='m' style='left:58.5%;width:17.5%'" in html
     utan_tal = dashboard._listor_html([tips(nu + timedelta(hours=3), oddschans=0.0)], [])
     assert "class='gap'" not in utan_tal and "8 av 10 senaste · modellen 76%" in utan_tal      # utan odds: talen som text
@@ -83,7 +83,7 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
                    oddschans=1 / 1.65)])), encoding="utf-8")
     h = dashboard._hockeyfiler(tmp_path, idag)
     assert h["inne"] and len(h["tips"]) == 1 and "Pastrnak" in h["spel"] and "Pastrnak" not in h["uppladdning"]
-    assert "<details class='uladd'>" in h["uppladdning"] and "6 matcher · 1163 spel granskade" in h["uppladdning"]
+    assert "<details class='uladd'>" in h["uppladdning"] and "6 matcher granskade" in h["uppladdning"] and "1 tips" in h["uppladdning"]
     assert not dashboard._hockeyfiler(tmp_path, "2026-12-02")["inne"]      # ny speldag: stegen visas öppet
 
 
@@ -231,7 +231,7 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     # ordning 2026-12-07: lagen, spelare, målvakter, startuppställningar (ej släppta: tonad knapp med "ej släppt")
     # Att notera sist, bredvid Startuppställningar (användarens önskemål 2026-12-07 kväll)
     assert re.findall(r"data-rd='(\w+)'>", html.split("role='tablist'", 1)[1])[:5] == ["lagen", "spelare", "malvakter", "uppstallning", "notera"]
-    assert "class=' ejsl' data-rd='uppstallning'>Startuppställningar<small>ej släppt</small>" in html
+    assert "class=' ejsl' data-rd='uppstallning'><span class='rlang'>Startuppställningar</span><span class='rkort'>Kedjor</span><small>ej släppt</small>" in html
     assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 4
     assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" not in html and "data-rd='odds'" not in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())

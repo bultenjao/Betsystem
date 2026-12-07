@@ -185,7 +185,7 @@ def _notera_celler(t: dict, mv: dict | None) -> dict:
             p = topp.get(x["namn"]) or {}
             poang, matcher = x.get("poang", p.get("poang")), x.get("matcher", p.get("matcher"))
             st = str(x.get("status", ""))
-            rad.append(f"<span class='anp'><b>{E(x['namn'])}</b>{_chip(STATUS_KORT.get(st, st), st, STATUS_SV.get(st, st))}"
+            rad.append(f"<span class='anp anfr'><b>{E(x['namn'])}</b>{_chip(STATUS_KORT.get(st, st), st, STATUS_SV.get(st, st))}"
                        + (f"<small>{poang} p/{matcher}</small>" if poang is not None and matcher else "") + "</span>")
         c["Frånvarande"] = "".join(rad)
     elif "skador" in t:
@@ -284,7 +284,7 @@ def _att_notera(r: dict, mv: dict, h: str, a: str, home: str, away: str, inb_txt
     return f"<div class='anot'>{huvud}{kropp}</div>"
 
 
-def _jamfor(h: dict, a: dict) -> str:
+def _jamfor(h: dict, a: dict, hemma: str = "", borta: str = "") -> str:
     rows = []
     for key, lab, fmt, hogre in JAMFOR:
         hs, as_ = (h.get("sasong") or {}).get(key), (a.get("sasong") or {}).get(key)
@@ -299,8 +299,15 @@ def _jamfor(h: dict, a: dict) -> str:
             f"</div><div class='jm'><div class='jl'>{E(lab)}</div><div class='jbar'><div class='h' style='width:{wh:.1f}%'>"
             f"</div><div class='a' style='width:{100 - wh:.1f}%'></div></div></div><div class='jv a{' b' if bast == 'a' else ''}'>"
             f"{_v(as_, fmt)}<small>{_v(a10, fmt)}</small></div></div>")
-    return ("<div class='jamfor'><div class='jhuvud'><span>Säsong <small>(senaste 10)</small></span><span></span>"
-            "<span>Säsong <small>(senaste 10)</small></span></div>" + "".join(rows) + "</div>")
+    from .livemodel import FULLNAME_TO_ABBR
+
+    def lag(namn: str, sida: str) -> str:   # lagets logga och förkortning överst, så att färgen inte är enda ledtråden
+        if not namn:
+            return "<span>Säsong <small>(senaste 10)</small></span>"
+        return (f"<span class='jlag {sida}'>{LM.marke(namn, 'liten')}<b>{E(FULLNAME_TO_ABBR.get(namn, namn))}</b>"
+                f"<small>säsong · senaste 10</small></span>")
+    return ("<div class='jamfor'><div class='jhuvud'>" + lag(hemma, "h") + "<span></span>"
+            + lag(borta, "a") + "</div>" + "".join(rows) + "</div>")
 
 
 def _spelartabell(t: dict, sida: str) -> str:
@@ -332,7 +339,8 @@ def _malvaktsblock(t: dict, lag: str = "") -> str:
     tr = t.get("trolig_start")
     huvud = f"<div class='mvlag'>{LM.marke(lag)}<b>{E(lag)}</b></div>" if lag else ""
     if tr:
-        text, klass = MALVAKT_STATUS.get(str(tr.get("status", "")).lower(), (str(tr.get("status", "")).lower(), ""))
+        # okänt läge (t.ex. "unknown") visas inte som etikett (användarens skärmbild 2026-12-07: "okänd")
+        text, klass = MALVAKT_STATUS.get(str(tr.get("status", "")).lower(), ("", ""))
         start = (f"<div class='mvkvall'><small>Startar</small><b>{E(tr['namn'])}</b>"
                  + (f"<span class='bricka {klass}'>{E(text)}</span>" if text else "") + "</div>"
                  + (f"<p class='mvnyhet'>{E(tr['nyhet'])}</p>" if tr.get("nyhet") else ""))
@@ -492,6 +500,10 @@ def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str,
             + (f"<p class='lnkalla'>{E(kalla)}</p>" if kalla else "")), True
 
 
+# korta fliknamn på mobilen, så att alla fem ryms på en rad (användarens val 2026-12-07)
+KORT_FLIK = {"lagen": "Lag", "spelare": "Spelare", "malvakter": "Målvakt", "uppstallning": "Kedjor", "notera": "Noterat"}
+
+
 def matchkort(m: dict, jf: pd.DataFrame) -> str:
     from .livemodel import FULLNAME_TO_ABBR
     h, a = FULLNAME_TO_ABBR.get(m["home"], m["home"]), FULLNAME_TO_ABBR.get(m["away"], m["away"])
@@ -531,7 +543,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     # ordningen Lagen, Spelare, Målvakter, Startuppställningar (användarens önskemål 2026-12-07)
     upst, slappt = _uppstallning(th, ta, m["home"], m["away"], m.get("start"))
     delar = [
-        ("lagen", "Lagen", (_jamfor(th, ta) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
+        ("lagen", "Lagen", (_jamfor(th, ta, m["home"], m["away"]) if th and ta else "<p class='sub'>Lagstatistik saknas.</p>")
          + f"<div class='roll rinb'>Inbördes i år: {inb_txt}</div>"),
         ("spelare", "Spelare", "<p class='sub'>Lagens mest tongivande spelare, senaste 10 matcherna.</p>"
          + _lagval_mobil(m["home"], m["away"])
@@ -542,7 +554,8 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         ("notera", "Att notera", _att_notera(r, mv, h, a, m["home"], m["away"])),
     ]
     meny = "".join(f"<button type='button' role='tab' aria-selected='{'true' if i == 0 else 'false'}' "
-                   f"class='{'vald' if i == 0 else ''}{' ejsl' if k == 'uppstallning' and not slappt else ''}' data-rd='{k}'>{E(n)}"
+                   f"class='{'vald' if i == 0 else ''}{' ejsl' if k == 'uppstallning' and not slappt else ''}' data-rd='{k}'>"
+                   f"<span class='rlang'>{E(n)}</span><span class='rkort'>{E(KORT_FLIK.get(k, n))}</span>"
                    + ("<small>ej släppt</small>" if k == "uppstallning" and not slappt else "") + "</button>"
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
