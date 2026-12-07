@@ -407,3 +407,16 @@ Favoriter får fler hörnor och skott och färre kort; öppna matcher (högt pri
 - **Farlig chans** = xG minst 0,27 (lägsta tröskel där minst vart fjärde skott blev mål på träningsdatan). Prov: 0,69 per match, 32 % blev mål (alla skott: cirka 7 %). Den gamla regeln (nära mål eller retur) slog till 27 gånger per match. Inget läge i NHL blir mål "nästan varje gång": även över xG 0,35 går ungefär hälften in, och det händer en gång var femte match.
 - **Momentum** (variant 110) = väntad xG-skillnad de närmaste två minuterna ur händelserna de senaste minuterna (halveringstid 60 s, positiva vikter): R² 0,062 mot 0,006 med bara xG; skillnad i kvadratfel −0,0020 (KI −0,0024 till −0,0018). Nästan all förklaring kommer från numerärt läge och vunna tekningar i anfallszonen; skott förutsäger nästa två minuter mycket svagt.
 - **Live-vinstchans**: (A) ställning, tid kvar och lagens styrka före matchen; (B) A plus numerärt läge och tom kasse (variant 111): −0,0004 i log loss, KI −0,0010 till +0,0001; (C) B plus xG i matchen (variant 112): KI går över noll. Varken B eller C klarade kravet, så sidan behåller A. A är något överskattad sent i matcherna (högsta tiondelen: 98,4 % mot 95,7 %).
+
+## Version 17 – ny live-vinstchans i NHL, förregistrerad (2026-12-07, varianterna 113–115)
+
+Förregistrerat i plan avsnitt 57 innan något räknades. `python3 scripts/nhl_live_modell.py --vinst2`: samma träning (grundserien 2025/26, 1 311 matcher) och samma prov (2026/27 hittills, 476 matcher, 28 560 punkter, en per minut i ordinarie tid). Kravet: skillnaden mot den modell som visas ska ha ett 95 % intervall (bootstrap per match) helt under noll.
+
+| Variant | Log loss | Mot jämförelsen | 95 % intervall | Klarar |
+|---|---|---|---|---|
+| A (visas i dag): ställning, tid kvar, lagens styrka | 0,5030 | – | – | – |
+| D (113): tillståndsmodell, takt per period, ställning och slutminuter | 0,5019 | −0,0011 mot A | −0,0029 till +0,0004 | nej |
+| E (114): D plus pågående numerärt läge | 0,5017 | −0,0002 mot D | −0,0007 till +0,0002 | nej |
+| F (115): A kalibrerad sent i matcher (sista 20 min) | 0,5015 | −0,0015 mot A | −0,0034 till +0,0001 | nej |
+
+Alla tre ligger lägre än A i punktskattningen, men ingen klarar kravet: sidan behåller A. De sista fem minuterna, när matchen inte redan är avgjord: A 0,464, D 0,448, E 0,444, F 0,445 i log loss. Där underskattar A laget som ligger under (gruppen där A säger 25 % gick in 37 %), och de nya varianterna rättar bara en del av det. Takten skiljer sig tydligt mellan lägena (mål per 60 minuter och lag i träningsdatan): period 1 vid oavgjort cirka 2,6, period 2 cirka 3,1, period 3 vid oavgjort cirka 2,3. Sista minuten när hemmalaget leder med ett mål: hemmalaget 15,6 och bortalaget 5,8, eftersom laget som leder oftast skjuter in pucken i tom kasse. Det är alltså inte bara laget som ligger under som gör fler mål när målvakten tas ut. Provet har bara 476 matcher; samma modeller kan prövas igen oförändrade när säsongen 2026/27 är längre, som ett nytt förregistrerat prov.

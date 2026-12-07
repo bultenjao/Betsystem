@@ -489,5 +489,220 @@ def main():
     print(f"Sparat {UT.relative_to(ROOT)}")
 
 
+# ---------------------------------------------------------------- vinstchans v2 (plan avsnitt 57, varianterna 113–115)
+STEG = 10              # sekunder per steg i den bakåträknade tabellen
+DMAX = 10              # målskillnad −10 … +10
+KRYMP = 3600.0         # tänkt speltid som varje cell krymps mot lagets totala takt med (förregistrerat)
+GRANSER = (1200, 2400, 3450, 3540, 3600)
+
+
+def cell(t: float, d: int) -> str:
+    """Period, målskillnad sedd från hemmalaget (±2 som tak) och slutfönster i period 3 (1 = sista minuten,
+    2 = 60–150 s kvar) när ett lag ligger under med ett eller två mål."""
+    p = min(3, int(t // 1200) + 1)
+    dd = max(-2, min(2, d))
+    e = 0
+    if p == 3 and dd != 0:
+        kvar = 3600 - t
+        e = 1 if kvar <= 60 else 2 if kvar <= 150 else 0
+    return f"{p}|{dd}|{e}"
+
+
+def alla_celler() -> list[str]:
+    ut = [f"{p}|{d}|0" for p in (1, 2, 3) for d in range(-2, 3)]
+    return ut + [f"3|{d}|{e}" for d in (-2, -1, 1, 2) for e in (1, 2)]
+
+
+def cellrater(spel: list[dict]) -> dict:
+    """Måltakt (mål per sekund) per cell och lag, krympt mot lagets totala takt i ordinarie tid."""
+    tid, gh, ga = {}, {}, {}
+    for g in spel:
+        ev = g["ev"]
+        d = 0
+        for a, b in zip(ev, ev[1:]):
+            if a["typ"] == "goal" and a["t"] < 3600:
+                d += 1 if a["hem"] else -1
+            s, e = a["t"], min(b["t"], 3600)
+            if s >= 3600 or e <= s:
+                continue
+            gr = [s] + [x for x in GRANSER if s < x < e] + [e]
+            for u, v in zip(gr, gr[1:]):
+                k = cell((u + v) / 2, d)
+                tid[k] = tid.get(k, 0.0) + (v - u)
+        d = 0
+        for e in ev:
+            if e["typ"] == "goal" and e["t"] < 3600:
+                k = cell(e["t"] - 0.001, d)
+                (gh if e["hem"] else ga)[k] = (gh if e["hem"] else ga).get(k, 0) + 1
+                d += 1 if e["hem"] else -1
+    tt = sum(tid.values())
+    bh, ba = sum(gh.values()) / tt, sum(ga.values()) / tt
+    celler = {k: [(gh.get(k, 0) + KRYMP * bh) / (tid.get(k, 0) + KRYMP), (ga.get(k, 0) + KRYMP * ba) / (tid.get(k, 0) + KRYMP),
+                  tid.get(k, 0.0), gh.get(k, 0), ga.get(k, 0)] for k in alla_celler()}
+    return dict(bas=[bh, ba], celler=celler)
+
+
+def tabell(cr: dict, mh_f: float, ma_f: float, q: float) -> np.ndarray:
+    """V[i, d+DMAX] = sannolikheten för hemmaseger med i*STEG sekunder spelade och målskillnaden d."""
+    n = 3600 // STEG
+    ds = np.arange(-DMAX, DMAX + 1)
+    V = np.zeros((n + 1, len(ds)))
+    V[n] = np.where(ds > 0, 1.0, np.where(ds < 0, 0.0, q))
+    for i in range(n - 1, -1, -1):
+        mitt = i * STEG + STEG / 2
+        lh = np.array([cr["celler"][cell(mitt, int(d))][0] for d in ds]) * mh_f
+        la = np.array([cr["celler"][cell(mitt, int(d))][1] for d in ds]) * ma_f
+        ph, pa = 1 - np.exp(-lh * STEG), 1 - np.exp(-la * STEG)
+        upp = np.append(V[i + 1][1:], V[i + 1][-1])
+        ned = np.insert(V[i + 1][:-1], 0, V[i + 1][0])
+        V[i] = (1 - ph) * (1 - pa) * V[i + 1] + ph * (1 - pa) * upp + pa * (1 - ph) * ned + ph * pa * V[i + 1]
+    return V
+
+
+def med_lage(V, t, d, rh, ra, varar):
+    """E: ett pågående läge (powerplay, tom kasse) med takten rh/ra i `varar` sekunder, därefter tabellen."""
+    n = max(1, int(round(varar / STEG)))
+    i0 = t // STEG
+    n = min(n, V.shape[0] - 1 - i0)
+    dist = np.zeros(V.shape[1])
+    dist[max(0, min(2 * DMAX, d + DMAX))] = 1.0
+    ph, pa = 1 - math.exp(-rh * STEG), 1 - math.exp(-ra * STEG)
+    for _ in range(n):
+        upp = np.zeros_like(dist)
+        upp[1:] = dist[:-1]
+        upp[-1] += dist[-1]
+        ned = np.zeros_like(dist)
+        ned[:-1] = dist[1:]
+        ned[0] += dist[0]
+        dist = ((1 - ph) * (1 - pa) + ph * pa) * dist + ph * (1 - pa) * upp + pa * (1 - ph) * ned
+    return float(dist @ V[i0 + n])
+
+
+def vinst2_data(spel, cr, rater, st, variant):
+    ut = []
+    for g in spel:
+        mh_f, ma_f = st[g["id"]]
+        V = tabell(cr, mh_f, ma_f, rater["q"])
+        ev = g["ev"]
+        for t in range(0, 3600, 60):
+            d = sum(1 if hem else -1 for tt, hem in g["mal"] if tt <= t and tt < 3600)
+            p = float(V[t // STEG][max(0, min(2 * DMAX, d + DMAX))])
+            if variant == "E":
+                l = lage(tillstand(ev, t), True)
+                nyckel = f"{l['egna']}{l['mot']}{l['eget_mv']}{l['mot_mv']}"
+                if nyckel != "5511" and nyckel in rater["lage"]:
+                    s = straffslut(ev, t)
+                    varar = max(s[True], s[False]) or 60
+                    if l["eget_mv"] == 0 or l["mot_mv"] == 0:
+                        varar = 60
+                    rh, ra = rater["lage"][nyckel]
+                    p = med_lage(V, t, d, rh * mh_f, ra * ma_f, min(3600 - t, varar))
+            ut.append((g["id"], p, g["hem_vann"], t))
+    return ut
+
+
+def _ll_per_spel(d):
+    per = {}
+    for i, p, y, *_ in d:
+        p = min(max(p, 1e-6), 1 - 1e-6)
+        a = per.setdefault(i, [0.0, 0])
+        a[0] += -(y * math.log(p) + (1 - y) * math.log(1 - p))
+        a[1] += 1
+    return per
+
+
+def _kal(d, n=10):
+    p = np.array([x[1] for x in d])
+    y = np.array([x[2] for x in d])
+    q = np.quantile(p, np.linspace(0, 1, n + 1))
+    ut = []
+    for i in range(n):
+        m = (p >= q[i]) & (p <= q[i + 1]) if i == n - 1 else (p >= q[i]) & (p < q[i + 1])
+        if m.any():
+            ut.append(dict(p=round(float(p[m].mean()), 4), utfall=round(float(y[m].mean()), 4), n=int(m.sum())))
+    return ut
+
+
+def _sent(d):
+    """Kalibrering de sista fem minuterna, för punkter där matchen inte redan är avgjord (p mellan 2 och 98 %)."""
+    s = [x for x in d if x[3] >= 3300 and 0.02 < x[1] < 0.98]
+    if not s:
+        return {}
+    p = np.array([x[1] for x in s])
+    y = np.array([x[2] for x in s])
+    return dict(n=len(s), p=round(float(p.mean()), 4), utfall=round(float(y.mean()), 4),
+                log_loss=round(float(log_loss(y, np.clip(p, 1e-6, 1 - 1e-6), labels=[0, 1])), 4), grupper=_kal(s, 5))
+
+
+def logit(p):
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
+def vinstchans_v2(tran, test, koef) -> tuple[dict, dict]:
+    st = styrka(tran + test)
+    tran_f = [forbered(g, koef) for g in tran]
+    test_f = [forbered(g, koef) for g in test]
+    rater = rater_ur(tran_f)
+    cr = cellrater(tran_f)
+    # A som förut, med tiden tillagd
+    def med_t(d):
+        return [(i, p, y, (k % 60) * 60) for k, (i, p, y) in enumerate(d)]
+    A_test = med_t(vinst_data(test_f, rater, "A", 9600, st))
+    A_tran = med_t(vinst_data(tran_f, rater, "A", 9600, st))
+    D = vinst2_data(test_f, cr, rater, st, "D")
+    E = vinst2_data(test_f, cr, rater, st, "E")
+    # F: logistisk kalibrering av A de sista 20 minuterna, skattad på träningsdatan
+    s_tr = [x for x in A_tran if x[3] >= 2400]
+    lr = LogisticRegression(C=1e6, max_iter=1000).fit(logit(np.array([x[1] for x in s_tr]))[:, None], [x[2] for x in s_tr])
+    a_f, b_f = float(lr.intercept_[0]), float(lr.coef_[0][0])
+    F = [(i, (1 / (1 + math.exp(-(a_f + b_f * float(logit(np.array([p]))[0]))))) if t >= 2400 else p, y, t)
+         for i, p, y, t in A_test]
+    ll = {"A": _ll_per_spel(A_test), "D": _ll_per_spel(D), "E": _ll_per_spel(E), "F": _ll_per_spel(F)}
+
+    def jamfor(a, b):
+        return list(boot_ci({i: [ll[b][i][0] - ll[a][i][0], ll[a][i][1]] for i in ll[a]}))
+    totalt = {v: float(sum(x[0] for x in ll[v].values()) / sum(x[1] for x in ll[v].values())) for v in ll}
+    d_a, e_d, f_a = jamfor("A", "D"), jamfor("D", "E"), jamfor("A", "F")
+    valt = "A"
+    if d_a[2] < 0:
+        valt = "E" if e_d[2] < 0 else "D"
+    elif f_a[2] < 0:
+        valt = "F"
+    res = dict(A=A_test, D=D, E=E, F=F)
+    matt = dict(log_loss=totalt, D_mot_A=d_a, E_mot_D=e_d, F_mot_A=f_a, valt=valt, matcher_test=len(test_f),
+                punkter=len(A_test), F_koef=[a_f, b_f],
+                kalibrering={v: _kal(res[v]) for v in res}, sista_fem={v: _sent(res[v]) for v in res},
+                celler={k: dict(hemma60=round(v[0] * 3600, 3), borta60=round(v[1] * 3600, 3), timmar=round(v[2] / 3600, 1),
+                                mal_h=v[3], mal_b=v[4]) for k, v in cr["celler"].items()})
+    koef_v2 = dict(variant=valt, steg=STEG, dmax=DMAX, q=rater["q"], bas60=[cr["bas"][0] * 3600, cr["bas"][1] * 3600],
+                   celler={k: [v[0] * 3600, v[1] * 3600] for k, v in cr["celler"].items()},
+                   F=[a_f, b_f] if valt == "F" else None)
+    return koef_v2, matt
+
+
+def main_v2():
+    from felodds import evaluate as Ev
+    tran, test = las(TRAN), las(TEST)
+    data = json.loads(UT.read_text(encoding="utf-8"))
+    print(f"Matcher: träning {len(tran)}, test {len(test)}")
+    koef_v2, m = vinstchans_v2(tran, test, data["xg"])
+    print("Vinstchans v2:", json.dumps({k: v for k, v in m.items() if k not in ("kalibrering", "celler", "sista_fem")},
+                                       ensure_ascii=False))
+    print("Sista fem minuterna:", json.dumps(m["sista_fem"], ensure_ascii=False))
+    data["vinst2"] = koef_v2
+    data.setdefault("matt", {})["vinst2"] = m
+    data["matcher_v2"] = [len(tran), len(test)]
+    UT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    log = Ev.VariantLog(ROOT / "data" / "varianter.json")
+    log.add("nhl_live_vinst_tillstand", dict(avsnitt="57", nr=113), dict(D_mot_A=m["D_mot_A"]))
+    log.add("nhl_live_vinst_tillstand_lage", dict(avsnitt="57", nr=114), dict(E_mot_D=m["E_mot_D"]))
+    log.add("nhl_live_vinst_kalibrering_sent", dict(avsnitt="57", nr=115), dict(F_mot_A=m["F_mot_A"], koef=m["F_koef"]))
+    print(f"Valt: {m['valt']}. Sparat {UT.relative_to(ROOT)}")
+
+
 if __name__ == "__main__":
-    main()
+    if "--vinst2" in sys.argv:
+        main_v2()
+    else:
+        main()
