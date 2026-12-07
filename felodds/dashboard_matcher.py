@@ -6,6 +6,7 @@ genom alla staplar. All text från filer escapas.
 from __future__ import annotations
 
 import html
+import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -259,5 +260,11 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
     notera = f"<div class='notera'><span class='lke'>Att notera</span><span class='notx'>{chips}</span></div>" if chips else ""
     nyckel = E(f"{h}|{a}|{m.get('start', '')}")
-    return (f"<article class='match' data-nhlmatch='{nyckel}'><span class='kvpuls' aria-hidden='true'></span>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
+    # modellen före start till fliken Momentum & Live bet (2026-12-07): väntade mål och vinstchans inkl. förlängning
+    try:
+        modell = E(json.dumps(dict(lh=round(float(m["lh"]), 4), la=round(float(m["la"]), 4), p=round(float(m["p_cal"]), 4))))
+        modell = f" data-modell='{modell}'"
+    except (KeyError, TypeError, ValueError):
+        modell = ""
+    return (f"<article class='match' data-nhlmatch='{nyckel}'{modell}><span class='kvpuls' aria-hidden='true'></span>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
             f"</div></div>{lagen}{notera}{detalj}</article>")

@@ -124,7 +124,7 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     for namn in ("Championship", "Ligue 1"):
         assert f"<h2>{namn}</h2>" in fot
     assert "<h2>La Liga</h2>" not in fot                                   # ligor utan match döljs (plan avsnitt 53)
-    assert "1 systemspel idag" in fot and "Egen modell som kontroll" in fot and "fo bra" in fot
+    assert "1 systemspel idag" in fot and "Egen modell som kontroll" not in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]
     assert "pickfot" not in kort and "Leeds vinner" in kort and "data-id='f" in kort   # Min kassa borttagen 2026-12-06
@@ -443,7 +443,9 @@ def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path, monkeypatch):
     monkeypatch.setattr(pappersbok, "PROVPERIOD_START", "2026-11-30")
     html = dashboard._provperiod_html(tmp_path)
     assert "id='ulista'" in dashboard._unibet_sektion(tmp_path, "2026-12-01") and "FileReader" in dashboard.ULADDA_JS
-    assert "Provperioden" in html and "Fyndboken" in html and "+210 kr" in html and "Varav speltips" in html
+    assert "Provperioden" in html and "Fyndboken" not in html and "Varav speltips" in html
+    bok = dashboard._provperiod_html(tmp_path, fyndbok=True)          # fyndbokens tre kort ligger under Teknik (2026-12-07)
+    assert "Fyndboken" in bok and "+210 kr" in bok and "Mot slutpriset" in bok and "Varav" not in bok
 
 
 def test_apifootball_com_testet_sparar_aldrig_nyckeln(tmp_path, monkeypatch):

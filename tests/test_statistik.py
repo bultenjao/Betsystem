@@ -77,7 +77,7 @@ def test_sidan_har_statistik_for_bada_sporterna_och_tekniken_hopfalld(tmp_path):
     html = dashboard.build(tmp_path, user_dir=tmp_path)
     hockey = html.split("<div class='flik' id='system'>", 1)[1].split("<div id='fotboll'", 1)[0]
     assert "Träffar modellen?" in hockey and "<summary>Teknik</summary>" in hockey
-    assert hockey.index("Träffar modellen?") < hockey.index("Provperioden") < hockey.index("<summary>Teknik</summary>")
+    assert hockey.index("Träffar modellen?") < hockey.index("<summary>Teknik</summary>") < hockey.index("Fyndboken")   # fyndboken under Teknik (2026-12-07)
     fot = html.split("<div id='fotbollstat' hidden>", 1)[1]
     assert "Träffar modellen?" in fot and "<b>1</b> av 2 gick in" in fot and "Fotbollsfilerna" in fot
     assert "Unibet-filerna" not in fot

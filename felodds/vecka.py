@@ -111,3 +111,39 @@ def veckokort(rader: list[dict], sport: str = "", nu: datetime | None = None, ba
     if bada or not ut:
         ut += kort_html(sammanfatta(rader, denna, nasta), "Veckan hittills", sport, "hittills")
     return ut
+
+
+def veckoval(rader: list[dict], sport: str = "", nu: datetime | None = None, fran: str | None = None) -> str:
+    """Veckoknappar (2026-12-07, användarens val): v. 49, v. 50 … och ett veckokort i taget.
+
+    En knapp per vecka med spel sedan `fran` (provperiodens start om inget anges). Förvald är den senaste veckan med
+    avgjorda spel, annars den senaste veckan. Tomt om ingen vecka har spel.
+    """
+    if fran is None:
+        from .pappersbok import PROVPERIOD_START
+        fran = PROVPERIOD_START
+    forsta = veckostart(pd.Timestamp(fran).to_pydatetime(), 0)
+    denna = veckostart(nu, 0)
+    veckor = []
+    v = forsta
+    while v <= denna:
+        s = sammanfatta(rader, v, v + pd.Timedelta(weeks=1))
+        if s["spel"]:
+            titel = ("Veckan hittills" if v == denna else "Förra veckan" if v == denna - pd.Timedelta(weeks=1)
+                     else f"Vecka {v.isocalendar()[1]}")
+            veckor.append((v, s, titel))
+        v += pd.Timedelta(weeks=1)
+    if not veckor:
+        return ""
+    med_avgjorda = [i for i, (_, s, _) in enumerate(veckor) if s["avgjorda"]]
+    vald = med_avgjorda[-1] if med_avgjorda else len(veckor) - 1
+    knappar, kort = [], []
+    for i, (v, s, titel) in enumerate(veckor):
+        nr = v.isocalendar()[1]
+        ar = i == vald
+        knappar.append(f"<button type='button' class='vkknapp{' vald' if ar else ''}' data-v='{nr}' "
+                       f"aria-pressed='{'true' if ar else 'false'}'>v. {nr}</button>")
+        k = kort_html(s, titel, sport, "hittills" if titel == "Veckan hittills" else "")
+        kort.append(k.replace("<article class='vk", f"<article data-v='{nr}'{'' if ar else ' hidden'} class='vk", 1))
+    return (f"<div class='vkv'><div class='vkval' role='group' aria-label='Välj vecka'>{''.join(knappar)}</div>"
+            f"{''.join(kort)}</div>")

@@ -45,7 +45,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     assert "class='o' style='width:58.5%'" in html and "class='m' style='left:58.5%;width:17.5%'" in html
     utan_tal = dashboard._listor_html([tips(nu + timedelta(hours=3), oddschans=0.0)], [])
     assert "class='gap'" not in utan_tal and "8 av 10 senaste · modellen 76%" in utan_tal      # utan odds: talen som text
-    assert "inte mot spelbolaget" in html                                 # förbehållet följer med singlarna
+    assert "inte mot spelbolaget" not in html          # texten är borttagen på användarens begäran (2026-12-07)
     # startelvan osäker: bedömningen blir Avvakta och raden varnar
     osaker = dashboard._listor_html([tips(nu + timedelta(hours=3), startelva="Osäker: bara 7 av 11 ordinarie startar")], [])
     assert "<span class='dom rod'>Avvakta</span>" in osaker and "class='tke varn'" in osaker
@@ -68,7 +68,7 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
     assert "<details class='uladd'>" in d["uppladdning"] and "Filerna är inne" in d["uppladdning"]
     assert "id='ulistaf'" in d["uppladdning"]                              # stegen finns kvar bakom raden
     hel = dashboard._fotbollsfiler_sektion(tmp_path)
-    assert hel.index("Dagens singlar") < hel.index("Hörnor, kort och skott från Unibet")
+    assert hel.index("Dagens singlar") < hel.index("Hela marknaden från Unibet")
     # när alla analyserade matcher har startat visas stegen öppet igen
     (tmp_path / "fotboll_marknad.json").write_text(json.dumps(dict(
         tid=nu.isoformat(), granskade=120, kombos=[], tips=[],
