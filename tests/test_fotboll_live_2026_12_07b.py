@@ -44,12 +44,19 @@ def test_sparade_parametrar_och_krav():
     assert d["visas"] == "B" and m["A_mot_bas"][2] < 0 and m["B_mot_A"][2] < 0
     p = FL.las_param(ROT / "data" / "fotboll_live.json")
     assert p["visas"] == "B" and len(p["b"]) == len(FL.FEAT)
-    assert set(p["total"]) == {"E1", "F1", "SP1"}
+    # avsnitt 59: Premier League, Serie A och Bundesliga klarade kraven var för sig och har egna takter
+    for liga in ("E0", "I1", "D1"):
+        x = d["ligor"][liga]
+        assert x["visas"] == "B" and x["matt"]["A_mot_bas"][2] < 0 and x["matt"]["B_mot_A"][2] < 0
+        assert len(p["bl"][liga]) == len(FL.FEAT) and FL.takter_for(p, liga)["b"] == p["bl"][liga]
+    assert set(p["total"]) == {"E1", "F1", "SP1", "E0", "I1", "D1"}
     # bara de prövade ligorna får en vinstchans
     assert FL.fore_match(p, "E1", 0.45, 0.28, None) is not None
-    assert FL.fore_match(p, "I1", 0.45, 0.28, None) is None
+    assert FL.fore_match(p, "I1", 0.45, 0.28, None) is not None
+    assert FL.fore_match(p, "N1", 0.45, 0.28, None) is None
+    assert FL.takter_for(p, "E1") == {}
     v = json.loads((ROT / "data" / "varianter.json").read_text(encoding="utf-8"))
-    assert {116, 117, 118} <= {x.get("parametrar", {}).get("nr") for x in v}
+    assert set(range(116, 125)) <= {x.get("parametrar", {}).get("nr") for x in v}
 
 
 def test_sidans_skript_har_fbl_och_fliken():

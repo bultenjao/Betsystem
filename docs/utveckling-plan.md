@@ -1116,3 +1116,7 @@ Användarens önskemål: samma vinstchans live som i avsnitt 58 för Premier Lea
   - **B (varianterna 122–124):** samma tolv takter som i avsnitt 58 (kvartar, ställning, röda kort), **skattade på nytt på ligans egna träningssäsonger**. Ersätter A bara om B − A har intervallet helt under noll.
 - Samma prov som i avsnitt 58: en punkt per minut 0–89, log loss över tre utfall, bootstrap per match (1 000 dragningar), kalibrering i tio grupper. Ingen oavgjortkorrigering (C tillförde inget i avsnitt 58).
 - **Sidan:** en liga får vinstchansen bara om den klarat kravet, med den modell (A eller B) som vunnit och ligans egna takter. Ligor som inte klarar kravet visar som i dag ingen vinstchans.
+
+### Utfall 2026-12-07 (version 19 i `docs/backtest-resultat.md`)
+
+Historiken hämtades i flera körningar (Bundesliga blev klar sist, 23:02 UTC, eftersom gränsen 180 anrop i timmen delas med livetjänsten). Alla tre ligorna klarade både A mot Bas och B mot A; sidan visar B med ligans egna takter. Premier League: B mot A −0,0098 (KI −0,0170 till −0,0020). Serie A: −0,0094 (−0,0183 till −0,0012). Bundesliga: −0,0109 (−0,0169 till −0,0054). Varianterna 119–124 är loggade i `data/varianter.json`; sammanlagt 124 provade varianter.

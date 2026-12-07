@@ -435,3 +435,16 @@ Förregistrerat i plan avsnitt 58 innan något räknades. `python3 scripts/fotbo
 Sidan visar B. Takterna (gånger A:s takt, träningsdatan): första kvarten 0,79, andra 0,84, därefter cirka 1,0, sista kvarten inklusive tilläggstid 1,34. Laget som leder med ett mål 0,93, med två eller fler 0,95; laget som ligger under med ett mål 1,07, med två eller fler 1,15. Ett lag med en spelare mindre gör 0,54 gånger så många mål, motståndaren 1,63 gånger. Vid avspark ligger B nära marknaden (log loss 0,9977 mot marknadens 0,9972; skillnaden är att två oberoende Poissonfördelningar ger något för få oavgjorda). Med bara 1X2 och ligans snitt för totalen (som sidan gör när ingen Unibet-fil finns) blir A:s log loss 0,8035 mot 0,8006. Kalibreringen är god: lägsta tiondelen 1,2 % mot 1,7 % utfall, högsta 97,5 % mot 96,6 %. Bara prövad på de tre ligorna; sidan visar därför vinstchansen bara för Championship, Ligue 1 och La Liga. En riktlinje under matchen, inga spel påverkas.
 
 Momentum i fotboll är beskrivande (förändringen i farliga anfall, skott och hörnor mellan sidans hämtningar) och prövas inte.
+
+
+## Version 19 – vinstchans live i Premier League, Serie A och Bundesliga, förregistrerad (2026-12-07, varianterna 119–124)
+
+Förregistrerat i plan avsnitt 59 innan historiken hämtats. `python3 scripts/fotboll_live_modell.py --extra data/fotboll_historik data/fotboll_lineups`: samma prov som version 18, men varje liga för sig med egen skattning av B:s takter på ligans träningssäsonger (2021/22–2024/25); prov 2025/26 och 2026/27 hittills. Lagens väntade mål före matchen ur slutoddsen utan marginal (1X2 och över/under 2,5). Kravet: 95 % intervall (bootstrap per match) helt under noll.
+
+| Liga | Träning / prov | Bas | A | B | A mot Bas (95 % KI) | B mot A (95 % KI) | Visas |
+|---|---|---|---|---|---|---|---|
+| Premier League | 1 515 / 509 | 0,8370 | 0,8117 | 0,8020 | A (119) −0,0252 (−0,0435 till −0,0085) | B (122) −0,0098 (−0,0170 till −0,0020) | B |
+| Serie A | 1 517 / 510 | 0,7925 | 0,7311 | 0,7218 | A (120) −0,0614 (−0,0808 till −0,0406) | B (123) −0,0094 (−0,0183 till −0,0012) | B |
+| Bundesliga | 1 219 / 405 | 0,8301 | 0,7790 | 0,7681 | A (121) −0,0512 (−0,0723 till −0,0301) | B (124) −0,0109 (−0,0169 till −0,0054) | B |
+
+Alla tre ligorna klarar båda kraven, och sidan visar B med ligans egna takter (`ligor` i `data/fotboll_live.json`). Takterna (gånger A:s takt): Premier League: första kvarten 0,81, sista 1,41, leder med ett 0,89, under med ett 1,07, en spelare mindre 0,46, motståndaren 1,64; Serie A: första kvarten 0,77, sista 1,38, leder med ett 0,84, under med ett 1,15, en spelare mindre 0,50, motståndaren 1,80; Bundesliga: första kvarten 0,82, sista 1,26, leder med ett 1,01, under med ett 1,09, en spelare mindre 0,55, motståndaren 1,82. Mönstret är detsamma som i de tre första ligorna: lugn första kvart, mest mål sista kvarten och stor effekt av utvisning. B:s förbättring mot A är liten (cirka 0,01 i log loss) och intervallet för Serie A ligger nära noll (övre gräns −0,0012). Sidan räknar lagens väntade mål ur den uppladdade Unibet-filens 1X2 och över/under, eftersom de här ligorna saknar automatiska Pinnacle-odds; provet använde slutodds från football-data. En riktlinje under matchen, inga spel påverkas.
