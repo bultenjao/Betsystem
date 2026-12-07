@@ -60,7 +60,7 @@ def test_isen_malvakt_backar_forwards_mittlinje_forwards_backar_malvakt():
 
 def test_sidans_skript_fyller_bilder_och_handelser():
     js = D._kassa_js()
-    for namn in ("function lnTrupp", "function lnFoton", "function lnRitaHandelser", "function lnTillStat", "'/roster/'"):
+    for namn in ("function lnTrupp", "function lnFoton", "function lnRitaHandelser", "function lnTillStat", "'/roster/'", "'/roster/'+ab+'/'+y+(y+1)"):
         assert namn in js
     assert "lnTillStat(e,det)" in js
     block = D.KASSA_JS.split("// Startuppställningar i Flashscore-stil")[1].split("function lnUppdatera")[0]
