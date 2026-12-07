@@ -1548,7 +1548,7 @@ function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[
 function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','matcher','system','historik'].includes(h)?h:
  (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll'),
  fh=document.getElementById('fotbollhist'),fs=document.getElementById('fotbollstat'),sm=document.getElementById('sammanfattning'),fmk=document.getElementById('fotbollmatch');
- const ff=sp==='fotboll'&&!['historik','system','matcher'].includes(f)?'idag':f;   // fotbollen: Dagens spel, Historik, Matcher och Statistik
+ const ff=sp==='fotboll'&&!['historik','system','matcher'].includes(f)?'idag':f;   // fotbollen: Dagens spel, Matcher, Historik och Statistik
  document.querySelectorAll('.flik').forEach(x=>x.hidden=sp!=='hockey'||x.id!==f);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('aktiv',sp!=='sammanfattning'&&a.getAttribute('href')==='#'+ff));
  if(sm)sm.hidden=sp!=='sammanfattning';document.body.classList.toggle('sp-samman',sp==='sammanfattning');
@@ -3998,8 +3998,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         "system": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
         "historik": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>"}
     nav = "".join(f"<a href='#{a}'><svg viewBox='0 0 24 24' aria-hidden='true'>{ikon[a]}</svg><span>{t}</span></a>"
-                  for a, t in (("idag", "Dagens spel"), ("historik", "Historik"), ("matcher", "Matcher"),
-                               ("system", "Statistik")))
+                  for a, t in (("idag", "Dagens spel"), ("matcher", "Matcher"), ("historik", "Historik"),
+                               ("system", "Statistik")))   # ordningen enligt användaren 2026-12-07
     nu = datetime.now(ZoneInfo("Europe/Stockholm"))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'>"

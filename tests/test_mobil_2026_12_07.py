@@ -53,3 +53,12 @@ def test_historiken_visar_bara_utfallet():
 def test_takten_raknar_pausen_som_spelade_perioder():
     js = dashboard.KASSA_JS
     assert "if(!klar&&g.paus&&g.period>=1)andel=Math.min(1,g.period/3);" in js
+
+
+def test_menyns_ordning(tmp_path):
+    import inspect
+    src = inspect.getsource(dashboard)
+    i = src.find('(("idag", "Dagens spel")')
+    rad = src[i:i + 200]
+    assert [rad.index(x) for x in ('"idag"', '"matcher"', '"historik"', '"system"')] == sorted(
+        rad.index(x) for x in ('"idag"', '"matcher"', '"historik"', '"system"'))
