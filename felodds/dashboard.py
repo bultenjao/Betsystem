@@ -38,7 +38,7 @@ CSS = """
 :root[data-theme="dark"] .viz-root{color-scheme:dark;--good-text:#53c556;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;
  --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--series-2:#e76624;--neg:#eb6263;
  --border:rgba(255,255,255,.10);--neutral:#666666;--shadow:none}
-*{box-sizing:border-box}body{margin:0}
+*{box-sizing:border-box}html,body{background:#0a0e13;color-scheme:dark}body{margin:0}
 .viz-root{background:var(--page);color:var(--text-primary);min-height:100vh;
  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--series-1);text-decoration:none}a:hover{text-decoration:underline}
@@ -1190,6 +1190,8 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .fbstat .rmeny{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fbstat .rmeny button{white-space:normal;line-height:1.2}
 .mmax.fbax{margin-top:14px}
 @media (max-width:640px){.mmlag.fb3{gap:6px}.mmlag.fb3 .mmpct{font-size:1.5rem}.mmlag.fb3 .mmodds{font-size:.72rem}.mmlag.fb3 .mmlagn b{font-size:.82rem}}
+/* Ingen vit list överst i telefonen (2026-12-07): sidan fyller statusfältet, sidhuvudet börjar under klockan */
+.topp{padding-top:env(safe-area-inset-top,0px)}
 /* Ingen vit ram runt nästa ruta i tidslinjen på mobilen (2026-12-07, användaren: "det vita ljuset högst uppe") */
 @media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}
 """
@@ -4721,7 +4723,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                                ("system", "Statistik")))   # ordningen enligt användaren 2026-12-07
     nu = datetime.now(ZoneInfo("Europe/Stockholm"))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
-         f"content='width=device-width,initial-scale=1'><meta name='robots' content='noindex,nofollow'>"
+         f"content='width=device-width,initial-scale=1,viewport-fit=cover'><meta name='color-scheme' content='dark'><meta name='robots' content='noindex,nofollow'>"
          f"<meta name='felodds-byggd' content='{datetime.now(timezone.utc).isoformat(timespec='seconds')}'>"
          f"<title>Betsystem dashboard</title><meta name='theme-color' content='#0a0e13'><link rel='manifest' href='manifest.webmanifest'>"
          f"<meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-capable' content='yes'>"

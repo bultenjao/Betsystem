@@ -91,3 +91,13 @@ def test_fotbollens_livematcher_star_overst_liga_for_liga():
 
 def test_ingen_vit_ram_overst_pa_mobilen():
     assert "@media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}" in dashboard.CSS
+
+
+def test_ingen_vit_list_i_telefonens_statusfalt():
+    from felodds import dashboard
+    css = dashboard.CSS
+    assert "html,body{background:#0a0e13" in css
+    assert "env(safe-area-inset-top" in css
+    import inspect
+    src = inspect.getsource(dashboard.build)
+    assert "viewport-fit=cover" in src and "name='color-scheme' content='dark'" in src
