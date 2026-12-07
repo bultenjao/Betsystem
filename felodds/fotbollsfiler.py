@@ -50,8 +50,10 @@ def _lika(a: str, b: str) -> bool:
     return _enkelt(a) == _enkelt(b)
 
 
-CUPORD = ("cup", "copa", "coupe", "pokal", "coppa", "trophy", "trophee", "shield", "supercopa", "champions", "europa",
-          "conference", "friendl", "play-off", "playoff")
+# Hela ord: "champions" fick tidigare träff inuti "The Championship" och alla Championship-filer avvisades (rättat 2026-12-08)
+CUPORD = ("cup", "copa", "coupe", "pokal", "coppa", "trophy", "trophee", "shield", "supercopa", "champions league",
+          "europa", "conference", "friendly", "friendlies", "play-off", "play-offs", "playoff", "playoffs")
+_RX_CUP = re.compile(r"(?<![a-z])(" + "|".join(re.escape(o) for o in CUPORD) + r")(?![a-z])")
 
 
 def tolka_marknad(kriterium: dict, home: str, away: str) -> tuple[str, str, str | None] | None:
@@ -86,7 +88,7 @@ def las_fil(path: Path) -> dict | None:
         turnering = " ".join([str(e.get("group") or "")] + [str(x.get("englishName") or x.get("name") or "")
                                                              for x in (e.get("path") or []) if isinstance(x, dict)]).lower()
         return dict(id=int(e["id"]), home=home.strip(), away=away.strip(), hemma=str(e["homeName"]).strip(),
-                    borta=str(e["awayName"]).strip(), start=e["start"], cup=any(o in turnering for o in CUPORD),
+                    borta=str(e["awayName"]).strip(), start=e["start"], cup=bool(_RX_CUP.search(turnering)),
                     state=str(e.get("state", "NOT_STARTED")).upper(), offers=d["betOffers"])
     except Exception:
         return None

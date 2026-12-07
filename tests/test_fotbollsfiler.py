@@ -366,3 +366,14 @@ def test_matchbild_ur_filens_odds_justerar_lagens_vantade_antal(tmp_path):
 def _skriv(path, d):
     path.write_text(json.dumps(d), encoding="utf-8")
     return path
+
+
+def test_championship_ar_ingen_cupmatch():
+    """Fel rättat 2026-12-08: "champions" fick träff inuti "The Championship", så alla Championship-filer avvisades."""
+    from felodds.fotbollsfiler import _RX_CUP
+    for t in ("the championship football england the championship", "serie a", "la liga", "ligue 1", "premier league",
+              "bundesliga"):
+        assert not _RX_CUP.search(t), t
+    for t in ("fa cup", "dfb-pokal", "uefa champions league", "copa del rey", "efl trophy", "club friendlies",
+              "championship play-offs", "coupe de france", "uefa europa league", "coppa italia"):
+        assert _RX_CUP.search(t), t
