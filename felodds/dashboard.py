@@ -406,7 +406,7 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 /* levande tidslinje (2026-12-06): ställning i pågående matcher, slutresultat, nedräkning och en nu-linje */
 .fmlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .fmk{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border:1px solid var(--border);border-radius:16px;padding:14px 16px;min-width:0}
-.fmk[hidden],.fmliga[hidden]{display:none}
+.fmk[hidden],.fmliga[hidden],.fmlivesek[hidden],.fmlivelig[hidden]{display:none}.fmlivelig+.fmlivelig{margin-top:14px}.fmlivrub{font-size:13px;font-weight:600;color:var(--text-secondary);margin:0 0 8px}
 .fmkt{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--text-secondary)}
 .fmkt .nedr.snart{color:var(--good-text)}
 .fmkl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:12px}
@@ -1768,7 +1768,7 @@ function ritaNedr(){const nu=Date.now();document.querySelectorAll('.nedr').forEa
 setInterval(ritaNedr,30000);
 // fotbollens matchkort: matcher som startade för mer än tre timmar sedan döljs, ligor utan matcher likaså
 function ritaFmk(){const nu=Date.now();document.querySelectorAll('.fmk[data-start]').forEach(k=>k.hidden=nu-Date.parse(k.dataset.start)>(k.classList.contains('tipmatch')?8:3)*36e5);
- document.querySelectorAll('.fmliga').forEach(s=>{const n=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!n;const b=s.querySelector('.blkn');if(b)b.textContent=String(n);});}
+ if(typeof fbOrdna==='function')fbOrdna();else document.querySelectorAll('.fmliga').forEach(s=>{const n=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!n;const b=s.querySelector('.blkn');if(b)b.textContent=String(n);});}
 setInterval(ritaFmk,6e4);
 // Historiken: filter och en rad per vecka
 function ritaHist(w){const f=w.dataset.filter||'alla';let dag=null,synligaIDag=0;const veckor={};
@@ -2765,7 +2765,16 @@ function fbRita(){const nu=Date.now();document.querySelectorAll('.fmk[data-hn]')
   if(det.open){if(l.kl==='kommer'&&!det.dataset.valt){det.dataset.valt='1';kvValjDel(det,'elva');}
    if((l.kl==='live'||l.kl==='paus')&&c.live)fbHamtaDet(c.live.id);fbRitaDet(det,c,k);}}
  const ordn=l.kl==='live'||l.kl==='paus'?'0':l.kl==='slut'||l.kl==='ej'?'2':'1';if(k.style.order!==ordn)k.style.order=ordn;});
- fbRitaAndra();fbUpdRubrik();}
+ fbRitaAndra();fbUpdRubrik();fbOrdna();}
+// pågående matcher överst, liga för liga (2026-12-07): kortet flyttas till livefältet och tillbaka till sin liga
+function fbOrdna(){const sek=document.getElementById('fmlive');if(!sek)return;let n=0;
+ document.querySelectorAll('#fotbollmatch .fmk[data-liga]').forEach(k=>{const live=k.classList.contains('live')&&!k.hidden,lig=k.dataset.liga;
+  const mal=live?sek.querySelector(`.fmlivelig[data-liga="${lig}"] .fmlista`):document.querySelector(`.fmliga[data-liga="${lig}"] .fmlista`);
+  if(live)n++;if(!mal||k.parentNode===mal)return;
+  const fore=[...mal.children].find(x=>x.dataset.start>k.dataset.start);mal.insertBefore(k,fore||null);});
+ sek.querySelectorAll('.fmlivelig').forEach(g=>g.hidden=!g.querySelector('.fmk'));sek.hidden=!n;
+ const b=sek.querySelector('.blkn');if(b)b.textContent=String(n);
+ document.querySelectorAll('#fotbollmatch .fmliga').forEach(s=>{const m=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!m;const c=s.querySelector('.blkn');if(c)c.textContent=String(m);});}
 // 1X2-raderna och tidslinjen i fotboll visar ställning och minut medan matchen pågår, som i hockeyn (2026-12-07)
 function fbPseudo(j){return {dataset:{hn:JSON.stringify(j[0]||[]),an:JSON.stringify(j[1]||[]),start:j[2]||''}};}
 function fbRitaAndra(){let andrad=false;
@@ -4506,7 +4515,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
         lam = fore(m, m.get("kod", ""))
         if lam:
             attr += f" data-vinst='{E(json.dumps({'lh': lam[0], 'la': lam[1], **FL.takter_for(fparam, m.get('kod', ''))}))}'"
-        return (f"<article class='fmk{' tipmatch' if m.get('tips') else ''}' data-start='{E(iso)}'{attr}>"
+        return (f"<article class='fmk{' tipmatch' if m.get('tips') else ''}' data-start='{E(iso)}' data-liga='{E(m.get('kod', ''))}'{attr}>"
                 f"<span class='kvpuls'></span><div class='fmkt'><span class='fmtid'>{E(dag[:3])} {E(kl)}</span>"
                 f"<span class='nedr' data-start='{E(iso)}'></span></div>"
                 f"<div class='fmkl'><div class='fmlag'>{LM.marke(m['hemma'])}<span class='fmln'><b>{E(m['hemma'].strip())}</b>"
@@ -4517,15 +4526,22 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
                 + f"{rader}" + (f"<div class='fmelva'>{_elvarad(e)}</div>" if e else "")
                 + FBSTAT_HTML + spelmall(m) + "</article>")
 
-    delar = []
+    delar, livegrupper = [], []
     for kod, (_, namn) in KO.FOTBOLL.items():
         ms = sorted((v for (k, _, _), v in matcher.items() if k == kod
                      and nu - pd.Timedelta(hours=8 if v.get("tips") else 3) <= v["start"] <= nu + pd.Timedelta(hours=36)),
                     key=lambda v: v["start"])
         if ms:
-            delar.append(f"<section class='sektion fmliga'><div class='blkh'><h2 class='blkrub'>{E(namn)}</h2>"
+            delar.append(f"<section class='sektion fmliga' data-liga='{E(kod)}'><div class='blkh'><h2 class='blkrub'>{E(namn)}</h2>"
                          f"<span class='blkn'>{len(ms)}</span></div><div class='fmlista'>{''.join(kort(m) for m in ms)}</div></section>")
-    inne = "".join(delar) or "<div class='tomt'><b>Inga matcher det närmaste dygnet</b>Listan fylls på vid nästa körning.</div>"
+            livegrupper.append(f"<div class='fmlivelig' data-liga='{E(kod)}' hidden><h3 class='fmlivrub'>{E(namn)}</h3>"
+                               f"<div class='fmlista'></div></div>")
+    # pågående matcher står alltid överst, liga för liga (2026-12-07, användarens önskemål); korten flyttas hit av
+    # fbOrdna i webbläsaren när matchen startar och tillbaka till sin liga när den är slut
+    rub = _blockrub("Live", "<span class='blkn'>0</span>", live=True)
+    live = (f"<section class='sektion fmlivesek' id='fmlive' hidden>{rub}"
+            f"{''.join(livegrupper)}</section>") if delar else ""
+    inne = live + "".join(delar) or "<div class='tomt'><b>Inga matcher det närmaste dygnet</b>Listan fylls på vid nästa körning.</div>"
     return (f"<div id='fotbollmatch' hidden><div class='hero'><h1>Matcher</h1></div>"
             f"<p class='fbmupd'><span class='nlvupd' id='fbmupd'></span></p>{inne}</div>")
 

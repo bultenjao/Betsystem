@@ -78,3 +78,12 @@ def test_franvarande_har_samma_upplagg_och_kedjorna_far_nummer_ur_truppen():
     assert "<span class='anp anfr'>" in open(DM.__file__, encoding="utf-8").read()
     assert ".anp.anfr small{grid-column:1/-1}" in dashboard.CSS
     assert "if(!sp.dataset.nr){const f=s.filter(x=>x[1]===lnNorm(sp.dataset.namn))" in dashboard.KASSA_JS
+
+
+def test_fotbollens_livematcher_star_overst_liga_for_liga():
+    """Fotbollens Matcher (2026-12-07, användarens önskemål): pågående matcher alltid överst, delat liga för liga."""
+    src = open(dashboard.__file__, encoding="utf-8").read()
+    assert "id='fmlive' hidden>" in src and "class='fmlivelig' data-liga=" in src and "data-liga='{E(m.get('kod', ''))}'" in src
+    js = dashboard.KASSA_JS
+    assert "function fbOrdna()" in js and "fbRitaAndra();fbUpdRubrik();fbOrdna();}" in js
+    assert "sek.hidden=!n" in js            # livefältet syns bara när något pågår
