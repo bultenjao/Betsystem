@@ -87,3 +87,12 @@ mittlinjen) eller en retur inom 3 sekunder ger "Farlig chans"; ändrad ställnin
 ## Momentum i fotboll (2026-12-07)
 
 Tjänsten skickar nu även lagens farliga anfall (`farliga`) och anfall (`anfall`) i listan `/fotboll`. Sidan använder dem till momentum under Matchstatistik → Momentum & Live bet. Lägg in den nya `live/worker.js` i Cloudflare (samma steg som ovan) för att momentum ska byggas medan sidan är öppen, även när Matchstatistik inte är utfälld. Utan den nya versionen fungerar allt annat som förut.
+
+## Rättelser i fotbollens liveläge (2026-12-08)
+
+Tjänsten skickar nu även ligans id (`liga`) och korten ur händelselistan (`gk` gula, `rk` röda per lag) i listan
+`/fotboll`, och bollinnehavet tas ur källans sista rad (den första raden i källan är fel). Sidan tar bara en match ur
+livelistan om namnen stämmer, laget inte är ett dam-, ungdoms- eller reservlag, inga skiljande ord skiljer sig
+("Bristol Rovers" är inte "Bristol City"), ligan stämmer och avsparken ligger inom tre timmar. **Lägg in den nya
+`live/worker.js` i Cloudflare** (Edit code, ersätt allt, Deploy). Utan den nya versionen fungerar sidan, men ligan
+kontrolleras inte och korten tas bara ur statistiken.

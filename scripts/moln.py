@@ -403,6 +403,13 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Live: läget i pågående matcher sparat.")
     except Exception as e:
         print(f"Liveläget kunde inte hämtas ({type(e).__name__}).")
+    try:      # slutläget för alla startade fotbollsmatcher i de sex ligorna (2026-12-08; bara visning, ett anrop vid behov)
+        from felodds import fotboll_detalj
+        n_dag = fotboll_detalj.uppdatera_dag(lage)
+        if n_dag:
+            print(f"Fotboll: slutläget sparat för {n_dag} matcher.")
+    except Exception as e:
+        print(f"Dagens fotbollsmatcher kunde inte uppdateras ({type(e).__name__}).")
     ny_komm = False
     try:      # kommande matcher att ladda upp (plan avsnitt 50): gratislistan hos The Odds API, högst varannan timme
         from felodds import kommande

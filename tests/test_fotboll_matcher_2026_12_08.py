@@ -206,4 +206,4 @@ def test_sidan_visar_inte_bollinnehav_som_inte_stammer_med_passningarna():
     js = D.KASSA_JS
     assert "Math.abs(h-100*ph/(ph+pa))>8)delete ut['Ball Possession']" in js
     assert "function fbHalvtidslage(" in js and "'läge från halvtid'" in js
-    assert "if(q.k==='y')g[q.s==='a'?1:0]++" in js             # gula kort under matchen ur händelselistan
+    assert "if(q.k==='y')ev.y[i]++;else ev.r[i]++" in js             # gula kort under matchen ur händelselistan

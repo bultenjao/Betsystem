@@ -76,7 +76,7 @@ def test_fotbollens_x12_och_tidslinje_har_liveattribut():
     h = D._tidslinje_fotboll(filer, None)
     assert "data-ftlm=" in h and "Avspark" in h
     j = json.loads(D._fnamn_json("Sevilla", "Malaga", t.isoformat()))
-    assert j[0] == ["sevilla"] and j[2] == t.isoformat() and len(j) == 5
+    assert j[0] == ["sevilla"] and j[2] == t.isoformat() and len(j) == 8      # + skiljande ord och liga (2026-12-08)
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node saknas")

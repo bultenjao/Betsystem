@@ -99,6 +99,11 @@ def detalj(e: dict) -> dict:
                 stat1=statistik(e.get("statistics_1half")), elva=elva)
 
 
+# apifootball.coms liga-id för de sex ligorna (samma som data/fotboll_startelva_ligor.json, kontrollerat 2026-12-08)
+LIGA_ID = {"E1": "153", "SP1": "302", "F1": "168", "E0": "152", "I1": "207", "D1": "175"}
+SLUT_STATUS = ("finished", "after et", "after pen", "postp", "canc", "aband", "award")
+
+
 def las(udata: Path) -> dict:
     try:
         d = json.loads((Path(udata) / FIL).read_text(encoding="utf-8"))
@@ -133,3 +138,57 @@ def spara(data: Path, handelser, now: datetime | None = None) -> int:
     except Exception as fel:        # noqa: BLE001
         print(f"Matchstatistik för fotboll: kunde inte spara ({type(fel).__name__}).")
         return 0
+
+
+def uppdatera_dag(udata: Path, nu: datetime | None = None, nyckel: str | None = None, anropa=None) -> int:
+    """Slutresultat och slutstatistik för alla startade matcher i de sex ligorna (2026-12-08, granskningen): livelistan
+    tappar en match en stund efter slutsignalen, och utan tips följdes matchen inte av molnkörningarna, så sidan kunde
+    visa en spelad match som kommande. Ett anrop (get_events för i går och i dag, ingen liga) och bara när någon
+    startad match saknar slutläge i filen. Returnerar antal sparade matcher."""
+    import os
+    import pandas as pd
+    from . import lagmarken as LM
+    from .livelage import _norm, fotboll_norm, passar
+    try:
+        nu = pd.Timestamp(nu or datetime.now(timezone.utc))
+        nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
+        k = json.loads((Path(udata) / "kommande.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    behov = []
+    for del_ in ("fotboll_startade", "fotboll"):
+        for kod, lista in ((k.get(del_) or {}) if isinstance(k, dict) else {}).items():
+            for m in lista or []:
+                try:
+                    st = pd.Timestamp(m["start"])
+                except (KeyError, ValueError, TypeError):
+                    continue
+                st = st.tz_localize("UTC") if st.tzinfo is None else st
+                if nu - pd.Timedelta(hours=12) <= st <= nu - pd.Timedelta(minutes=105):
+                    behov.append(dict(hn=LM.livenamn(m.get("home")), an=LM.livenamn(m.get("away")), hs=LM.skilj(m.get("home")),
+                                      as_=LM.skilj(m.get("away")), liga=kod, start=st.isoformat()))
+    if not behov:
+        return 0
+    sparade = [dict(home=v.get("home"), away=v.get("away"), datum=v.get("datum"), tid=v.get("tid"), status=v.get("status"))
+               for v in las(udata).values()]
+    behov = [d for d in behov if not any(passar(m, d) and str(m.get("status") or "").strip().lower().startswith(SLUT_STATUS)
+                                         for m in sparade)]
+    if not behov:
+        return 0
+    nyckel = nyckel if nyckel is not None else os.environ.get("APIFOOTBALL_KEY", "").strip()
+    if not nyckel:
+        return 0
+    try:
+        if anropa is None:
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+            from apifootball_com_test import anropa
+        ra = anropa(nyckel, action="get_events", **{"from": (nu - pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
+                                                    "to": nu.strftime("%Y-%m-%d")})
+    except Exception as fel:        # noqa: BLE001  (felet kan innehålla adressen: skriv bara typen)
+        print(f"Matchstatistik för fotboll: dagens matcher gick inte att hämta ({type(fel).__name__}).")
+        return 0
+    ligor = set(LIGA_ID.values())
+    egna = [e for e in (ra if isinstance(ra, list) else []) if isinstance(e, dict) and str(e.get("league_id") or "") in ligor
+            and any(passar(fotboll_norm([e])[0], d) for d in behov)]
+    return spara(udata, egna, nu.to_pydatetime()) if egna else 0

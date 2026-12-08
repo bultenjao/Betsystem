@@ -193,6 +193,46 @@ def livenamn(*namn: str) -> list[str]:
     return sorted(ut)
 
 
+# Ord som skiljer lag i samma stad åt och som lagNorm/_norm stryker ("Manchester City"/"Manchester United",
+# "Bristol City"/"Bristol Rovers", "Sheffield United"/"Sheffield Wednesday"). Livelistan omfattar alla pågående matcher
+# i världen, så en lös namnjämförelse kunde ta fel match (granskningen 2026-12-08).
+SKILJ = {"city", "united", "rovers", "wednesday", "town", "county", "albion", "wanderers", "rangers"}
+_ERSATT = {"utd": "united", "wed": "wednesday"}
+# dam-, ungdoms- och reservlag ("Arsenal W", "Liverpool U21", "Real Madrid II") får aldrig ta A-lagets livedata
+_UNGDOM = re.compile(r"(^|[^a-z0-9])(w|women|fem|femenino|feminin|u1[5-9]|u2[0-3]|ii|b|res|reserves|youth)([^a-z0-9]|$)")
+
+
+def _ord(namn: str) -> list[str]:
+    s = unicodedata.normalize("NFKD", str(namn or "")).encode("ascii", "ignore").decode().lower()
+    return [_ERSATT.get(o, o) for o in re.split(r"[^a-z0-9]+", s) if o]
+
+
+def skilj(*namn: str) -> list[str]:
+    """De skiljande orden (SKILJ) i alla namn laget kan ha: namnet, apifootballs stavning och kortnamnen i FOTBOLL.
+    Ett namn i livekällan får bara ha skiljande ord ur den här listan."""
+    ut: set = set()
+    for x in namn:
+        x = str(x or "").strip()
+        if not x:
+            continue
+        kand = [x, apinamn(x) or ""]
+        k = _nyckel(x)
+        if "|" in k:
+            kand += [a for a, v in FOTBOLL.items() if "|".join(v) == k]
+        for n in kand:
+            ut |= {o for o in _ord(n) if o in SKILJ}
+    return sorted(ut)
+
+
+def skilj_ok(namn: str, tillatna) -> bool:
+    """Har namnet i livekällan bara skiljande ord som laget kan ha? ("Bristol Rovers" är inte "Bristol City")"""
+    return all(o in set(tillatna) for o in _ord(namn) if o in SKILJ)
+
+
+def ungdom(namn: str) -> bool:
+    return bool(_UNGDOM.search(" ".join(_ord(namn))))
+
+
 def apinamn(namn: str) -> str | None:
     """apifootballs namn på laget (ur klubbmärkesfilen), så att livedatan hittar rätt match även när
     The Odds API och apifootball stavar olika ("Man Utd" mot "Manchester United")."""

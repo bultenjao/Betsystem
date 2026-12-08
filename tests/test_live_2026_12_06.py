@@ -103,7 +103,8 @@ def test_fotbollens_livekalla_bantas_till_det_sidan_behover():
                            "statistics": [{"type": "Corners", "home": "4", "away": "2"}, {"type": "Corners", "home": "9", "away": "9"},
                                           {"type": "Yellow Cards", "home": "1", "away": "2"}]}, "skräp"])
     assert ut == [dict(id="1", status="63", home="Rennes", away="Brest", hm="1", am="0",
-                       stat={"hornor": [4.0, 2.0], "gula": [1.0, 2.0]}, datum="", tid="")]
+                       stat={"hornor": [4.0, 2.0], "gula": [1.0, 2.0]}, datum="", tid="",
+                       liga="", gk=[0, 0], rk=[0, 0])]
     assert LL.fotboll_norm({"fel": "HTTP 401"}) == []
 
 

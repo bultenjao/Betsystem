@@ -112,8 +112,10 @@ def beskrivning(x: dict, sport: str) -> dict | None:
         stat = str(x.get("stat") or "")
         if stat not in ("hornor", "kort", "skott", "sot", "mal") or str(x.get("familj")) == "fb_mal_btts":
             return None
+        from .lagmarken import skilj
         d.update(typ=stat, sida=x.get("sida") if x.get("sida") in ("home", "away") else None,
-                 hn=_livenamn(hemma, x.get("home")), an=_livenamn(borta, x.get("away")))
+                 hn=_livenamn(hemma, x.get("home")), an=_livenamn(borta, x.get("away")),
+                 hs=skilj(hemma, x.get("home")), as_=skilj(borta, x.get("away")), liga=str(x.get("liga") or ""))
     d["enhet"] = ENHET.get(d["typ"], "")
     return d
 
@@ -236,11 +238,63 @@ def fotboll_norm(events) -> list[dict]:
                     s[namn[kol[0]]] = [float(x.get("home")), float(x.get("away"))]
                 except (TypeError, ValueError):
                     pass
+        # korten ur händelselistan (gula, röda) per lag: statistiken uppdateras i omgångar och saknas ibland helt
+        gk, rk = [0, 0], [0, 0]
+        for k in e.get("cards") or []:
+            if not isinstance(k, dict):
+                continue
+            i = 0 if str(k.get("home_fault") or "").strip() else 1 if str(k.get("away_fault") or "").strip() else None
+            if i is None:
+                continue
+            typ = str(k.get("card") or "").lower()
+            if "red" in typ:
+                rk[i] += 1
+            elif "yellow" in typ:
+                gk[i] += 1
         ut.append(dict(id=str(e.get("match_id", "")), status=str(e.get("match_status", "")),
                        home=str(e.get("match_hometeam_name", "")), away=str(e.get("match_awayteam_name", "")),
                        hm=e.get("match_hometeam_score"), am=e.get("match_awayteam_score"), stat=s,
-                       datum=str(e.get("match_date", "")), tid=str(e.get("match_time", ""))))
+                       datum=str(e.get("match_date", "")), tid=str(e.get("match_time", "")),
+                       liga=str(e.get("league_id", "") or ""), gk=gk, rk=rk))
     return ut
+
+
+def kallans_start(datum, tid) -> pd.Timestamp | None:
+    """Avsparken i livekällan i UTC. apifootball.com anger datum och tid i Europe/Berlin (samma som svensk tid)."""
+    try:
+        t = pd.Timestamp(f"{str(datum).strip()} {str(tid or '').strip() or '12:00'}")
+        return t.tz_localize("Europe/Berlin").tz_convert("UTC")
+    except (ValueError, TypeError):
+        return None
+
+
+def passar(m: dict, d: dict) -> bool:
+    """Är posten m i livekällan (fotboll_norm-form) samma match som d (hn/an, hs/as_, start, liga)?
+
+    Livelistan omfattar alla pågående matcher i världen, så det krävs (granskningen 2026-12-08): samma namn,
+    inga dam-, ungdoms- eller reservlag, inga skiljande ord som laget inte har ("Bristol Rovers" mot "Bristol City"),
+    samma liga när båda är kända och avspark inom tre timmar."""
+    from .fotboll_detalj import LIGA_ID
+    from .lagmarken import skilj_ok, ungdom
+    from .startelva_live import _samma_lag
+    h, a = str(m.get("home") or ""), str(m.get("away") or "")
+    if not (h and a) or ungdom(h) or ungdom(a):
+        return False
+    hn, an = d.get("hn") or [], d.get("an") or []
+    nh, na = _norm(h), _norm(a)
+    if not ((nh in hn or any(_samma_lag(h, x) for x in hn)) and (na in an or any(_samma_lag(a, x) for x in an))):
+        return False
+    if d.get("hs") is not None and not skilj_ok(h, d.get("hs") or []):
+        return False
+    if d.get("as_") is not None and not skilj_ok(a, d.get("as_") or []):
+        return False
+    lid = LIGA_ID.get(str(d.get("liga") or ""))
+    if lid and str(m.get("liga") or "") and str(m.get("liga")) != lid:
+        return False
+    t, st = kallans_start(m.get("datum"), m.get("tid")), _utc(d.get("start"))
+    if t is not None and st is not None and abs(t - st) > pd.Timedelta(hours=3):
+        return False
+    return True
 
 
 def pagaende(udata: Path, nu: datetime) -> dict[str, list[dict]]:
@@ -311,10 +365,8 @@ def hamta(lage: Path, nu: datetime | None = None, hamta_json=None, anropa=None, 
                 ut["fotboll"] = fotboll_norm(ra)
                 # Matchstatistik för tipsmatcherna (händelser, lagstatistik, startelvor), ur samma svar
                 from . import fotboll_detalj as FD
-                from .startelva_live import _samma_lag
                 egna = [e for e in (ra if isinstance(ra, list) else []) if isinstance(e, dict) and any(
-                    _samma_lag(str(e.get("match_hometeam_name")), *d.get("hn", []))
-                    and _samma_lag(str(e.get("match_awayteam_name")), *d.get("an", [])) for d in pag["fotboll"])]
+                    passar(fotboll_norm([e])[0], d) for d in pag["fotboll"])]
                 if egna:
                     FD.spara(data, egna, nu)
             except Exception as e:  # noqa: BLE001  (felet kan innehålla adressen: skriv bara typen)
