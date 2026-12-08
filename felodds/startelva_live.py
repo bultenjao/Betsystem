@@ -49,8 +49,15 @@ def _elva(e: dict, sida: str) -> list[tuple[str, str]]:
 
 
 def _samma_lag(a: str, *kandidater: str) -> bool:
+    from .lagmarken import _nyckel      # kända lag jämförs på sin nyckel (2026-12-08): "West Brom" = "West Bromwich
+    ka = _nyckel(a or "")               # Albion", men "Manchester City" är inte "Manchester United"
     na = M._norm(a)
     for b in kandidater:
+        kb = _nyckel(b or "")
+        if "|" in ka and "|" in kb:
+            if ka == kb:
+                return True
+            continue
         nb = M._norm(b or "")
         if na and nb and (na == nb or na in nb.split() or nb in na.split() or na.startswith(nb + " ") or nb.startswith(na + " ")):
             return True
@@ -142,12 +149,21 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
     except (OSError, ValueError):
         gammal = {}
 
+    def lagen(t) -> list:
+        return ((gammal.get("spel") or {}).get(t.get("id")) or {}).get("lag", [])
+
     def har_ordinarie(t) -> bool:      # de ordinarie är redan hämtade för spelet: inget nytt anrop förrän matchen är nära
-        return any("brukar" in lag or lag.get("ute") for lag in ((gammal.get("spel") or {}).get(t.get("id")) or {}).get("lag", []))
+        return any("brukar" in lag or lag.get("ute") for lag in lagen(t))
+    tips = [t for t in tips if t.get("start") and t.get("id")]
+    # alla kommande matcher på fliken Matcher, inte bara tipsmatcherna (2026-12-08, användaren: "varför är inte allt
+    # uppdaterat"). Samma ligasvar ger alla lagen, så det kostar bara ett anrop per liga och körning när något väntar.
+    tips = tips + [t for t in kommande_matcher(data) if not any(
+        x.get("liga") == t["liga"] and _samma_lag(str(x.get("home") or x.get("match", "").split(" - ")[0]), t["home"])
+        and abs((_tid(x["start"]) - _tid(t["start"])).total_seconds()) < 3 * 3600 for x in tips)]
     aktuella = [t for t in tips if timedelta(0) < _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN)
                 or (timedelta(minutes=FONSTER_MIN) < _tid(t["start"]) - now <= timedelta(hours=FORVAG_H) and not har_ordinarie(t))]
     if not aktuella:
-        return False
+        return _rensa(data, gammal, tips, now)
     nyckel = nyckel if nyckel is not None else os.environ.get("APIFOOTBALL_KEY", "").strip()
     if not nyckel:
         return False
@@ -178,16 +194,62 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
             ut["spel"][t["id"]] = dict(fel="matchen hittades inte hos källan")
             continue
         sidor = [t["sida"]] if t.get("sida") in ("home", "away") else ["home", "away"]
-        ut["spel"][t["id"]] = dict(lag=[lagstatus(ev, dagens[-1], s) for s in sidor])
+        ut["spel"][t["id"]] = dict(lag=[lagstatus(ev, dagens[-1], s) for s in sidor], start=t["start"],
+                                   hemma=hemma or t.get("home", ""), borta=borta or t.get("away", ""))
         if _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN):
             matcher[str(dagens[-1].get("match_id"))] = dagens[-1]
     if matcher:      # startelvorna till fliken Matcher (Matchstatistik), ur samma svar
         from . import fotboll_detalj as FD
         FD.spara(data, list(matcher.values()), now)
-    for k, v in (gammal.get("spel") or {}).items():       # behåll tidigare svar för spel som inte kontrollerades nu
+    for k, v in _behall(gammal, tips, now).items():       # behåll tidigare svar för spel som inte kontrollerades nu
         ut["spel"].setdefault(k, v)
     (data / FIL).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
     return ut["spel"] != (gammal.get("spel") or {})
+
+
+BEHALL_H = 12               # svar för matcher som startade för längre sedan än så tas bort
+
+
+def _behall(gammal: dict, tips: list, now: datetime) -> dict:
+    """Tidigare svar som ska stå kvar: matcher med känd avspark högst BEHALL_H timmar bakåt. Äldre svar saknade
+    avsparkstid och stod kvar för alltid, så ett lags gamla startelva kunde visas vid lagets nästa match (2026-12-08)."""
+    start = {t.get("id"): t.get("start") for t in tips}
+    ut = {}
+    for k, v in (gammal.get("spel") or {}).items():
+        st = (v or {}).get("start") or start.get(k)
+        try:
+            ok = st and _tid(st) > now - timedelta(hours=BEHALL_H)
+        except ValueError:
+            ok = False
+        if ok:
+            ut[k] = dict(v, start=st)
+    return ut
+
+
+def _rensa(data: Path, gammal: dict, tips: list, now: datetime) -> bool:
+    """Tar bort gamla svar utan att fråga källan. True om filen ändrades."""
+    kvar = _behall(gammal, tips, now)
+    if not gammal or kvar == (gammal.get("spel") or {}):
+        return False
+    (data / FIL).write_text(json.dumps(dict(gammal, spel=kvar), ensure_ascii=False, indent=1), encoding="utf-8")
+    return True
+
+
+def kommande_matcher(data: Path) -> list[dict]:
+    """Fotbollsmatcherna i listan över kommande matcher (kommande.json), i samma form som tipsen."""
+    try:
+        ko = json.loads((Path(data) / "kommande.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    ut = []
+    for liga, lista in (ko.get("fotboll") or {}).items():
+        if liga not in LIGOR:
+            continue
+        for m in lista or []:
+            if m.get("home") and m.get("away") and m.get("start"):
+                ut.append(dict(id=f"match|{liga}|{m['start']}|{m['home']}|{m['away']}", liga=liga, start=m["start"],
+                               home=m["home"], away=m["away"], match=f"{m['home']} - {m['away']}"))
+    return ut
 
 
 def las(udata: Path) -> dict:

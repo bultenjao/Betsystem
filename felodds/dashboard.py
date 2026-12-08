@@ -4458,6 +4458,49 @@ FOTBOLL_TOM = ("<div class='tomt stort'><b>Här kommer fotbollen</b>"
 FLIGA_TILL_KOD = {"championship": "E1", "ligue1": "F1", "laliga": "SP1"}
 
 
+def _fotboll_1x2_kommande(con, nu: pd.Timestamp | None = None, h: float = 36) -> list[dict]:
+    """1X2 för matcher som inte ingår i dagens jämförelser (2026-12-08, användaren: "varför är inte allt uppdaterat").
+
+    Dagens analys jämför bara matcher inom ett dygn, men samma hämtning ger Pinnacles 1X2 för alla kommande matcher i
+    ligan och modellen räknar prognos för dem. Här läses de ur databasen: modellens senaste prognos och Pinnacles
+    senaste 1X2 utan marginal (Shin). Inga anrop, bara visning på fliken Matcher.
+    """
+    from .odds import devig
+    nu = nu if nu is not None else pd.Timestamp.now(tz="UTC")
+    ut = []
+    try:
+        liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
+        modell = {}
+        for eid, det in con.execute("SELECT event_id, detaljer FROM match_analys ORDER BY datum"):
+            try:
+                modell[eid] = json.loads(det)
+            except (TypeError, ValueError):
+                pass
+        senast = dict(con.execute("SELECT event_id, MAX(hamtning_id) FROM odds WHERE bookmaker = 'pinnacle' "
+                                  "AND market = 'h2h_3_way' GROUP BY event_id").fetchall())
+    except Exception:
+        return []
+    for eid, hid in senast.items():
+        rader = con.execute("SELECT start, home, away, outcome, price FROM odds WHERE event_id = ? AND hamtning_id = ? "
+                            "AND bookmaker = 'pinnacle' AND market = 'h2h_3_way'", (eid, hid)).fetchall()
+        if not rader:
+            continue
+        start, hemma, borta = rader[0][:3]
+        t, kod = _ts(start), FLIGA_TILL_KOD.get(liga_for.get(eid, ""), "")
+        pris = {r[3]: float(r[4]) for r in rader}
+        if t is None or not kod or not (nu < t <= nu + pd.Timedelta(hours=h)) or set(pris) != {hemma, "Draw", borta}:
+            continue
+        try:
+            fair = devig([pris[hemma], pris["Draw"], pris[borta]], "shin")
+        except ValueError:
+            continue
+        r = (modell.get(eid) or {}).get("reg_1x2") or {}
+        pm = [r.get(k) for k in ("1", "X", "2")]
+        p = {k: (float(m) if isinstance(m, (int, float)) else None, float(f)) for k, m, f in zip(("h", "x", "b"), pm, fair)}
+        ut.append(dict(start=t, hemma=hemma, borta=borta, p=p, kod=kod))
+    return ut
+
+
 # Matchstatistik för fotbollens tipsmatcher (2026-12-07): Översikt, Lag och Startelvor; fylls i webbläsaren (fbRita)
 FBSTAT_HTML = ("<details class='nlmer fbstat' hidden><summary>Matchstatistik</summary>"
                "<div class='rmeny' role='tablist'><button type='button' class='vald' data-rd='oversikt' role='tab' aria-selected='true'>Översikt</button>"
@@ -4482,7 +4525,7 @@ def _kort_lag(namn: str) -> str:
     return str(LM.info(namn).get("kod") or "")
 
 
-def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> str:
+def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler: list | None = None) -> str:
     """Fotbollens Matcher-flik, statisk: det närmaste dygnets matcher per liga med tid, lag och märken, vår modell mot
     marknaden (1X2, Pinnacle utan marginal) där det finns, och startelvan eller "Brukar starta" där den är hämtad.
     Bara visning. Matcherna kommer ur dagens jämförelser och listan över kommande matcher (kommande.json)."""
@@ -4505,6 +4548,10 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
                 if nyckel:
                     p[nyckel] = (float(x.p_modell) if x.p_modell == x.p_modell and x.p_modell is not None else None, float(x.p_fair))
             matcher[(kod, hemma, borta)] = dict(start=t, hemma=hemma, borta=borta, p=p, kod=kod)
+    for m in fler or []:        # kommande matcher utanför dagens jämförelser: 1X2 ur senaste hämtningen (2026-12-08)
+        if not any(k == m["kod"] and KO.samma_lag(m["hemma"], v["hemma"]) and abs((v["start"] - m["start"]).total_seconds()) < 3 * 3600
+                   for (k, _, _), v in matcher.items()):
+            matcher[(m["kod"], m["hemma"], m["borta"])] = m
     ko = KO.las(udata) or {}
     for kod, lista in [(k, v) for d in (ko.get("fotboll") or {}, ko.get("fotboll_startade") or {}) for k, v in d.items()]:
         for m in lista or []:
@@ -4534,14 +4581,17 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
                 v = matcher[(kod, hemma, borta)] = dict(start=t, hemma=hemma, borta=borta, p={}, kod=kod)
             v["tips"] = (namn_h, namn_a)
     # startelvan per lag (sparas per spel; samma lag kan stå i flera spel)
-    elvor: list = [lag for st in SL.las(udata).values() for lag in (st or {}).get("lag", [])]
+    # bara svar för samma match (avspark inom tre timmar): ett lags gamla elva visades vid lagets nästa match (2026-12-08)
+    elvor: list = [(lag, _ts(st.get("start"))) for st in SL.las(udata).values() for lag in (st or {}).get("lag", [])
+                   if _ts((st or {}).get("start")) is not None]
 
-    def elvalag(lag: str) -> dict | None:
-        return next((x for x in elvor if KO.samma_lag(str(x.get("lag", "")), lag)), None)
+    def elvalag(lag: str, start) -> dict | None:
+        kandidater = [x for x, t in elvor if abs((t - start).total_seconds()) < 3 * 3600 and SL._samma_lag(str(x.get("lag", "")), lag)]
+        return next((x for x in kandidater if x.get("ute")), None) or next(iter(kandidater), None)
 
     def elvadel(m: dict) -> str:
         """Startelvan som en rad längst ned på kortet (2026-12-08, användaren: korten var ojämna). Namnen fälls ut."""
-        lagen = [x for x in (elvalag(m["hemma"]), elvalag(m["borta"])) if x]
+        lagen = [x for x in (elvalag(m["hemma"], m["start"]), elvalag(m["borta"], m["start"])) if x]
         if not lagen:
             return ""
         if not any(x.get("ute") for x in lagen):
@@ -4699,6 +4749,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         jf = DB.jamforelser_for(con, an[0]) if an else pd.DataFrame()
         spel = DB.spel_for_datum(con, an[0]) if an else []
         alla_spel = DB.alla_spel(con)
+        fler_1x2 = _fotboll_1x2_kommande(con)
         try:
             resultat = {r[0]: (r[1], r[2]) for r in con.execute("SELECT spel_id, status, vinst FROM resultat")}
         except Exception:
@@ -4776,7 +4827,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     ut.append("</div>")
     ut.append("<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
               f"{_historik_html(_historik_fotboll(udata, kassaspel))}</div>")
-    ut.append(_fotboll_matcher(udata, jf, liga_for))
+    ut.append(_fotboll_matcher(udata, jf, liga_for, fler_1x2))
     ut.append(_fotboll_statistik(udata))
     return "".join(ut), kassaspel
 
