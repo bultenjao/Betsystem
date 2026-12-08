@@ -145,3 +145,16 @@ def test_skriptet_tal_pagaende_fotboll_och_exakta_namn_forst():
     assert "function lagExakt(" in js and "lv.find(pe)||lv.find(p)" in js
     assert "spel live" in js and "'1 live'" not in js
     assert "Målen och händelserna har inte kommit från källan än" in js
+
+
+def test_ligavaljaren_overst_med_antal_idag(tmp_path):
+    nu = pd.Timestamp.now(tz="UTC")
+    p = {"h": (0.4, 0.4), "x": (0.3, 0.3), "b": (0.3, 0.3)}
+    fler = [dict(start=nu + pd.Timedelta(minutes=30), hemma="Derby County", borta="Bristol City", p=p, kod="E1"),
+            dict(start=nu + pd.Timedelta(minutes=40), hemma="Lens", borta="Lille", p=p, kod="F1")]
+    html = D._fotboll_matcher(tmp_path, None, {}, fler)
+    assert "class='fmligval'" in html and ">Alla <span class='fmlvn'>(" in html
+    assert "data-liga='E1'" in html and "Championship <span class='fmlvn'>(" in html
+    assert html.index("fmligval") < html.index("id='fmlive'")                     # väljaren står överst
+    js = D.KASSA_JS
+    assert "betsystem-fbliga" in js and "function fbLigaVal()" in js and "visa(s.dataset.liga)" in js

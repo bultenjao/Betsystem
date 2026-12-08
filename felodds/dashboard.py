@@ -1239,7 +1239,6 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
    ("1 spel live") och bryts aldrig mitt i, uppdateringsraden står under rubriken i stället för att sväva till höger,
    och livekorten är tätare på mobilen */
 .tslive{white-space:nowrap}
-.fbmupd{justify-content:flex-start;margin:-4px 0 12px;font-size:.82rem}
 @media (max-width:640px){
  .fmk{padding:12px 13px;border-radius:14px}
  .fmk .fmkl{margin-top:8px;gap:6px}
@@ -1247,6 +1246,39 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
  .fmst{padding:7px 6px}
  .fmk details.fbstat>summary{min-height:40px}
 }
+/* Fotbollens Matcher lugnare (2026-12-08, användaren: "fet markerat och AI på allt med storleken"): normal vikt på
+   lagnamn och siffror, mindre ställning, ikoner och rutor, mindre ligarubriker; ligaväljare överst ("Liga (x)") */
+.fmligval{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;padding-bottom:2px}.fmligval::-webkit-scrollbar{display:none}
+.fmlv{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);
+ font:500 .86rem 'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.fmlv:hover{color:var(--text-primary)}.fmlv.vald{background:var(--surface-2,#1b2530);border-color:var(--text-secondary);color:var(--text-primary)}
+.fmlvn{color:var(--text-secondary);font-variant-numeric:tabular-nums}
+#fotbollmatch .fmk{padding:12px 14px;border-radius:12px;background:var(--surface-1)}
+#fotbollmatch .fmk.live{border-color:rgba(244,63,94,.22)}
+#fotbollmatch .fmk .kvpuls{width:6px;height:6px;top:17px;left:14px;box-shadow:none}
+#fotbollmatch .fmk.live .fmkt{padding-left:12px}
+#fotbollmatch .fmkt{font-size:.8rem;font-weight:500}
+#fotbollmatch .fmk .fmkl{gap:6px;margin-top:10px}
+/* samma typografi som hockeyns matchkort (användaren 2026-12-08: "titta skillnaden mot hockeyn"): lagnamn 650 i
+   brödtextens storlek, sekundär text .8rem i grått, siffror i fet Inter men inte större än tiden i hockeyns kort */
+#fotbollmatch .fmk .fmlag b,#fotbollmatch .fmk.igang .fmlag b{font-size:.95rem;font-weight:650;line-height:1.3;color:var(--text-primary)}
+#fotbollmatch .fmk .fmlag .lm,#fotbollmatch .fmk.igang .fmlag .lm{--s:26px}
+#fotbollmatch .fmk .fmlag{gap:10px}
+#fotbollmatch .fmm{font:700 1.1rem/1 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#fotbollmatch .fmlive{gap:6px;font-size:.85rem;margin-top:12px}
+#fotbollmatch .fmst{padding:6px;border-radius:8px;background:rgba(255,255,255,.035);gap:4px;color:var(--text-primary)}
+#fotbollmatch .fmst b{font-weight:600}
+#fotbollmatch .fmik svg{width:15px;height:15px}
+#fotbollmatch details.fbstat{margin-top:10px}
+#fotbollmatch details.fbstat>summary{font-size:.8rem;font-weight:500;padding:9px 0 2px;min-height:0}
+#fotbollmatch .fmliga .blkrub,#fotbollmatch .fmlivesek .blkrub{font-size:1.02rem;font-weight:600}
+#fotbollmatch .fmlivrub{font-size:.76rem;font-weight:500}
+#fotbollmatch .fmelva,#fotbollmatch .f1x2{font-size:.8rem}
+.fmtopp{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px}.fmtopp .fmligval{margin:0;min-width:0}
+.fmtopp:not(:has(.fmlv)):has(.nlvupd:empty){display:none}
+#fotbollmatch.envald .fmlivrub{display:none}
+#fotbollmatch .fmik svg.gultkort{width:18px;height:18px}
+@media (max-width:640px){#fotbollmatch .fmtopp{margin:0 0 12px}#fotbollmatch .fmligval{margin:0 -12px;padding:0 12px 2px;flex-basis:calc(100% + 24px)}}
 """
 
 
@@ -2844,14 +2876,26 @@ function fbRita(){const nu=Date.now();document.querySelectorAll('.fmk[data-hn]')
  const ordn=l.kl==='live'||l.kl==='paus'?'0':l.kl==='slut'||l.kl==='ej'?'2':'1';if(k.style.order!==ordn)k.style.order=ordn;});
  fbRitaAndra();fbUpdRubrik();fbOrdna();}
 // pågående matcher överst, liga för liga (2026-12-07): kortet flyttas till livefältet och tillbaka till sin liga
-function fbOrdna(){const sek=document.getElementById('fmlive');if(!sek)return;let n=0;
+// ligaväljaren (2026-12-08): vald liga sparas i webbläsaren; finns den inte på sidan gäller första knappen
+const FBLV='betsystem-fbliga';
+function fbSvDag(t){return new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});}
+function fbLigaVal(){const kn=[...document.querySelectorAll('#fotbollmatch .fmlv')];if(!kn.length)return '';let v='';try{v=localStorage.getItem(FBLV)||'';}catch(e){}
+ if(!kn.some(b=>b.dataset.liga===v))v=kn[0].dataset.liga;const idag=fbSvDag(Date.now());
+ kn.forEach(b=>{const ja=b.dataset.liga===v;b.classList.toggle('vald',ja);b.setAttribute('aria-pressed',ja?'true':'false');
+  const sel=b.dataset.liga?`.fmk[data-liga="${b.dataset.liga}"]`:'.fmk[data-liga]';
+  const c=[...document.querySelectorAll('#fotbollmatch '+sel)].filter(k=>!k.hidden&&fbSvDag(Date.parse(k.dataset.start))===idag).length;
+  const sp=b.querySelector('.fmlvn');if(sp&&sp.textContent!=='('+c+')')sp.textContent='('+c+')';});return v;}
+document.addEventListener('click',e=>{const b=e.target.closest('#fotbollmatch .fmlv');if(!b)return;
+ try{localStorage.setItem(FBLV,b.dataset.liga);}catch(x){}fbOrdna();});
+function fbOrdna(){const sek=document.getElementById('fmlive');if(!sek)return;let n=0;const v=fbLigaVal(),visa=lig=>!v||lig===v;
+ const fm=document.getElementById('fotbollmatch');if(fm)fm.classList.toggle('envald',!!v);
  document.querySelectorAll('#fotbollmatch .fmk[data-liga]').forEach(k=>{const live=k.classList.contains('live')&&!k.hidden,lig=k.dataset.liga;
   const mal=live?sek.querySelector(`.fmlivelig[data-liga="${lig}"] .fmlista`):document.querySelector(`.fmliga[data-liga="${lig}"] .fmlista`);
-  if(live)n++;if(!mal||k.parentNode===mal)return;
+  if(live&&visa(lig))n++;if(!mal||k.parentNode===mal)return;
   const fore=[...mal.children].find(x=>x.dataset.start>k.dataset.start);mal.insertBefore(k,fore||null);});
- sek.querySelectorAll('.fmlivelig').forEach(g=>g.hidden=!g.querySelector('.fmk'));sek.hidden=!n;
+ sek.querySelectorAll('.fmlivelig').forEach(g=>g.hidden=!g.querySelector('.fmk')||!visa(g.dataset.liga));sek.hidden=!n;
  const b=sek.querySelector('.blkn');if(b)b.textContent=String(n);
- document.querySelectorAll('#fotbollmatch .fmliga').forEach(s=>{const m=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!m;const c=s.querySelector('.blkn');if(c)c.textContent=String(m);});}
+ document.querySelectorAll('#fotbollmatch .fmliga').forEach(s=>{const m=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!m||!visa(s.dataset.liga);const c=s.querySelector('.blkn');if(c)c.textContent=String(m);});}
 // 1X2-raderna och tidslinjen i fotboll visar ställning och minut medan matchen pågår, som i hockeyn (2026-12-07)
 function fbPseudo(j){return {dataset:{hn:JSON.stringify(j[0]||[]),an:JSON.stringify(j[1]||[]),start:j[2]||''}};}
 function fbRitaAndra(){let andrad=false;
@@ -4715,12 +4759,14 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
                 + f"{rader}" + elvadel(m)
                 + FBSTAT_HTML + spelmall(m) + "</article>")
 
-    delar, livegrupper = [], []
+    delar, livegrupper, ligor = [], [], []
+    idag = _svensk(nu, "%Y-%m-%d")
     for kod, (_, namn) in KO.FOTBOLL.items():
         ms = sorted((v for (k, _, _), v in matcher.items() if k == kod
                      and nu - pd.Timedelta(hours=8 if v.get("tips") else 3) <= v["start"] <= nu + pd.Timedelta(hours=36)),
                     key=lambda v: v["start"])
         if ms:
+            ligor.append((kod, namn, sum(1 for v in ms if _svensk(v["start"], "%Y-%m-%d") == idag)))
             delar.append(f"<section class='sektion fmliga' data-liga='{E(kod)}'><div class='blkh'><h2 class='blkrub'>{E(namn)}</h2>"
                          f"<span class='blkn'>{len(ms)}</span></div><div class='fmlista'>{''.join(kort(m) for m in ms)}</div></section>")
             livegrupper.append(f"<div class='fmlivelig' data-liga='{E(kod)}' hidden><h3 class='fmlivrub'>{E(namn)}</h3>"
@@ -4730,9 +4776,17 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
     rub = _blockrub("Live", "<span class='blkn'>0</span>", live=True)
     live = (f"<section class='sektion fmlivesek' id='fmlive' hidden>{rub}"
             f"{''.join(livegrupper)}</section>") if delar else ""
+    # ligaväljare överst (2026-12-08, användarens önskemål): en knapp per liga med antal matcher idag, "Liga (x)";
+    # valet sparas i webbläsaren och gäller både Live och ligornas listor (fbOrdna)
+    val = ""
+    if ligor:
+        knappar = ([("", "Alla", sum(n for _, _, n in ligor))] if len(ligor) > 1 else []) + ligor
+        val = ("<div class='fmligval' role='group' aria-label='Liga'>" + "".join(
+            f"<button type='button' class='fmlv{' vald' if i == 0 else ''}' data-liga='{E(k)}' aria-pressed='{'true' if i == 0 else 'false'}'>"
+            f"{E(n)} <span class='fmlvn'>({c})</span></button>" for i, (k, n, c) in enumerate(knappar)) + "</div>")
     inne = live + "".join(delar) or "<div class='tomt'><b>Inga matcher det närmaste dygnet</b>Listan fylls på vid nästa körning.</div>"
     return (f"<div id='fotbollmatch' hidden><div class='hero'><h1>Matcher</h1></div>"
-            f"<p class='fbmupd'><span class='nlvupd' id='fbmupd'></span></p>{inne}</div>")
+            f"<div class='fmtopp'>{val}<span class='nlvupd' id='fbmupd'></span></div>{inne}</div>")
 
 # Spelansvar och källa, längst ned under Teknik på båda sporternas Statistik (användarens val 2026-12-07: ingen sidfot)
 SPELANSVAR = "<p class='spelansvar'>18+ · Spelpaus.se · Stödlinjen 020-81 91 00 · Data: MoneyPuck.com</p>"
