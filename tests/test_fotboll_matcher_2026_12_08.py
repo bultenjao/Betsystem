@@ -155,7 +155,9 @@ def test_ligavaljaren_overst_med_antal_idag(tmp_path):
     html = D._fotboll_matcher(tmp_path, None, {}, fler)
     assert "class='fmligval'" in html and ">Alla <span class='fmlvn'>(" in html
     assert "data-liga='E1'" in html and "Championship <span class='fmlvn'>(" in html
-    assert html.index("fmligval") < html.index("id='fmlive'")                     # väljaren står överst
+    assert html.index("fmligval") < html.index("class='sektion fmliga'")          # väljaren står överst
+    for g, t in (("live", "Live"), ("kom", "Kommande"), ("slut", "Avslutade")):
+        assert f"data-g='{g}'" in html and f"{t}<span class='fmgn'>" in html
     js = D.KASSA_JS
     assert "betsystem-fbliga" in js and "function fbLigaVal()" in js and "visa(s.dataset.liga)" in js
 

@@ -1353,6 +1353,18 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .tlmf{display:inline-flex;align-items:center;gap:6px}.tlmf .lm{--s:18px}.tlmf em{font-style:normal;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
 .tlm:has(.tlmf){grid-template-columns:6px auto;row-gap:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Fotbollens Matcher i delarna Live, Kommande och Avslutade per liga (2026-12-08, användarens önskemål) */
+#fotbollmatch .fmliga{margin-top:26px}
+#fotbollmatch .fmliga>.blkh{padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.fmgrp{margin-top:28px}.fmgrp[hidden]{display:none}.fmgrp.forst{margin-top:12px}
+.fmgrub{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 .92rem 'Inter',sans-serif;color:var(--text-secondary)}
+.fmgrp.live .fmgrub{color:var(--text-primary)}
+.fmgn{font-weight:500;font-variant-numeric:tabular-nums;opacity:.7}.fmgn:not(:empty)::before{content:'· '}
+.fmpuls{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.5);animation:fmpuls 2s infinite}
+@keyframes fmpuls{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}70%{box-shadow:0 0 0 6px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@media (prefers-reduced-motion:reduce){.fmpuls{animation:none}}
+.fmgrp[data-g='slut'] .fmk:not(:has(details.fbstat[open])){opacity:.82}
+#fotbollmatch.envald .fmliga>.blkh{display:none}#fotbollmatch.envald .fmliga{margin-top:6px}
 """
 
 
@@ -3028,15 +3040,19 @@ function fbLigaVal(){const kn=[...document.querySelectorAll('#fotbollmatch .fmlv
   const sp=b.querySelector('.fmlvn');if(sp&&sp.textContent!=='('+c+')')sp.textContent='('+c+')';});return v;}
 document.addEventListener('click',e=>{const b=e.target.closest('#fotbollmatch .fmlv');if(!b)return;
  try{localStorage.setItem(FBLV,b.dataset.liga);}catch(x){}fbOrdna();});
-function fbOrdna(){const sek=document.getElementById('fmlive');if(!sek)return;let n=0;const v=fbLigaVal(),visa=lig=>!v||lig===v;
+// varje liga i delarna Live, Kommande och Avslutade (2026-12-08, användarens önskemål): pågående och matcher vars
+// avspark passerats står under Live, slutspelade (och inställda) under Avslutade, resten under Kommande; tomma delar döljs
+function fbGrupp(k){if(k.classList.contains('slut'))return 'slut';if(k.classList.contains('live'))return 'live';
+ const c=fbKalla(k);if(c.l&&c.l.kl==='ej')return 'slut';return Date.now()>=Date.parse(k.dataset.start)?'live':'kom';}
+function fbOrdna(){const v=fbLigaVal(),visa=lig=>!v||lig===v;
  const fm=document.getElementById('fotbollmatch');if(fm)fm.classList.toggle('envald',!!v);
- document.querySelectorAll('#fotbollmatch .fmk[data-liga]').forEach(k=>{const live=k.classList.contains('live')&&!k.hidden,lig=k.dataset.liga;
-  const mal=live?sek.querySelector(`.fmlivelig[data-liga="${lig}"] .fmlista`):document.querySelector(`.fmliga[data-liga="${lig}"] .fmlista`);
-  if(live&&visa(lig))n++;if(!mal||k.parentNode===mal)return;
-  const fore=[...mal.children].find(x=>x.dataset.start>k.dataset.start);mal.insertBefore(k,fore||null);});
- sek.querySelectorAll('.fmlivelig').forEach(g=>g.hidden=!g.querySelector('.fmk')||!visa(g.dataset.liga));sek.hidden=!n;
- const b=sek.querySelector('.blkn');if(b)b.textContent=String(n);
- document.querySelectorAll('#fotbollmatch .fmliga').forEach(s=>{const m=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!m||!visa(s.dataset.liga);const c=s.querySelector('.blkn');if(c)c.textContent=String(m);});}
+ document.querySelectorAll('#fotbollmatch .fmk[data-liga]').forEach(k=>{const g=fbGrupp(k);
+  const mal=document.querySelector(`#fotbollmatch .fmliga[data-liga="${k.dataset.liga}"] .fmgrp[data-g="${g}"] .fmlista`);
+  if(!mal||k.parentNode===mal)return;const fore=[...mal.children].find(x=>g==='slut'?x.dataset.start<k.dataset.start:x.dataset.start>k.dataset.start);
+  mal.insertBefore(k,fore||null);});
+ document.querySelectorAll('#fotbollmatch .fmliga').forEach(s=>{let m=0;s.querySelectorAll('.fmgrp').forEach(g=>{const n=g.querySelectorAll('.fmk:not([hidden])').length;
+   g.classList.toggle('forst',!!n&&!m);m+=n;g.hidden=!n;const c=g.querySelector('.fmgn');if(c&&c.textContent!==String(n))c.textContent=String(n);});
+  s.hidden=!m||!visa(s.dataset.liga);const c=s.querySelector('.blkn');if(c)c.textContent=String(m);});}
 // 1X2-raderna och tidslinjen i fotboll visar ställning och minut medan matchen pågår, som i hockeyn (2026-12-07)
 function fbPseudo(j){return {dataset:{hn:JSON.stringify(j[0]||[]),an:JSON.stringify(j[1]||[]),start:j[2]||''}};}
 function fbRitaAndra(){let andrad=false;
@@ -4903,7 +4919,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
                 + f"{rader}" + elvadel(m)
                 + FBSTAT_HTML + spelmall(m) + "</article>")
 
-    delar, livegrupper, ligor = [], [], []
+    delar, ligor = [], []
     idag = _svensk(nu, "%Y-%m-%d")
     for kod, (_, namn) in KO.FOTBOLL.items():
         ms = sorted((v for (k, _, _), v in matcher.items() if k == kod
@@ -4911,15 +4927,14 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
                     key=lambda v: v["start"])
         if ms:
             ligor.append((kod, namn, sum(1 for v in ms if _svensk(v["start"], "%Y-%m-%d") == idag)))
+            # varje liga delas i Live, Kommande och Avslutade (2026-12-08, användarens önskemål); fbOrdna flyttar korten
+            # mellan delarna i webbläsaren efter matchens läge, och tomma delar döljs
+            grp = "".join(f"<div class='fmgrp{' live' if g == 'live' else ''}' data-g='{g}' hidden><h3 class='fmgrub'>"
+                          f"{'<i class=fmpuls></i>' if g == 'live' else ''}{t}<span class='fmgn'></span></h3><div class='fmlista'>"
+                          f"{''.join(kort(m) for m in ms) if g == 'kom' else ''}</div></div>"
+                          for g, t in (("live", "Live"), ("kom", "Kommande"), ("slut", "Avslutade")))
             delar.append(f"<section class='sektion fmliga' data-liga='{E(kod)}'><div class='blkh'><h2 class='blkrub'>{E(namn)}</h2>"
-                         f"<span class='blkn'>{len(ms)}</span></div><div class='fmlista'>{''.join(kort(m) for m in ms)}</div></section>")
-            livegrupper.append(f"<div class='fmlivelig' data-liga='{E(kod)}' hidden><h3 class='fmlivrub'>{E(namn)}</h3>"
-                               f"<div class='fmlista'></div></div>")
-    # pågående matcher står alltid överst, liga för liga (2026-12-07, användarens önskemål); korten flyttas hit av
-    # fbOrdna i webbläsaren när matchen startar och tillbaka till sin liga när den är slut
-    rub = _blockrub("Live", "<span class='blkn'>0</span>", live=True)
-    live = (f"<section class='sektion fmlivesek' id='fmlive' hidden>{rub}"
-            f"{''.join(livegrupper)}</section>") if delar else ""
+                         f"<span class='blkn'>{len(ms)}</span></div>{grp}</section>")
     # ligaväljare överst (2026-12-08, användarens önskemål): en knapp per liga med antal matcher idag, "Liga (x)";
     # valet sparas i webbläsaren och gäller både Live och ligornas listor (fbOrdna)
     val = ""
@@ -4928,7 +4943,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
         val = ("<div class='fmligval' role='group' aria-label='Liga'>" + "".join(
             f"<button type='button' class='fmlv{' vald' if i == 0 else ''}' data-liga='{E(k)}' aria-pressed='{'true' if i == 0 else 'false'}'>"
             f"{E(n)} <span class='fmlvn'>({c})</span></button>" for i, (k, n, c) in enumerate(knappar)) + "</div>")
-    inne = live + "".join(delar) or "<div class='tomt'><b>Inga matcher det närmaste dygnet</b>Listan fylls på vid nästa körning.</div>"
+    inne = "".join(delar) or "<div class='tomt'><b>Inga matcher det närmaste dygnet</b>Listan fylls på vid nästa körning.</div>"
     return (f"<div id='fotbollmatch' hidden><div class='hero'><h1>Matcher</h1></div>"
             f"<div class='fmtopp'>{val}<span class='nlvupd' id='fbmupd'></span></div>{inne}</div>")
 

@@ -83,10 +83,11 @@ def test_franvarande_har_samma_upplagg_och_kedjorna_far_nummer_ur_truppen():
 def test_fotbollens_livematcher_star_overst_liga_for_liga():
     """Fotbollens Matcher (2026-12-07, användarens önskemål): pågående matcher alltid överst, delat liga för liga."""
     src = open(dashboard.__file__, encoding="utf-8").read()
-    assert "id='fmlive' hidden>" in src and "class='fmlivelig' data-liga=" in src and "data-liga='{E(m.get('kod', ''))}'" in src
+    # sedan 2026-12-08 delas varje liga i Live, Kommande och Avslutade (användarens önskemål)
+    assert "<div class='fmgrp{' live' if g == 'live' else ''}' data-g='{g}' hidden>" in src and "data-liga='{E(m.get('kod', ''))}'" in src
     js = dashboard.KASSA_JS
     assert "function fbOrdna()" in js and "fbRitaAndra();fbUpdRubrik();fbOrdna();}" in js
-    assert "sek.hidden=!n" in js            # livefältet syns bara när något pågår
+    assert "g.hidden=!n" in js              # en del (Live, Kommande, Avslutade) syns bara när den har matcher
 
 
 def test_ingen_vit_ram_overst_pa_mobilen():
