@@ -117,3 +117,9 @@ def test_sidans_regler_for_fotbollens_liveläge():
 def test_korten_har_skiljande_ord():
     j = json.loads(dashboard._fnamn_json("Bristol City", "Derby County", "2026-12-09T19:45:00Z", "E1"))
     assert j[5] == ["city"] and j[7] == "E1"
+
+
+def test_molnkorningen_ger_datamappen():
+    # molnkörningens läge är mappen ovanför data/ (som för livelage.hamta); första versionen gav fel mapp
+    src = (Path(__file__).resolve().parents[1] / "scripts" / "moln.py").read_text(encoding="utf-8")
+    assert 'fotboll_detalj.uppdatera_dag(Path(lage) / "data")' in src
