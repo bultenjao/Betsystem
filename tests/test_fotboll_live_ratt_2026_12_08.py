@@ -79,7 +79,10 @@ def test_uppdatera_dag_ett_anrop_bara_vid_behov(tmp_path: Path):
                 _rad("7", "West Brom", "Cardiff", "Finished", liga="999")]
 
     assert FD.uppdatera_dag(tmp_path, nu, nyckel="k", anropa=anropa) == 1
-    assert anrop and anrop[0]["action"] == "get_events" and anrop[0]["from"] == "2026-12-07"
+    assert len(anrop) == 1 and anrop[0]["action"] == "get_events" and anrop[0]["league_id"] == "153"
+    assert anrop[0]["from"] == anrop[0]["to"] == "2026-12-08"           # en liga, matchens datum i svensk tid
+    status = json.loads((tmp_path / FD.STATUS).read_text())
+    assert status["ligor"] == [dict(liga="E1", svar=3, traffar=1)] and "k" not in json.dumps(status).replace("ligor", "")
     sparat = FD.las(tmp_path)
     assert list(sparat) == ["5"] and sparat["5"]["status"] == "Finished"
     # slutläget finns: inget nytt anrop

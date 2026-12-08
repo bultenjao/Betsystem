@@ -3077,7 +3077,7 @@ function fbRita(){const nu=Date.now();document.querySelectorAll('.fmk[data-hn]')
  const det=k.querySelector('.fbstat');if(det){const elva=c.det&&c.det.elva&&(((c.det.elva.h||{}).start||[]).length||((c.det.elva.a||{}).start||[]).length);
   det.hidden=!(igang&&l.kl!=='ej'||elva);
   if(det.open){if(l.kl==='kommer'&&!det.dataset.valt){det.dataset.valt='1';kvValjDel(det,'elva');}
-   if((l.kl==='live'||l.kl==='paus')&&c.live)fbHamtaDet(c.live.id);fbRitaDet(det,c,k);}}
+   if((l.kl==='live'||l.kl==='paus'||l.kl==='slut'&&!(c.det&&(c.det.stat||[]).length))&&c.live)fbHamtaDet(c.live.id);fbRitaDet(det,c,k);}}
  const ordn=l.kl==='live'||l.kl==='paus'?'0':l.kl==='slut'||l.kl==='ej'?'2':'1';if(k.style.order!==ordn)k.style.order=ordn;});
  fbRitaAndra();fbUpdRubrik();fbOrdna();}
 // pågående matcher överst, liga för liga (2026-12-07): kortet flyttas till livefältet och tillbaka till sin liga
