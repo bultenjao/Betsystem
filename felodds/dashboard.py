@@ -1200,6 +1200,26 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .topp{padding-top:env(safe-area-inset-top,0px)}
 /* Ingen vit ram runt nästa ruta i tidslinjen på mobilen (2026-12-07, användaren: "det vita ljuset högst uppe") */
 @media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}
+/* Fotbollens matchkort (2026-12-08, användaren: "ojämnt och snuskigt"): lagen på var sin rad med märket först, målen
+   till höger, alla kort i en rad lika höga och startelvan som en rad längst ned */
+.fmlista{align-items:stretch}
+.fmk{display:flex;flex-direction:column}
+.fmk .fmkl{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:12px}
+.fmk.igang .fmkl{gap:8px}
+.fmk .fmlag,.fmk .fmlag.b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-content:stretch;gap:10px;text-align:left;overflow:visible}
+.fmk .fmlag .lm,.fmk.igang .fmlag .lm{--s:28px}
+.fmk .fmlag b,.fmk.igang .fmlag b{font-size:.96rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset}
+.fmk .fmln,.fmk .fmlag.b .fmln{flex-direction:row;align-items:center;gap:6px}
+.fmk .fmvs{display:none}
+.fmm{font:800 1.25rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text-primary);min-width:1ch;text-align:right}
+.fmm:empty{display:none}.fmlag.fmfor b,.fmlag.fmfor .fmm{color:var(--text-secondary)}
+.fmk.hmal .fmm{color:#4ade80;transition:color .3s}
+.fmk .fmelva{margin-top:auto;padding-top:10px;border-top:0}
+.fmk .fmelva::before{content:'';display:block;border-top:1px solid var(--border);margin:0 0 8px}
+.fmk .f1x2+.fmelva,.fmk .fmkl+.fmlive+.fmelva{margin-top:auto}
+.fmk .fmkl{margin-bottom:2px}
+.fmk .fmelva .osaker{color:var(--warning)}
+.fmk .fmelva details.elva>div{font-size:.8rem}
 """
 
 
@@ -2764,6 +2784,9 @@ function fbRita(){const nu=Date.now();document.querySelectorAll('.fmk[data-hn]')
  if(vs){const v=igang&&src&&String(src.hm)!==''?String(src.hm)+' – '+String(src.am):'–';
   if(vs.textContent!==v){const forr=vs.textContent;vs.textContent=v;if(forr!=='–'&&RORELSE){vs.classList.remove('nytt');void vs.offsetWidth;vs.classList.add('nytt');}}
   vs.classList.toggle('res',v!=='–');}
+ const mm=k.querySelectorAll('.fmm');if(mm.length===2){const ok=igang&&src&&String(src.hm)!=='',vv=ok?[String(src.hm),String(src.am)]:['',''];
+  mm.forEach((e,i)=>{if(e.textContent!==vv[i]){const forr=e.textContent;e.textContent=vv[i];if(forr!==''&&RORELSE){e.classList.remove('nytt');void e.offsetWidth;e.classList.add('nytt');}}});
+  const lag=k.querySelectorAll('.fmlag');lag.forEach((e,i)=>e.classList.toggle('fmfor',ok&&l.kl==='slut'&&fbNum(vv[i])<fbNum(vv[1-i])));}
  // mål: etiketten "MÅL · ARS" i 30 sekunder; första avläsningen larmar aldrig
  if(igang&&src&&String(src.hm)!==''){const h=fbNum(src.hm),a=fbNum(src.am),forr=FB.mal[nyckel];
   if(forr&&(h>forr[0]||a>forr[1])&&l.kl!=='slut'){const kod=fbKortkod(k);FB.hand[nyckel]={lag:h>forr[0]?kod[0]:kod[1],till:nu+3e4,ny:true};}
@@ -4498,11 +4521,34 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
     # startelvan per lag (sparas per spel; samma lag kan stå i flera spel)
     elvor: list = [lag for st in SL.las(udata).values() for lag in (st or {}).get("lag", [])]
 
-    def elva(lag: str) -> str:
-        for x in elvor:
-            if KO.samma_lag(str(x.get("lag", "")), lag):
-                return SL.text({"lag": [x]})
-        return ""
+    def elvalag(lag: str) -> dict | None:
+        return next((x for x in elvor if KO.samma_lag(str(x.get("lag", "")), lag)), None)
+
+    def elvadel(m: dict) -> str:
+        """Startelvan som en rad längst ned på kortet (2026-12-08, användaren: korten var ojämna). Namnen fälls ut."""
+        lagen = [x for x in (elvalag(m["hemma"]), elvalag(m["borta"])) if x]
+        if not lagen:
+            return ""
+        if not any(x.get("ute") for x in lagen):
+            lista = "".join(f"<div><b>{E(str(x.get('lag', '')))}</b> {E(', '.join(x['brukar']))}</div>" for x in lagen if x.get("brukar"))
+            rad = (f"<details class='elva'><summary>Startelvan inte ute än · brukar starta</summary>{lista}</details>" if lista
+                   else "Startelvan inte ute än")
+            return f"<div class='fmelva'>{rad}</div>"
+        delar, saknas = [], []
+        for x in lagen:
+            namn = E(str(x.get("lag", "")))
+            if not x.get("ute"):
+                delar.append(f"{namn} inte ute än")
+            elif not x.get("ordinarie"):
+                delar.append(f"{namn} ute")
+            else:
+                n, k = int(x["ordinarie"]), int(x["startar"])
+                delar.append(f"<span class='{'osaker' if k / n < SL.OSAKER_ANDEL else ''}'>{namn} {k} av {n} ordinarie</span>")
+                if x.get("saknas"):
+                    saknas.append(f"<div><b>{namn}</b> saknar {E(', '.join(x['saknas'][:5]))}</div>")
+        rad = "Startelva · " + " · ".join(delar)
+        return (f"<div class='fmelva'>" + (f"<details class='elva'><summary>{rad}</summary>{''.join(saknas)}</details>"
+                                           if saknas else rad) + "</div>")
 
     # vinstchans live (plan avsnitt 58): lagens väntade mål före matchen ur Pinnacles 1X2 utan marginal och, när en
     # Unibet-fil är uppladdad, över/under 2,5 ur den (annars ligans snitt); bara i ligorna modellen prövats på
@@ -4551,7 +4597,6 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
                                  if x is not None else "<span>–</span>" for x in v)
                 rader += f"<div class='f1r'><span class='f1n'>{namn}</span>{celler}</div>"
             rader = f"<div class='f1x2'><div class='f1r f1h'><span></span><span>1</span><span>X</span><span>2</span></div>{rader}</div>"
-        e = " · ".join(x for x in (elva(m["hemma"]), elva(m["borta"])) if x)
         # alla matcher följs live (2026-12-07, användarens önskemål): samma hämtning ger alla pågående matcher,
         # så det kostar inga extra anrop; tipsmatcherna syns längre efter slutsignalen
         tips = m.get("tips") or tuple(sorted({n for n in (lnorm(x), lnorm(LM.apinamn(x) or "")) if n})
@@ -4565,12 +4610,13 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict) -> st
         return (f"<article class='fmk{' tipmatch' if m.get('tips') else ''}' data-start='{E(iso)}' data-liga='{E(m.get('kod', ''))}'{attr}>"
                 f"<span class='kvpuls'></span><div class='fmkt'><span class='fmtid'>{E(dag[:3])} {E(kl)}</span>"
                 f"<span class='nedr' data-start='{E(iso)}'></span></div>"
+                # lagen på var sin rad med märket först och målen till höger (2026-12-08, användaren: ojämnt och snuskigt)
                 f"<div class='fmkl'><div class='fmlag'>{LM.marke(m['hemma'])}<span class='fmln'><b>{E(m['hemma'].strip())}</b>"
-                f"<small class='fmrk'></small></span></div>"
-                f"<span class='fmvs'>–</span><div class='fmlag b'><span class='fmln'><b>{E(m['borta'].strip())}</b>"
-                f"<small class='fmrk'></small></span>{LM.marke(m['borta'])}</div></div>"
+                f"<small class='fmrk'></small></span><span class='fmm'></span></div>"
+                f"<div class='fmlag b'>{LM.marke(m['borta'])}<span class='fmln'><b>{E(m['borta'].strip())}</b>"
+                f"<small class='fmrk'></small></span><span class='fmm'></span></div><span class='fmvs'>–</span></div>"
                 + "<div class='fmlive' hidden></div>"
-                + f"{rader}" + (f"<div class='fmelva'>{_elvarad(e)}</div>" if e else "")
+                + f"{rader}" + elvadel(m)
                 + FBSTAT_HTML + spelmall(m) + "</article>")
 
     delar, livegrupper = [], []

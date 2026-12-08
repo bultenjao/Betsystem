@@ -40,3 +40,16 @@ def test_fotbollen_har_en_statusrad_utan_egna_tider_och_morgonrad():
 
 def test_historikens_sammanfattning_en_hel_rad_per_typ_pa_mobilen():
     assert ".hlada .kpi{gap:8px;grid-template-columns:minmax(0,1fr)}" in dashboard.CSS
+
+
+def test_fotbollens_matchkort_lag_pa_var_sin_rad_och_jamna_kort():
+    """Användaren 2026-12-08: korten på Matcher var "ojämnt och snuskigt". Lagen på var sin rad med märket först och
+    målen till höger, korten i en rad lika höga, startelvan som en rad längst ned."""
+    src = open(dashboard.__file__, encoding="utf-8").read()
+    assert "<small class='fmrk'></small></span><span class='fmm'></span></div>" in src
+    css = dashboard.CSS
+    assert ".fmlista{align-items:stretch}" in css and ".fmk{display:flex;flex-direction:column}" in css
+    assert ".fmk .fmelva{margin-top:auto" in css and ".fmk .fmvs{display:none}" in css
+    js = dashboard.KASSA_JS
+    assert "k.querySelectorAll('.fmm')" in js and "classList.toggle('fmfor'" in js
+    assert "Startelvan inte ute än · brukar starta" in src
