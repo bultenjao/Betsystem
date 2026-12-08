@@ -1235,6 +1235,14 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
  .tkgrid.t3 .tkn{min-height:2.6em}
  .tkgrid.t3 .tklag+.tkm{min-height:2.9em;line-height:1.45}
 }
+/* Utfällt "Varför" drog isär de andra korten i raden (2026-12-08, användaren: "det blir typ kaos"): korten sträcks inte
+   längre till radens höjd, och nederdelen står direkt under innehållet. Lika höjd när alla är stängda får korten av att
+   Senaste matcherna alltid tar samma plats (brickor eller bara en rad text); bara det utfällda kortet växer */
+@media (min-width:900px){
+ .tkgrid.t3,.tkgrid.t2{align-items:start}
+ .tkgrid.t3>.tk>.tkf,.tkgrid.t2>.tk>.tkf,.tkgrid.t2>.tk>.ksum{margin-top:0}
+ .tkgrid.t3>.tk>.tksek+.tksek{min-height:82px}
+}
 /* Fotbollens Matcher putsad (2026-12-08, användaren: "inte rätt och dåligt"): statusraden räknar våra spel som pågår
    ("1 spel live") och bryts aldrig mitt i, uppdateringsraden står under rubriken i stället för att sväva till höger,
    och livekorten är tätare på mobilen */
