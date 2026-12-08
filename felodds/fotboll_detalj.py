@@ -29,7 +29,11 @@ def _tal(x):
 
 def statistik(lista) -> list[list]:
     """[[typ, hemma, borta], ...] i källans ordning. Källan upprepar vissa rader (t.ex. Corners, Ball Possession):
-    den senare raden gäller om den första är tom (bollinnehav 0 % mot 0 %), annars den första."""
+    den senare raden gäller om den första är tom (bollinnehav 0 % mot 0 %), annars den första.
+
+    Undantag: bollinnehavet tas från den sista icke-tomma raden. Källan har två bollinnehav; det första (i blocket med
+    hörnor och anfall) avviker i 21 % av 11 769 avslutade matcher och kan visa 10 % mot 90 % (West Ham–Middlesbrough
+    2026-12-08), medan det sista ligger inom 2 procentenheter från passningsandelen i 99 % av matcherna."""
     ut: dict[str, list] = {}
     for x in lista or []:
         if not isinstance(x, dict):
@@ -38,7 +42,7 @@ def statistik(lista) -> list[list]:
         if not typ:
             continue
         tom = (_tal(h) or 0) + (_tal(a) or 0) == 0
-        if typ not in ut or (ut[typ][3] and not tom):
+        if typ not in ut or (ut[typ][3] and not tom) or (typ == "Ball Possession" and not tom):
             ut[typ] = [typ, h, a, tom]
     return [v[:3] for v in ut.values()]
 

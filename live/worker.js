@@ -65,7 +65,8 @@ function statistik(lista) {
   for (const x of Array.isArray(lista) ? lista : []) {
     const typ = t(x && x.type); if (!typ) continue;
     const h = t(x.home), a = t(x.away), tom = tal(h) + tal(a) === 0, f = ut.get(typ);
-    if (!f || (f[3] && !tom)) ut.set(typ, [typ, h, a, tom]);
+    // bollinnehavet: den sista icke-tomma raden gäller (den första kan visa 10 % mot 90 %; felodds/fotboll_detalj.py)
+    if (!f || (f[3] && !tom) || (typ === 'Ball Possession' && !tom)) ut.set(typ, [typ, h, a, tom]);
   }
   return [...ut.values()].map(v => v.slice(0, 3));
 }

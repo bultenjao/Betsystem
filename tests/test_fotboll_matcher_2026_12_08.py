@@ -180,3 +180,28 @@ def test_tidslinjen_har_lagmarken_i_stallet_for_koder():
     kod = Path(D.__file__).read_text(encoding="utf-8")
     assert "<span class='tlmf'>{LM.marke(hemma, 'liten')}" in kod
     assert "fl=!!e.querySelector('.tlmf')" in D.KASSA_JS
+
+
+def test_bollinnehavet_tas_fran_sista_raden_hos_kallan():
+    # källan har två bollinnehav; det första kan vara 10 % mot 90 % (West Ham–Middlesbrough 2026-12-08)
+    from felodds.fotboll_detalj import statistik
+    lista = [{"type": "Corners", "home": "5", "away": "1"}, {"type": "Corners", "home": "0", "away": "0"},
+             {"type": "Ball Possession", "home": "10%", "away": "90%"}, {"type": "Shots Total", "home": "14", "away": "15"},
+             {"type": "Corners", "home": "4", "away": "1"}, {"type": "Ball Possession", "home": "49%", "away": "51%"},
+             {"type": "Passes Total", "home": "371", "away": "383"}]
+    ut = {t: (h, a) for t, h, a in statistik(lista)}
+    assert ut["Ball Possession"] == ("49%", "51%")
+    assert ut["Corners"] == ("5", "1")                      # hörnorna: den första raden gäller som förut
+    # en tom sista rad ersätter inte ett riktigt värde
+    ut2 = {t: (h, a) for t, h, a in statistik(lista + [{"type": "Ball Possession", "home": "0%", "away": "0%"}])}
+    assert ut2["Ball Possession"] == ("49%", "51%")
+    worker = (Path(__file__).parents[1] / "live" / "worker.js").read_text(encoding="utf-8")
+    assert "(typ === 'Ball Possession' && !tom)" in worker
+
+
+def test_sidan_visar_inte_bollinnehav_som_inte_stammer_med_passningarna():
+    from felodds import dashboard as D
+    js = D.KASSA_JS
+    assert "Math.abs(h-100*ph/(ph+pa))>8)delete ut['Ball Possession']" in js
+    assert "function fbHalvtidslage(" in js and "'läge från halvtid'" in js
+    assert "if(q.k==='y')g[q.s==='a'?1:0]++" in js             # gula kort under matchen ur händelselistan
