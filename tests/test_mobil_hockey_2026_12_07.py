@@ -20,7 +20,7 @@ def test_en_statusrad_med_uppdaterad_och_nasta():
     rad = dashboard._toppstatus("Inget spel idag", "1 singel idag", [], tider)
     hockey = rad.split("data-sport='hockey'>")[1].split("data-sport='fotboll'")[0]
     assert "Inget spel idag" in hockey and "uppdaterad <b>20:05</b>" in hockey and "nästa <b>20:30</b>" in hockey
-    assert "uppdaterad" not in rad.split("data-sport='fotboll'>")[1].split("</span>")[0]
+    assert "uppdaterad <b>20:05</b>" in rad.split("data-sport='fotboll'>")[1]          # fotbollen har samma rad sedan 2026-12-08
     assert "querySelectorAll('[data-uppd]')" in open(dashboard.__file__, encoding="utf-8").read()          # tiden blir gul/röd när sidan är gammal
 
 
@@ -32,7 +32,7 @@ def test_unibet_blir_en_rad_nar_kvallens_filer_ar_inne(tmp_path):
     al = "<section class='sektion attladda'><div class='al' data-sport='hockey'>LISTAN</div></section>"
     h = dashboard._hockeyfiler(tmp_path, speldag, al)       # ingen kommande-lista: inget saknas
     assert h["ihop"] and "details class='uladd ett'" in h["uppladdning"] and "LISTAN" in h["uppladdning"]
-    assert "4 matcher granskade" in h["uppladdning"] and "0 tips" in h["uppladdning"]
+    assert "4 matcher granskade" in h["uppladdning"] and "0\u00a0tips" in h["uppladdning"]
     assert "matcher lästa" not in h["uppladdning"] and "Hela marknaden från Unibet" not in h["uppladdning"]
     # en av kvällens matcher saknar fil: uppladdningen visas som förut, med listan för sig
     (tmp_path / "kommande.json").write_text(json.dumps(dict(nhl=[dict(home="Boston Bruins", away="Buffalo Sabres",

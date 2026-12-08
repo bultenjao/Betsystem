@@ -478,7 +478,7 @@ details.uladd>summary .mer{margin-left:auto;color:var(--text-primary);font-weigh
  border-radius:10px;border:1px solid var(--axis);background:var(--surface-2)}
 details.uladd[open]>summary{margin-bottom:8px}
 /* Unibet som en rad när kvällens filer är inne (användaren 2026-12-07) */.u1{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--text-primary);flex:none}.u1 i{width:7px;height:7px;border-radius:50%;background:var(--good)}.u1t{min-width:0;color:var(--text-secondary);font-size:.86rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u1pil{margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}details.uladd[open]>summary .u1pil{transform:rotate(-135deg);margin-top:4px}details.uladd>summary:has(.u1){flex-wrap:nowrap;margin-bottom:0}.u1inne{margin-top:12px}.u1rub{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--grid);font-weight:700;font-size:.92rem;color:var(--text-primary)}.uett{margin-top:18px}.uett>details.uladd{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px 16px}.uett .attladda{margin-top:0}.uett .al{border:0;background:none;padding:0;border-radius:0;box-shadow:none}.uett .alknapp{display:none}@media (max-width:640px){.uett>details.uladd{padding:12px 13px;border-radius:12px}}
-/* Historik på mobilen (2026-12-07): sammanfattningen som en rad, "6 av 9 gick in · +210 kr (+23 %)" */@media (max-width:640px){.hlada .kpi{gap:8px}.hlada .kpi .kort{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;column-gap:7px;row-gap:2px;padding:11px 13px;min-width:0}.hlada .kpi .kort .etikett{grid-column:1/-1}.hlada .kpi .kort .tal{font-size:1.25rem;margin:0}.hlada .kpi .kort .liten{margin:0;font-size:.84rem}.hlada .kpi .kort .sub{margin:0;justify-self:end;text-align:right;font-size:.84rem}.hkurvbox .dtitel{margin-bottom:4px}}
+/* Historik på mobilen (2026-12-07): sammanfattningen som en rad, "6 av 9 gick in · +210 kr (+23 %)" */@media (max-width:640px){.hlada .kpi{gap:8px;grid-template-columns:minmax(0,1fr)}.hlada .kpi .kort{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;column-gap:7px;row-gap:2px;padding:11px 13px;min-width:0}.hlada .kpi .kort .etikett{grid-column:1/-1}.hlada .kpi .kort .tal{font-size:1.25rem;margin:0}.hlada .kpi .kort .liten{margin:0;font-size:.84rem}.hlada .kpi .kort .sub{margin:0;justify-self:end;text-align:right;font-size:.84rem}.hkurvbox .dtitel{margin-bottom:4px}}
 details.uladd[open]>summary .mer{display:none}
 .vantar{margin:28px 0 0;text-align:center}
 .hist{margin-top:16px;padding-top:6px}
@@ -904,6 +904,8 @@ button.tillsport{margin-top:14px;padding:8px 14px;border-radius:999px;border:1px
 .toppstatusin{max-width:1180px;margin:0 auto;padding:6px 24px;font-size:.82rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ts{display:none;align-items:center;gap:8px}.ts i{font-style:normal}
 .ts.vis{display:inline-flex}
+/* Mobil (2026-12-08): statusraden och Unibet-raden bryts i stället för att kapas med … */
+@media (max-width:640px){.toppstatusin{white-space:normal;overflow:visible}.ts{flex-wrap:wrap;column-gap:8px;row-gap:1px}.tsm{white-space:nowrap}.tsm::before{display:none}.ts{column-gap:12px}.u1t{white-space:normal;overflow:visible}}
 .tsm{color:var(--text-secondary)}.tsm::before{content:'·';margin-right:7px;color:var(--axis)}.tsm b{font-weight:600;color:var(--text-primary)}.tsupp.gul,.tsupp.gul b{color:var(--warning)}.tsupp.rod,.tsupp.rod b{color:var(--neg)}
 .tslive{display:inline-flex;align-items:center;gap:6px;margin-left:12px;color:#f43f5e;font-weight:700}.tslive[hidden]{display:none}.spelansvar{margin:14px 0 4px;font-size:12px;color:var(--text-secondary);text-align:center}
 .tslive::before{content:"";width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
@@ -3443,7 +3445,7 @@ def _uppladdare(repo: str) -> str:
             "Ladda upp</a>")
 
 
-def _fotbollsfiler(udata: Path) -> dict:
+def _fotbollsfiler(udata: Path, al: str = "") -> dict:
     """Hörnor, kort, skott och skott på mål ur Unibet-filer som användaren själv laddar upp (plan avsnitt 38 F).
 
     Returnerar delarna var för sig: spel (dagens singlar och kombos, visas överst på sidan), uppladdning (stegen och
@@ -3517,15 +3519,25 @@ def _fotbollsfiler(udata: Path) -> dict:
             res += "<div class='uvarn'>" + "<br>".join(E(v) for v in varn) + "</div>"
     inne = farsk and any(_kommande(m) for m in (last.get("matcher") or []) if isinstance(m, dict))   # en analyserad match återstår
     inre = f"{steg}{''.join(rader)}{res}"
-    if inne:      # dagens filer är inne: uppladdningen fälls ihop till en rad
-        inre = (f"<details class='uladd'><summary><span class='pill gron'><i></i><b>Filerna är inne</b></span> "
-                + (f"Granskade {E(gr_txt)} · " if gr_txt else "")
-                + f"{len(last.get('matcher') or [])} matcher · {int(last.get('granskade', 0))} spel granskade"
-                f"<span class='mer'>Ladda upp fler</span></summary>{inre}</details>")
+    ihop = False
+    if inne:      # dagens filer är inne: uppladdningen fälls ihop till en rad, som hockeyns (användaren 2026-12-08)
+        n_m = len(last.get("matcher") or [])
+        delar = [f"{n_m} {'match' if n_m == 1 else 'matcher'} granskade" + (f" {E(gr_txt)}" if gr_txt else ""), f"{len(tips)} tips"]
+        if fkombos:
+            delar.append(f"{len(fkombos)} {'kombo' if len(fkombos) == 1 else 'kombos'}")
+        rad = (f"<summary><span class='u1'><i></i>Unibet</span><span class='u1t'>{' · '.join(d.replace(' ', chr(160)) if i else d for i, d in enumerate(delar))}</span>"
+               f"<span class='u1pil' aria-hidden='true'></span></summary>")
+        ihop = bool(al) and _fotboll_saknas(udata) == 0
+        if ihop:   # inget saknas det närmaste dygnet: en rad, med listan och stegen bakom (Ladda upp fler)
+            return dict(spel=f"<section class='sektion filspel'>{spel}</section>" if spel else "", tips=tips, kombos=fkombos,
+                        inne=inne, ihop=True, forsta_oanalyserad=forsta, matcher=(last.get("matcher") or []) if farsk else [],
+                        uppladdning=(f"<section class='sektion uett' id='fotbollsfiler'><details class='uladd ett'>{rad}"
+                                     f"<div class='u1inne'>{al}<div class='u1rub'>Ladda upp fler</div>{inre}</div></details></section>"))
+        inre = f"<details class='uladd'>{rad}<div class='u1inne'>{inre}</div></details>"
     uppladdning = ("<section class='sektion' id='fotbollsfiler'><div class='sekhuvud'><h2>Hela marknaden från Unibet</h2></div>"
                    f"<div class='panel'>{inre}</div></section>")
     spel = f"<section class='sektion filspel'>{spel}</section>" if spel else ""
-    return dict(spel=spel, uppladdning=uppladdning, tips=tips, kombos=fkombos, inne=inne, forsta_oanalyserad=forsta,
+    return dict(spel=spel, uppladdning=uppladdning, tips=tips, kombos=fkombos, inne=inne, ihop=ihop, forsta_oanalyserad=forsta,
                 matcher=(last.get("matcher") or []) if farsk else [])
 
 
@@ -3533,6 +3545,23 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
     """Dagens singlar och kombos följda av uppladdningen, som en del (används fristående och i tester)."""
     d = _fotbollsfiler(udata)
     return d["spel"] + d["uppladdning"]
+
+
+def _fotboll_saknas(udata: Path) -> int:
+    """Antal fotbollsmatcher det närmaste dygnet som inte har startat och saknar uppladdad fil."""
+    from . import kommande as K
+    nu = pd.Timestamp.now(tz="UTC")
+    n = 0
+    for matcher in (K.las(udata).get("fotboll") or {}).values():
+        for m in matcher or []:
+            try:
+                t = pd.Timestamp(m["start"])
+                t = t.tz_localize("UTC") if t.tzinfo is None else t
+            except (KeyError, ValueError, TypeError):
+                continue
+            if not m.get("inne") and nu < t <= nu + pd.Timedelta(hours=24):
+                n += 1
+    return n
 
 
 def _nhl_saknas_ikvall(udata: Path) -> int:
@@ -3654,7 +3683,7 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
             delar.append(f"{len(tkombos)} {'kombo' if len(tkombos) == 1 else 'kombos'}")
         if n_fel:
             delar.append(f"{n_fel} felodds")
-        rad = (f"<summary><span class='u1'><i></i>Unibet</span><span class='u1t'>{' · '.join(delar)}</span>"
+        rad = (f"<summary><span class='u1'><i></i>Unibet</span><span class='u1t'>{' · '.join(d.replace(' ', chr(160)) if i else d for i, d in enumerate(delar))}</span>"
                f"<span class='u1pil' aria-hidden='true'></span></summary>")
         ihop = bool(al) and _nhl_saknas_ikvall(udata) == 0
         if ihop:   # allt för kvällen är inne: en rad, med listan och stegen bakom (Ladda upp fler)
@@ -4320,7 +4349,7 @@ def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict], h_tider: str =
         n = sum(1 for p in poster if p["sport"] == sport and p["status"] == "oppen")
         return (f"<span class='ts' data-sport='{sport}'>{E(text)}{extra}"
                 f"<span class='tslive' data-sport='{sport}'{'' if n else ' hidden'}></span></span>")
-    return ("<div class='toppstatus'><div class='toppstatusin'>" + rad("hockey", "🏒", h_rubrik, h_tider) + rad("fotboll", "⚽", f_rubrik)
+    return ("<div class='toppstatus'><div class='toppstatusin'>" + rad("hockey", "🏒", h_rubrik, h_tider) + rad("fotboll", "⚽", f_rubrik, h_tider)
             + f"<span class='ts' data-sport='sammanfattning'>Hockey: {E(h_rubrik[:1].lower() + h_rubrik[1:])} · Fotboll: {E(f_rubrik[:1].lower() + f_rubrik[1:])}"
             + "<span class='tslive' data-sport='alla' hidden></span></span></div></div>")
 
@@ -4617,22 +4646,19 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         clv = DB.alla_clv_alla(con)
     finally:
         con.close()
-    filer = _fotbollsfiler(udata)
+    al_fotboll = _att_ladda_upp(udata, "fotboll")
+    filer = _fotbollsfiler(udata, al_fotboll)
     rubrik = _rubrik_idag(int(an[3]) if an else 0, len(filer["tips"]), len(filer["kombos"]),
                           "Inget fotbollsspel idag" if an else "Ingen analys körd än")
+    # En statusrad (2026-12-08, som hockeyn): när sidan byggdes och nästa körning står i raden under sidhuvudet,
+    # gårdagens tips under Avgjort och det som återstår att ladda upp under Att ladda upp.
     pills = []
-    if senast:
-        try:
-            t = pd.Timestamp(senast[0]).tz_convert(ZoneInfo("Europe/Stockholm")).strftime("%H:%M")
-            pills.append(f"<span class='pill gron' data-uppd='{E(str(senast[0]))}'><i></i>Uppdaterad <b>{E(t)}</b></span>")
-        except (ValueError, TypeError):
-            pass
     har_modell = not jf.empty and "p_modell" in jf.columns and jf["p_modell"].notna().any()
     if not har_modell and not jf.empty:      # utan jämförelser finns inget att kontrollera; då sägs inget om modellen
         pills.append("<span class='pill gul'><i></i>Modellen saknas: inga spel godkänns</span>")
-    ut = [huvud, f"<div class='hero herodag'><h1>{E(rubrik)}</h1><div class='status-rad'>{''.join(pills)}</div>"
-                 f"{_morgonrad(_historik_fotboll(udata, []), udata, 'fotboll')}"
-                 f"{_tidslinje_fotboll(filer, jf)}</div>"]
+    ut = [huvud, f"<div class='hero herodag'><h1>{E(rubrik)}</h1>"
+                 + (f"<div class='status-rad'>{''.join(pills)}</div>" if pills else "")
+                 + f"{_tidslinje_fotboll(filer, jf)}</div>"]
     from . import livelage as LL
     from . import statistik as ST
     f_poster = LL.poster(udata, "fotboll")
@@ -4669,8 +4695,9 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                   f"<div class='panel fliga'>{_x12_rader(d, fotboll=True)}</div></section>")
     if med:
         ut.append(X12_FORKLARING)
-    ut.append(_att_ladda_upp(udata, "fotboll"))                # 4. att ladda upp, precis ovanför uppladdningen
-    ut.append(filer["uppladdning"])
+    if not filer.get("ihop"):                                   # 4. att ladda upp, precis ovanför uppladdningen
+        ut.append(al_fotboll)
+    ut.append(filer["uppladdning"])                           # (en rad med listan bakom när inget saknas)
     # mätningarna ligger hopfällda sist (2026-12-06, användaren: enkelt att förstå)
     matning = _slar_vi_marknaden(clv).replace("Slår vi marknaden?", "Slår fotbollsspelen marknaden?", 1) + _fynd_sektion(sk_fot)
     mer = [matning]

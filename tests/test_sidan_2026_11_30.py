@@ -65,7 +65,7 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
         matcher=[dict(match="Cagliari - AC Milan", start=(nu + timedelta(hours=3)).isoformat(), marknader=120)])), encoding="utf-8")
     d = dashboard._fotbollsfiler(tmp_path)
     assert d["inne"] and len(d["tips"]) == 1 and "Dagens singlar" in d["spel"] and "Dagens singlar" not in d["uppladdning"]
-    assert "<details class='uladd'>" in d["uppladdning"] and "Filerna är inne" in d["uppladdning"]
+    assert "<details class='uladd'>" in d["uppladdning"] and "1 match granskade" in d["uppladdning"]
     assert "id='ulistaf'" in d["uppladdning"]                              # stegen finns kvar bakom raden
     hel = dashboard._fotbollsfiler_sektion(tmp_path)
     assert hel.index("Dagens singlar") < hel.index("Hela marknaden från Unibet")
@@ -83,7 +83,7 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
                    oddschans=1 / 1.65)])), encoding="utf-8")
     h = dashboard._hockeyfiler(tmp_path, idag)
     assert h["inne"] and len(h["tips"]) == 1 and "Pastrnak" in h["spel"] and "Pastrnak" not in h["uppladdning"]
-    assert "<details class='uladd'>" in h["uppladdning"] and "6 matcher granskade" in h["uppladdning"] and "1 tips" in h["uppladdning"]
+    assert "<details class='uladd'>" in h["uppladdning"] and "6 matcher granskade" in h["uppladdning"] and "1\u00a0tips" in h["uppladdning"]
     assert not dashboard._hockeyfiler(tmp_path, "2026-12-02")["inne"]      # ny speldag: stegen visas öppet
 
 
