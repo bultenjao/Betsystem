@@ -9,6 +9,10 @@
 //   /fotboll                           -> pågående matcher hos apifootball.com, nedbantade (utan nyckeln)
 //   /fotboll/<match_id>                -> en pågående match med händelser, lagstatistik och startelvor
 //                                         (ur samma hämtning som /fotboll: kostar inget extra anrop)
+//   /fotboll/elvor/<liga_id>           -> dagens och morgondagens matcher i en av våra sex ligor med startelvorna
+//                                         (2026-12-08; ett anrop per liga och fem minuter, bara när sidan väntar på en elva)
+//   /dfo/<lag>                         -> lagets kedjor hos DailyFaceoff, nedbantade (2026-12-08; samma sida som
+//                                         molnkörningen läser, högst en hämtning per lag och tio minuter)
 //
 // Inställningar i Cloudflare (Settings -> Variables and Secrets):
 //   APIFOOTBALL_KEY  (Secret)  nyckeln till apifootball.com. Lämnar aldrig tjänsten.
@@ -18,6 +22,16 @@
 // två anrop i minuten från tjänsten (120 av 180 i timmen), hur många som än tittar.
 
 const NHL = 'https://api-web.nhle.com/v1';
+const DFO = 'https://www.dailyfaceoff.com/teams/';
+// samma lag som felodds/dfo_hamta.py::SLUG; inget annat släpps igenom
+const DFO_LAG = new Set(['anaheim-ducks', 'boston-bruins', 'buffalo-sabres', 'calgary-flames', 'carolina-hurricanes',
+  'chicago-blackhawks', 'colorado-avalanche', 'columbus-blue-jackets', 'dallas-stars', 'detroit-red-wings', 'edmonton-oilers',
+  'florida-panthers', 'los-angeles-kings', 'minnesota-wild', 'montreal-canadiens', 'nashville-predators', 'new-jersey-devils',
+  'new-york-islanders', 'new-york-rangers', 'ottawa-senators', 'philadelphia-flyers', 'pittsburgh-penguins', 'san-jose-sharks',
+  'seattle-kraken', 'st-louis-blues', 'tampa-bay-lightning', 'toronto-maple-leafs', 'utah-mammoth', 'vancouver-canucks',
+  'vegas-golden-knights', 'washington-capitals', 'winnipeg-jets']);
+// apifootball.com:s id för Premier League, Championship, Ligue 1, Bundesliga, Serie A och La Liga
+const LIGOR = new Set(['152', '153', '168', '175', '207', '302']);
 const FOTBOLL = 'https://apiv3.apifootball.com/';
 const minne = new Map();
 
@@ -56,6 +70,27 @@ async function nhl(nyckel, url, h) {
 }
 
 function dag(d) { return d.toISOString().slice(0, 10); }
+// källans datum är i Europe/Berlin
+function berlin(d) { return d.toLocaleString('sv-SE', {timeZone: 'Europe/Berlin'}).slice(0, 10); }
+
+// DailyFaceoffs kedjor (2026-12-08): samma uppdelning som felodds/dailyfaceoff.py::_linjer, i kort form
+// {lag, kalla, upp, L: {f1: [[namn, nr, pos, roll]], d1: [...], g: [...], pp1: [...]}}
+function dfoKedjor(html) {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return null;
+  const c = ((JSON.parse(m[1]).props || {}).pageProps || {}).combinations;
+  if (!c || !Array.isArray(c.players)) return null;
+  const ev = new Map(), L = {}, ordning = {lw: 0, c: 1, rw: 2, ld: 0, rd: 1};
+  for (const p of c.players) if (p && p.name && p.categoryIdentifier === 'ev') ev.set(p.name, String(p.groupIdentifier || ''));
+  for (const p of c.players) {
+    if (!p || !p.name || !['ev', 'pp'].includes(p.categoryIdentifier)) continue;
+    const g = String(p.groupIdentifier || ''), pos = String(p.positionIdentifier || '');
+    const roll = p.categoryIdentifier === 'pp' ? ((ev.get(p.name) || '').startsWith('d') ? 'D' : 'F') : '';
+    (L[g] = L[g] || []).push([String(p.name), p.jerseyNumber == null ? '' : String(p.jerseyNumber), pos, roll]);
+  }
+  for (const g in L) L[g].sort((a, b) => ((ordning[a[2]] ?? 9) - (ordning[b[2]] ?? 9)) || a[2].localeCompare(b[2]));
+  return {lag: String(c.teamAbbreviation || ''), kalla: String(c.sourceName || ''), upp: String(c.updatedAt || ''), L};
+}
 
 // Matchstatistik för en match (2026-12-07): samma form som felodds/fotboll_detalj.py::detalj.
 const t = x => String(x == null ? '' : x).trim();
@@ -140,6 +175,35 @@ export default {
       if (m) return await nhl('s' + m[1], `${NHL}/score/${m[1]}`, h);
       m = vag.match(/^\/nhl\/gamecenter\/(\d{6,12})\/(boxscore|right-rail|landing|play-by-play)$/);
       if (m) return await nhl(m[2][0] + m[1], `${NHL}/gamecenter/${m[1]}/${m[2]}`, h);
+      m = vag.match(/^\/dfo\/([a-z-]{4,40})$/);
+      if (m) {
+        if (!DFO_LAG.has(m[1])) return new Response('{"fel":"okänt lag"}', {status: 404, headers: h});
+        const v = await sparad('d' + m[1], 600, async () => {
+          const r = await fetch(DFO + m[1] + '/line-combinations',
+            {headers: {'User-Agent': 'betsystem-privat-analys/1.0 (privat, icke-kommersiell; foljer robots.txt)'}});
+          if (!r.ok) return null;
+          const k = dfoKedjor(await r.text());
+          return k ? JSON.stringify(k) : null;
+        });
+        if (!v) { minne.delete('d' + m[1]); return new Response('{"fel":"DailyFaceoff svarade inte"}', {status: 502, headers: h}); }
+        return new Response(v, {headers: h});
+      }
+      m = vag.match(/^\/fotboll\/elvor\/(\d{3})$/);
+      if (m) {
+        if (!LIGOR.has(m[1])) return new Response('{"fel":"okänd liga"}', {status: 404, headers: h});
+        if (!env.APIFOOTBALL_KEY) return new Response('[]', {headers: h});
+        const v = await sparad('e' + m[1], 300, async () => {
+          const nu = new Date(), imorgon = new Date(nu.getTime() + 864e5);
+          const url = `${FOTBOLL}?action=get_events&league_id=${m[1]}&from=${berlin(nu)}&to=${berlin(imorgon)}&APIkey=${encodeURIComponent(env.APIFOOTBALL_KEY)}`;
+          const r = await fetch(url);
+          let d = [];
+          try { d = await r.json(); } catch (e) { d = []; }
+          if (!Array.isArray(d)) return null;
+          return JSON.stringify(d.map(e => Object.assign(fotbollDetalj(e), {liga: t(e.league_id)})));
+        });
+        if (!v) { minne.delete('e' + m[1]); return new Response('[]', {status: 502, headers: h}); }
+        return new Response(v, {headers: h});
+      }
       m = vag.match(/^\/fotboll(?:\/(\d{1,12}))?$/);
       if (m) {
         if (!env.APIFOOTBALL_KEY) return new Response(m[1] ? '{"fel":"inte påslagen"}' : '[]', {status: m[1] ? 404 : 200, headers: h});

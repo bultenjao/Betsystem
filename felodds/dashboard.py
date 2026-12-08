@@ -744,6 +744,11 @@ details.tkmer summary::after{content:"";width:7px;height:7px;border-right:2px so
 details.tkmer[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 details.tkmer summary:hover{color:var(--text-primary)}
 details.tkmer .tkt:first-of-type{margin-top:8px}
+.tkdl{margin:10px 0 0;display:flex;flex-direction:column;gap:7px;font-size:.88rem;line-height:1.45}
+.tkdl>div{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:10px;align-items:baseline}
+.tkdl dt{color:var(--text-secondary);font-size:.8rem}
+.tkdl dd{margin:0;color:var(--text-primary)}
+.tkdl>div:first-child dd{font-weight:600}
 .uodds,.num,.hkr,.hvarde,.vchip,.kort .tal,.fo b,.fo small,.vkr,.pvalue{font-variant-numeric:tabular-nums}
 article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 120px),var(--surface-1);
  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.25)}
@@ -1038,7 +1043,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 .nllv{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:10px 14px;border-radius:14px;cursor:pointer;
  background:var(--page);border:1px solid var(--border);color:var(--text-secondary);font:inherit;opacity:.6;transition:opacity .2s,border-color .2s,background .2s}
 .nllv b{font-size:.86rem;letter-spacing:.04em}.nllv .nllvi{display:grid;place-items:center;width:44px;height:44px}
-.nllv .nllvi .lm.logga.nhl{--s:44px;margin:0}/* Startuppställningar i matchrapporten (2026-12-07): Line 1–4 och PP överst, isen head to head */.rmeny button.ejsl{opacity:.55}.rmeny button small{display:block;font-size:.66rem;font-weight:600;letter-spacing:.02em;opacity:.8;margin-top:1px}.lnej{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px;border:1px dashed var(--border);border-radius:16px;color:var(--text-secondary)}.lnej b{font-size:1.05rem;color:var(--text-primary)}.lnej span{font-size:.86rem}.lnval{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px auto 14px}.lnval button{min-height:38px;padding:0 13px;border-radius:8px;border:0;background:transparent;color:var(--text-secondary);font:600 .88rem 'Inter',sans-serif;cursor:pointer;transition:background .2s,color .2s}.lnval button:hover{color:var(--text-primary)}.lnval button.vald{background:#3a424c;color:#fff}.lnis{position:relative;container-type:inline-size;width:100%;max-width:340px;aspect-ratio:100/170;margin:0 auto}.lnrink{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.17);stroke-width:1.3}.lnrink *{vector-effect:non-scaling-stroke}.lnrink .p{fill:rgba(255,255,255,.3);stroke:none}.lnrink .ml{stroke:rgba(255,255,255,.24);stroke-width:1.6}.lnvy{position:absolute;inset:0}.lnvy[hidden]{display:none}.lnhalva{position:absolute;inset:0;pointer-events:none}.lnlogga{position:absolute;left:7%;z-index:1;pointer-events:none}.lnlogga.h{top:3.2%}.lnlogga.a{bottom:3.2%}.lnlogga .lm{margin:0;--s:max(26px,9cqw)}.lnsp{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,calc(-100% + 2.5cqw));pointer-events:auto;z-index:2;max-width:33cqw}.lnbild{position:relative;display:block;width:13cqw;height:13cqw;margin-bottom:1.2cqw;border-radius:50%;background:no-repeat 50% 100%/70% auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='14' r='8' fill='%23525b66'/%3E%3Cpath d='M4 40c0-10 7-15 16-15s16 5 16 15z' fill='%23525b66'/%3E%3C/svg%3E")}.lnbild.foto{background-size:175% auto;background-position:50% 14%}.lnetk{display:flex;align-items:baseline;gap:.32em;height:5cqw;align-items:center;padding:0 .45em;border-radius:5px;background:#141a21;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.35);white-space:nowrap;max-width:33cqw;font-size:clamp(10.5px,3.2cqw,13px);color:#f2f5f8}.lnetk{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-style:normal;font-synthesis:none;letter-spacing:0}.lnetk i{font-style:normal;font-weight:400;color:#aeb7c2}.lnetk b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.lnsp em{position:absolute;top:100%;margin-top:3px;font-style:normal;font-size:clamp(10px,2.8cqw,12px);color:var(--text-secondary);white-space:nowrap}.lnsp.tom{opacity:.45}.lnsp.tat{max-width:25cqw}.lnsp.tat .lnetk{max-width:25cqw;font-size:clamp(10px,2.8cqw,12px);padding:0 .35em}.lnev{position:absolute;left:-14%;bottom:-2%;display:flex;flex-direction:column;gap:2px}.lnev:empty{display:none}.lnev span{position:relative;display:grid;place-items:center;min-width:4.6cqw;height:4.6cqw;padding:0 2px;border-radius:4px;background:#f2f5f8;color:#0b0f14;font:800 clamp(9px,2.8cqw,12px)/1 'Inter',sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.4)}.lnev span svg{width:72%;height:72%}.lnev span sup{position:absolute;right:-.55em;top:-.55em;min-width:1.35em;height:1.35em;border-radius:5px;display:grid;place-items:center;background:#5d6672;color:#fff;font-size:.72em;font-weight:800}.lnejsl{position:absolute;left:50%;transform:translate(-50%,-50%);color:var(--text-secondary);font-size:.9rem}.lnkalla{text-align:center;margin:10px 0 0;font-size:.76rem;color:var(--text-secondary)}@media (max-width:640px){.lnval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lnval button{min-width:0;padding:0 6px}.lnis{max-width:360px}}/* Momentum & Live bet (2026-12-07) */.mmdel{padding:14px 0 6px}.mmdel+.mmdel{border-top:1px solid var(--border);margin-top:10px}.mmrub{margin:0 0 10px;font:700 .78rem 'Inter',sans-serif;letter-spacing:0;color:var(--text-secondary)}.mmlag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.mmsida{display:flex;flex-direction:column;gap:2px}.mmsida.b{align-items:flex-end;text-align:right}.mmlagn{display:flex;align-items:center;gap:8px}.mmsida.b .mmlagn{flex-direction:row-reverse}.mmlagn .lm.logga.nhl{--s:30px;margin:0}.mmlagn b{font-size:.95rem;letter-spacing:.04em}.mmpct{font-family:'Inter Tight','Inter',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;color:var(--text-primary)}.mmodds{font-size:.8rem;color:var(--text-secondary)}.mmgraf{position:relative}.mmsvg{display:block;width:100%;height:160px;overflow:visible}.mmmom .mmsvg{height:130px}.mmsvg .mmmitt{stroke:var(--border);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.mmsvg .mmper{stroke:var(--grid,rgba(255,255,255,.06));vector-effect:non-scaling-stroke}.mmsvg .mmlinje{fill:none;stroke:#e8eef4;stroke-width:2.2;stroke-linejoin:round}.mmsvg .mmyta{fill:rgba(232,238,244,.07)}.mmpuck{position:absolute;z-index:2;width:17px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 45% at 50% 32%,#4a525c 0%,#22272d 55%,#0b0d10 100%);box-shadow:0 0 0 1.5px var(--lagf,#e8eef4),0 3px 0 -1px #050607,0 4px 10px rgba(0,0,0,.55);cursor:default}.mmpuck:after{content:'';position:absolute;left:18%;right:18%;top:18%;height:22%;border-radius:50%;background:rgba(255,255,255,.18)}.mmpuck.h{top:-4px;transform:translate(-50%,0)}.mmpuck.a{top:auto;bottom:-4px;transform:translate(-50%,0)}.mmnat{border-radius:12px;background-color:rgba(255,255,255,.012);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);padding:0}.mmhorn{position:absolute;left:8px;font:700 .66rem 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-secondary);opacity:.75;pointer-events:none}.mmhorn.t{top:6px}.mmhorn.b{bottom:6px}.mmnu{position:absolute;z-index:3;width:10px;height:10px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 12px rgba(255,255,255,.55);animation:mmpuls 1.8s ease-in-out infinite}@keyframes mmpuls{50%{box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 16px rgba(255,255,255,.35)}}.mmsplit{grid-column:1/-1;position:relative;display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:2px}.mmsplit i{display:block;height:100%;transition:flex-basis .6s ease}.mmsplit .mmhalv{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}.mmsvg .mmlinje.tunn{stroke-width:1.6;stroke:rgba(232,238,244,.85)}.mmlage{font-size:.86rem;color:var(--text-primary)}@media (prefers-reduced-motion:reduce){.mmnu{animation:none}.mmsplit i{transition:none}}.mmax{position:relative;height:20px;margin-top:6px;font-size:.74rem;color:var(--text-secondary)}.mmax span{position:absolute;top:0;text-align:center}.mmleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:.8rem;color:var(--text-secondary)}.mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.mmleg .mmnot{margin:0}.mmnot{margin:8px 0 0;font-size:.78rem;color:var(--text-secondary)}.mmkort{margin-top:4px}
+.nllv .nllvi .lm.logga.nhl{--s:44px;margin:0}/* Startuppställningar i matchrapporten (2026-12-07): Line 1–4 och PP överst, isen head to head */.rmeny button.ejsl{opacity:.55}.rmeny button small{display:block;font-size:.66rem;font-weight:600;letter-spacing:.02em;opacity:.8;margin-top:1px}.lnej{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px;border:1px dashed var(--border);border-radius:16px;color:var(--text-secondary)}.lnej b{font-size:1.05rem;color:var(--text-primary)}.lnej span{font-size:.86rem}.lnval{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px auto 14px}.lnval button{min-height:38px;padding:0 13px;border-radius:8px;border:0;background:transparent;color:var(--text-secondary);font:600 .88rem 'Inter',sans-serif;cursor:pointer;transition:background .2s,color .2s}.lnval button:hover{color:var(--text-primary)}.lnval button.vald{background:#3a424c;color:#fff}.lnis{position:relative;container-type:inline-size;width:100%;max-width:340px;aspect-ratio:100/170;margin:0 auto}.lnrink{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.17);stroke-width:1.3}.lnrink *{vector-effect:non-scaling-stroke}.lnrink .p{fill:rgba(255,255,255,.3);stroke:none}.lnrink .ml{stroke:rgba(255,255,255,.24);stroke-width:1.6}.lnvy{position:absolute;inset:0}.lnvy[hidden]{display:none}.lnhalva{position:absolute;inset:0;pointer-events:none}.lnlogga{position:absolute;left:7%;z-index:1;pointer-events:none}.lnlogga.h{top:3.2%}.lnlogga.a{bottom:3.2%}.lnlogga .lm{margin:0;--s:max(26px,9cqw)}.lnsp{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,calc(-100% + 2.5cqw));pointer-events:auto;z-index:2;max-width:33cqw}.lnbild{position:relative;display:block;width:13cqw;height:13cqw;margin-bottom:1.2cqw;border-radius:50%;background:no-repeat 50% 100%/70% auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='14' r='8' fill='%23525b66'/%3E%3Cpath d='M4 40c0-10 7-15 16-15s16 5 16 15z' fill='%23525b66'/%3E%3C/svg%3E")}.lnbild.foto{background-size:175% auto;background-position:50% 14%}.lnetk{display:flex;align-items:baseline;gap:.32em;height:5cqw;align-items:center;padding:0 .45em;border-radius:5px;background:#141a21;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.35);white-space:nowrap;max-width:33cqw;font-size:clamp(10.5px,3.2cqw,13px);color:#f2f5f8}.lnetk{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-style:normal;font-synthesis:none;letter-spacing:0}.lnetk i{font-style:normal;font-weight:400;color:#aeb7c2}.lnetk b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.lnsp em{position:absolute;top:100%;margin-top:3px;font-style:normal;font-size:clamp(10px,2.8cqw,12px);color:var(--text-secondary);white-space:nowrap}.lnsp.tom{opacity:.45}.lnsp.ejspel{opacity:.42}.lnsp.ejspel .lnetk b{text-decoration:line-through}.lnsp.tat{max-width:25cqw}.lnsp.tat .lnetk{max-width:25cqw;font-size:clamp(10px,2.8cqw,12px);padding:0 .35em}.lnev{position:absolute;left:-14%;bottom:-2%;display:flex;flex-direction:column;gap:2px}.lnev:empty{display:none}.lnev span{position:relative;display:grid;place-items:center;min-width:4.6cqw;height:4.6cqw;padding:0 2px;border-radius:4px;background:#f2f5f8;color:#0b0f14;font:800 clamp(9px,2.8cqw,12px)/1 'Inter',sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.4)}.lnev span svg{width:72%;height:72%}.lnev span sup{position:absolute;right:-.55em;top:-.55em;min-width:1.35em;height:1.35em;border-radius:5px;display:grid;place-items:center;background:#5d6672;color:#fff;font-size:.72em;font-weight:800}.lnejsl{position:absolute;left:50%;transform:translate(-50%,-50%);color:var(--text-secondary);font-size:.9rem}.lnkalla{text-align:center;margin:10px 0 0;font-size:.76rem;color:var(--text-secondary)}@media (max-width:640px){.lnval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lnval button{min-width:0;padding:0 6px}.lnis{max-width:360px}}/* Momentum & Live bet (2026-12-07) */.mmdel{padding:14px 0 6px}.mmdel+.mmdel{border-top:1px solid var(--border);margin-top:10px}.mmrub{margin:0 0 10px;font:700 .78rem 'Inter',sans-serif;letter-spacing:0;color:var(--text-secondary)}.mmlag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.mmsida{display:flex;flex-direction:column;gap:2px}.mmsida.b{align-items:flex-end;text-align:right}.mmlagn{display:flex;align-items:center;gap:8px}.mmsida.b .mmlagn{flex-direction:row-reverse}.mmlagn .lm.logga.nhl{--s:30px;margin:0}.mmlagn b{font-size:.95rem;letter-spacing:.04em}.mmpct{font-family:'Inter Tight','Inter',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;color:var(--text-primary)}.mmodds{font-size:.8rem;color:var(--text-secondary)}.mmgraf{position:relative}.mmsvg{display:block;width:100%;height:160px;overflow:visible}.mmmom .mmsvg{height:130px}.mmsvg .mmmitt{stroke:var(--border);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.mmsvg .mmper{stroke:var(--grid,rgba(255,255,255,.06));vector-effect:non-scaling-stroke}.mmsvg .mmlinje{fill:none;stroke:#e8eef4;stroke-width:2.2;stroke-linejoin:round}.mmsvg .mmyta{fill:rgba(232,238,244,.07)}.mmpuck{position:absolute;z-index:2;width:17px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 45% at 50% 32%,#4a525c 0%,#22272d 55%,#0b0d10 100%);box-shadow:0 0 0 1.5px var(--lagf,#e8eef4),0 3px 0 -1px #050607,0 4px 10px rgba(0,0,0,.55);cursor:default}.mmpuck:after{content:'';position:absolute;left:18%;right:18%;top:18%;height:22%;border-radius:50%;background:rgba(255,255,255,.18)}.mmpuck.h{top:-4px;transform:translate(-50%,0)}.mmpuck.a{top:auto;bottom:-4px;transform:translate(-50%,0)}.mmnat{border-radius:12px;background-color:rgba(255,255,255,.012);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);padding:0}.mmhorn{position:absolute;left:8px;font:700 .66rem 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-secondary);opacity:.75;pointer-events:none}.mmhorn.t{top:6px}.mmhorn.b{bottom:6px}.mmnu{position:absolute;z-index:3;width:10px;height:10px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 12px rgba(255,255,255,.55);animation:mmpuls 1.8s ease-in-out infinite}@keyframes mmpuls{50%{box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 16px rgba(255,255,255,.35)}}.mmsplit{grid-column:1/-1;position:relative;display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:2px}.mmsplit i{display:block;height:100%;transition:flex-basis .6s ease}.mmsplit .mmhalv{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}.mmsvg .mmlinje.tunn{stroke-width:1.6;stroke:rgba(232,238,244,.85)}.mmlage{font-size:.86rem;color:var(--text-primary)}@media (prefers-reduced-motion:reduce){.mmnu{animation:none}.mmsplit i{transition:none}}.mmax{position:relative;height:20px;margin-top:6px;font-size:.74rem;color:var(--text-secondary)}.mmax span{position:absolute;top:0;text-align:center}.mmleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:.8rem;color:var(--text-secondary)}.mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.mmleg .mmnot{margin:0}.mmnot{margin:8px 0 0;font-size:.78rem;color:var(--text-secondary)}.mmkort{margin-top:4px}
 .nllv:hover{opacity:.85}.nllv.vald{opacity:1;color:var(--text-primary);border-color:var(--text-primary);background:var(--surface-2,rgba(255,255,255,.06))}
 table.nlsp{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-bottom:6px}
 table.nlsp th{color:var(--text-secondary);font-weight:600;font-size:.72rem;text-align:right;padding:7px 6px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
@@ -2072,6 +2077,9 @@ function lnRitaHandelser(is,box){const st=(box&&box.playerByGameStats)||{};const
   ['forwards','defense','goalies'].forEach(g=>((st[k]||{})[g]||[]).forEach(p=>{m[String(p.sweaterNumber)]={g:p.goals||0,a:p.assists||0,n:lnNorm((p.name||{}).default)};}));per[ab]=m;});
  is.querySelectorAll('.lnhalva[data-lag] .lnsp[data-nr]').forEach(sp=>{const ev=sp.querySelector('.lnev');if(!ev)return;
   let x=(per[sp.closest('.lnhalva').dataset.lag]||{})[sp.dataset.nr];if(x&&x.n&&!x.n.endsWith(lnNorm(sp.dataset.namn)))x=null;const ny=[];
+  // efter nedsläpp är NHL:s matchstatistik facit: en spelare i DailyFaceoffs kedjor som inte står i den spelar inte (2026-12-08)
+  const alla=Object.values(per[sp.closest('.lnhalva').dataset.lag]||{}),ej=alla.length>=15&&!alla.some(v=>v.n&&v.n.endsWith(lnNorm(sp.dataset.namn)));
+  if(sp.classList.contains('ejspel')!==ej){sp.classList.toggle('ejspel',ej);sp.title=ej?sp.title.split(' (')[0]+' (spelar inte enligt NHL)':sp.title.split(' (')[0];}
   if(x&&x.g)ny.push(lnMarke(LNPUCK,x.g,x.g===1?'1 mål':x.g+' mål'));if(x&&x.a)ny.push(lnMarke('A',x.a,x.a===1?'1 assist':x.a+' assist'));
   const sig=ny.map(n=>n.title).join('|');if(ev.dataset.sig===sig)return;ev.dataset.sig=sig;ev.replaceChildren(...ny);});}
 async function lnHandelser(art,is){const id=Number(art.dataset.kvid);if(!id)return;const g=(KV.g||[]).find(x=>x.id===id);if(!g)return;const l=kvLage(g);if(l.kl==='kommer')return;
@@ -2085,6 +2093,55 @@ function lnTillStat(art,det){const k=art.querySelector('.rapport .rdel[data-rd=u
  const b=el('button','','Startuppställningar');b.type='button';b.dataset.rd='uppstallning';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');
  const meny=det.querySelector('.rmeny');meny.insertBefore(b,meny.querySelector('[data-rd=momentum]'));
  const p=el('div','rdel');p.dataset.rd='uppstallning';p.hidden=true;p.append(...k.childNodes);det.querySelector('.rinnehall').append(p);}
+// Kedjorna hämtas på nytt fram till nedsläpp (2026-12-08, användaren: "så tidigt som möjligt och accurate"): sidan frågar
+// Cloudflare-tjänsten (/dfo/<lag>, DailyFaceoffs sida, sparad tio minuter i tjänsten) var femte minut från åtta timmar före
+// nedsläpp och ritar om isen när kedjorna är nyare än de sparade. Samma regel som molnkörningen för om de gäller kvällens
+// match: uppdaterade högst 14 timmar före nedsläpp (dashboard_matcher._slappt).
+const LNDFO={},LNHO=170,LNYL={h:[20,49,74],a:[159,135,106]};
+function lnXled(n){return ({1:[50],2:[25,75],3:[17,50,83],4:[13,37,63,87]})[n]||Array.from({length:n},(_,i)=>100*(i+1)/(n+1));}
+function lnEfter(n){const d=String(n||'').split(' ').filter(Boolean);return d.length>1?d.slice(1).join(' '):String(n||'');}
+function lnSp(p,x,y,extra,tat){const s=el('span','lnsp'+(p?'':' tom')+(tat?' tat':''));s.style.left=x.toFixed(1)+'%';s.style.top=y.toFixed(2)+'%';
+ if(!p){s.append(el('span','lnbild'));const e=el('span','lnetk');e.append(el('b','','–'));s.append(e);return s;}
+ s.dataset.nr=p[1]||'';s.dataset.namn=lnEfter(p[0]);s.title=p[0];const b=el('span','lnbild');b.append(el('span','lnev'));
+ const e=el('span','lnetk');e.append(el('i','',p[1]||''),el('b','',lnEfter(p[0])));s.append(b,e);if(extra)s.append(el('em','',extra));return s;}
+function lnPp(fem,yg,yd,yf){const f=fem.filter(x=>x[3]==='F'),d=fem.filter(x=>x[3]==='D');if(!fem.length)return [lnSp(null,50,yd)];let pl,sp;
+ if(d.length>=2){pl=[[33,yf],[67,yf]].slice(0,d.length).concat([[17,yd],[83,yd],[50,yg]].slice(0,f.length));sp=d.slice(0,2).concat(f.slice(0,3));}
+ else{pl=d.map(()=>[50,yf]).concat([[17,yd],[50,yd],[83,yd],[50,yg]].slice(0,f.length));sp=d.concat(f.slice(0,4));}
+ return sp.map((p,i)=>pl[i]?lnSp(p,pl[i][0],pl[i][1]):null).filter(Boolean);}
+function lnSida(t,l,borta){const L=t.L||{},[yg,yd,yf]=LNYL[borta?'a':'h'].map(v=>100*v/LNHO);
+ if(l.indexOf('pp')===0)return lnPp(L[l]||[],yg,yd,yf);
+ const mv=t.mv?[t.mv[0],t.mv[1]]:(L.g||[])[0]||null,f=L['f'+l]||[],d=L['d'+l]||[];
+ const ut=[lnSp(mv,50,yg,t.mv?t.mv[2]:'')];d.forEach((p,i)=>ut.push(lnSp(p,lnXled(d.length)[i],yd)));
+ if(f.length)f.forEach((p,i)=>ut.push(lnSp(p,lnXled(f.length)[i],yf,'',f.length>3)));else ut.push(lnSp(null,50,yf));return ut;}
+function lnSlappt(t,start){const u=Date.parse(t.upp||'');return !!t.L&&Object.keys(t.L).length>0&&Number.isFinite(u)&&u>=start-14*36e5&&u<=start+36e5;}
+function lnRita(w,d){const start=Date.parse(w.dataset.start),sh=lnSlappt(d.h,start),sa=lnSlappt(d.a,start);if(!(sh||sa))return;
+ const ab=w.dataset.ab.split('|'),forr=(w.querySelector('.lnval button.vald')||{}).dataset,vald=(forr&&forr.l)||'1';
+ const val=[['1','Femma 1'],['2','Femma 2'],['3','Femma 3'],['4','Femma 4'],['pp1','PP1'],['pp2','PP2']];
+ const knappar=el('div','lnval');knappar.setAttribute('role','group');knappar.setAttribute('aria-label','Välj femma');
+ val.forEach(([k,n])=>{const b=el('button',k===vald?'vald':'',n);b.type='button';b.dataset.l=k;b.setAttribute('aria-pressed',k===vald?'true':'false');knappar.append(b);});
+ const mall=w.parentNode.querySelector('template.lnmall');if(!mall)return;const is=mall.content.firstElementChild.cloneNode(true);
+ val.forEach(([k])=>{const vy=el('div','lnvy');vy.dataset.l=k;vy.hidden=k!==vald;
+  [[d.h,sh,false,ab[0],22],[d.a,sa,true,ab[1],78]].forEach(([t,ok,borta,lag,y])=>{const h=el('div','lnhalva');
+   if(ok){h.dataset.lag=lag;h.append(...lnSida(t,k,borta));}else{const s=el('span','lnejsl','Inte släppt än');s.style.top=y+'%';h.append(s);}vy.append(h);});
+  is.append(vy);});
+ const upp=Math.max(...[d.h,d.a].map(t=>Date.parse(t.upp||'')||0));
+ const kalla=el('p','lnkalla','DailyFaceoff · uppdaterad '+new Date(upp).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}));
+ w.replaceChildren(knappar,is,kalla);
+ const art=w.closest('.rapport');const mb=art&&art.querySelector('.rmeny button[data-rd=uppstallning]');
+ if(mb&&mb.classList.contains('ejsl')){mb.classList.remove('ejsl');const sm=mb.querySelector('small');if(sm)sm.remove();}
+ if(w.offsetParent)lnFoton(is);}
+async function lnDfoHamta(slug){const c=LNDFO[slug],nu=Date.now();if(c&&(c.hamtar||nu-c.t<9*6e4))return c.v;
+ LNDFO[slug]={t:c?c.t:0,v:c?c.v:null,hamtar:true};
+ try{const v=await hamtaJson(LIVEBAS+'/dfo/'+slug);LNDFO[slug]={t:nu,v:v&&v.L?v:null};}
+ catch(e){LNDFO[slug]={t:nu+6e5,v:c?c.v:null};}return LNDFO[slug].v;}
+async function lnDfoKoll(){if(!LIVEBAS||document.hidden)return;const nu=Date.now();
+ for(const w of document.querySelectorAll('.lnwrap[data-dfo]')){const st=Date.parse(w.dataset.start);if(!(st-nu<=8*36e5&&nu-st<=10*6e4))continue;
+  let d;try{d=JSON.parse(w.dataset.ln||'{}');}catch(e){continue;}if(!d.h||!d.a)continue;
+  const slugs=w.dataset.dfo.split('|');let andrat=false;
+  for(const [i,s] of [[0,'h'],[1,'a']]){const k=await lnDfoHamta(slugs[i]);if(!k)continue;const t=d[s],ny=Date.parse(k.upp||'')||0,gl=Date.parse(t.upp||'')||0;
+   if(ny>gl||(!Object.keys(t.L||{}).length&&Object.keys(k.L).length)){t.upp=k.upp;t.L=k.L;andrat=true;}}
+  if(andrat){w.dataset.ln=JSON.stringify(d);lnRita(w,d);}}}
+setTimeout(lnDfoKoll,4000);setInterval(lnDfoKoll,5*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lnDfoKoll();});
 function lnUppdatera(){document.querySelectorAll('.rdel[data-rd=uppstallning]:not([hidden]) .lnis').forEach(is=>{if(!is.offsetParent)return;
  lnFoton(is);const art=is.closest('article.match');if(art)lnHandelser(art,is);});}
 document.addEventListener('click',e=>{const b=e.target.closest('.rmeny button[data-rd=uppstallning],.lnval button,details.rapport>summary');if(b)setTimeout(lnUppdatera,60);});
@@ -3145,6 +3202,42 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 setInterval(()=>{fbUpdRubrik();document.querySelectorAll('.fmk[data-hn]').forEach(k=>{fbRitaHand(k,k.dataset.start+k.dataset.hn);
  const d=k.querySelector('.fbstat[open]');if(d)fbUpd(d,fbKalla(k));});},1e3);
 fbRita();
+// Startelvorna så tidigt som källan har dem (2026-12-08, användarens önskemål): från 75 minuter före avspark frågar sidan
+// Cloudflare-tjänsten (/fotboll/elvor/<liga>, ett anrop per liga och fem minuter i tjänsten) varannan minut tills båda
+// elvorna finns, räknar "8 av 10 ordinarie" mot lagets ordinarie (data-ord, samma regel som startelva_live) och fyller i
+// korten på Matcher och tipskorten på Dagens spel. Bara information: urvalet och sannolikheterna ändras inte.
+const FBELVA_OSAKER=0.7;
+function fbNamnNorm(t){return String(t||'').normalize('NFD').replace(/[^a-zA-Z ]/g,'').toLowerCase().split(' ').filter(Boolean).join(' ');}
+function fbElvaLag(start,ord){const ute=(start||[]).length>=11;if(!ute)return {ute:false};
+ const s=new Set(start.map(p=>fbNamnNorm(p[1])));if(!ord||!ord.length)return {ute:true,n:0};
+ const saknas=ord.filter(n=>!s.has(fbNamnNorm(n)));return {ute:true,n:ord.length,k:ord.length-saknas.length,saknas};}
+function fbElvaRad(k,e){const rad=k.querySelector('.fmelva');let ord={};try{ord=JSON.parse(k.dataset.ord||'{}')||{};}catch(x){}
+ const namn=[...k.querySelectorAll('.fmln b')].map(b=>b.textContent.trim()),lag=[fbElvaLag((e.h||{}).start,ord.h),fbElvaLag((e.a||{}).start,ord.a)];
+ const delar=[],saknas=[];let osaker=false;
+ lag.forEach((x,i)=>{const n=namn[i]||'';if(!x.ute)delar.push(document.createTextNode(n+' inte ute än'));
+  else if(!x.n)delar.push(document.createTextNode(n+' ute'));
+  else{const sp=el('span',x.k/x.n<FBELVA_OSAKER?'osaker':'',n+' '+x.k+' av '+x.n+' ordinarie');if(x.k/x.n<FBELVA_OSAKER)osaker=true;delar.push(sp);
+   if(x.saknas.length){const d=el('div');d.append(el('b','',n),document.createTextNode(' saknar '+x.saknas.slice(0,5).join(', ')));saknas.push(d);}}});
+ const bygg=()=>{const f=document.createDocumentFragment();f.append(document.createTextNode('Startelva · '));
+  delar.forEach((d,i)=>{if(i)f.append(document.createTextNode(' · '));f.append(d.cloneNode(true));});return f;};
+ const fyll=r=>{if(!r)return;r.hidden=false;if(saknas.length){const det=el('details','elva'),sum=el('summary');sum.append(bygg());det.append(sum,...saknas.map(s=>s.cloneNode(true)));r.replaceChildren(det);}
+  else r.replaceChildren(bygg());};
+ fyll(rad);
+ // tipskorten på Dagens spel med samma match (samma avspark inom tre timmar och samma hemmalag)
+ const st=Date.parse(k.dataset.start),hn=fbJson(k.dataset.hn||'[]')||[];
+ document.querySelectorAll('.tke[data-match][data-start]').forEach(r=>{const t=Date.parse(r.dataset.start),h=String(r.dataset.match).split(' - ')[0].trim();
+  if(Math.abs(t-st)<3*36e5&&h&&sammaLag(h,hn)){fyll(r);r.classList.toggle('varn',osaker);}});}
+async function fbElvorKoll(){if(!LIVEBAS||document.hidden)return;const nu=Date.now(),ligor=new Map();
+ document.querySelectorAll('.fmk[data-hn][data-start][data-ord]').forEach(k=>{const st=Date.parse(k.dataset.start);
+  if(k.dataset.elva==='1'||!(st-nu<=75*6e4&&nu-st<=15*6e4))return;const lid=FBLIG[k.dataset.liga];if(!lid)return;
+  if(!ligor.has(lid))ligor.set(lid,[]);ligor.get(lid).push(k);});
+ for(const [lid,kort] of ligor){let lista;try{lista=await hamtaJson(LIVEBAS+'/fotboll/elvor/'+lid);}catch(x){continue;}if(!Array.isArray(lista))continue;
+  for(const k of kort){const m=lista.find(fbPassar(k,true))||lista.find(fbPassar(k));if(!m||!m.id)continue;const e=m.elva||{};
+   const hut=((e.h||{}).start||[]).length>=11,aut=((e.a||{}).start||[]).length>=11;if(!hut&&!aut)continue;
+   const gl=FB.det[m.id];FB.det[m.id]=gl?Object.assign({},gl,{elva:e,sys:m.sys}):Object.assign({},m,{sparad:new Date(nu-3e5).toISOString()});
+   fbElvaRad(k,e);if(hut&&aut)k.dataset.elva='1';}}
+ if(typeof fbRita==='function')fbRita();}
+setTimeout(fbElvorKoll,5000);setInterval(fbElvorKoll,12e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fbElvorKoll();});
 kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);setInterval(kvTick,1e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraKvall();});
 window.addEventListener('hashchange',()=>{if(location.hash==='#matcher')uppdateraKvall();});
@@ -3512,12 +3605,13 @@ def _elvarad(elva: str) -> str:
 
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     """Ett singelkort: bedömningen som färgad etikett överst, oddset till höger, sedan underlaget i bild och ord."""
-    from .tips import i_ord, kopvard, motivering, varfor
+    from .tips import i_ord, kopvard, motivering, punkter, varfor
     ord_, bed = i_ord(x)
     elva = str(x.get("startelva") or "")
     if elva.startswith("Osäker"):
         bed = "Avvakta"                      # flera ordinarie saknas i startelvan
     skal = varfor(x, bed, elva.startswith("Osäker"))
+    rader_ = punkter(x, bed, elva.startswith("Osäker")) if (ord_ or skal) else []
     farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
     marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
     under = " · ".join(t for t in (_avspark(x.get("start")), marknad) if t)
@@ -3539,6 +3633,11 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
                + (f"<div class='tksek'><div class='tkl'>Senaste matcherna</div>{brickor}{traff}</div>" if brickor or traff else ""))
     else:
         tal = f"<div class='tksek'><div class='tkl'>Underlag</div>{brickor}<div class='sub tkm'>{E(motivering(x))}</div></div>"
+    if matchbild_txt:
+        rader_.append(("Matchbild", matchbild_txt))
+    from .startelva_live import LIGOR as _FLIGOR
+    tke_attr = (f" data-start='{E(str(x.get('start') or ''))}' data-match='{E(str(x.get('match') or ''))}'"
+                if x.get("liga") in _FLIGOR and x.get("start") else "")
     utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
     glod = _glod(x) if farg == "gron" else ""      # grön glöd bara när bedömningen är grön (användaren 2026-12-07)
     return (f"<article class='tk {farg}{glod}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
@@ -3547,12 +3646,12 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
             f"<div class='tklag'>{LM.matchrad(str(x.get('match', '')))}</div>"
             f"<div class='sub tkm'>{E(under)}{nedr}</div>{tal}"
             + f"<div class='tkf tkfr'><span>{E(kop)}</span><span class='kut'>100 kr ger <b>{utbet} kr</b></span></div>"
-            + (f"<details class='tkmer'><summary>Varför det här spelet</summary>"
-               + (f"<p class='tkt'>{E(ord_)}</p>" if ord_ else "")
-               + (f"<p class='tkt tkv'>{E(skal)}</p>" if skal else "")
-               + (f"<div class='sub tkm'>{E(matchbild_txt)}</div>" if matchbild_txt else "")
-               + "</details>" if (ord_ or skal or matchbild_txt) else "")
-            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'>{_elvarad(elva)}</div>" if elva else "")
+            # en sak per rad med etikett (2026-12-08, användaren: "lite bättre struktur här")
+            + (f"<details class='tkmer'><summary>Varför det här spelet</summary><dl class='tkdl'>"
+               + "".join(f"<div><dt>{E(a)}</dt><dd>{E(b)}</dd></div>" for a, b in rader_)
+               + "</dl></details>" if rader_ else "")
+            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'{tke_attr}>{_elvarad(elva)}</div>" if elva
+               else f"<div class='tke' hidden{tke_attr}></div>" if tke_attr else "")
             + "</article>")
 
 
@@ -4890,7 +4989,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
         """Startelvan som en rad längst ned på kortet (2026-12-08, användaren: korten var ojämna). Namnen fälls ut."""
         lagen = [x for x in (elvalag(m["hemma"], m["start"]), elvalag(m["borta"], m["start"])) if x]
         if not lagen:
-            return ""
+            return "<div class='fmelva' hidden></div>"      # fylls i av webbläsaren när elvan kommer (2026-12-08)
         if not any(x.get("ute") for x in lagen):
             lista = "".join(f"<div><b>{E(str(x.get('lag', '')))}</b> {E(', '.join(x['brukar']))}</div>" for x in lagen if x.get("brukar"))
             rad = (f"<details class='elva'><summary>Startelvan inte ute än · brukar starta</summary>{lista}</details>" if lista
@@ -4966,6 +5065,13 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
                 f" data-hs='{E(json.dumps(LM.skilj(m['hemma'])))}' data-as='{E(json.dumps(LM.skilj(m['borta'])))}'"
                 f" data-kort='{E(_kort_lag(m['hemma']))}|{E(_kort_lag(m['borta']))}'"
                 f" data-farg='{E(LM.info(m['hemma'])['farg'])}|{E(LM.info(m['borta'])['farg'])}'")
+        # lagens ordinarie (brukar starta), så att webbläsaren själv kan räkna "8 av 10 ordinarie" när elvan kommer
+        # från Cloudflare-tjänsten (2026-12-08, användaren: startelvorna så tidigt som möjligt)
+        eh, ea = elvalag(m["hemma"], m["start"]), elvalag(m["borta"], m["start"])
+        if eh and ea and eh.get("ute") and ea.get("ute"):
+            attr += " data-elva='1'"
+        else:
+            attr += f" data-ord='{E(json.dumps({'h': (eh or {}).get('brukar') or [], 'a': (ea or {}).get('brukar') or []}, ensure_ascii=False))}'"
         lam = fore(m, m.get("kod", ""))
         if lam:
             attr += f" data-vinst='{E(json.dumps({'lh': lam[0], 'la': lam[1], **FL.takter_for(fparam, m.get('kod', ''))}))}'"

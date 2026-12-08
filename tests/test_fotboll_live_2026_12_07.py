@@ -56,7 +56,7 @@ def test_spara_behaller_kand_elva_och_rensar_gamla(tmp_path):
 def test_cloudflare_tjansten_har_detaljvagen_ur_samma_hamtning():
     js = (ROOT / "live" / "worker.js").read_text(encoding="utf-8")
     assert "/fotboll/<match_id>" in js and "fotbollDetalj" in js
-    assert js.count("action=get_events") == 1                # en enda hämtning, delad av båda vägarna
+    assert js.count("action=get_events&match_live=1") == 1   # en enda livehämtning, delad av båda vägarna
 
 
 def _bygg(tmp_path, minuter_sedan=50, status="52"):

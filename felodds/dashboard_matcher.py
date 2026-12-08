@@ -469,6 +469,34 @@ def _pp_sida(fem: list, yg: float, yd: float, yf: float) -> str:
 
 
 def _uppstallning(th: dict, ta: dict, home: str, away: str, start) -> tuple[str, bool]:
+    """Kedjorna i en ram som sidan själv kan fylla på (2026-12-08, användaren: kedjorna så tidigt och rätt som möjligt).
+    Ramen bär lagens DailyFaceoff-sidor, nedsläppet, de sparade kedjorna och startmålvakterna; webbläsaren hämtar
+    kedjorna på nytt via Cloudflare-tjänsten (/dfo/<lag>) fram till nedsläpp och ritar om när de ändrats."""
+    from .dfo_hamta import SLUG
+    inre, slappt = _uppstallning_inre(th, ta, home, away, start)
+    ab_h, ab_a = LM.FULLNAME_TO_ABBR.get(home, home), LM.FULLNAME_TO_ABBR.get(away, away)
+
+    def kort(t: dict) -> dict:
+        mv, mst = _malvakt_i_linje(t, start)
+        bekr = bool(t.get("startmalvakt")) and mv is not None and mv.get("namn") == (t.get("startmalvakt") or {}).get("namn")
+        return dict(upp=str(t.get("linjer_uppdaterad") or ""), mv=[mv["namn"], str(mv.get("nr") or ""), mst] if bekr and mv else None,
+                    L={g: [[str(p.get("namn", "")), "" if p.get("nr") in (None, "") else str(p["nr"]), str(p.get("pos", "")),
+                            str(p.get("roll", ""))] for p in rader] for g, rader in (t.get("linjer") or {}).items()})
+    try:
+        st = pd.Timestamp(start)
+        st_iso = (st.tz_localize("UTC") if st.tzinfo is None else st).isoformat()
+    except (TypeError, ValueError):
+        st_iso = ""
+    if not st_iso or not (ab_h in SLUG and ab_a in SLUG):
+        return inre, slappt
+    data = json.dumps(dict(h=kort(th), a=kort(ta)), ensure_ascii=False, separators=(",", ":"))
+    mall = (f"<template class='lnmall'><div class='lnis'>{RINK_SVG}<span class='lnlogga h' title='{E(home)}'>{LM.marke(home)}</span>"
+            f"<span class='lnlogga a' title='{E(away)}'>{LM.marke(away)}</span></div></template>")
+    return (f"<div class='lnwrap' data-dfo='{SLUG[ab_h]}|{SLUG[ab_a]}' data-ab='{E(ab_h)}|{E(ab_a)}' data-start='{E(st_iso)}'"
+            f" data-ln='{E(data)}'>{inre}</div>{mall}"), slappt
+
+
+def _uppstallning_inre(th: dict, ta: dict, home: str, away: str, start) -> tuple[str, bool]:
     """Startuppställningar (2026-12-07, användarens önskemål; Flashscore-stil efter användarens bild): Femma 1–4 och PP1–PP2
     överst, sedan en ritad isyta med hemmalaget överst och bortalaget nederst. Bilder, mål och assist fylls i av
     webbläsaren (NHL:s trupplista och matchens boxscore). Källa för kedjorna: DailyFaceoff. Returnerar (html, släppt)."""

@@ -212,7 +212,12 @@ def test_bedomningen_far_ett_skal_i_ord():
     assert varfor(pit, "Avvakta", elva_osaker=True) == "Avvakta: flera ordinarie spelare saknas i startelvan."
     kort = dashboard._tipskort(1, dict(pit, match="St Louis Blues - Pittsburgh Penguins", odds=1.92, p=0.64, oddschans=0.52,
                                        val="Över 27.5", marknad="Antal skott på mål av Pittsburgh Penguins - Inklusive förlängning"))
-    assert "<p class='tkt tkv'>Blandat underlag: 7 av 10" in kort
+    # en sak per rad med etikett (2026-12-08): bedömningen och skälet, sedan träffen, de tre senaste, missarna
+    assert "<dl class='tkdl'><div><dt>Bedömning</dt><dd>Jämnt underlag kräver minst 8 av 10, här 7 av 10</dd></div>" in kort
+    assert "<dt>Tre senaste</dt><dd>28, 29 och 41 · alla på rätt sida</dd>" in kort      # äldst först, som brickorna
+    assert "<dt>Missarna</dt><dd>19, 17 och 27 (två långt under linjen)</dd>" in kort
+    assert "Senaste matcherna</dt>" not in kort      # träffen står redan under brickorna
+    assert "Har gått in i" not in kort and "tkv" not in kort
 
 
 def test_fotbollens_matchtotal_far_kravet_i_sin_egen_skala_och_ny_data_syns():

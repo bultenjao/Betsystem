@@ -155,6 +155,44 @@ def varfor(x: dict, bed: str, elva_osaker: bool = False) -> str:
     return f"Blandat underlag: {t} av {n} senaste gick in, och jämnt underlag kräver minst {krav}.{rest}"
 
 
+
+def punkter(x: dict, bed: str, elva_osaker: bool = False) -> list[tuple[str, str]]:
+    """Varför det här spelet som korta rader med etikett (2026-12-08, användaren: "lite bättre struktur"): samma tal som
+    i_ord och varfor, men en sak per rad och ingenting sagt två gånger. Bara visning."""
+    sen, grans = [float(v) for v in (x.get("senaste") or [])], x.get("grans")
+    t, n = int(x.get("traff") or 0), int(x.get("matcher") or 0)
+    ut: list[tuple[str, str]] = []
+    krav = "8 av 10" if n == 10 else f"{-(-4 * n // 5)} av {n}"
+    missar, langt, emot3, tre = [], [], 0, sen[:3]
+    sida = "under" if x.get("over") else "över"
+    if sen and grans is not None and x.get("over") is not None:
+        ratt = (lambda v: v > float(grans)) if x["over"] else (lambda v: v < float(grans))
+        missar = [v for v in sen if not ratt(v)]
+        langt = [v for v in missar if abs(v - float(grans)) >= LANGT_IFRAN]
+        emot3 = sum(not ratt(v) for v in tre)
+    if bed == "Avvakta":
+        skal = "flera ordinarie saknas i startelvan" if elva_osaker else f"{_ANTAL[emot3]} av de tre senaste gick emot spelet"
+    elif bed == "Svängigt underlag":
+        skal = f"{_ANTAL.get(len(langt), len(langt))} missar låg minst {_tal(LANGT_IFRAN)} {sida} linjen"
+    elif bed == "Jämnt underlag":
+        skal = f"minst {krav} har gått in"
+    elif n:
+        skal = f"jämnt underlag kräver minst {krav}, här {t} av {n}"
+    else:
+        skal = "för få tidigare matcher"
+    ut.append(("Bedömning", skal[:1].upper() + skal[1:]))      # bedömningen själv står redan som etikett överst
+    # samma ordning som brickorna på kortet: äldst till vänster, nyast sist (träffen står redan under brickorna)
+    if len(tre) == 3 and grans is not None and x.get("over") is not None:
+        ut.append(("Tre senaste", f"{_rad_av_tal(tre[::-1])} · " + ("alla på rätt sida" if emot3 == 0 else
+                                                                       f"{_ANTAL[emot3]} emot spelet")))
+    if missar:
+        ut.append(("Missarna", _rad_av_tal(missar[::-1]) + (f" ({_ANTAL.get(len(langt), len(langt))} långt {sida} linjen)" if langt else "")))
+    if x.get("vantat") is not None and x.get("linje") is not None:
+        ut.append(("Modellen", f"väntar {_tal(round(float(x['vantat']), 1))} mot linjen {_tal(float(x['linje']))}"))
+    if float(x.get("p") or 0) - float(x.get("oddschans") or 1) >= STORT_GAP:
+        ut.append(("Obs", "modellen ligger långt från oddset; då har spelbolaget oftare rätt"))
+    return ut
+
 def i_ord(x: dict) -> tuple[str, str]:
     """(motivering i ord, kort bedömning) ur samma tal som redan visas. Ändrar aldrig vilka spel som väljs.
 

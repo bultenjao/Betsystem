@@ -277,7 +277,7 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
     assert "Pastrnak över 2,5 skott" in html and "Oddset <b>61 %</b>" in html and "Modellen <b>68 %</b>" in html and "8 av 10 senaste gick in" in html
     assert "1\u00a0tips" in html and "kombo" not in html.split("Unibet</span>")[1][:200] and "Dagens singlar" in html
     assert "<span class='rang'>1</span><b>Pastrnak över 2,5 skott</b>" in html and "Värt att ta ned till odds 1,54" in html
-    assert "Har gått in i 8 av de 10 senaste matcherna." in html and "Jämnt underlag" in html
+    assert "<dt>Bedömning</dt><dd>Minst 8 av 10 har gått in</dd>" in html and "Jämnt underlag" in html
     assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
     d = json.loads((tmp_path / "senaste_matchdag.json").read_text(encoding="utf-8"))
     ben = [dict(match="A - B", val="Pastrnak över 2.5 skott", odds=1.50, p=0.72, traff=8, matcher=10, oddschans=1 / 1.5),

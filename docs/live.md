@@ -96,3 +96,18 @@ livelistan om namnen stämmer, laget inte är ett dam-, ungdoms- eller reservlag
 ("Bristol Rovers" är inte "Bristol City"), ligan stämmer och avsparken ligger inom tre timmar. **Lägg in den nya
 `live/worker.js` i Cloudflare** (Edit code, ersätt allt, Deploy). Utan den nya versionen fungerar sidan, men ligan
 kontrolleras inte och korten tas bara ur statistiken.
+
+## Startelvor och kedjor tidigare (2026-12-08)
+
+Två nya vägar i `live/worker.js`. **Lägg in den nya filen i Cloudflare** (Edit code → klistra in → Deploy); utan den
+fungerar allt som förut, men elvor och kedjor kommer bara med molnkörningarna.
+
+- `/fotboll/elvor/<liga>`: dagens och morgondagens matcher i en av de sex ligorna med startelvorna (apifootball.com).
+  Sidan frågar varannan minut från 75 minuter före avspark tills båda elvorna finns, och räknar "8 av 10 ordinarie"
+  på matchkortet och tipskortet. Tjänsten sparar svaret fem minuter, så det blir högst 12 anrop i timmen per liga och
+  bara när sidan är öppen och väntar på en elva. Källan har elvan ungefär 25–30 minuter före avspark; klubbarna släpper
+  den en timme före. Tidigare än källan går det inte att få den gratis.
+- `/dfo/<lag>`: lagets kedjor hos DailyFaceoff (samma sida som molnkörningen läser, nedbantad). Sidan frågar var femte
+  minut från åtta timmar före nedsläpp och ritar om Line up när kedjorna är nyare. Tjänsten sparar svaret tio minuter,
+  så DailyFaceoff får högst sex hämtningar i timmen per lag. Efter nedsläpp stryks spelare som inte finns i NHL:s
+  matchstatistik ("spelar inte enligt NHL").
