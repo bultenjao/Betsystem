@@ -1279,6 +1279,79 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 #fotbollmatch.envald .fmlivrub{display:none}
 #fotbollmatch .fmik svg.gultkort{width:18px;height:18px}
 @media (max-width:640px){#fotbollmatch .fmtopp{margin:0 0 12px}#fotbollmatch .fmligval{margin:0 -12px;padding:0 12px 2px;flex-basis:calc(100% + 24px)}}
+/* Fotbollens Matcher: två kort per rad och Matchstatistik omgjord (2026-12-08, användarens önskemål: "gör det enklare
+   att förstå varje del", startelvorna lag för lag, datorn först) */
+@media (min-width:900px){#fotbollmatch .fmlista{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+#fotbollmatch .fmlista:has(details.fbstat[open]){align-items:start}
+#fotbollmatch .fbstat .rmeny{display:flex;gap:4px;padding:3px;margin:6px 0 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+#fotbollmatch .fbstat .rmeny button{flex:1 1 0;min-height:32px;padding:0 6px;border:0;border-radius:7px;background:transparent;color:var(--text-secondary);
+ font:500 .8rem 'Inter',sans-serif;white-space:nowrap;box-shadow:none}
+#fotbollmatch .fbstat .rmeny button:hover{color:var(--text-primary)}
+#fotbollmatch .fbstat .rmeny button.vald{background:rgba(255,255,255,.09);color:var(--text-primary)}
+.fbovtopp{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.fbovlag{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.fblagc{display:flex;align-items:center;gap:8px;min-width:0;font-size:.84rem}.fblagc b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fblagc .lm{--s:22px;flex:none}.fblagc.a{justify-content:flex-end}
+.fbovtopp .fbovlag{margin:0}
+.fbfilt{display:flex;gap:6px}
+.fbfk{min-height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:500 .76rem 'Inter',sans-serif;cursor:pointer}
+.fbfk span{margin-left:3px;opacity:.7;font-variant-numeric:tabular-nums}.fbfk:hover{color:var(--text-primary)}
+.fbfk.vald{background:rgba(255,255,255,.09);border-color:transparent;color:var(--text-primary)}
+.fbhl{margin-top:10px}
+.fbhlh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:7px;background:rgba(255,255,255,.04);
+ font-size:.74rem;color:var(--text-secondary)}.fbhlh b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.fbhltom{margin:10px 0 4px;text-align:center;font-size:.8rem;color:var(--text-secondary)}
+.fbevl{display:flex;flex-direction:column}
+.fbev{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;min-height:40px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.fbev:last-child{border-bottom:0}
+.fbevt{justify-self:center;font-size:.76rem;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.fbevc{display:flex;align-items:center;gap:9px;min-width:0}.fbev.h .fbevc:first-child{justify-content:flex-end;text-align:right}
+.fbevx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.fbevn{display:flex;align-items:center;gap:6px;font-size:.84rem;min-width:0}.fbev.h .fbevn{justify-content:flex-end}
+.fbevn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbevs{font-size:.74rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbevtag{font-size:.68rem;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--text-secondary);white-space:nowrap}
+.fbevtag.rod{background:rgba(239,68,68,.15);color:#fca5a5}
+.fbevi{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:26px;height:24px;padding:0 6px;border-radius:7px;
+ background:rgba(255,255,255,.05);border:1px solid var(--border)}
+.fbevi svg{width:13px;height:13px;fill:var(--text-primary)}.fbevi svg path{fill:var(--surface-1)}
+.fbevi b{font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums}
+.fbev.t-mal .fbevi{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.35)}
+.fbevi .fbkk{width:10px;height:14px}.fbevi.byte{font-size:.8rem;color:var(--text-secondary)}
+.fbev.t-byte .fbevn b{font-weight:500}.fbev .fbin,.fbev .fbut{font-size:.66rem;margin-right:3px}
+.fbbol{margin:2px 0 14px}.fbbolt{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;color:var(--text-secondary)}
+.fbbolt b{font-size:.95rem;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.fbbolb{display:flex;gap:3px;height:8px;margin-top:6px}.fbbolb i{display:block;border-radius:4px;min-width:4px}
+.fblg{margin-top:14px}.fblg:first-of-type{margin-top:6px}
+.fblgh{margin:0 0 6px;font-size:.74rem;font-weight:600;color:var(--text-secondary)}
+.fbelval{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.fbelk{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;
+ color:var(--text-secondary);cursor:pointer;text-align:left;font:inherit}
+.fbelk .lm{--s:26px;flex:none}.fbelk:hover{color:var(--text-primary)}
+.fbelk.vald{background:rgba(255,255,255,.06);border-color:var(--text-secondary);color:var(--text-primary)}
+.fbelkn{display:flex;flex-direction:column;min-width:0}.fbelkn b{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbelkn small{font-size:.72rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.fbplan{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:100/104;border-radius:10px;overflow:hidden;background:#123022}
+.fbplsvg{position:absolute;inset:0;width:100%;height:100%}
+.fbplsvg .gr{fill:#133325}.fbplsvg .rand{fill:#163a2a}
+.fbplsvg .lj{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.45;vector-effect:non-scaling-stroke}.fbplsvg .pk{fill:rgba(255,255,255,.3)}
+.fbspl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:88px}
+.fbtroj{position:relative;width:34px;height:34px;border-radius:50%;background:var(--lagf);display:grid;place-items:center;
+ font:600 .8rem 'Inter',sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.fbspl.mv .fbtroj{background:#0e1a14;border:2px solid var(--lagf);color:#e8eef4}
+.fbspn{max-width:88px;font:500 .74rem 'Inter',sans-serif;color:#eef3f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.fbbd{position:absolute;display:inline-flex;align-items:center}
+.fbbm{top:-6px;right:-8px;gap:1px;padding:1px;border-radius:999px;background:#0e1a14}.fbbm svg{width:13px;height:13px;fill:#fff}.fbbm svg path{fill:#0e1a14}
+.fbbm small{font-size:.62rem;color:#fff;padding-right:3px}
+.fbbk{top:-5px;left:-5px;width:9px;height:12px;border-radius:2px;box-shadow:0 0 0 1.5px #0e1a14}
+.fbbb{bottom:-7px;right:-22px;padding:1px 5px;border-radius:999px;background:#0e1a14;color:#fca5a5;font-size:.6rem;font-weight:600;white-space:nowrap}
+.fbelfot{margin-top:16px}
+.fbavb{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.fbtr{margin:10px 0 0;font-size:.78rem;color:var(--text-secondary)}
+#fotbollmatch .mmpct{font-size:1.6rem;font-weight:600}
+.tlmf{display:inline-flex;align-items:center;gap:6px}.tlmf .lm{--s:18px}.tlmf em{font-style:normal;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
+.tlm:has(.tlmf){grid-template-columns:6px auto;row-gap:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 """
 
 
@@ -2670,7 +2743,10 @@ function fbHalvlek(x){const h=String(x.h||'');if(/1st/i.test(h))return 1;if(/2nd
  const m=fbMin(x.t);return m<=45.99?1:m<=90.99?2:3;}
 function fbKortkod(k){return (k.dataset.kort||'|').split('|');}
 function fbMarke(k,i){const m=k.querySelectorAll('.fmlag .lm')[i];return m?m.cloneNode(true):el('span');}
-// Översikt: mål (med assist), kort och byten per halvlek, hemmalaget till vänster och bortalaget till höger
+// Översikt (2026-12-08, användarens önskemål: enklare att förstå varje del): minuten i mitten, hemmalaget till
+// vänster och bortalaget till höger, filter Allt/Mål/Kort/Byten, assist och byten utskrivna i ord
+const FBOVF={};
+function fbLagChip(k,i){const d=el('div','fblagc'+(i?' a':''));const n=el('b','',fbLagnamn(k,i));if(i)d.append(n,fbMarke(k,i));else d.append(fbMarke(k,i),n);return d;}
 function fbOversikt(p,c,k){p.replaceChildren();const d=c.det;
  if(!d||c.l.kl==='kommer'){p.append(el('p','nltom','Matchen har inte börjat.'));return;}
  const h=[];for(const m of d.mal||[])h.push({typ:'mal',x:m});for(const x of d.kort||[])h.push({typ:'kort',x});for(const x of d.byten||[])h.push({typ:'byte',x});
@@ -2679,52 +2755,100 @@ function fbOversikt(p,c,k){p.replaceChildren();const d=c.det;
  // ställningen kan ligga före händelserna (ögonblicksbilden har bara ställning och statistik): då står inte "Inga mål"
  // och halvlekens ställning visas inte förrän händelserna kommit (2026-12-08, WBA–Cardiff 1–0 visade "Inga mål")
  const src=c.src||{},stall=fbNum(src.hm)+fbNum(src.am),saknas=stall>h.filter(e=>e.typ==='mal').length;
+ const id=k.dataset.start+'|'+k.dataset.hn,filt=FBOVF[id]||'allt';
+ const topp=el('div','fbovtopp'),lag=el('div','fbovlag');lag.append(fbLagChip(k,0),fbLagChip(k,1));
+ const fl=el('div','fbfilt');[['allt','Allt'],['mal','Mål'],['kort','Kort'],['byte','Byten']].forEach(([v,n])=>{
+  const cnt=v==='allt'?h.length:h.filter(e=>e.typ===v).length,b=el('button','fbfk'+(v===filt?' vald':''));b.type='button';
+  b.append(n+' ',el('span','',String(cnt)));b.addEventListener('click',()=>{FBOVF[id]=v;fbOversikt(p,c,k);});fl.append(b);});
+ topp.append(lag,fl);p.append(topp);
  if(saknas)p.append(el('p','nltom','Ställning '+fbNum(src.hm)+'–'+fbNum(src.am)+'. Målen och händelserna har inte kommit från källan än.'));
- const pers=el('div','nlpers');p.append(pers);
  for(let n=1;n<=sista;n++){const ev=h.filter(e=>e.hl===n);const mh=ev.filter(e=>e.typ==='mal'&&e.x.s==='h').length,ma=ev.filter(e=>e.typ==='mal'&&e.x.s==='a').length;
-  const rub=el('div','nlperh');rub.append(el('span','',n===1?'1:a halvlek':n===2?'2:a halvlek':'Förlängning'),el('span','',saknas?'':mh+' - '+ma));
-  const kol=el('div','nlper');kol.append(rub);pers.append(kol);
-  if(!ev.length){if(!saknas)kol.append(el('p','nltom nlevtom','Inga mål, kort eller byten.'));continue;}
-  for(const e of ev){const x=e.x,tid=String(x.t||'')+"'";
-   if(e.typ==='mal'){const b=el('span','nlevb mal');b.innerHTML=BOLL;b.append(el('b','',String(x.sc||'')));
-    const fore=/own/i.test(x.i)?'(Självmål)':/pen/i.test(x.i)?'(Straff)':'';const rader=[kvRad(fore,x.n)];if(x.a)rader.push(el('div','nlevass',x.a));
-    kol.append(kvHandelse(x.s,tid,b,rader));}
-   else if(e.typ==='kort'){const b=el('span','nlevb fbkort');b.append(el('i',x.k==='y'?'gul':x.k==='r'?'rod':'gulrod'));
-    kol.append(kvHandelse(x.s,tid,b,[kvRad(x.k==='y'?'':x.k==='r'?'(Rött kort)':'(Andra gula)',x.n)]));}
-   else{const b=el('span','nlevb fbbyte','⇄');const r=el('div','nlevn');r.append(el('span','fbin','▲ '),el('b','',x.inn||'–'));
-    kol.append(kvHandelse(x.s,tid,b,[r,el('div','nlevass','▼ '+(x.ut||'–'))]));}}}
+  const sek=el('section','fbhl'),rub=el('div','fbhlh');rub.append(el('span','',n===1?'1:a halvlek':n===2?'2:a halvlek':'Förlängning'),el('b','',saknas?'':mh+' – '+ma));sek.append(rub);
+  const vis=ev.filter(e=>filt==='allt'||e.typ===filt);
+  if(!vis.length){if(!saknas)sek.append(el('p','fbhltom',ev.length?'Inget sådant i halvleken.':'Inga mål, kort eller byten.'));}
+  else{const lista=el('div','fbevl');vis.forEach(e=>lista.append(fbHandelse(e)));sek.append(lista);}p.append(sek);}
  const extra=[d.domare?'Domare: '+d.domare.split(',')[0]:'',d.arena||''].filter(Boolean).join(' · ');if(extra)p.append(el('p','fbinfo',extra));}
-// Lag: samma staplar som i hockeyn, laget med mest i kategorin rött
-function fbLag(p,c,k){p.replaceChildren();const s=fbStat(c),rader=[];
- for(const [typ,rub,pct] of FBTYP){const v=s[typ];if(!v)continue;const hn=fbNum(v[0]),an=fbNum(v[1]);
-  if(!(hn+an)&&!/Cards/.test(typ))continue;
-  if(typ==='Passes Accurate'&&s['Passes Total']){const th=fbNum(s['Passes Total'][0]),ta=fbNum(s['Passes Total'][1]);
-   const ph=th?Math.round(hn/th*100):0,pa=ta?Math.round(an/ta*100):0;rader.push({rub:'Passningsprecision',hv:ph+' %',av:pa+' %',hn:ph,an:pa,max:100});continue;}
-  rader.push({rub,hv:pct?Math.round(hn)+' %':String(Math.round(hn)),av:pct?Math.round(an)+' %':String(Math.round(an)),hn,an,max:pct?100:0});}
- if(!rader.length){p.append(el('p','nltom',c.l.kl==='kommer'?'Matchen har inte börjat.':'Statistiken finns inte i källan än.'));return;}
- const hh=el('div','nljh');hh.append(fbMarke(k,0),el('span','','Lag'),fbMarke(k,1));p.append(hh);
- for(const x of rader){const r=el('div','nljr');const t=el('div','nljt');t.append(el('b','h',x.hv),el('span','',x.rub),el('b','a',x.av));
-  const nam=x.max||(x.hn+x.an),b=el('div','nljb'),bred=v=>(nam?Math.min(100,v/nam*100):0)+'%';
-  const sh=el('div','sida h'),sa=el('div','sida a'),ih=el('i',x.hn>x.an?'mest':''),ia=el('i',x.an>x.hn?'mest':'');
-  ih.style.width=bred(x.hn);ia.style.width=bred(x.an);sh.append(ih);sa.append(ia);b.append(sh,sa);r.append(t,b);p.append(r);}}
-// Startelvor: nummer och namn, mål, kort och byte vid namnet; avbytarna under
+function fbHandelse(e){const x=e.x,sida=x.s==='a'?'a':'h',r=el('div','fbev '+sida+' t-'+e.typ),inn=el('div','fbevc'),ik=el('span','fbevi'),txt=el('div','fbevx');
+ if(e.typ==='mal'){const own=/own/i.test(x.i||'')||/o[.]g[.]/i.test(x.n||''),pen=/pen/i.test(x.i||'');ik.innerHTML=BOLL;ik.append(el('b','',String(x.sc||'').replace(/ *- */,'–')));
+  const nm=el('div','fbevn');nm.append(el('b','',String(x.n||'').replace(/ *[(]o[.]g[.][)]/i,'')));if(own)nm.append(el('span','fbevtag','självmål'));if(pen)nm.append(el('span','fbevtag','straff'));
+  txt.append(nm);if(x.a)txt.append(el('div','fbevs','Assist: '+x.a));}
+ else if(e.typ==='kort'){ik.append(el('i','fbkk '+(x.k==='y'?'gul':x.k==='r'?'rod':'gulrod')));const nm=el('div','fbevn');nm.append(el('b','',x.n||''));
+  if(x.k==='r')nm.append(el('span','fbevtag rod','rött kort'));else if(x.k&&x.k!=='y')nm.append(el('span','fbevtag rod','andra gula'));txt.append(nm);}
+ else{ik.classList.add('byte');ik.textContent='⇄';const a=el('div','fbevn');a.append(el('span','fbin','▲'),el('b','',x.inn||'–'));
+  const b=el('div','fbevs');b.append(el('span','fbut','▼'),document.createTextNode(' '+(x.ut||'–')));txt.append(a,b);}
+ if(sida==='h')inn.append(txt,ik);else inn.append(ik,txt);
+ const tom=el('div','fbevc tom');r.append(sida==='h'?inn:tom,el('span','fbevt',String(x.t||'')+"'"),sida==='h'?tom:inn);return r;}
+// Lag: bollinnehavet överst som en delad stapel i lagens färger, sedan kategorierna i grupper med hockeyns staplar
+// (laget med mest i kategorin rött); användarens önskemål 2026-12-08: enklare att förstå varje del
+const FBGRUPP=[['Skott',['Shots Total','Shots On Goal','Shots Off Goal','Shots Blocked','Shots Inside Box']],
+ ['Anfall',['Attacks','Dangerous Attacks','Corners','Offsides']],['Passningar',['Passes Total','Passes Accurate']],
+ ['Försvar och disciplin',['Saves','Fouls','Yellow Cards','Red Cards']]];
+function fbLagRad(s,typ){const def=FBTYP.find(t=>t[0]===typ);if(!def)return null;const [,rub,pct]=def,v=s[typ];if(!v)return null;const hn=fbNum(v[0]),an=fbNum(v[1]);
+ if(!(hn+an)&&!/Cards/.test(typ))return null;
+ if(typ==='Passes Accurate'){if(!s['Passes Total'])return null;const th=fbNum(s['Passes Total'][0]),ta=fbNum(s['Passes Total'][1]);
+  const ph=th?Math.round(hn/th*100):0,pa=ta?Math.round(an/ta*100):0;return {rub:'Passningsprecision',hv:ph+' %',av:pa+' %',hn:ph,an:pa,max:100};}
+ return {rub,hv:pct?Math.round(hn)+' %':String(Math.round(hn)),av:pct?Math.round(an)+' %':String(Math.round(an)),hn,an,max:pct?100:0};}
+function fbLag(p,c,k){p.replaceChildren();const s=fbStat(c);
+ const grupper=FBGRUPP.map(([n,typer])=>[n,typer.map(t=>fbLagRad(s,t)).filter(Boolean)]).filter(([,r])=>r.length),bol=s['Ball Possession'];
+ if(!grupper.length&&!bol){p.append(el('p','nltom',c.l.kl==='kommer'?'Matchen har inte börjat.':'Statistiken finns inte i källan än.'));return;}
+ const topp=el('div','fbovlag');topp.append(fbLagChip(k,0),fbLagChip(k,1));p.append(topp);
+ if(bol){const hb=fbNum(bol[0]),ab=fbNum(bol[1]),sum=hb+ab||1,[fh,fa]=fbFargPar(k),r=el('div','fbbol'),t=el('div','fbbolt');
+  t.append(el('b','',Math.round(hb)+' %'),el('span','','Bollinnehav'),el('b','',Math.round(ab)+' %'));
+  const bar=el('div','fbbolb'),ih=el('i'),ia=el('i');ih.style.flexBasis=(hb/sum*100)+'%';ia.style.flexBasis=(ab/sum*100)+'%';ih.style.background=fh;ia.style.background=fa;bar.append(ih,ia);
+  r.append(t,bar);p.append(r);}
+ for(const [namn,rader] of grupper){const g=el('section','fblg');g.append(el('h4','fblgh',namn));
+  for(const x of rader){const r=el('div','nljr');const t=el('div','nljt');t.append(el('b','h',x.hv),el('span','',x.rub),el('b','a',x.av));
+   const nam=x.max||(x.hn+x.an),b=el('div','nljb'),bred=v=>(nam?Math.min(100,v/nam*100):0)+'%';
+   const sh=el('div','sida h'),sa=el('div','sida a'),ih=el('i',x.hn>x.an?'mest':''),ia=el('i',x.an>x.hn?'mest':'');
+   ih.style.width=bred(x.hn);ia.style.width=bred(x.an);sh.append(ih);sa.append(ia);b.append(sh,sa);r.append(t,b);g.append(r);}
+  p.append(g);}}
+// Startelvor (2026-12-08, användarens önskemål: lag för lag, snyggt uppställda): ett lag i taget på en ritad planhalva
+// i formationen ur källan (lineup_position 1 = målvakt, sedan linje för linje, först i linjen = höger sida), med mål,
+// kort och byte på spelaren; avbytare och tränare under. Saknas formation eller positioner visas listan som förut.
+const FBELV={},FBPART=new Set(['van','von','de','da','di','do','dos','das','del','der','la','le','el','al','ten','ter','mac','st']);
+const PLAN_SVG="<svg class='fbplsvg' viewBox='0 0 100 110' preserveAspectRatio='none' aria-hidden='true'>"
+ +"<rect x='0' y='0' width='100' height='110' class='gr'/>"+[0,1,2,3,4,5,6,7,8,9,10].map(i=>i%2?"<rect x='0' y='"+(i*10)+"' width='100' height='10' class='rand'/>":'').join('')
+ +"<rect x='3' y='2' width='94' height='106' class='lj'/><path d='M38 2 A12 12 0 0 0 62 2' class='lj'/><circle cx='50' cy='2' r='.9' class='pk'/>"
+ +"<rect x='21' y='86' width='58' height='22' class='lj'/><rect x='37' y='100' width='26' height='8' class='lj'/><circle cx='50' cy='94' r='.9' class='pk'/>"
+ +"<path d='M41 86 A11 11 0 0 1 59 86' class='lj'/><rect x='44' y='108' width='12' height='2' class='lj mal'/></svg>";
+function fbEfternamn(n){const d=String(n||'').trim().split(/ +/);if(d.length<2)return d[0]||'';const a=d[d.length-2];return FBPART.has(a.toLowerCase())?a+' '+d[d.length-1]:d[d.length-1];}
+function fbLinjer(x,sys){const st=(x.start||[]).map(s=>({nr:s[0],n:s[1],pos:parseInt(s[2],10)||0}));
+ const rader=String(sys||'').split('-').map(n=>parseInt(n,10)).filter(n=>n>0);
+ if(st.length!==11||rader.reduce((a,b)=>a+b,0)!==10||new Set(st.map(s=>s.pos)).size!==11||st.some(s=>s.pos<1||s.pos>11))return null;
+ st.sort((a,b)=>a.pos-b.pos);const lin=[[st[0]]];let i=1;for(const n of rader){lin.push(st.slice(i,i+n));i+=n;}return lin;}
+function fbSpinfo(d,s,namn){return {mal:(d.mal||[]).filter(m=>m.s===s&&fbSamma(namn,m.n)&&!/o[.]g[.]/i.test(m.n||'')).length,
+ kort:(d.kort||[]).filter(q=>q.s===s&&fbSamma(namn,q.n)),ut:(d.byten||[]).find(b=>b.s===s&&fbSamma(namn,b.ut)),inn:(d.byten||[]).find(b=>b.s===s&&fbSamma(namn,b.inn))};}
+function fbTextfarg(f){const q=kvRgb(f);return (.2126*q[0]+.7152*q[1]+.0722*q[2])/255>.6?'#0b0f14':'#fff';}
+function fbPlan(d,s,lin,farg){const box=el('div','fbplan');box.innerHTML=PLAN_SVG;const L=lin.length-1;
+ lin.forEach((rad,j)=>{const y=j===0?91:L<2?44:76-(j-1)*(64/(L-1));
+  rad.forEach((sp,i)=>{const x=(rad.length-i)/(rad.length+1)*100,info=fbSpinfo(d,s,sp.n),e=el('div','fbspl'+(j===0?' mv':''));
+   e.style.left=x.toFixed(2)+'%';e.style.top=y.toFixed(2)+'%';const t=el('span','fbtroj',sp.nr||'');t.style.setProperty('--lagf',farg);if(j)t.style.color=fbTextfarg(farg);
+   if(info.mal){const b=el('span','fbbd fbbm');b.innerHTML=BOLL;if(info.mal>1)b.append(el('small','',String(info.mal)));t.append(b);}
+   if(info.kort.length){const q=info.kort[info.kort.length-1];t.append(el('i','fbbd fbbk fbkk '+(q.k==='y'?'gul':q.k==='r'?'rod':'gulrod')));}
+   if(info.ut)t.append(el('span','fbbd fbbb','▼ '+info.ut.t+"'"));
+   e.title=(sp.nr?sp.nr+' ':'')+sp.n;e.append(t,el('span','fbspn',fbEfternamn(sp.n)));box.append(e);});});
+ return box;}
 function fbSamma(full,kort){const f=lagNorm(full).split(' '),q=lagNorm(kort).split(' ').filter(Boolean);if(!f[0]||!q.length)return false;
  const efter=q.length>1&&q[0].length<=2?q.slice(1).join(' '):q.join(' '),forst=q.length>1&&q[0].length<=2?q[0][0]:'';
  const ff=f.join(' ');return (ff===efter||ff.endsWith(' '+efter))&&(!forst||f[0][0]===forst);}
+function fbSpRad(d,s,sp,inbytt){const r=el('div','fbsp');r.append(el('span','fbnr',sp[0]||''),el('span','fbnm',sp[1]));const ik=el('span','fbik'),info=fbSpinfo(d,s,sp[1]);
+ if(info.mal){const b=el('span','fbm');b.innerHTML=BOLL;if(info.mal>1)b.append(el('small','',String(info.mal)));ik.append(b);}
+ for(const q of info.kort)ik.append(el('i','fbkk '+(q.k==='y'?'gul':q.k==='r'?'rod':'gulrod')));
+ if(info.ut)ik.append(el('span','fbut','▼ '+info.ut.t+"'"));if(inbytt&&info.inn)ik.append(el('span','fbin','▲ '+info.inn.t+"'"));
+ r.append(ik);if(inbytt&&!info.inn)r.classList.add('ejin');return r;}
 function fbElva(p,c,k){p.replaceChildren();const d=c.det,e=d&&d.elva;
  if(!e||!((e.h||{}).start||[]).length&&!((e.a||{}).start||[]).length){p.append(el('p','nltom','Startelvorna är inte ute än.'));return;}
- const box=el('div','fbelva');p.append(box);
- ['h','a'].forEach((s,i)=>{const x=e[s]||{},kol=el('div','fbel');const rub=el('div','fbelh');rub.append(fbMarke(k,i),el('b','',i?d.away:d.home));
-  if((d.sys||[])[i])rub.append(el('small','',d.sys[i]));kol.append(rub);
-  const rad=(sp,inbytt)=>{const r=el('div','fbsp');r.append(el('span','fbnr',sp[0]||''),el('span','fbnm',sp[1]));const ik=el('span','fbik');
-   const mal=(d.mal||[]).filter(m=>m.s===s&&fbSamma(sp[1],m.n)).length;if(mal){const b=el('span','fbm');b.innerHTML=BOLL;if(mal>1)b.append(el('small','',String(mal)));ik.append(b);}
-   for(const q of (d.kort||[]).filter(q=>q.s===s&&fbSamma(sp[1],q.n)))ik.append(el('i','fbkk '+(q.k==='y'?'gul':q.k==='r'?'rod':'gulrod')));
-   const ut=(d.byten||[]).find(b=>b.s===s&&fbSamma(sp[1],b.ut)),inn=(d.byten||[]).find(b=>b.s===s&&fbSamma(sp[1],b.inn));
-   if(ut)ik.append(el('span','fbut','▼ '+ut.t+"'"));if(inbytt&&inn)ik.append(el('span','fbin','▲ '+inn.t+"'"));
-   r.append(ik);if(inbytt&&!inn)r.classList.add('ejin');return r;};
-  (x.start||[]).forEach(sp=>kol.append(rad(sp,false)));
-  if((x.byten||[]).length){kol.append(el('div','fbelu','Avbytare'));(x.byten||[]).forEach(sp=>kol.append(rad(sp,true)));}
-  if(x.tranare)kol.append(el('div','fbtr','Tränare: '+x.tranare));box.append(kol);});}
+ const id=k.dataset.start+'|'+k.dataset.hn,s=FBELV[id]||'h',i=s==='a'?1:0,x=e[s]||{},farg=fbFargPar(k)[i];
+ const val=el('div','fbelval');['h','a'].forEach((t,j)=>{const b=el('button','fbelk'+(t===s?' vald':''));b.type='button';b.setAttribute('aria-pressed',t===s?'true':'false');
+  const nm=el('span','fbelkn');nm.append(el('b','',fbLagnamn(k,j)||(j?d.away:d.home)),el('small','',(d.sys||[])[j]||''));b.append(fbMarke(k,j),nm);
+  b.addEventListener('click',()=>{FBELV[id]=t;const fore=(p.closest('.rinnehall')||{}).offsetHeight||0;fbElva(p,c,k);const inn=p.closest('.rinnehall');if(inn)glid(inn,fore);});val.append(b);});
+ p.append(val);
+ const lin=fbLinjer(x,(d.sys||[])[i]);
+ if(lin)p.append(fbPlan(d,s,lin,farg));
+ else if((x.start||[]).length){const l=el('div','fbel');(x.start||[]).forEach(sp=>l.append(fbSpRad(d,s,sp,false)));p.append(l);}
+ else p.append(el('p','nltom','Laget har inte lämnat sin startelva än.'));
+ if((x.byten||[]).length){const f=el('section','fbelfot');f.append(el('h4','fblgh','Avbytare'));const l=el('div','fbavb');(x.byten||[]).forEach(sp=>l.append(fbSpRad(d,s,sp,true)));f.append(l);p.append(f);}
+ if(x.tranare)p.append(el('p','fbtr','Tränare: '+x.tranare));}
 // ---- Momentum & Live bet i fotboll (plan avsnitt 58). Vinstchansen = modellen som klarade provet (version 18):
 // lagens väntade mål före matchen ur marknaden, omräknad minut för minut med ställningen, kvarten och röda kort.
 // Momentum = förändringen i lagens löpande statistik (farliga anfall, skott, hörnor) mellan sidans hämtningar,
@@ -2905,7 +3029,7 @@ function fbRitaAndra(){let andrad=false;
   const r=e.querySelector('.kvlive');if(r){r.hidden=!igang;if(igang){kvSiffra(r.querySelector('b'),fbNum(c.src.hm)+'–'+fbNum(c.src.am));const sm=r.querySelector('small');if(sm.textContent!==l.txt)sm.textContent=l.txt;}}});
  document.querySelectorAll('.tlm[data-ftlm]').forEach(e=>{let j;try{j=JSON.parse(e.dataset.ftlm);}catch(x){return;}const c=fbKalla(fbPseudo(j)),l=c.l;
   const igang=['live','paus','slut'].includes(l.kl)&&!!c.src&&String(c.src.hm??'')!=='',live=igang&&l.kl!=='slut';
-  const em=igang?j[3]+' '+fbNum(c.src.hm)+'–'+fbNum(c.src.am)+' '+j[4]:j[3]+'–'+j[4],sm=igang?l.txt:'';
+  const fl=!!e.querySelector('.tlmf'),em=igang?(fl?'':j[3]+' ')+fbNum(c.src.hm)+'–'+fbNum(c.src.am)+(fl?'':' '+j[4]):fl?'–':j[3]+'–'+j[4],sm=igang?l.txt:'';
   const e1=e.querySelector('em'),e2=e.querySelector('small');if(e1.textContent!==em){e1.textContent=em;andrad=true;}if(e2.textContent!==sm)e2.textContent=sm;
   e.classList.toggle('live',live);e.classList.toggle('slut',igang&&l.kl==='slut');});
  document.querySelectorAll('.tlh').forEach(h=>{const p=!!h.querySelector('.tlm.live');if(h.classList.contains('pagar')!==p){h.classList.toggle('pagar',p);andrad=true;}});
@@ -4288,8 +4412,11 @@ def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
             if (ha, aa) in sedda:      # samma match under två stavningar (oddskällan och Unibet-filen), 2026-12-08
                 continue
             sedda.add((ha, aa))
-            rad += (f"<div class='tlm' data-ftlm='{E(_fnamn_json(hemma.strip(), borta.strip(), tm.isoformat()))}'><i></i>"
-                    f"<em>{E(ha)}–{E(aa)}</em><small></small></div>")
+            # lagmärken i stället för koder (2026-12-08, användarens önskemål); koderna står kvar för skärmläsare
+            rad += (f"<div class='tlm' data-ftlm='{E(_fnamn_json(hemma.strip(), borta.strip(), tm.isoformat()))}'"
+                    f" title='{E(hemma.strip())} – {E(borta.strip())}'><i></i>"
+                    f"<span class='tlmf'>{LM.marke(hemma, 'liten')}<em>–</em>{LM.marke(borta, 'liten')}"
+                    f"<span class='sr'>{E(ha)}–{E(aa)}</span></span><small></small></div>")
         n = len(sedda)
         h.append((t, "Avspark" if n == 1 else f"Avspark · {n} matcher", _tlklass(n), f"<div class='tlms'>{rad}</div>"))
     return _tidslinje(h)

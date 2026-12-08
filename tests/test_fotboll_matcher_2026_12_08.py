@@ -158,3 +158,25 @@ def test_ligavaljaren_overst_med_antal_idag(tmp_path):
     assert html.index("fmligval") < html.index("id='fmlive'")                     # väljaren står överst
     js = D.KASSA_JS
     assert "betsystem-fbliga" in js and "function fbLigaVal()" in js and "visa(s.dataset.liga)" in js
+
+
+def test_matchstatistik_omgjord_startelvor_lag_for_lag():
+    from felodds import dashboard as D
+    js = D.KASSA_JS
+    # startelvorna: ett lag i taget på en ritad planhalva, lista som reserv
+    assert "const FBELV=" in js and "function fbLinjer(" in js and "function fbPlan(" in js
+    assert "fbelval" in js and "PLAN_SVG" in js
+    # översikten: minuten i mitten och filter
+    assert "const FBOVF=" in js and "fbfilt" in js and "function fbHandelse(" in js
+    # lag-fliken: bollinnehav överst och grupper
+    assert "const FBGRUPP=" in js and "fbbol" in js
+    assert js.count("function fbSamma(") == 1
+    # två kort per rad på datorn
+    assert "#fotbollmatch .fmlista{grid-template-columns:repeat(2,minmax(0,1fr))" in D.CSS
+
+
+def test_tidslinjen_har_lagmarken_i_stallet_for_koder():
+    from felodds import dashboard as D
+    kod = Path(D.__file__).read_text(encoding="utf-8")
+    assert "<span class='tlmf'>{LM.marke(hemma, 'liten')}" in kod
+    assert "fl=!!e.querySelector('.tlmf')" in D.KASSA_JS
