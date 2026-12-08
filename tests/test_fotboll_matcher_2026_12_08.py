@@ -115,3 +115,14 @@ def test_matcher_fliken_visar_1x2_och_bara_samma_matchs_startelva(tmp_path):
     assert "Derby County" in html and "35 %" in html and "f1x2" in html                         # 1X2 utan dagens jämförelse
     assert "Startelvan inte ute än · brukar starta" in html and "D1, D2" in html
     assert "6 av 10 ordinarie" not in html and "5 av 10 ordinarie" not in html                # inga gamla elvor
+
+
+def test_tips_pa_ena_laget_hindrar_inte_matchens_bada_lag(tmp_path):
+    data = _lage(tmp_path)
+    (data / "fotboll_marknad.json").write_text(json.dumps(dict(tips=[dict(
+        id="9|fb_kort_lag|2.5|away|OT_UNDER", liga="E1", home="Derby County", away="Bristol City", sida="away",
+        match="Derby County - Bristol City", start="2026-12-09T19:45:00Z")])), encoding="utf-8")
+    SL.uppdatera(tmp_path, NU, lambda key, **par: _sasong(), "hemlig")
+    spel = SL.las(data)
+    assert [x["lag"] for x in spel["9|fb_kort_lag|2.5|away|OT_UNDER"]["lag"]] == ["Bristol City"]
+    assert [x["lag"] for x in spel["match|E1|2026-12-09T19:45:00Z|Derby County|Bristol City"]["lag"]] == ["Derby", "Bristol City"]

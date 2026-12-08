@@ -1225,6 +1225,16 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .tlh.k2 .tlm,.tlh.k3 .tlm{min-width:0}
 @media (max-width:899px){.tl .tlh.k2,.tl .tlh.k3{max-width:none;min-width:236px}}
 @media (min-width:900px){.tl .tlh.k2{flex-grow:2}.tl .tlh.k3{flex-grow:3}.tlh.k3 .tlms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Singlar och kombos lika höga i raden på datorn (2026-12-08, användarens önskemål): rubriken och tidsraden får två
+   raders höjd så att Chans hamnar i samma höjd, och nederdelen (köpvärde, Varför, startelva) står längst ned */
+@media (min-width:900px){
+ .tkgrid.t3,.tkgrid.t2{align-items:stretch}
+ .tkgrid.t3>.tk,.tkgrid.t2>.tk{display:flex;flex-direction:column}
+ .tkgrid.t3>.tk>.tkf,.tkgrid.t2>.tk>.tkf,.tkgrid.t2>.tk>.ksum{margin-top:auto}
+ .tkgrid.t3>.tk>.tkf{padding-top:12px}
+ .tkgrid.t3 .tkn{min-height:2.6em}
+ .tkgrid.t3 .tklag+.tkm{min-height:2.9em;line-height:1.45}
+}
 """
 
 

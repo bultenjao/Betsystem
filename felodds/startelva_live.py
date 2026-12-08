@@ -158,7 +158,7 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
     # alla kommande matcher på fliken Matcher, inte bara tipsmatcherna (2026-12-08, användaren: "varför är inte allt
     # uppdaterat"). Samma ligasvar ger alla lagen, så det kostar bara ett anrop per liga och körning när något väntar.
     tips = tips + [t for t in kommande_matcher(data) if not any(
-        x.get("liga") == t["liga"] and _samma_lag(str(x.get("home") or x.get("match", "").split(" - ")[0]), t["home"])
+        x.get("liga") == t["liga"] and x.get("sida") not in ("home", "away") and _samma_lag(str(x.get("home") or x.get("match", "").split(" - ")[0]), t["home"])
         and abs((_tid(x["start"]) - _tid(t["start"])).total_seconds()) < 3 * 3600 for x in tips)]
     aktuella = [t for t in tips if timedelta(0) < _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN)
                 or (timedelta(minutes=FONSTER_MIN) < _tid(t["start"]) - now <= timedelta(hours=FORVAG_H) and not har_ordinarie(t))]
