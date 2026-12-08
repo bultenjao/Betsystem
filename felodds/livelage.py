@@ -69,6 +69,11 @@ def hockey_faktiskt(forklaring) -> float | None:
     return None
 
 
+def _livenamn(*namn) -> list[str]:
+    from .lagmarken import livenamn
+    return livenamn(*namn)
+
+
 def _norm(namn: str) -> str:
     from .fotbollsmodell import _norm as n
     return n(str(namn or ""))
@@ -108,8 +113,7 @@ def beskrivning(x: dict, sport: str) -> dict | None:
         if stat not in ("hornor", "kort", "skott", "sot", "mal") or str(x.get("familj")) == "fb_mal_btts":
             return None
         d.update(typ=stat, sida=x.get("sida") if x.get("sida") in ("home", "away") else None,
-                 hn=sorted({n for n in (_norm(hemma), _norm(x.get("home"))) if n}),
-                 an=sorted({n for n in (_norm(borta), _norm(x.get("away"))) if n}))
+                 hn=_livenamn(hemma, x.get("home")), an=_livenamn(borta, x.get("away")))
     d["enhet"] = ENHET.get(d["typ"], "")
     return d
 

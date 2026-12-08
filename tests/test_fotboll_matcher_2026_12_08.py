@@ -126,3 +126,22 @@ def test_tips_pa_ena_laget_hindrar_inte_matchens_bada_lag(tmp_path):
     spel = SL.las(data)
     assert [x["lag"] for x in spel["9|fb_kort_lag|2.5|away|OT_UNDER"]["lag"]] == ["Bristol City"]
     assert [x["lag"] for x in spel["match|E1|2026-12-09T19:45:00Z|Derby County|Bristol City"]["lag"]] == ["Derby", "Bristol City"]
+
+
+def test_livenamnen_tar_med_kallans_korta_namn():
+    # livelistan (apifootball) skriver "West Brom", "QPR" och "Wolves"; korten måste ha de namnen för att följas live
+    from felodds import lagmarken as LM
+    from felodds.livelage import _norm
+    assert _norm("West Brom") in LM.livenamn("West Bromwich Albion")
+    assert _norm("QPR") in LM.livenamn("Queens Park Rangers")
+    assert _norm("Wolves") in LM.livenamn("Wolverhampton Wanderers")
+    assert _norm("Man United") not in LM.livenamn("Manchester City")
+
+
+def test_skriptet_tal_pagaende_fotboll_och_exakta_namn_forst():
+    js = D.KASSA_JS
+    # FBMV används av livehämtningen som körs direkt: den måste deklareras före första användningen
+    assert js.index("const FBMV=") < js.index("FBMV[")
+    assert "function lagExakt(" in js and "lv.find(pe)||lv.find(p)" in js
+    assert "spel live" in js and "'1 live'" not in js
+    assert "Målen och händelserna har inte kommit från källan än" in js

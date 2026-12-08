@@ -119,7 +119,7 @@ def test_fotbollens_slutresultat_sparas_och_korten_star_kvar():
     from felodds import dashboard
     js = dashboard.KASSA_JS
     assert "betsystem-fbslut" in js and "fbSparaLista(LV.fb)" in js
-    assert "Object.values(FBC).find(p)" in js            # slutresultatet efter omladdning
+    assert "sp=Object.values(FBC)" in js and "sp.find(pe)||sp.find(p)" in js           # slutresultatet efter omladdning
     assert "FBBORTA=9" in js and "2.5*36e5" not in js.split("function fbAktiva")[1][:400]
 
 

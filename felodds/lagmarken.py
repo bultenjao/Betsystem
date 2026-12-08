@@ -160,6 +160,39 @@ def ladda(udata: Path) -> int:
     return len(_KLUBB)
 
 
+_TVETYDIG: dict = {}
+
+
+def _TVETYDIGA() -> dict:
+    """Normaliserat namn -> de lag (färg|kod) som har det bland sina alias."""
+    if not _TVETYDIG:
+        from .livelage import _norm
+        for a, v in FOTBOLL.items():
+            _TVETYDIG.setdefault(_norm(a), set()).add("|".join(v))
+    return _TVETYDIG
+
+
+def livenamn(*namn: str) -> list[str]:
+    """Alla normaliserade namn ett lag kan ha i livekällan (2026-12-08): namnet självt, apifootballs stavning i
+    klubbmärkesfilen och de kända kortnamnen i FOTBOLL. Livelistan skriver "West Brom" och "QPR" medan The Odds API
+    skriver "West Bromwich Albion" och "Queens Park Rangers", så utan kortnamnen hittades inte matchen live."""
+    from .livelage import _norm
+    ut: set = set()
+    for x in namn:
+        x = str(x or "").strip()
+        if not x:
+            continue
+        k = _nyckel(x)
+        kand = [x, apinamn(x) or ""]
+        ut.add(_norm(x))
+        if "|" in k:
+            kand += [a for a, v in FOTBOLL.items() if "|".join(v) == k]
+        # ett kortnamn som flera lag delar ("Man City" och "Man United" blir båda "man") tas inte med: livekorten
+        # matchar exakta namn först och får aldrig ta ett annat lags livedata (2026-12-08)
+        ut |= {n for n in map(_norm, kand) if n and len(_TVETYDIGA().get(n, ())) < 2}
+    return sorted(ut)
+
+
 def apinamn(namn: str) -> str | None:
     """apifootballs namn på laget (ur klubbmärkesfilen), så att livedatan hittar rätt match även när
     The Odds API och apifootball stavar olika ("Man Utd" mot "Manchester United")."""

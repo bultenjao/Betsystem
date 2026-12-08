@@ -1235,6 +1235,18 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
  .tkgrid.t3 .tkn{min-height:2.6em}
  .tkgrid.t3 .tklag+.tkm{min-height:2.9em;line-height:1.45}
 }
+/* Fotbollens Matcher putsad (2026-12-08, användaren: "inte rätt och dåligt"): statusraden räknar våra spel som pågår
+   ("1 spel live") och bryts aldrig mitt i, uppdateringsraden står under rubriken i stället för att sväva till höger,
+   och livekorten är tätare på mobilen */
+.tslive{white-space:nowrap}
+.fbmupd{justify-content:flex-start;margin:-4px 0 12px;font-size:.82rem}
+@media (max-width:640px){
+ .fmk{padding:12px 13px;border-radius:14px}
+ .fmk .fmkl{margin-top:8px;gap:6px}
+ .fmlive{margin-top:10px;gap:6px}
+ .fmst{padding:7px 6px}
+ .fmk details.fbstat>summary{min-height:40px}
+}
 """
 
 
@@ -1717,6 +1729,9 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
 
 
 KASSA_JS = """<script>{
+// fotbollens momentum: deklareras först, eftersom livehämtningen körs direkt när sidan laddas (2026-12-08: en pågående
+// match gav 'Cannot access FBMV before initialization' och stoppade resten av skriptet)
+const FBMV={farliga:['Dangerous Attacks',1],sot:['Shots On Goal',3],skott:['Shots Total',1],hornor:['Corners',1]};
 const pm=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('sv-SE')+' kr';
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e;}
 let KG=0;
@@ -1987,6 +2002,7 @@ const FBTYP=[['Ball Possession','Bollinnehav',1],['Shots Total','Skott'],['Shots
 const FBKORT={hornor:'Corners',sot:'Shots On Goal',skott:'Shots Total',gula:'Yellow Cards',roda:'Red Cards',farliga:'Dangerous Attacks',anfall:'Attacks'};
 function lagNorm(s){return String(s||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ')
  .split(' ').filter(o=>o&&!ORD.has(o)).join(' ');}
+function lagExakt(a,kand){const na=lagNorm(a);return !!na&&kand.includes(na);}
 function sammaLag(a,kand){const na=lagNorm(a);return !!na&&kand.some(nb=>na===nb||nb.split(' ').includes(na)||na.split(' ').includes(nb)||
  na.startsWith(nb+' ')||nb.startsWith(na+' '));}
 function nhlNorm(d){return ((d&&d.games)||[]).map(g=>({id:g.id,state:g.gameState,period:g.period||0,ptyp:(g.periodDescriptor||{}).periodType||'',
@@ -2011,10 +2027,11 @@ function benLage(d){const nu=Date.now(),st=Date.parse(d.start);
   if(!klar&&g.paus&&g.period>=1)andel=Math.min(1,g.period/3);
   else if(!klar&&g.period>=1&&g.period<=3){const [mm,ss]=String(g.klocka).split(':').map(Number);andel=((g.period-1)*20+(20-(mm+(ss||0)/60)))/60;}
   return {klar,live:!klar,varde:v,klocka:kl,andel,res:d.typ==='res'?(g.ha+' '+(g.hm??0)+'–'+(g.am??0)+' '+g.aa):''};}
- const m=LV.fb.find(m=>sammaLag(m.home,d.hn)&&sammaLag(m.away,d.an));if(!m)return null;
+ const m=LV.fb.find(m=>lagExakt(m.home,d.hn)&&lagExakt(m.away,d.an))||LV.fb.find(m=>sammaLag(m.home,d.hn)&&sammaLag(m.away,d.an));if(!m)return null;
  const s=String(m.status||'').trim(),klar=/finish|after|pen/i.test(s);const min=parseInt(s,10);
  const live=!klar&&(Number.isFinite(min)||/half|ht/i.test(s));if(!klar&&!live)return {ej:true};
- const par=k=>(m.stat||{})[k]||null;let p=null;
+ // källan utelämnar statistik som är noll (inga kort än): finns annan statistik räknas det saknade som 0 (2026-12-08)
+ const harStat=Object.keys(m.stat||{}).length>0,par=k=>(m.stat||{})[k]||(harStat&&k!=='farliga'&&k!=='anfall'?[0,0]:null);let p=null;
  if(d.typ==='kort'){const g=par('gula'),r=par('roda');if(g||r)p=[(g?g[0]:0)+(r?r[0]:0),(g?g[1]:0)+(r?r[1]:0)];}
  else if(d.typ==='mal')p=[Number(m.hm)||0,Number(m.am)||0];else p=par(d.typ);
  const v=p?(d.sida==='home'?p[0]:d.sida==='away'?p[1]:p[0]+p[1]):null;
@@ -2060,7 +2077,7 @@ function ritaLive(){document.querySelectorAll('.pk').forEach(k=>{if(k.dataset.st
    k.classList.contains('pagar')?'Live':(Date.now()>Date.parse(k.dataset.start)+(k.dataset.sport==='hockey'?4:2.5)*36e5?'Väntar på rättning':'Pågår');});
  document.querySelectorAll('.tslive').forEach(t=>{const sp=t.dataset.sport;
   const n=[...document.querySelectorAll('.pk.pagar')].filter(k=>(sp==='alla'||k.dataset.sport===sp)&&!k.closest('#sammanfattning')&&!k.closest('.kvstat')).length;
-  t.hidden=!n;t.textContent=n?(n===1?'1 live':n+' live'):'';});}
+  t.hidden=!n;t.textContent=n?(n===1?'1 spel live':n+' spel live'):'';});}
 function aktivaBen(){const nu=Date.now();return [...document.querySelectorAll('.pk[data-st=oppen] .pkl[data-live]')].map(e=>JSON.parse(e.dataset.live))
  .filter(d=>{const t=Date.parse(d.start);return nu>=t-10*6e4&&nu<=t+(d.s==='nhl'?4:2.5)*36e5;});}
 async function hamtaJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
@@ -2604,9 +2621,11 @@ function fbLage(st){const s=String(st||'').trim(),m=parseInt(s,10);
  if(/half/i.test(s))return {kl:'paus',txt:'Halvtid'};
  if(Number.isFinite(m))return {kl:'live',txt:s.replace(/ /g,'')+"'"};
  return {kl:'kommer',txt:''};}
-function fbPassar(k){const hn=JSON.parse(k.dataset.hn||'[]'),an=JSON.parse(k.dataset.an||'[]'),st=Date.parse(k.dataset.start);
- return m=>!!m&&sammaLag(m.home,hn)&&sammaLag(m.away,an)&&(!m.datum||Math.abs(Date.parse(m.datum)-st)<2*864e5);}
-function fbKalla(k){const p=fbPassar(k),live=(LV.fb||[]).find(p)||Object.values(FBC).find(p)||null;let det=live&&FB.det[live.id];
+// exakta namn går först, så att "Manchester United" aldrig tar Manchester Citys livedata (2026-12-08)
+function fbPassar(k,exakt){const hn=JSON.parse(k.dataset.hn||'[]'),an=JSON.parse(k.dataset.an||'[]'),st=Date.parse(k.dataset.start),f=exakt?lagExakt:sammaLag;
+ return m=>!!m&&f(m.home,hn)&&f(m.away,an)&&(!m.datum||Math.abs(Date.parse(m.datum)-st)<2*864e5);}
+function fbKalla(k){const p=fbPassar(k),pe=fbPassar(k,true),lv=LV.fb||[],sp=Object.values(FBC);
+ const live=lv.find(pe)||lv.find(p)||sp.find(pe)||sp.find(p)||null;let det=live&&FB.det[live.id];
  if(!p(det))det=Object.values(FB.det).filter(p).sort((a,b)=>String(b.sparad||'').localeCompare(String(a.sparad||'')))[0]||null;
  const ds=det?fbLage(det.status).kl:'';const src=det&&(ds==='slut'||ds==='ej'||!live||(FB.tid[det.id]&&Date.now()-FB.tid[det.id]<6e4))?det:live;
  return {live,det,src,l:src?fbLage(src.status):{kl:'kommer',txt:''}};}
@@ -2625,11 +2644,15 @@ function fbOversikt(p,c,k){p.replaceChildren();const d=c.det;
  const h=[];for(const m of d.mal||[])h.push({typ:'mal',x:m});for(const x of d.kort||[])h.push({typ:'kort',x});for(const x of d.byten||[])h.push({typ:'byte',x});
  h.forEach(e=>{e.hl=fbHalvlek(e.x);e.m=fbMin(e.x.t);});h.sort((a,b)=>a.hl-b.hl||a.m-b.m);
  const sista=Math.max(c.l.kl==='slut'||c.l.kl==='live'&&fbMin(c.src.status)>45.99?2:1,...h.map(e=>e.hl).filter(x=>x<4));
+ // ställningen kan ligga före händelserna (ögonblicksbilden har bara ställning och statistik): då står inte "Inga mål"
+ // och halvlekens ställning visas inte förrän händelserna kommit (2026-12-08, WBA–Cardiff 1–0 visade "Inga mål")
+ const src=c.src||{},stall=fbNum(src.hm)+fbNum(src.am),saknas=stall>h.filter(e=>e.typ==='mal').length;
+ if(saknas)p.append(el('p','nltom','Ställning '+fbNum(src.hm)+'–'+fbNum(src.am)+'. Målen och händelserna har inte kommit från källan än.'));
  const pers=el('div','nlpers');p.append(pers);
  for(let n=1;n<=sista;n++){const ev=h.filter(e=>e.hl===n);const mh=ev.filter(e=>e.typ==='mal'&&e.x.s==='h').length,ma=ev.filter(e=>e.typ==='mal'&&e.x.s==='a').length;
-  const rub=el('div','nlperh');rub.append(el('span','',n===1?'1:a halvlek':n===2?'2:a halvlek':'Förlängning'),el('span','',mh+' - '+ma));
+  const rub=el('div','nlperh');rub.append(el('span','',n===1?'1:a halvlek':n===2?'2:a halvlek':'Förlängning'),el('span','',saknas?'':mh+' - '+ma));
   const kol=el('div','nlper');kol.append(rub);pers.append(kol);
-  if(!ev.length){kol.append(el('p','nltom nlevtom','Inga mål, kort eller byten.'));continue;}
+  if(!ev.length){if(!saknas)kol.append(el('p','nltom nlevtom','Inga mål, kort eller byten.'));continue;}
   for(const e of ev){const x=e.x,tid=String(x.t||'')+"'";
    if(e.typ==='mal'){const b=el('span','nlevb mal');b.innerHTML=BOLL;b.append(el('b','',String(x.sc||'')));
     const fore=/own/i.test(x.i)?'(Självmål)':/pen/i.test(x.i)?'(Straff)':'';const rader=[kvRad(fore,x.n)];if(x.a)rader.push(el('div','nlevass',x.a));
@@ -2742,7 +2765,6 @@ function fbVinstkurva(box,k,v){const W=600,H=150,[fh,fa]=fbFargPar(k),x=t=>t/90*
  if(v.nu<90&&pts.length){const n=el('i','mmnulinje');n.style.left=(x(v.nu)/W*100)+'%';wrap.append(n);}
  box.append(wrap);fbAxel(box);}
 // momentum: sidan sparar lagens summor vid varje hämtning (localStorage, en match i högst ett dygn)
-const FBMV={farliga:['Dangerous Attacks',1],sot:['Shots On Goal',3],skott:['Shots Total',1],hornor:['Corners',1]};
 function fbMomLas(){try{return JSON.parse(localStorage.getItem('betsystem-fbmom')||'{}')||{};}catch(e){return {};}}
 function fbMomSpara(k,c){if(!(c.l.kl==='live'||c.l.kl==='paus'))return;const s=fbStat(c),m=c.l.kl==='paus'?45:Math.min(90,Math.max(1,parseInt(String(c.src.status),10)||0));if(!m)return;
  const rad=[m];for(const key in FBMV){const v=s[FBMV[key][0]];rad.push(v?fbNum(v[0]):null,v?fbNum(v[1]):null);}
@@ -2787,7 +2809,7 @@ function fbRitaDet(det,c,k){const fore=(det.querySelector('.rinnehall')||{}).off
  fbElva(det.querySelector(".rdel[data-rd='elva']"),c,k);fbMomentum(det.querySelector(".rdel[data-rd='mom']"),c,k);const inn=det.querySelector('.rinnehall');if(inn)glid(inn,fore);fbUpd(det,c);}
 function fbUpd(det,c){const upd=det.querySelector('.kvupd');if(!upd)return;const id=c.src&&c.src.id,t=id&&FB.tid[id];
  const v=c.l.kl==='slut'?'Slutstatistik':c.l.kl==='kommer'?'Före avspark':t?'Live · uppdaterad '+kvSedan(t):
-  LV.tid?(LV.kalla==='bild'?'Läge '+new Date(LV.tid).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):'Live · uppdaterad '+kvSedan(LV.tid)):'';
+  LV.tid?(LV.kalla==='bild'?'Senaste läge '+new Date(LV.tid).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):'Live · uppdaterad '+kvSedan(LV.tid)):'';
  upd.classList.toggle('live',c.l.kl==='live'||c.l.kl==='paus');if(upd.textContent!==v)upd.textContent=v;}
 async function fbHamtaDet(id){const nu=Date.now();if(!LIVEBAS||!id||FB.hamt[id]||nu<(FB.fel[id]||0)||nu-(FB.tid[id]||0)<2e4)return;
  FB.hamt[id]=true;try{const d=await hamtaJson(LIVEBAS+'/fotboll/'+encodeURIComponent(id));if(d&&d.id){d.sparad=new Date().toISOString();FB.det[id]=d;FB.tid[id]=Date.now();}}
@@ -2811,7 +2833,7 @@ function fbRita(){const nu=Date.now();document.querySelectorAll('.fmk[data-hn]')
  rk.forEach((e,i)=>{const n=igang?roda[i]:0;if(e.childElementCount!==n){e.replaceChildren();for(let j=0;j<n;j++)e.append(el('i','fbkk rod'));}});
  // ikoner i stället för ord (2026-12-07, användarens önskemål): boll = skott på mål, hörnflagga = hörnor, gult kort
  const lv=k.querySelector('.fmlive');if(lv){const del=[];const par=(t,ikon,namn)=>{const v=s[t];if(v)del.push([ikon,namn,Math.round(fbNum(v[0])),Math.round(fbNum(v[1]))]);};
-  if(igang){par('Shots On Goal',BOLL,'Skott på mål');par('Corners',FLAGGA,'Hörnor');par('Yellow Cards',GULT,'Gula kort');}
+  if(igang&&Object.keys(s).length){const noll=['0','0'];for(const [t,ikon,namn] of [['Shots On Goal',BOLL,'Skott på mål'],['Corners',FLAGGA,'Hörnor'],['Yellow Cards',GULT,'Gula kort']]){s[t]=s[t]||noll;par(t,ikon,namn);}}
   const nyckel=del.map(x=>x[1]+x[2]+'-'+x[3]).join('|');lv.hidden=!del.length;
   if(lv.dataset.v!==nyckel){lv.dataset.v=nyckel;lv.replaceChildren(...del.map(([ikon,namn,h,a])=>{const e=el('span','fmst');e.title=namn;e.setAttribute('aria-label',namn+' '+h+' mot '+a);
    const i=el('span','fmik');i.innerHTML=ikon;e.append(el('b','',String(h)),i,el('b','',String(a)));return e;}));}}
@@ -2850,7 +2872,7 @@ function fbVisa(j){const t=Date.parse(j[2]);const k=[...document.querySelectorAl
 document.addEventListener('click',e=>{const r=e.target.closest('.frad.kvpagar[data-fmatch],.frad.kvslut[data-fmatch]');if(!r)return;
  let j;try{j=JSON.parse(r.dataset.fmatch);}catch(x){return;}location.hash='#matcher';fbVisa(j);});
 function fbUpdRubrik(){const e=document.getElementById('fbmupd');if(!e)return;const live=!!document.querySelector('.fmk.live');
- const v=!LV.tid?'':LV.kalla==='bild'?'Läge '+new Date(LV.tid).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):(live?'Live · uppdaterad ':'Uppdaterad ')+kvSedan(LV.tid);
+ const v=!LV.tid?'':LV.kalla==='bild'?'Senaste läge '+new Date(LV.tid).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):(live?'Live · uppdaterad ':'Uppdaterad ')+kvSedan(LV.tid);
  e.classList.toggle('live',live&&LV.kalla!=='bild');if(e.textContent!==v)e.textContent=v;}
 function fbRitaHand(k,nyckel){const h=FB.hand[nyckel],akt=!!h&&h.till>Date.now();if(h&&!akt)delete FB.hand[nyckel];
  const f=k.querySelector('.fmkt');if(!f)return;let t=f.querySelector('.fmhand');if(!t){if(!akt)return;t=el('span','fmhand');f.insertBefore(t,f.lastChild);}
@@ -4525,7 +4547,7 @@ def _fnamn_json(hemma: str, borta: str, start: str) -> str:
     """[hemmalagets namn, bortalagets namn, start] till livekällan: normaliserade namn plus apifootballs stavning."""
     from . import lagmarken as LM
     from .livelage import _norm as lnorm
-    namn = [sorted({n for n in (lnorm(x), lnorm(LM.apinamn(x) or "")) if n}) for x in (hemma, borta)]
+    namn = [LM.livenamn(x) for x in (hemma, borta)]
     return json.dumps([namn[0], namn[1], start, _kort_lag(hemma), _kort_lag(borta)], ensure_ascii=False)
 
 
@@ -4583,8 +4605,8 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
             if t is None or not borta or not (nu - pd.Timedelta(hours=9) <= t <= nu + pd.Timedelta(hours=36)):
                 continue
             kod = str(b.get("liga") or "")
-            namn_h = sorted({n for n in (lnorm(hemma), lnorm(b.get("home"))) if n})
-            namn_a = sorted({n for n in (lnorm(borta), lnorm(b.get("away"))) if n})
+            namn_h = LM.livenamn(hemma, b.get("home"))
+            namn_a = LM.livenamn(borta, b.get("away"))
             v = next((v for (k, _, _), v in matcher.items() if k == kod and abs((v["start"] - t).total_seconds()) < 3 * 3600
                       and (KO.samma_lag(hemma, v["hemma"]) or KO.samma_lag(str(b.get("home", "")), v["hemma"]))), None)
             if v is None:
@@ -4674,8 +4696,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
             rader = f"<div class='f1x2'><div class='f1r f1h'><span></span><span>1</span><span>X</span><span>2</span></div>{rader}</div>"
         # alla matcher följs live (2026-12-07, användarens önskemål): samma hämtning ger alla pågående matcher,
         # så det kostar inga extra anrop; tipsmatcherna syns längre efter slutsignalen
-        tips = m.get("tips") or tuple(sorted({n for n in (lnorm(x), lnorm(LM.apinamn(x) or "")) if n})
-                                      for x in (m["hemma"], m["borta"]))
+        tips = tuple(sorted(set((m.get("tips") or ([], []))[i]) | set(LM.livenamn(x))) for i, x in enumerate((m["hemma"], m["borta"])))
         attr = (f" data-hn='{E(json.dumps(list(tips[0]), ensure_ascii=False))}' data-an='{E(json.dumps(list(tips[1]), ensure_ascii=False))}'"
                 f" data-kort='{E(_kort_lag(m['hemma']))}|{E(_kort_lag(m['borta']))}'"
                 f" data-farg='{E(LM.info(m['hemma'])['farg'])}|{E(LM.info(m['borta'])['farg'])}'")

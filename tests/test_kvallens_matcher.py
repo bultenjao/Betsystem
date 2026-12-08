@@ -23,7 +23,7 @@ def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
     del_ = js.split("const NHLF=", 1)[1].split("kvRita();uppdateraKvall()", 1)[0]
     # innerHTML bara för fasta SVG-ikoner (pucken, fotbollens boll), aldrig för data från källan
     assert del_.count("innerHTML") == 6 and "b.innerHTML=PUCK;" in del_ and del_.count("innerHTML=BOLL;") == 4
-    assert "i.innerHTML=ikon;" in del_ and "par('Shots On Goal',BOLL," in del_     # ikonerna är fasta konstanter
+    assert "i.innerHTML=ikon;" in del_ and "['Shots On Goal',BOLL," in del_     # ikonerna är fasta konstanter
 
 
 def test_1x2_rader_och_matchkort_far_matchnyckel_for_stallningen():
