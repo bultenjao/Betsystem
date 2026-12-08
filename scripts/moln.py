@@ -389,6 +389,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         ny_ratt += n_nhl
     except Exception as e:
         print(f"Den snabba NHL-rättningen misslyckades ({type(e).__name__}).")
+    try:      # kvällens kedjor för sena NHL-matcher, som släpps efter uppdateringen (2026-12-08; bara visning)
+        from felodds import kedjor_sent
+        n_kedjor = kedjor_sent.uppdatera(lage)
+        if n_kedjor:
+            print(f"DailyFaceoff: nya kedjor i {n_kedjor} matchrapporter.")
+        ny_ratt += n_kedjor
+    except Exception as e:
+        print(f"Kedjorna kunde inte uppdateras ({type(e).__name__}).")
     try:      # läget i pågående matcher med tips, till sidans "Pågår och avgjort" (2026-12-06; bara visning)
         from felodds import livelage
         if livelage.hamta(lage):
