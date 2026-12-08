@@ -1220,6 +1220,11 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .fmk .fmkl{margin-bottom:2px}
 .fmk .fmelva .osaker{color:var(--warning)}
 .fmk .fmelva details.elva>div{font-size:.8rem}
+/* Tidslinjen: många matcher i samma ruta står i två eller tre kolumner (2026-12-08) */
+.tlh.k2 .tlms,.tlh.k3 .tlms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:3px}
+.tlh.k2 .tlm,.tlh.k3 .tlm{min-width:0}
+@media (max-width:899px){.tl .tlh.k2,.tl .tlh.k3{max-width:none;min-width:236px}}
+@media (min-width:900px){.tl .tlh.k2{flex-grow:2}.tl .tlh.k3{flex-grow:3}.tlh.k3 .tlms{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 
 
@@ -4099,6 +4104,12 @@ def _tidslinje(handelser: list) -> str:
     return f"<div class='tl' aria-label='Dagens tidslinje'>{''.join(rader[:12])}</div>" if rader else ""
 
 
+def _tlklass(n: int) -> str:
+    """Nedsläpps-/avsparksrutan: matcherna i en, två eller tre kolumner (2026-12-08, användaren: listan blev superlång).
+    På datorn blir rutan lika många gånger bredare som den har kolumner (CSS .tlh.k2/.k3)."""
+    return "tlmatch" + ("" if n <= 5 else " k2" if n <= 10 else " k3")
+
+
 def _samlade_starter(starter: dict, ord_: str) -> list:
     """Matcher som börjar inom 20 minuter från varandra blir en händelse: [(tid, text, "match")]."""
     ut, grupp = [], []
@@ -4155,7 +4166,7 @@ def _tidslinje_hockey(matcher: list, filer: dict, idag: str) -> str:
     for t, ms in grupper:
         rad = "".join(f"<div class='tlm' data-tlm='{E(ha)}|{E(aa)}|{E(st)}'><i></i><em>{E(ha)}–{E(aa)}</em><small></small></div>"
                       for ha, aa, st in ms)
-        h.append((t, "Nedsläpp" if len(ms) == 1 else f"Nedsläpp · {len(ms)} matcher", "tlmatch", f"<div class='tlms'>{rad}</div>"))
+        h.append((t, "Nedsläpp" if len(ms) == 1 else f"Nedsläpp · {len(ms)} matcher", _tlklass(len(ms)), f"<div class='tlms'>{rad}</div>"))
     return _tidslinje(h)
 
 
@@ -4194,13 +4205,17 @@ def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
         else:
             grupper.append((t, [(m, t) for m in ms]))
     for t, ms in grupper:
-        rad = ""
+        rad, sedda = "", set()
         for match, tm in ms:
             hemma, _, borta = match.partition(" - ")
             ha, aa = _kort_lag(hemma.strip()), _kort_lag(borta.strip())
+            if (ha, aa) in sedda:      # samma match under två stavningar (oddskällan och Unibet-filen), 2026-12-08
+                continue
+            sedda.add((ha, aa))
             rad += (f"<div class='tlm' data-ftlm='{E(_fnamn_json(hemma.strip(), borta.strip(), tm.isoformat()))}'><i></i>"
                     f"<em>{E(ha)}–{E(aa)}</em><small></small></div>")
-        h.append((t, "Avspark" if len(ms) == 1 else f"Avspark · {len(ms)} matcher", "tlmatch", f"<div class='tlms'>{rad}</div>"))
+        n = len(sedda)
+        h.append((t, "Avspark" if n == 1 else f"Avspark · {n} matcher", _tlklass(n), f"<div class='tlms'>{rad}</div>"))
     return _tidslinje(h)
 
 
