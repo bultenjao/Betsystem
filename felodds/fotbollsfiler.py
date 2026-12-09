@@ -502,6 +502,12 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
               bevakning=[dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev))
                          for b in cl["bevakning"][:8]],
               avvisade=avvisade, okanda=sorted(okanda, key=lambda k: -okanda[k])[:25])
+    try:     # tidigare visade singlar och kombos ligger kvar tills avspark, även om linjen flyttats (2026-12-09)
+        gammal = json.loads((Path(udata) / RESULTAT).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        gammal = {}
+    from .tips import behall_visade
+    ut["tips"], ut["kombos"] = behall_visade(gammal.get("tips"), ut["tips"], gammal.get("kombos"), ut["kombos"], now)
     (Path(udata) / RESULTAT).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
     return ut
 

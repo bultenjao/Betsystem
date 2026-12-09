@@ -244,14 +244,23 @@ def i_ord(x: dict) -> tuple[str, str]:
 TIPSFORMAT = 2
 
 
-def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
-    """Tar med singlar och kombos ur den förra analysen vars matcher inte har startat och inte ingår i den nya.
+def _spel(x) -> tuple:
+    return (x.get("match"), x.get("marknad"), x.get("val"))
 
-    Utan det försvann kvällens tips från sidan när morgondagens filer laddades upp (2026-12-02, Pittsburgh). Bara
-    visning: urvalet i varje analys är oförändrat, och spelen ligger redan i filboken.
+
+def _benen(c) -> tuple:
+    return tuple(sorted(_spel(b) for b in c.get("ben") or []))
+
+
+def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[list, list]:
+    """Tidigare visade singlar och kombos vars matcher inte startat ligger kvar; de nya läggs till efter dem.
+
+    Ett tidigare tips byts bara mot samma spel ur den nya analysen (samma match, marknad och val: nyare fält och odds).
+    Nya tips på en match som redan har ett tips tas inte med (ett per match, det först visade gäller), och inte heller
+    nya kombos med en match som redan finns i en kvarvarande kombo. Används för hockeyn och fotbollen (2026-12-09).
     """
     import pandas as pd
-    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    nu = pd.Timestamp(nu)
     nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
 
     def kommande(x) -> bool:
@@ -260,6 +269,29 @@ def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
             return (t.tz_localize("UTC") if t.tzinfo is None else t) > nu
         except (ValueError, TypeError):
             return False
+    nya_tips, nya_kombos = list(nya_tips or []), list(nya_kombos or [])
+    per_spel = {_spel(x): x for x in nya_tips}
+    tips = [per_spel.get(_spel(x), x) for x in gamla_tips or [] if kommande(x)]
+    upptagna, sedda = {x.get("match") for x in tips}, {_spel(x) for x in tips}
+    tips += [x for x in nya_tips if x.get("match") not in upptagna and _spel(x) not in sedda]
+    per_kombo = {_benen(c): c for c in nya_kombos}
+    kombos = [per_kombo.get(_benen(c), c) for c in gamla_kombos or []
+              if c.get("ben") and all(kommande(b) for b in c["ben"])]
+    i_kombo, sedda = {b.get("match") for c in kombos for b in c["ben"]}, {_benen(c) for c in kombos}
+    kombos += [c for c in nya_kombos if _benen(c) not in sedda and not any(b.get("match") in i_kombo for b in c.get("ben") or [])]
+    return tips, kombos
+
+
+def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
+    """Singlar och kombos som en gång visats ligger kvar tills matchen startar, även om en ny analys ger något annat.
+
+    Utan det försvann kvällens tips från sidan när morgondagens filer laddades upp (2026-12-02, Pittsburgh), och ett
+    tips vars linje Unibet flyttat försvann när matchens fil laddades upp igen (2026-12-09, New Jersey över 27,5).
+    Reglerna står i behall_visade. Bara visning: urvalet i varje analys är oförändrat, och spelen ligger redan i
+    filboken.
+    """
+    import pandas as pd
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
     analyserade = {k: v for k, v in ((gammal or {}).get("analyserade") or {}).items()}
     if (gammal or {}).get("datum") and (gammal or {}).get("filer") is not None:
         analyserade.setdefault(gammal["datum"], gammal["filer"])
@@ -268,8 +300,5 @@ def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
     ny = dict(ny, analyserade={k: analyserade[k] for k in sorted(analyserade)[-4:]})   # analyserade filer per speldag
     if not gammal:
         return ny
-    nya_matcher = set(ny.get("matcher") or []) | {x.get("match") for x in ny.get("tips") or []}
-    gamla = [x for x in gammal.get("tips") or [] if kommande(x) and x.get("match") not in nya_matcher]
-    gkombos = [c for c in gammal.get("tipskombos") or []
-               if c.get("ben") and all(kommande(b) and b.get("match") not in nya_matcher for b in c["ben"])]
-    return dict(ny, tips=gamla + list(ny.get("tips") or []), tipskombos=gkombos + list(ny.get("tipskombos") or []))
+    tips, kombos = behall_visade(gammal.get("tips"), ny.get("tips"), gammal.get("tipskombos"), ny.get("tipskombos"), nu)
+    return dict(ny, tips=tips, tipskombos=kombos)

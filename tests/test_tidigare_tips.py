@@ -22,10 +22,11 @@ def test_kvallens_tips_foljer_med_och_dagarna_minns():
     assert [x["match"] for x in ny["tips"]] == ["St Louis Blues - Pittsburgh Penguins"]      # startade matcher följer inte med
     assert len(ny["tipskombos"]) == 1
     assert ny["analyserade"] == {"2026-12-02": ["11", "12", "13"], "2026-12-03": ["21", "22"]}
-    # en ny analys av samma matcher ersätter de gamla raderna
+    # en ny analys av samma matcher tar inte bort ett visat tips (2026-12-09: linjen flyttad efter att spelet lagts)
     om = behall_tidigare(ny, dict(datum="2026-12-02", filer=["11", "12", "13"], matcher=["St Louis Blues - Pittsburgh Penguins"],
                                   tips=[], tipskombos=[]), NU)
-    assert om["tips"] == [] and om["analyserade"]["2026-12-03"] == ["21", "22"]
+    assert [x["val"] for x in om["tips"]] == ["Över 27.5"] and len(om["tipskombos"]) == 1
+    assert om["analyserade"]["2026-12-03"] == ["21", "22"]
 
 
 def test_ingen_omanalys_fram_och_tillbaka(tmp_path):
@@ -50,3 +51,37 @@ def test_sidan_visar_upp_till_tre_singlar_per_speldag():
            [dict(PIT, match=f"N{i} - X", start=d2) for i in range(2)]
     ts, _ = dashboard._visade(tips, [])
     assert [x["match"] for x in ts] == ["M0 - X", "M1 - X", "M2 - X", "N0 - X", "N1 - X"]
+
+
+def test_visat_tips_ligger_kvar_nar_linjen_flyttas():
+    """New Jersey över 27,5 visades, Unibet flyttade linjen och filen laddades upp igen (2026-12-09)."""
+    njd = dict(match="New Jersey Devils - Detroit Red Wings", marknad="Skott NJD", val="Över 27.5", odds=1.87,
+               start="2026-12-03T00:00:00Z")
+    gammal = dict(datum="2026-12-02", filer=["8"], tips=[njd], tipskombos=[])
+    # den nya filen ger ett annat spel i samma match: det först visade gäller
+    ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8"], matcher=[njd["match"]],
+                                      tips=[dict(njd, val="Över 28.5", odds=1.95)], tipskombos=[]), NU)
+    assert [x["val"] for x in ny["tips"]] == ["Över 27.5"]
+    # samma spel i den nya analysen ersätter raden (nyare odds och fält)
+    ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8"], matcher=[njd["match"]],
+                                      tips=[dict(njd, odds=1.80, motst=[["DET", "h", "2026-12-01"]])], tipskombos=[]), NU)
+    assert len(ny["tips"]) == 1 and ny["tips"][0]["odds"] == 1.80 and ny["tips"][0]["motst"]
+    # en ny match läggs till efter
+    ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8", "9"], matcher=[njd["match"], "E - F"],
+                                      tips=[dict(njd, match="E - F")], tipskombos=[]), NU)
+    assert [x["match"] for x in ny["tips"]] == [njd["match"], "E - F"]
+    # efter nedsläpp följer det inte med längre (då står spelet under Pågår)
+    senare = datetime(2026, 12, 3, 0, 5, tzinfo=timezone.utc)
+    ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8"], matcher=[njd["match"]], tips=[], tipskombos=[]), senare)
+    assert ny["tips"] == []
+
+
+def test_kombo_ligger_kvar_och_ny_kombo_med_samma_match_visas_inte():
+    from felodds.tips import behall_visade
+    a = dict(match="A - B", marknad="m", val="Över 1.5", start="2026-12-03T01:00:00Z")
+    c = dict(a, match="C - D")
+    e = dict(a, match="E - F")
+    g = dict(a, match="G - H")
+    _, kombos = behall_visade([], [], [dict(odds=2.4, ben=[a, c])],
+                              [dict(odds=2.2, ben=[a, e]), dict(odds=2.3, ben=[e, g])], NU)
+    assert [[b["match"] for b in k["ben"]] for k in kombos] == [["A - B", "C - D"], ["E - F", "G - H"]]

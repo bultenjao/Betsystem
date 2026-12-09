@@ -377,3 +377,19 @@ def test_championship_ar_ingen_cupmatch():
     for t in ("fa cup", "dfb-pokal", "uefa champions league", "copa del rey", "efl trophy", "club friendlies",
               "championship play-offs", "coupe de france", "uefa europa league", "coppa italia"):
         assert _RX_CUP.search(t), t
+
+
+def test_visad_singel_ligger_kvar_nar_linjen_flyttas(tmp_path):
+    """Samma match laddas upp igen med en annan linje: singeln från första uppladdningen står kvar (2026-12-09)."""
+    h = historik()
+    fil = tmp_path / "77.json"
+    fil.write_text(json.dumps(matchfil(NU + timedelta(hours=6))), encoding="utf-8")
+    forst = FF.analysera(ROOT, tmp_path, [fil], h, NU)["tips"]
+    assert forst
+    flyttad = json.dumps(matchfil(NU + timedelta(hours=6))).replace('"line": 5500', '"line": 7500')
+    assert flyttad != json.dumps(matchfil(NU + timedelta(hours=6)))
+    fil.write_text(flyttad, encoding="utf-8")
+    ut = FF.analysera(ROOT, tmp_path, [fil], h, NU + timedelta(hours=1))
+    assert [(x["match"], x["val"]) for x in ut["tips"][:len(forst)]] == [(x["match"], x["val"]) for x in forst]
+    assert len({x["match"] for x in ut["tips"]}) == len(ut["tips"])                       # fortfarande ett per match
+    assert FF.analysera(ROOT, tmp_path, [fil], h, NU + timedelta(hours=7))["tips"] == []   # efter avspark: borta
