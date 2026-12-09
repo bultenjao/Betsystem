@@ -257,6 +257,7 @@ def main(argv=None):
                 tipskombos=[TIPS.komborad(c) for c in tipskombos],
                 antal_med_varde=len(cl["felodds"]) + len(cl.get("mojliga", [])), uppstallning=uppst,
                 matcher=sorted({b.match for b in all_bets}), antal_filer=len(a.oddsfiler),
+                tipsformat=TIPS.TIPSFORMAT,                            # gammalt format görs om (inkorg.ej_analyserade)
                 filer=sorted(Path(f).stem for f in a.oddsfiler),       # vilka filer som är analyserade (inkorg.ej_analyserade)
                 kombos=[dict(odds=c.odds, ev=c.ev, ben=[dict(match=b.match, val=b.val, marknad=b.marknad, odds=b.odds)
                                                        for b in c.ben]) for c in combos[:3]])

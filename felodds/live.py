@@ -150,6 +150,9 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             elif sen.get("home_tot") and sen.get("away_tot"):
                 a_, b_ = (_traff(sen[k], line, r.utfallstyp == "OT_OVER") for k in ("home_tot", "away_tot"))
                 meta["traff"] = [a_[0] + b_[0], a_[1] + b_[1]]
+                # båda lagens senaste matcher (matchens total) som två rader brickor; bara visning, ändrar inte bedömningen
+                meta["senaste_lag"] = dict(h=[float(v) for v in sen["home_tot"]][:10], a=[float(v) for v in sen["away_tot"]][:10])
+                meta["motst_lag"] = dict(h=list(sen.get("home_mot", []))[:10], a=list(sen.get("away_mot", []))[:10])
             bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, SM.SE,
                             [f"väntade skott på mål {mu:.1f} (modellen för skott, avsnitt 33)"], meta=meta))
             continue

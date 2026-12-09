@@ -83,7 +83,9 @@ def rad(b: Bet) -> dict:
            if x == x][:SENASTE]
     sen = [v for v, _ in par]
     mot = [m for _, m in par] if any(m for _, m in par) else []      # motståndaren per bricka (bara visning)
-    return dict(motst=mot, match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
+    lagen = {k: [float(v) for v in (b.meta.get("senaste_lag") or {}).get(k, [])[:SENASTE]] for k in ("h", "a")}
+    return dict(motst=mot, senaste_lag=lagen if all(lagen.values()) else {},
+                motst_lag={k: list((b.meta.get("motst_lag") or {}).get(k, []))[:SENASTE] for k in ("h", "a")}, match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
                 traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), start=b.meta.get("start"),
                 senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
                 grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),
@@ -235,6 +237,11 @@ def i_ord(x: dict) -> tuple[str, str]:
     else:
         bed = "Blandat underlag"
     return " ".join(delar), bed
+
+
+# Höjs när tipsraderna får nya fält som sidan visar; en analys med lägre nummer görs om en gång (inkorg.ej_analyserade).
+# 2 = motståndarna på brickorna (2026-12-09).
+TIPSFORMAT = 2
 
 
 def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:

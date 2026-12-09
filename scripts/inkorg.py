@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from felodds.livemodel import FULLNAME_TO_ABBR  # noqa: E402
+from felodds.tips import TIPSFORMAT  # noqa: E402
 
 HOPPA = {"LÄS MIG.md", "README.md", ".gitkeep"}
 MAX_BYTES = 20_000_000
@@ -244,6 +245,9 @@ def ej_analyserade(lage: Path, now: datetime | None = None) -> dict[str, list[Pa
             continue
         gjorda = set((last.get("analyserade") or {}).get(dag) or [])        # per speldag (kvällens och morgondagens)
         gjorda |= set(last.get("filer") or []) if last.get("datum") == dag else set()
+        if last.get("datum") == dag and int(last.get("tipsformat") or 1) < TIPSFORMAT:
+            ut[dag] = filer             # analys från före tipsradernas senaste fält (bara visning): görs om en gång
+            continue
         if last.get("datum") == dag and "filer" not in last and int(last.get("antal_filer") or 0) >= len(filer):
             continue                    # analys från före fältet filer fanns: räknas som gjord om antalet räcker
         if {f.stem for f in filer} - gjorda:

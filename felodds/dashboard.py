@@ -401,6 +401,8 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .bt .btm{display:flex;align-items:center;gap:7px;margin:0;font-size:.86rem;color:var(--text-primary)}.bt .btm b{font-weight:650}
 .bt .btm .lm{--s:22px;margin:0}.bt small{font-size:.74rem;color:var(--text-secondary);font-weight:500}
 @media (prefers-reduced-motion:reduce){.brickor .bt{transition:none}}
+.brickor.brlag{flex-wrap:nowrap;margin-top:8px}.brickor.brlag+.brickor.brlag{margin-top:6px}.brickor .brmk{flex:0 0 auto;margin:0 4px 0 0;display:inline-flex}
+.brickor .brmk .lm{--s:24px;margin:0}@media (max-width:640px){.brickor.brlag{gap:3px}.brickor.brlag i{flex:1 1 0;min-width:0;padding:0;font-size:.72rem}}
 .tkt{margin:12px 0 0;line-height:1.55;font-size:.94rem}
 .tkf{margin-top:12px;font-weight:600;font-size:.9rem}
 .tke{margin-top:12px;padding-top:10px;border-top:1px solid var(--grid);font-size:.86rem;color:var(--text-secondary)}
@@ -3596,20 +3598,13 @@ def _bricktips(m) -> str:
             + (f"<small>{E(under)}</small>" if under else "") + "</em>")
 
 
-def _brickor(x: dict) -> str:
-    """De senaste matchernas värden som brickor, äldst till vänster: grön = gick in, röd = gick emot spelet.
-
-    Med motståndare (fältet motst, samma ordning som senaste) får varje bricka en ruta med motståndarens logga och
-    förkortning när pekaren står på den eller när man trycker på den (mobilen)."""
+def _brickrad(sen: list, mot: list, grans, over: bool) -> str:
+    """Brickorna för en rad värden (nyast först in, äldst till vänster ut), med motståndarens ruta där den finns."""
     from .tips import _tal
-    sen, grans, over = x.get("senaste") or [], x.get("grans"), x.get("over")
-    if not sen or grans is None or over is None:
-        return ""
-    mot = list(x.get("motst") or [])
+    mot = list(mot or [])
     mot = mot + [None] * (len(sen) - len(mot))
-    ut = []
-    par = list(zip(sen[:20], mot[:20]))
-    for nr, (v, m) in enumerate(reversed(par)):          # senaste ligger nyast först
+    ut, par = [], list(zip(sen[:20], mot[:20]))
+    for nr, (v, m) in enumerate(reversed(par)):
         try:
             ratt = float(v) > float(grans) if over else float(v) < float(grans)
         except (ValueError, TypeError):
@@ -3618,8 +3613,30 @@ def _brickor(x: dict) -> str:
         kant = " v" if nr < 3 else " h" if nr >= len(par) - 3 else ""
         attr = f" tabindex='0' class='{'in' if ratt else 'ut'} harbt{kant}'" if tip else f" class='{'in' if ratt else 'ut'}'"
         ut.append(f"<i{attr}>{E(_tal(float(v)))}{tip}</i>")
-    return ("<div class='brickor' role='img' aria-label='De senaste matcherna, nyast till höger. Grön gick in, röd gick emot.'>"
-            + "".join(ut) + "</div>") if ut else ""
+    return "".join(ut)
+
+
+def _brickor(x: dict) -> str:
+    """De senaste matchernas värden som brickor, äldst till vänster: grön = gick in, röd = gick emot spelet.
+
+    Med motståndare (fältet motst, samma ordning som senaste) får varje bricka en ruta med motståndarens logga och
+    förkortning när pekaren står på den eller när man trycker på den (mobilen). Matchens total (senaste_lag) visas som
+    två rader, en per lag med lagets märke först: matchens total i lagets senaste matcher (2026-12-09)."""
+    sen, grans, over = x.get("senaste") or [], x.get("grans"), x.get("over")
+    if grans is None or over is None:
+        return ""
+    aria = "' role='img' aria-label='De senaste matcherna, nyast till höger. Grön gick in, röd gick emot.'>"
+    if sen:
+        rad = _brickrad(sen, x.get("motst"), grans, over)
+        return f"<div class='brickor{aria}{rad}</div>" if rad else ""
+    lagen, mot = x.get("senaste_lag") or {}, x.get("motst_lag") or {}
+    hemma, _, borta = str(x.get("match", "")).partition(" - ")
+    rader = []
+    for k, namn in (("h", hemma.strip()), ("a", borta.strip())):
+        rad = _brickrad(list(lagen.get(k) or []), mot.get(k), grans, over)
+        if rad:
+            rader.append(f"<div class='brickor brlag{aria}<span class='brmk' title='{E(namn)}'>{LM.marke(namn, 'liten')}</span>{rad}</div>")
+    return "".join(rader) if len(rader) == 2 else ""
 
 
 def _gapstapel(x: dict) -> str:

@@ -54,3 +54,25 @@ def test_kanterna_far_rutan_inat_och_fotbollslag_far_kod():
     assert kl[:3] == ["v"] * 3 and kl[-3:] == ["h"] * 3 and set(kl[3:7]) == {""}
     assert D._bricktips(["Man United", "b", "2026-12-06"]).count("mot MUN") == 1
     assert D._bricktips(None) == "" and D._bricktips(["", "h", ""]) == ""
+
+
+def test_matchens_total_far_tva_rader_en_per_lag():
+    x = dict(match="Minnesota Wild - Edmonton Oilers", senaste=[], grans=55.5, over=False,
+             senaste_lag=dict(h=[50.0, 60.0], a=[52.0, 58.0]),
+             motst_lag=dict(h=[["DAL", "h", "2026-12-07"], ["CHI", "b", "2026-12-05"]],
+                            a=[["VAN", "b", "2026-12-06"], ["CGY", "h", "2026-12-04"]]))
+    h = D._brickor(x)
+    assert h.count("<div class='brickor brlag") == 2
+    assert h.index("MIN_dark.svg") < h.index("mot CHI") < h.index("EDM_dark.svg") < h.index("mot CGY")
+    assert re.findall(r"class='(in|ut) harbt", h) == ["ut", "in", "ut", "in"]     # under 55,5: 60 och 58 emot
+    # bara ett lag med underlag: inga brickor (hellre inget än halva bilden)
+    assert D._brickor(dict(x, senaste_lag=dict(h=[50.0], a=[]))) == ""
+
+
+def test_rad_for_matchens_total_ger_bada_lagen():
+    b = Bet("Minnesota Wild - Edmonton Oilers", "Skott", "Under 55.5", 1.8, 0.62, 0.03, [],
+            meta=dict(utfallstyp="OT_UNDER", marknadslinje=55.5, traff=[13, 20],
+                      senaste_lag=dict(h=[50.0, 60.0], a=[52.0]), motst_lag=dict(h=[["DAL", "h", "2026-12-07"]], a=[])))
+    r = T.rad(b)
+    assert r["senaste"] == [] and r["senaste_lag"] == dict(h=[50.0, 60.0], a=[52.0])
+    assert r["motst_lag"]["h"] == [["DAL", "h", "2026-12-07"]]
