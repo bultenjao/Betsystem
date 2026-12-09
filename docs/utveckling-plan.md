@@ -1120,3 +1120,32 @@ Användarens önskemål: samma vinstchans live som i avsnitt 58 för Premier Lea
 ### Utfall 2026-12-07 (version 19 i `docs/backtest-resultat.md`)
 
 Historiken hämtades i flera körningar (Bundesliga blev klar sist, 23:02 UTC, eftersom gränsen 180 anrop i timmen delas med livetjänsten). Alla tre ligorna klarade både A mot Bas och B mot A; sidan visar B med ligans egna takter. Premier League: B mot A −0,0098 (KI −0,0170 till −0,0020). Serie A: −0,0094 (−0,0183 till −0,0012). Bundesliga: −0,0109 (−0,0169 till −0,0054). Varianterna 119–124 är loggade i `data/varianter.json`; sammanlagt 124 provade varianter.
+
+
+## 60. Chans live, spelets berättelse, spelstopp, notiser och fliken Lag (2026-12-10; användarens val; bara visning, mätning och notiser)
+
+Användarens val efter frågan om vad som kan förbättras: chans live på spelen, spelets berättelse efter matchen, tydligare spelstopp på tipskortet, enklare och mer omfattande notiser ("spelet avgjort" vid rättningen och "linjen har flyttat") och en ny flik Lag i båda sporterna (hockey: tabell per division och wildcard, lagsida; fotboll: ligor med logga, tabell, lagsida, pil tillbaka). Live-notiser under matchen (Cloudflare) är bortvalda för tillfället. Inget ändras i urval, regler, rättning eller pappersböcker.
+
+### Plan
+
+1. **Chans live** (förregistrerat nedan): bara hockeyns lagskott och matchskott på mål. Spelarspelen får ingen siffra (den sparade händelsedatan saknar spelare). Fotbollen får ingen siffra (ingen gratis händelsedata minut för minut för hörnor, kort och skott; användarens val "bara prövade").
+2. **Spelets berättelse:** hockey: matchens play-by-play hämtas vid rättningen (ett gratis anrop per match), skotten minut för minut sparas, och kortet visar en liten kurva mot linjen, när linjen passerades eller hur nära ett under-spel kom. Fotboll: halvtid mot slut ur apifootballs statistik och minuterna för mål och kort ur händelserna som redan sparas.
+3. **Spelstopp:** "Ta inte under X" (köpvärdet 1,05 ÷ modellens chans, oförändrat), nedräkning till nedsläpp/avspark och, när en senare uppladdning har samma marknad, Unibets aktuella huvudlinje och odds med riktning ("åt vårt håll" = linjen eller priset har rört sig mot spelet). Riktningen sparas per tips och redovisas på Statistik.
+4. **Notiser:** samma form på alla (rubrik, en rad, symbol via ntfy-taggar, tryck öppnar sidan); ny notis "Linjen har flyttat" (en gång per tips och ny linje, bara vid uppladdning); avgjort-notisen med antal och kronor.
+5. **Fliken Lag, hockey:** NHL:s tabell (`/v1/standings/now`, gratis), division och wildcard; lagsida med placering, svit, nästa match och form, de tio senaste matcherna (skott på mål, insläppta skott, mål, insläppta mål, motståndare), våra spel på laget och bästa spelarna och målvakterna (NHL:s `club-stats`, hämtas i webbläsaren när sidan öppnas).
+6. **Fliken Lag, fotboll:** de sex ligorna som rutor med logga, tabell räknad ur football-datas resultat för pågående säsong, lagsida med hörnor, kort, skott, skott på mål och mål per match, våra spel och bästa spelarna (apifootballs lagdata, som redan hämtas för klubbmärkena).
+
+### Chans live: förregistrering (2026-12-10, version 20, varianterna 125–127, innan någon siffra räknats)
+
+- **Data:** NHL:s play-by-play för grundserien (`data/raw/nhl_pbp/`): 2025/26 är träning, 2026/27 hittills är prov. Skott på mål = händelserna `shot-on-goal` och `goal` utanför straffläggning, ordinarie tid och förlängning (som Unibets marknader "inklusive förlängning"). Kontrolleras mot NHL:s lagstatistik per match innan provet. Lagens väntade skott före matchen ur den godkända skottmodellen (`skottmodell.walk_forward`, bara tidigare matcher).
+- **Mätpunkter:** varje hel minut 1–59 av ordinarie tid och vid slutet av ordinarie tid. Linjer: lagets 22,5–32,5 och matchens 50,5–60,5, alla på varje mätpunkt (samma linjer som är godkända före matchen). Utfall: slutligt antal över linjen.
+- **Före (jämförelse):** skottmodellens chans före matchen, oförändrad under matchen.
+- **G (variant 125):** skott hittills + återstående skott negativt binomialfördelade med medel = väntat före matchen × andel tid kvar och spridningen skalad på samma sätt; förlängningen ingår som väntade skott i förlängning × chansen att matchen går till förlängning (båda skattade på träningsdatan, chansen per ställning och minut).
+- **H (variant 126):** som G, men lagets takt uppdateras med det laget skjutit hittills (gamma-poisson: före-matchen-förväntan som prior med skottmodellens spridning).
+- **I (variant 127):** H med takten för resten av matchen multiplicerad med en faktor per period och ställning sedd från laget (−2 till +2), skattad på träningsdatan.
+- Matchens total: lagens återstående skott faltas (oberoende).
+- **Krav för att visas:** den valda modellen ska ha lägre log loss än Före med 95 % intervall helt under noll (bootstrap per match, 1 000 dragningar) och vara kalibrerad (tio grupper; ingen grupp med minst 500 punkter avviker mer än 3 procentenheter). H ersätter G bara om H − G har intervallet helt under noll; I ersätter den valda på samma sätt. Redovisas även de sista tio minuterna. Klarar ingen kravet visas ingen siffra.
+
+**Utfall 2026-12-10 (version 20 i `docs/backtest-resultat.md`): inte godkänd, ingen siffra visas.** Play-by-play stämmer med NHL:s lagstatistik i 882 av 888 lag-matcher. G slår Före med bred marginal (log loss 0,4390 mot 0,6644), men H och I tillför inget mot G (intervallen går över noll), och G klarar inte kalibreringskravet: i grupperna 70–80 % och 80–90 % ligger utfallet 3,3 och 3,2 procentenheter under prognosen (kravet är högst 3). Modellen är alltså något för säker när spelet ser ut att gå in. Enligt förregistreringen visas ingen chans live. Testdelen används inte för justeringar.
+
+**Nästa prov (förregistrerat 2026-12-10):** J (variant 128) = G med logistisk kalibrering (a + b · logit p) skattad på träningsdatan 2025/26. Prövas framåt på grundseriematcher spelade från 2026-12-11, när minst 300 nya matcher finns (omkring mitten av januari), med samma krav (lägre log loss än Före med intervallet under noll och kalibrering inom 3 procentenheter). G:s prov ovan används inte igen.

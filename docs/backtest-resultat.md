@@ -448,3 +448,20 @@ Förregistrerat i plan avsnitt 59 innan historiken hämtats. `python3 scripts/fo
 | Bundesliga | 1 219 / 405 | 0,8301 | 0,7790 | 0,7681 | A (121) −0,0512 (−0,0723 till −0,0301) | B (124) −0,0109 (−0,0169 till −0,0054) | B |
 
 Alla tre ligorna klarar båda kraven, och sidan visar B med ligans egna takter (`ligor` i `data/fotboll_live.json`). Takterna (gånger A:s takt): Premier League: första kvarten 0,81, sista 1,41, leder med ett 0,89, under med ett 1,07, en spelare mindre 0,46, motståndaren 1,64; Serie A: första kvarten 0,77, sista 1,38, leder med ett 0,84, under med ett 1,15, en spelare mindre 0,50, motståndaren 1,80; Bundesliga: första kvarten 0,82, sista 1,26, leder med ett 1,01, under med ett 1,09, en spelare mindre 0,55, motståndaren 1,82. Mönstret är detsamma som i de tre första ligorna: lugn första kvart, mest mål sista kvarten och stor effekt av utvisning. B:s förbättring mot A är liten (cirka 0,01 i log loss) och intervallet för Serie A ligger nära noll (övre gräns −0,0012). Sidan räknar lagens väntade mål ur den uppladdade Unibet-filens 1X2 och över/under, eftersom de här ligorna saknar automatiska Pinnacle-odds; provet använde slutodds från football-data. En riktlinje under matchen, inga spel påverkas.
+
+## Version 20 – chans live för hockeyns lag- och matchskott, förregistrerad (2026-12-10, plan avsnitt 60, varianterna 125–127)
+
+`python3 scripts/nhl_chans_live.py` → `data/nhl_chans_live.json`. Träning grundserien 2025/26 (1 311 matcher), prov grundserien 2026/27 hittills (476 matcher, 942 480 punkter: varje minut 1–60, lagets linjer 22,5–32,5 och matchens 50,5–60,5). Skott på mål ur play-by-play stämmer med NHL:s lagstatistik i 882 av 888 lag-matcher. Skott i förlängning per lag (träning): 1,85.
+
+| | log loss |
+|---|---|
+| Före matchen (skottmodellen) | 0,6644 |
+| G: skott hittills + NB för resten | 0,4390 |
+| H: G med takten uppdaterad (gamma-poisson) | 0,4385 |
+| I: H med faktor per period och ställning | 0,4379 |
+
+- G mot Före: −0,2255 (KI −0,2438 till −0,2086).
+- H mot G: −0,0005 (KI −0,0028 till +0,0018), inte bättre. I mot H: −0,0006 (−0,0051 till +0,0037), inte bättre. Vald: G.
+- Kalibrering (G): 0–60 % inom 1,6 pe; 60–70 % 64,9 mot 62,4; 70–80 % 74,9 mot 71,6; 80–90 % 84,9 mot 81,7; 90–100 % 97,8 mot 97,1. Två grupper avviker mer än 3 pe.
+- **Inte godkänd** (kalibreringskravet). Ingen chans live visas. Medelnivån stämmer (väntat 27,0 skott per lag mot utfall 27,3), så felet ligger i spridningen: modellen är för säker när spelet ser ut att gå in.
+- Nästa prov (J, variant 128, förregistrerat i plan avsnitt 60): G med kalibrering skattad på 2025/26, prövas framåt på matcher från 2026-12-11.
