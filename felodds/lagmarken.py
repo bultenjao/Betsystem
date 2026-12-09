@@ -279,7 +279,7 @@ def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | No
 def info(namn: str) -> dict:
     """Färg, förkortning och bildadress (NHL-logga eller klubbmärke, om det finns) för ett lagnamn."""
     namn = str(namn or "").strip()
-    abbr = FULLNAME_TO_ABBR.get(namn)
+    abbr = FULLNAME_TO_ABBR.get(namn) or (namn if namn in NHL_FARG else None)     # även "CAR" (spelarloggarna)
     if abbr:
         return dict(farg=NHL_FARG.get(abbr, "#334155"), kod=abbr, logga=NHL_LOGGA.format(abbr), typ="nhl")
     k = _nyckel(namn)

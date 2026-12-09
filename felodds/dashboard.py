@@ -389,6 +389,18 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .brickor i.in{background:rgba(34,197,94,.16);color:var(--good-text);border-color:rgba(34,197,94,.4)}
 .brickor i.ut{background:rgba(244,63,94,.16);color:var(--neg);border-color:rgba(244,63,94,.45)}
 .brickor span{font-size:.72rem;color:var(--text-secondary);margin-left:4px}
+/* motståndaren på brickorna (2026-12-09): ruta med logga och förkortning vid pekare eller tryck */
+.brickor i.harbt{position:relative;cursor:default;outline:none}.brickor i.harbt:focus-visible{box-shadow:0 0 0 2px var(--text-secondary)}
+.brickor .bt{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);z-index:30;display:flex;flex-direction:column;
+ align-items:flex-start;gap:2px;padding:7px 10px;border-radius:9px;background:#141a21;border:1px solid rgba(255,255,255,.12);
+ box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;font-style:normal;color:var(--text-primary);opacity:0;visibility:hidden;
+ pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}
+.brickor i.v .bt{left:0;transform:translate(0,4px)}.brickor i.h .bt{left:auto;right:0;transform:translate(0,4px)}
+.brickor i.harbt:hover .bt,.brickor i.harbt:focus .bt{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.brickor i.v.harbt:hover .bt,.brickor i.v.harbt:focus .bt,.brickor i.h.harbt:hover .bt,.brickor i.h.harbt:focus .bt{transform:translate(0,0)}
+.bt .btm{display:flex;align-items:center;gap:7px;margin:0;font-size:.86rem;color:var(--text-primary)}.bt .btm b{font-weight:650}
+.bt .btm .lm{--s:22px;margin:0}.bt small{font-size:.74rem;color:var(--text-secondary);font-weight:500}
+@media (prefers-reduced-motion:reduce){.brickor .bt{transition:none}}
 .tkt{margin:12px 0 0;line-height:1.55;font-size:.94rem}
 .tkf{margin-top:12px;font-weight:600;font-size:.9rem}
 .tke{margin-top:12px;padding-top:10px;border-top:1px solid var(--grid);font-size:.86rem;color:var(--text-secondary)}
@@ -3562,19 +3574,50 @@ def _nedr(start) -> str:
     return f" <span class='nedr' data-start='{E(t.isoformat())}'></span>" if t is not None else ""
 
 
+MANAD_KORT = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+
+def _bricktips(m) -> str:
+    """Rutan som visas när pekaren står på en bricka (eller vid tryck): motståndarens logga och förkortning, hemma eller
+    borta och datum (2026-12-09, användarens önskemål: se vilka lag spelet bommat mot). Tom sträng utan motståndare."""
+    if not isinstance(m, (list, tuple)) or not m or not str(m[0] or "").strip():
+        return ""
+    namn = str(m[0]).strip()
+    i = LM.info(namn)
+    plats = {"h": "hemma", "b": "borta"}.get(str(m[1]) if len(m) > 1 else "", "")
+    dag = ""
+    try:
+        t = pd.Timestamp(str(m[2])) if len(m) > 2 and m[2] else None
+        dag = f"{t.day} {MANAD_KORT[t.month - 1]}" if t is not None else ""
+    except (ValueError, TypeError):
+        pass
+    under = " · ".join(v for v in (plats, dag) if v)
+    return (f"<em class='bt' role='tooltip'><span class='btm'>{LM.marke(namn)}<b>mot {E(i['kod'])}</b></span>"
+            + (f"<small>{E(under)}</small>" if under else "") + "</em>")
+
+
 def _brickor(x: dict) -> str:
-    """De senaste matchernas värden som brickor, äldst till vänster: grön = gick in, röd = gick emot spelet."""
+    """De senaste matchernas värden som brickor, äldst till vänster: grön = gick in, röd = gick emot spelet.
+
+    Med motståndare (fältet motst, samma ordning som senaste) får varje bricka en ruta med motståndarens logga och
+    förkortning när pekaren står på den eller när man trycker på den (mobilen)."""
     from .tips import _tal
     sen, grans, over = x.get("senaste") or [], x.get("grans"), x.get("over")
     if not sen or grans is None or over is None:
         return ""
+    mot = list(x.get("motst") or [])
+    mot = mot + [None] * (len(sen) - len(mot))
     ut = []
-    for v in reversed(sen[:20]):                 # senaste ligger nyast först
+    par = list(zip(sen[:20], mot[:20]))
+    for nr, (v, m) in enumerate(reversed(par)):          # senaste ligger nyast först
         try:
             ratt = float(v) > float(grans) if over else float(v) < float(grans)
-            ut.append(f"<i class='{'in' if ratt else 'ut'}'>{E(_tal(float(v)))}</i>")
         except (ValueError, TypeError):
             continue
+        tip = _bricktips(m)
+        kant = " v" if nr < 3 else " h" if nr >= len(par) - 3 else ""
+        attr = f" tabindex='0' class='{'in' if ratt else 'ut'} harbt{kant}'" if tip else f" class='{'in' if ratt else 'ut'}'"
+        ut.append(f"<i{attr}>{E(_tal(float(v)))}{tip}</i>")
     return ("<div class='brickor' role='img' aria-label='De senaste matcherna, nyast till höger. Grön gick in, röd gick emot.'>"
             + "".join(ut) + "</div>") if ut else ""
 

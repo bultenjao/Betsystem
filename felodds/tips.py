@@ -79,8 +79,11 @@ def rad(b: Bet) -> dict:
     """Det som visas: spelet, oddset, de tre talen och underlaget för motiveringen (senaste matcherna, väntat antal)."""
     from .flagging import FELODDS_EV
     t = b.meta.get("traff") or [0, 0]
-    sen = [float(x) for x in (b.meta.get("senaste") or [])[:SENASTE] if x == x]
-    return dict(match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
+    par = [(float(x), m) for x, m in zip(b.meta.get("senaste") or [], list(b.meta.get("motst") or []) + [None] * SENASTE)
+           if x == x][:SENASTE]
+    sen = [v for v, _ in par]
+    mot = [m for _, m in par] if any(m for _, m in par) else []      # motståndaren per bricka (bara visning)
+    return dict(motst=mot, match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
                 traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), start=b.meta.get("start"),
                 senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
                 grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),

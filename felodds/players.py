@@ -56,6 +56,7 @@ class PlayerInput:
     recent_counts: list      # senaste matcher, nyast först
     recent_toi_min: list     # istid i minuter, nyast först
     opp_factor: float = 1.0  # motståndarens tillåtna (skott eller mål) / ligasnitt
+    recent_opp: list = field(default_factory=list)   # [motståndare, "", datum] per senaste match, nyast först (bara visning)
 
 
 def rate_posterior(p: PlayerInput, stat: str = "skott", recent_weight_half_life: float = 6.0,

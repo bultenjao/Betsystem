@@ -119,6 +119,14 @@ class Modeller:
         egna = [getattr(r, kh) if r.home == lag else getattr(r, ka) for r in d.itertuples()]
         return egna, [getattr(r, kh) + getattr(r, ka) for r in d.itertuples()]
 
+    def motst(self, stat: str, liga: str, lag: str) -> list:
+        """[motståndare, h/b, datum] i samma matcher som senaste(), nyast först; bara för brickornas ruta."""
+        from .tips import SENASTE
+        kh, ka = A.STATISTIK[stat]
+        d = self.d[(self.d["liga"] == liga) & ((self.d["home"] == lag) | (self.d["away"] == lag))].dropna(subset=[kh, ka])
+        return [[r.away if r.home == lag else r.home, "h" if r.home == lag else "b",
+                 pd.Timestamp(r.datum).strftime("%Y-%m-%d") if not pd.isna(r.datum) else ""] for r in d.head(SENASTE).itertuples()]
+
     def liga_och_lag(self, home: str, away: str) -> tuple[str, str, str] | None:
         """(liga, hemmalag, bortalag) med football-datas namn; None om lagen inte hittas entydigt i någon av ligorna."""
         for liga, lag in self.lag.items():
@@ -247,6 +255,10 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     else:
                         egna = mod.senaste(stat, liga, h if sida == "home" else a)[0]
                         meta["traff"], meta["senaste"] = traff(egna, linje, ja), [float(v) for v in egna]
+                        try:
+                            meta["motst"] = mod.motst(stat, liga, h if sida == "home" else a)
+                        except Exception:       # bara visning: får aldrig stoppa granskningen
+                            meta["motst"] = []
                     meta["vantat"] = float(mu)
                 bets.append(Bet(match, str(krit.get("label")), val, x["odds"] / 1000, float(p), A.SE, list(skal), meta=meta))
         except Exception:      # en trasig marknad får aldrig stoppa resten
@@ -262,7 +274,7 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 home=m["home"], away=m["away"], start=m["start"], familj=m["familj"], stat=m["stat"], sida=m["sida"],
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
                 p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
-                senaste=m.get("senaste") or [], vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
+                senaste=m.get("senaste") or [], motst=m.get("motst") or [], vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
                 grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"), modell=m.get("modell", "v1"),
                 matchbild=m.get("matchbild"))
 

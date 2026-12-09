@@ -145,6 +145,7 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             meta["vantat"] = float(mu)
             if lag:
                 meta["senaste"] = [float(v) for v in list(sen.get(lag, []))[:10]]
+                meta["motst"] = list(sen.get(lag + "_mot", []))[:10]
                 meta["traff"] = _traff(sen.get(lag, []), line, r.utfallstyp == "OT_OVER")
             elif sen.get("home_tot") and sen.get("away_tot"):
                 a_, b_ = (_traff(sen[k], line, r.utfallstyp == "OT_OVER") for k in ("home_tot", "away_tot"))
@@ -182,6 +183,7 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
                 txt = f"{r.deltagare} {r.kriterium} {r.val_sv}"
             _, mean = count_distribution(pin, stat, params=pp)
             meta["vantat"], meta["senaste"] = float(mean), [float(v) for v in list(pin.recent_counts)[:10]]
+            meta["motst"] = list(getattr(pin, "recent_opp", None) or [])[:10]
             se = float(np.clip(0.25 * np.sqrt(p * (1 - p)), 0.02, 0.12))
             sk = [f"väntat {mean:.2f} ({stat})", f"roll: {roll}"] + ([f"träff senaste {n}: {hits}/{n}"] if n else [])
             bets.append(Bet(match, r.kriterium, txt, r.odds, p, se, sk + ["spelarmarknad: obevisad"], meta=meta))

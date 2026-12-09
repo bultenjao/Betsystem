@@ -112,6 +112,11 @@ def main(argv=None):
             d = skott_m[(skott_m["home"] == lag) | (skott_m["away"] == lag)].head(10)
             egna = [r.hsog if r.home == lag else r.asog for r in d.itertuples()]
             return egna, [r.hsog + r.asog for r in d.itertuples()]
+
+        def skott_motst(lag):       # [motståndare, h/b, datum] i samma matcher, för brickornas ruta (bara visning)
+            d = skott_m[(skott_m["home"] == lag) | (skott_m["away"] == lag)].head(10)
+            return [[r.away if r.home == lag else r.home, "h" if r.home == lag else "b",
+                     pd.Timestamp(r.date).strftime("%Y-%m-%d")] for r in d.itertuples()]
     dfo = read_files(a.dailyfaceoff) if a.dailyfaceoff else None
     goalie_rows = load_goalie_rows() if dfo else []
     uppst = dict(filer=len(a.dailyfaceoff), malvakter={}, uteslutna=[], rollregel=[])
@@ -174,7 +179,8 @@ def main(argv=None):
             g.shots_h, g.shots_a = skott_T.vantat(h_ab, a_ab)
             g.shots_k, g.shots_rho = skott_T.spridning()
             (eh, th), (ea, ta) = skott_senaste(h_ab), skott_senaste(a_ab)
-            g.shots_senaste = dict(home=eh, away=ea, home_tot=th, away_tot=ta)
+            g.shots_senaste = dict(home=eh, away=ea, home_tot=th, away_tot=ta,
+                                   home_mot=skott_motst(h_ab), away_mot=skott_motst(a_ab))
         bets = evaluate_game(g, offers)
         if a.rollregel:   # avsnitt 18: tillämpas innan något flaggas
             kvar = []

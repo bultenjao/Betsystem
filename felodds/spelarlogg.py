@@ -168,7 +168,17 @@ def to_player_input(history: pd.DataFrame, opp_factor: float = 1.0, stat: str = 
     r = h.tail(RECENT_N).iloc[::-1]
     return PlayerInput(namn=str(h["namn"].iloc[-1]), position=str(h["position"].iloc[-1]),
                        season_count=float(h[stat].sum()), season_toi_min=float(h["toi"].sum()),
-                       recent_counts=r[stat].tolist(), recent_toi_min=r["toi"].tolist(), opp_factor=opp_factor)
+                       recent_counts=r[stat].tolist(), recent_toi_min=r["toi"].tolist(), opp_factor=opp_factor,
+                       recent_opp=_motst(r))
+
+
+def _motst(r: pd.DataFrame) -> list:
+    """[motståndare, "", datum] per match (spelarloggarna säger inte hemma eller borta); bara för visningen."""
+    if "opp" not in r:
+        return []
+    d = r["date"] if "date" in r else [None] * len(r)
+    return [[str(o), "", pd.Timestamp(t).strftime("%Y-%m-%d") if t is not None and not pd.isna(t) else ""]
+            for o, t in zip(r["opp"], d)]
 
 
 # ------------------------------------------------------------------ kalibrering (bara träningsdata)
