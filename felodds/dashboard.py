@@ -2291,7 +2291,7 @@ function ritaLive(){visaStartade();document.querySelectorAll('.pk').forEach(k=>{
   const n=[...document.querySelectorAll('.pk.pagar:not(.vantar)')].filter(k=>(sp==='alla'||k.dataset.sport===sp)&&!k.closest('#sammanfattning')&&!k.closest('.kvstat')).length;
   t.hidden=!n;t.textContent=n?(n===1?'1 spel live':n+' spel live'):'';});}
 function aktivaBen(){const nu=Date.now();return [...document.querySelectorAll('.pk[data-st=oppen] .pkl[data-live]')].map(e=>JSON.parse(e.dataset.live))
- .filter(d=>{const t=Date.parse(d.start);return nu>=t-10*6e4&&nu<=t+(d.s==='nhl'?4:2.5)*36e5;});}
+ .filter(d=>{const t=Date.parse(d.start);return nu>=t-10*6e4&&nu<=t+(d.s==='nhl'?12:2.5)*36e5;});}
 async function hamtaJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
  if(!/json/.test(r.headers.get('content-type')||''))throw new Error('inte json');return r.json();}
 // NHL först via sidans egen adress (omskrivningsregeln i Render), annars via Cloudflare-tjänsten.
