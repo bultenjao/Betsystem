@@ -808,7 +808,7 @@ details.stklass>summary{list-style:none}details.stklass>summary::-webkit-details
 .stdel td.num{font-variant-numeric:tabular-nums}
 @media (max-width:520px){.strad{grid-template-columns:104px 1fr 42px;font-size:.82rem}}
 /* Pågår och avgjort, veckan, Sammanfattning, glöd och lagfärger (2026-12-06; bara visning) */
-.pa{margin-top:22px}.pagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
+.pa{margin-top:22px}.pk.vantar,.padel[hidden],section.pa[hidden]{display:none}.pagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
 .pk{position:relative;overflow:hidden;background:var(--surface-1);
  border:1px solid var(--border);border-left:3px solid var(--neutral);border-radius:14px;padding:14px 16px;
  transition:border-color .5s,box-shadow .5s,background-color .5s}
@@ -2275,7 +2275,11 @@ function ritaBen(el){const d=JSON.parse(el.dataset.live),l=benLage(d),k=el.close
  if(l.live&&lage==='pagar'&&l.andel>=.15&&L!=null)t+=' · takt cirka '+Math.round(v/l.andel);
  if(lage!=='pagar')t+=' · rättas efter matchen';txt.textContent=t;
  k.classList.add(lage);if(l.live&&lage==='pagar')k.classList.add('pagar');return lage;}
-function ritaLive(){document.querySelectorAll('.pk').forEach(k=>{if(k.dataset.st!=='oppen')return;
+// tips vars match började efter senaste bygget ligger dolda under Pågår och visas vid nedsläpp
+function visaStartade(){const nu=Date.now();document.querySelectorAll('.pk.vantar').forEach(k=>{if(nu>=Date.parse(k.dataset.start))k.classList.remove('vantar');});
+ document.querySelectorAll('.padel[data-pagar]').forEach(d=>{const n=d.querySelectorAll('.pk:not(.vantar)').length;d.hidden=!n;
+  const b=d.querySelector('.blkn');if(b)b.textContent=n;const s=d.closest('section.pa');if(s&&s.dataset.bara==='pagar')s.hidden=!n;});}
+function ritaLive(){visaStartade();document.querySelectorAll('.pk').forEach(k=>{if(k.dataset.st!=='oppen'||k.classList.contains('vantar'))return;
   const lagen=[...k.querySelectorAll('.pkl[data-live]')].map(e=>{const b=e.closest('.pkben');
    return b&&b.dataset.st==='vann'?'livein':b&&b.dataset.st==='forlorade'?'liveut':ritaBen(e);});const ord=k.querySelector('.pkst .pkord'),kombo=k.classList.contains('kombo');
   if(kombo){k.classList.remove('pagar','livein','liveut');
@@ -2284,7 +2288,7 @@ function ritaLive(){document.querySelectorAll('.pk').forEach(k=>{if(k.dataset.st
   if(ord)ord.textContent=k.classList.contains('livein')?(kombo?'Båda inne':'Klart'):k.classList.contains('liveut')?'Gick emot':
    k.classList.contains('pagar')?'Live':(Date.now()>Date.parse(k.dataset.start)+(k.dataset.sport==='hockey'?4:2.5)*36e5?'Väntar på rättning':'Pågår');});
  document.querySelectorAll('.tslive').forEach(t=>{const sp=t.dataset.sport;
-  const n=[...document.querySelectorAll('.pk.pagar')].filter(k=>(sp==='alla'||k.dataset.sport===sp)&&!k.closest('#sammanfattning')&&!k.closest('.kvstat')).length;
+  const n=[...document.querySelectorAll('.pk.pagar:not(.vantar)')].filter(k=>(sp==='alla'||k.dataset.sport===sp)&&!k.closest('#sammanfattning')&&!k.closest('.kvstat')).length;
   t.hidden=!n;t.textContent=n?(n===1?'1 spel live':n+' spel live'):'';});}
 function aktivaBen(){const nu=Date.now();return [...document.querySelectorAll('.pk[data-st=oppen] .pkl[data-live]')].map(e=>JSON.parse(e.dataset.live))
  .filter(d=>{const t=Date.parse(d.start);return nu>=t-10*6e4&&nu<=t+(d.s==='nhl'?4:2.5)*36e5;});}
@@ -3797,6 +3801,8 @@ def _pkkort(p: dict) -> str:
     huvud = (f"<div class='pkh'>{_pk_etikett(st, p['forst'], p['sport'])}"
              f"<span class='tko'>{kr}<span class='uodds'>{float(p['odds']):.2f}</span></span></div>")
     attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sport='{p['sport']}'"
+    if p.get("vantar"):
+        st += " vantar"
     if p["typ"] == "singel":
         return (f"<article class='pk {st}' {attr}>{huvud}<div class='pkn'><b>{E(p['titel'])}</b></div>"
                 f"<div class='pkm'>{LM.matchrad(str(p['match']), 'liten')}</div>{_livedel(p)}</article>")
@@ -3817,19 +3823,27 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada") 
     """Pågår och Avgjort, var för sig, för tips vars match startat det senaste dygnet. Samma kort i båda delarna.
 
     delar: "pagar", "avgjort" eller "bada". kompakt (Sammanfattning): de pågående först och högst åtta sammanlagt.
+    Tips vars match inte har börjat (vantar) läggs dolda under Pågår; webbläsaren visar dem vid nedsläpp
+    (`visaStartade`), så att en match som börjar efter senaste bygget ändå får sitt kort (2026-12-09).
     """
     if not poster:
         return ""
+    vantande = sorted((p for p in poster if p.get("vantar")), key=lambda p: p["forst"]) if delar != "avgjort" else []
+    poster = [p for p in poster if not p.get("vantar")]
     if kompakt:
         poster = sorted(poster, key=lambda p: p["status"] != "oppen")[:8]
     oppna = [p for p in poster if p["status"] == "oppen"] if delar != "avgjort" else []
     klara = [p for p in poster if p["status"] != "oppen"] if delar != "pagar" else []
-    if not oppna and not klara:
+    if not oppna and not klara and not vantande:
         return ""
-    ut = f"<section class='pa blk{' kompakt' if kompakt else ''}'>"
-    if oppna:
-        ut += (_blockrub("Pågår just nu", f"<span class='blkn'>{len(oppna)}</span>", live=True)
-               + "<div class='pagrid'>" + "".join(_pkkort(p) for p in oppna) + "</div>")
+    bara = " data-bara='pagar'" if delar == "pagar" else ""
+    tom = " hidden" if delar == "pagar" and not oppna else ""
+    ut = f"<section class='pa blk{' kompakt' if kompakt else ''}'{bara}{tom}>"
+    if oppna or vantande:
+        ut += (f"<div class='padel' data-pagar{'' if oppna else ' hidden'}>"
+               + _blockrub("Pågår just nu", f"<span class='blkn'>{len(oppna)}</span>", live=True)
+               + "<div class='pagrid'>" + "".join(_pkkort(p) for p in oppna + vantande) + "</div>"
+               + ("<div class='blkmellan'></div>" if klara else "") + "</div>")
     if klara:
         vunna = sum(p["status"] == "vann" for p in klara)
         avg = [p for p in klara if p["status"] in ("vann", "forlorade")]
@@ -3837,8 +3851,7 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada") 
         krk = "pos" if summa > 0 else "neg" if summa < 0 else ""
         sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
               if avg else "")
-        ut += (("<div class='blkmellan'></div>" if oppna else "") + _blockrub("Avgjort", sm)
-               + "<div class='pagrid'>" + "".join(_pkkort(p) for p in klara) + "</div>")
+        ut += (_blockrub("Avgjort", sm) + "<div class='pagrid'>" + "".join(_pkkort(p) for p in klara) + "</div>")
     return ut + "</section>"
 
 
@@ -4779,7 +4792,7 @@ def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict], h_tider: str =
     Hockeyn har också när sidan byggdes och nästa körning på samma rad (h_tider, färdig html): "Inget spel idag ·
     uppdaterad 20:05 · nästa 20:30" (användarens val 2026-12-07: en statusrad i stället för tre)."""
     def rad(sport, ikon, text, extra=""):
-        n = sum(1 for p in poster if p["sport"] == sport and p["status"] == "oppen")
+        n = sum(1 for p in poster if p["sport"] == sport and p["status"] == "oppen" and not p.get("vantar"))
         return (f"<span class='ts' data-sport='{sport}'>{E(text)}{extra}"
                 f"<span class='tslive' data-sport='{sport}'{'' if n else ' hidden'}></span></span>")
     return ("<div class='toppstatus'><div class='toppstatusin'>" + rad("hockey", "🏒", h_rubrik, h_tider) + rad("fotboll", "⚽", f_rubrik, h_tider)
@@ -4832,7 +4845,7 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
     idag = (_blockrub("Idag", f"<span class='blkn'>{len(rader)}</span>")
             + ("<div class='sflista'>" + "".join(r[1] for r in rader) + "</div>" if rader
                else "<p class='lugnrad'><i></i>Inga spel just nu</p>"))
-    alla = sorted(h_poster + LL.poster(udata, "fotboll"), key=lambda p: p["forst"], reverse=True)
+    alla = sorted(h_poster + LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H), key=lambda p: p["forst"], reverse=True)
     vecka = VK.veckoval(hrader + frader, "båda sporterna")
     return ("<div id='sammanfattning' hidden><div class='hero'><h1>Sammanfattning</h1></div>"
             + f"<section class='blk'>{idag}</section>"
@@ -5029,7 +5042,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
         return FL.fore_match(fparam, kod, ph, pa, fil["po"] if fil else None)
 
     from . import livelage as LL
-    fposter = LL.poster(udata, "fotboll")
+    fposter = LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H)
 
     def spelmall(m: dict) -> str:
         """Våra spel i matchen (fliken Momentum & Live bet): samma kort som under Pågår."""
@@ -5185,7 +5198,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
                  + f"{_tidslinje_fotboll(filer, jf)}</div>"]
     from . import livelage as LL
     from . import statistik as ST
-    f_poster = LL.poster(udata, "fotboll")
+    f_poster = LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H)
     ut.append(_pagar_html(f_poster, delar="pagar"))            # 1. pågår just nu
     # alla fotbollsspel till papperskassan (status sätts när matcherna finns i resultatkällan)
     def _pk(x):
@@ -5332,7 +5345,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     from . import livelage as LL
     from . import statistik as ST
     from . import vecka as VK
-    h_poster = LL.poster(udata, "hockey")
+    h_poster = LL.poster(udata, "hockey", framat_h=LL.FRAMAT_H)
     hrader = ST.hockeyrader(udata)
     idag.append(_pagar_html(h_poster, delar="pagar"))          # 1. pågår just nu
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
@@ -5495,7 +5508,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     f_rubrik = re.search(r"<div id='fotboll' hidden><div class='hero[^']*'><h1>(.*?)</h1>", fotboll_html)
     f_rubrik = html.unescape(f_rubrik.group(1)) if f_rubrik else "Fotboll"
     p.append(_sammanfattning_html(udata, hrader, frader, h_poster, filer.get("tips"), filer.get("kombos")))
-    p[0] = p[0].replace("@@TOPPSTATUS@@", _toppstatus(rubrik, f_rubrik, h_poster + LL.poster(udata, "fotboll"), h_tider))
+    p[0] = p[0].replace("@@TOPPSTATUS@@", _toppstatus(rubrik, f_rubrik, h_poster + LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H), h_tider))
     live_js = json.dumps(LL.las(udata), ensure_ascii=False).replace("</", "<\\/")
     from . import fotboll_detalj as FD
     igar = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=1)).strftime("%Y-%m-%d")

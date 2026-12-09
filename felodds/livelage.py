@@ -24,6 +24,7 @@ import pandas as pd
 FONSTER_H = 20                  # pågående och avgjorda tips visas så länge efter start
 PAGAR_H = {"hockey": 4.0, "fotboll": 2.5}     # så länge efter start kan matchen pågå
 LIVEFIL = "live.json"
+FRAMAT_H = 14.0                                # kommande tips som ligger dolda på sidan tills nedsläpp
 NHL_BAS = "https://api-web.nhle.com/v1"
 
 HOCKEYTYP = {"shots_team": "sog", "shots_total": "sog", "total_ot": "mal", "player_shots": "p_sog",
@@ -134,8 +135,11 @@ def _benstatus(b: dict, fakt, kombostatus: str) -> str:
     return "vann" if kombostatus == "vann" else "oppen"
 
 
-def poster(udata: Path, sport: str, nu: datetime | None = None) -> list[dict]:
+def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float = 0) -> list[dict]:
     """Tips (singlar som visats och kombos) vars match startat de senaste FONSTER_H timmarna, nyast först.
+
+    framat_h: tar också med tips vars match börjar inom så många timmar, märkta vantar=True. Sidan är statisk, så
+    de ligger dolda och visas av webbläsaren vid nedsläpp (annars saknades matcher som började efter senaste bygget).
 
     Varje post: typ, titel, match, start, odds, status, kr, faktiskt, linje, over, live (beskrivning eller None), ben
     (kombo). Bara de singlar som visats som tips tas med, som i Historiken.
@@ -163,7 +167,7 @@ def poster(udata: Path, sport: str, nu: datetime | None = None) -> list[dict]:
         if not starter:
             continue
         forst = min(starter)
-        if not (nu - pd.Timedelta(hours=FONSTER_H) <= forst <= nu):
+        if not (nu - pd.Timedelta(hours=FONSTER_H) <= forst <= nu + pd.Timedelta(hours=framat_h)):
             continue
         kr = x.get("utfall") if sport == "hockey" else x.get("vinst")
 
@@ -185,7 +189,8 @@ def poster(udata: Path, sport: str, nu: datetime | None = None) -> list[dict]:
             post = dict(typ="kombo", odds=float(x.get("odds") or 0), status=_status(x), ben=[benpost(b, False) for b in ben])
         else:
             post = dict(typ="singel", **benpost(x, True))
-        post.update(kr=float(kr) if kr is not None and post["status"] != "oppen" else None, forst=forst.isoformat(),
+        post.update(vantar=bool(forst > nu and post["status"] == "oppen"),
+                    kr=float(kr) if kr is not None and post["status"] != "oppen" else None, forst=forst.isoformat(),
                     sport=sport, id=str(x.get("id") or f"{x.get('tid')}|{x.get('beskrivning') or x.get('val')}"))
         ut.append(post)
     return sorted(ut, key=lambda p: p["forst"], reverse=True)
