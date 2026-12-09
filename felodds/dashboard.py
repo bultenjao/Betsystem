@@ -630,13 +630,13 @@ details.rapport > summary::after{content:"▾";color:var(--text-secondary)}detai
  border:1px solid var(--axis);color:var(--text-secondary)}.hfilter button.vald{background:var(--text-primary);color:#0a0e13;border-color:transparent}
 .hveckor:not(:empty){background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-top:14px}
 .hveckor .dtitel{font-weight:600;margin-bottom:4px}
-.vrad{display:grid;grid-template-columns:84px 90px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--grid);font-size:.9rem}
+.vrad{display:grid;grid-template-columns:84px 90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--grid);font-size:.9rem}
 .vnamn{font-weight:700}.vbar,.perbar{height:8px;border-radius:4px;background:var(--grid);overflow:hidden}
 .vbar i,.perbar i{display:block;height:100%;border-radius:4px;background:var(--good)}.perbar i.neg{background:var(--neg)}
-.vtxt{color:var(--text-secondary)}.vkr,.peru{text-align:right;font-weight:700}
+.vtxt{color:var(--text-secondary)}.vkr,.peru{text-align:right;font-weight:700;white-space:nowrap}
 .hrad[hidden],.hdag[hidden]{display:none}
 .perdel{margin-top:14px}.perdel .dtitel{font-weight:600;margin-bottom:6px}
-.perrad{display:grid;grid-template-columns:minmax(0,1fr) 64px 80px 84px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--grid);font-size:.9rem}
+.perrad{display:grid;grid-template-columns:minmax(0,1fr) 64px 80px minmax(84px,auto);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--grid);font-size:.9rem}
 .pers{color:var(--text-secondary);text-align:right}
 form.egetform{grid-template-columns:minmax(0,1fr) 90px 100px 110px 130px auto}
 form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
@@ -683,7 +683,7 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 .alc.klar .alst{background:none;padding:0 4px;font-size:0;color:var(--good-text)}.alc.klar .alst::before{content:'✓';font-size:1rem;font-weight:800}.alc.klar .alpar{color:var(--text-secondary)}
 .alc[hidden]{display:none}
 @media (max-width:640px){.vrad{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}.vrad .vtxt{grid-column:1/-1;order:5;font-size:.8rem}
- .perrad{grid-template-columns:minmax(0,1fr) 56px 70px}.perrad .perbar{display:none}
+ .perrad{grid-template-columns:minmax(0,1fr) 56px minmax(70px,auto)}.perrad .perbar{display:none}
  form.egetform{grid-template-columns:1fr 1fr}
  .algh{grid-template-columns:minmax(0,1fr) 48px 36px 14px}}
 /* Plan avsnitt 53 */
