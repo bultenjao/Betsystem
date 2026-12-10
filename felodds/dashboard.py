@@ -846,6 +846,17 @@ details.stklass>summary{list-style:none}details.stklass>summary::-webkit-details
 .pkklocka.live{color:#f43f5e}
 .pkbar{position:relative;height:10px;border-radius:999px;background:var(--grid);margin-top:8px;overflow:visible}
 .pkl.liten .pkbar{height:7px}
+.ber{margin-top:10px;display:grid;gap:5px}
+.berk{display:block;width:100%;max-width:300px;height:auto;overflow:visible}
+.ber.liten .berk{max-width:240px}
+.berd{stroke:var(--grid);stroke-width:1}
+.berl{stroke:var(--text-secondary);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.berp{fill:none;stroke:var(--text-primary);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.berk.vann .berp{stroke:var(--good-text)}
+.berk.forl .berp{stroke:var(--neg)}
+.berc{fill:var(--warning)}
+.bertxt{font-size:.8rem;color:var(--text-secondary);line-height:1.4}
+.hist .ber{margin-top:6px}
 .pkfyll{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--series-1);transition:width .9s cubic-bezier(.2,.7,.2,1)}
 .pk.vann .pkfyll,.pk.livein .pkfyll,.pkben.vann .pkfyll{background:var(--good)}
 .pk.forlorade .pkfyll,.pk.liveut .pkfyll,.pkben.forlorade .pkfyll{background:var(--neg)}
@@ -3865,12 +3876,25 @@ def _pkkort(p: dict) -> str:
         st += " vantar"
     if p["typ"] == "singel":
         return (f"<article class='pk {st}' {attr}>{huvud}<div class='pkn'><b>{E(p['titel'])}</b></div>"
-                f"<div class='pkm'>{LM.matchrad(str(p['match']), 'liten')}</div>{_livedel(p)}</article>")
+                f"<div class='pkm'>{LM.matchrad(str(p['match']), 'liten')}</div>{_livedel(p)}{_berdel(p)}</article>")
     ben = "".join(
         f"<div class='pkben {b['status']}' data-st='{b['status']}'><div class='pkbh'><i class='pkikon'>{PK_ETIKETT[b['status']][0]}</i>"
         f"<b>{E(b['titel'])}</b><span class='kbo'>{float(b['odds']):.2f}</span></div>"
-        f"<div class='pkm'>{LM.matchrad(str(b['match']), 'liten')}</div>{_livedel(b, True)}</div>" for b in p["ben"])
+        f"<div class='pkm'>{LM.matchrad(str(b['match']), 'liten')}</div>{_livedel(b, True)}{_berdel(b, True)}</div>" for b in p["ben"])
     return f"<article class='pk kombo {st}' {attr}>{huvud}<div class='pkn'><b>Kombo · {len(p['ben'])} spel</b></div>{ben}</article>"
+
+
+def _berdel(b: dict, liten: bool = False) -> str:
+    """Spelets berättelse efter matchen (2026-12-10): liten kurva mot linjen och en mening om hur det avgjordes."""
+    from . import berattelse as BR
+    ber = b.get("berattelse")
+    if not ber or b.get("status") not in ("vann", "forlorade"):
+        return ""
+    txt = BR.text(ber, b.get("linje"), b.get("over"), b.get("enhet") or "")
+    if not txt:
+        return ""
+    return (f"<div class='ber{' liten' if liten else ''}'>{BR.svg(ber, b.get('linje'), b.get('over'), b['status'] == 'vann')}"
+            f"<div class='bertxt'>{E(txt)}</div></div>")
 
 
 def _blockrub(titel: str, hoger: str = "", live: bool = False) -> str:
@@ -4687,8 +4711,18 @@ def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
     return _tidslinje(h)
 
 
-def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None) -> dict:
-    return dict(typ=typ, titel=titel, under=under, odds=float(odds or 0), kr=kr, tid=_ts(tid), detalj=detalj, ev=ev,
+def _hber(x: dict, sport: str) -> str:
+    """Berättelsen (kurva och mening) för en avgjord singel i historiken."""
+    from . import livelage as LL
+    if not x.get("berattelse"):
+        return ""
+    typ = LL.HOCKEYTYP.get(str(x.get("familj") or ""), "") if sport == "hockey" else str(x.get("stat") or "")
+    return _berdel(dict(berattelse=x["berattelse"], linje=x.get("linje"), over=LL._sida(x), enhet=LL.ENHET.get(typ, ""),
+                        status=str(x.get("status") or "")), True)
+
+
+def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "") -> dict:
+    return dict(typ=typ, titel=titel, under=under, odds=float(odds or 0), kr=kr, tid=_ts(tid), detalj=detalj, ev=ev, ber=ber,
                 status={"vann": "vann", "forlorade": "forlorade", "ogiltigt": "ogiltigt"}.get(str(status or ""), "oppen"))
 
 
@@ -4710,7 +4744,7 @@ def _historik_hockey(udata: Path, picks: list) -> list[dict]:
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")),
                                       x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
-                                      str(x.get("forklaring") or ""), x.get("ev")))
+                                      str(x.get("forklaring") or ""), x.get("ev"), _hber(x, "hockey")))
     return rader + _historik_system(picks)
 
 
@@ -4746,7 +4780,8 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(t for t in (slut(b) for b in ben) if t), x.get("ev")))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
-                                      x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x), x.get("ev")))
+                                      x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x), x.get("ev"),
+                                      _hber(x, "fotboll")))
     return rader + _historik_system(picks)
 
 
@@ -4829,7 +4864,7 @@ def _historik_html(rader: list[dict]) -> str:
         ut.append(f"<div class='hrad {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
                   f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'>"
                   f"<span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
-                  f"<div><b>{_hmarken(r)}{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div></div>"
+                  f"<div><b>{_hmarken(r)}{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div>{r.get('ber') or ''}</div>"
                   f"<div class='hho'><span class='uodds'>{r['odds']:.2f}</span>{_hvarde(r.get('ev'))}{kr}</div></div>")
     kurva = "<div class='panel diagram hkurvbox'><div class='dtitel'>Resultat över tid</div><div class='hkurva'></div></div>"
     return (f"<div class='hlada'><div class='kpi'>{kort}</div>{filter_}{kurva}"

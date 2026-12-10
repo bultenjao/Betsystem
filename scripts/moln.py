@@ -389,6 +389,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         ny_ratt += n_nhl
     except Exception as e:
         print(f"Den snabba NHL-rättningen misslyckades ({type(e).__name__}).")
+    try:      # spelets berättelse efter matchen (2026-12-10; bara visning, ett gratis NHL-anrop per avgjord match)
+        from felodds import berattelse
+        n_ber = berattelse.uppdatera(lage)
+        if n_ber:
+            print(f"Berättelse sparad för {n_ber} avgjorda spel.")
+        ny_ratt += n_ber
+    except Exception as e:
+        print(f"Berättelsen kunde inte sparas ({type(e).__name__}).")
     try:      # kvällens kedjor för sena NHL-matcher, som släpps efter uppdateringen (2026-12-08; bara visning)
         from felodds import kedjor_sent
         n_kedjor = kedjor_sent.uppdatera(lage)

@@ -184,7 +184,7 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
                         odds=float(b.get("odds") or 0), linje=b.get("linje"), over=_sida(b),
                         faktiskt=float(fakt) if fakt is not None else None, enhet=ENHET.get(
                             HOCKEYTYP.get(str(b.get("familj") or ""), "") if sport == "hockey" else str(b.get("stat") or ""), ""),
-                        status=st, live=beskrivning(b, sport))
+                        status=st, live=beskrivning(b, sport), berattelse=b.get("berattelse"))
         if kombo:
             post = dict(typ="kombo", odds=float(x.get("odds") or 0), status=_status(x), ben=[benpost(b, False) for b in ben])
         else:
