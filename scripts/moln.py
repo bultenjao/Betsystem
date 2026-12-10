@@ -373,6 +373,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Klubbmärken hämtade för fotbollslagen.")
     except Exception as e:
         print(f"Klubbmärkena kunde inte hämtas ({type(e).__name__}).")
+    try:      # fliken Lag (2026-12-10; bara visning): NHL-tabellen varje körning, ligornas loggor och spelare en gång i veckan
+        from felodds import lagsidor
+        if lagsidor.hamta_nhl(lage):
+            print("NHL-tabellen uppdaterad.")
+        if lagsidor.hamta_fotboll(lage):
+            print("Ligornas loggor och lagens bästa spelare hämtade.")
+    except Exception as e:
+        print(f"Tabellen eller spelarna kunde inte hämtas ({type(e).__name__}).")
     ny_ratt = 0
     try:      # fotbollens spel rättas direkt efter matchen mot apifootball.com (plan avsnitt 54); football-data är facit
         from felodds import snabbrattning

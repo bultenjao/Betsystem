@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import lagmarken as LM
+from . import lagsidor_webb as LAGW
 from .spelbok import VARNING, Spelbok
 
 E = html.escape
@@ -532,7 +533,7 @@ ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color
  .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
   border-bottom:none}.toppin{justify-content:center;padding:14px 12px 0}
  .status-rad{gap:6px}.pill{font-size:.74rem;padding:5px 10px}.pill.info{display:none}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
   background:rgba(10,14,19,.94);backdrop-filter:blur(12px);border-top:1px solid var(--border);
   padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  nav a{flex-direction:column;gap:3px;padding:6px 2px;border-radius:12px;font-size:.68rem;text-align:center}
@@ -652,8 +653,8 @@ form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px
  .toppin>.laddaom{grid-column:1;justify-self:start;margin-left:-4px}.toppin>.marke{grid-column:2;justify-self:center}
  .toppin>.sport{grid-column:3;justify-self:end;margin-left:0}}
 @media (prefers-reduced-motion:reduce){.laddaom.snurrar svg{animation:none}}
-body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]),body[data-svep='v'] #fotbollstat:not([hidden]),body[data-svep='v'] #fotbollmatch:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
-body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]),body[data-svep='h'] #fotbollstat:not([hidden]),body[data-svep='h'] #fotbollmatch:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
+body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]),body[data-svep='v'] #fotbollstat:not([hidden]),body[data-svep='v'] #fotbollmatch:not([hidden]),body[data-svep='v'] #fotbolllag:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
+body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]),body[data-svep='h'] #fotbollstat:not([hidden]),body[data-svep='h'] #fotbollmatch:not([hidden]),body[data-svep='h'] #fotbolllag:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
 @keyframes svepv{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes sveph{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .attladda{margin-top:22px}.attladda[hidden]{display:none}
@@ -1929,16 +1930,17 @@ function ritaKurva(box,kurva,tom){box.replaceChildren();if(kurva.length<2){box.a
  box.append(svg);}
 const SPORTER={hockey:['🏒','Hockey'],fotboll:['⚽','Fotboll'],sammanfattning:['📊','Sammanfattning']};
 function sport(){try{const v=localStorage.getItem('betsystem-sport');if(SPORTER[v])return v;}catch(e){}return 'hockey';}
-function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','matcher','system','historik'].includes(h)?h:
+function visaFlik(){const h=(location.hash||'#idag').slice(1);const f=['idag','matcher','system','historik','lag'].includes(h)?h:
  (document.getElementById(h)?.closest('.flik')?.id||'idag');const sp=sport(),fot=document.getElementById('fotboll'),
  fh=document.getElementById('fotbollhist'),fs=document.getElementById('fotbollstat'),sm=document.getElementById('sammanfattning'),fmk=document.getElementById('fotbollmatch');
- const ff=sp==='fotboll'&&!['historik','system','matcher'].includes(f)?'idag':f;   // fotbollen: Dagens spel, Matcher, Historik och Statistik
+ const ff=sp==='fotboll'&&!['historik','system','matcher','lag'].includes(f)?'idag':f;   // fotbollen: Dagens spel, Matcher, Historik och Statistik
  document.querySelectorAll('.flik').forEach(x=>x.hidden=sp!=='hockey'||x.id!==f);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('aktiv',sp!=='sammanfattning'&&a.getAttribute('href')==='#'+ff));
  if(sm)sm.hidden=sp!=='sammanfattning';document.body.classList.toggle('sp-samman',sp==='sammanfattning');
  document.querySelectorAll('.ts').forEach(t=>t.classList.toggle('vis',t.dataset.sport===sp));
  if(fot)fot.hidden=!(sp==='fotboll'&&ff==='idag');if(fh)fh.hidden=!(sp==='fotboll'&&ff==='historik');if(fs)fs.hidden=!(sp==='fotboll'&&ff==='system');
  if(fmk)fmk.hidden=!(sp==='fotboll'&&ff==='matcher');ritaFmk();
+ const flg=document.getElementById('fotbolllag');if(flg)flg.hidden=!(sp==='fotboll'&&ff==='lag');if(typeof lagRita==='function')lagRita(sp,ff);
  document.body.classList.toggle('sp-fotboll',sp==='fotboll');ritaTidslinje();
  if(typeof vaxIn==='function'){synliga().forEach(vaxIn);bevakaAvgjorda();}
  const k=document.querySelector('.sportknapp');if(k){k.querySelector('.sportikon').textContent=SPORTER[sp][0];
@@ -3284,6 +3286,7 @@ kvRita();uppdateraKvall();setInterval(uppdateraKvall,1e4);setInterval(kvTick,1e3
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uppdateraKvall();});
 window.addEventListener('hashchange',()=>{if(location.hash==='#matcher')uppdateraKvall();});
 ritaNedr();ritaAttLadda();
+// @@LAGJS@@
 window.addEventListener('hashchange',visaFlik);visaFlik();visaLiga();
 }</script>"""
 
@@ -3294,7 +3297,17 @@ def _kassa_js() -> str:
     from .lagmarken import NHL_FARG
     return (KASSA_JS.replace("@@ORD@@", json.dumps(sorted(_ORD))).replace("@@NHLF@@", json.dumps(NHL_FARG))
             .replace("@@NHLX@@", json.dumps(nhl_live_js()))
-            .replace("@@FBL@@", json.dumps(_fbl_param())))
+            .replace("@@FBL@@", json.dumps(_fbl_param())).replace("// @@LAGJS@@", LAGW.LAG_JS))
+
+
+def _lagdata_js(udata: Path) -> str:
+    """Fliken Lag: NHL-tabellen och fotbollens ligor med lag, inbäddade som JSON (2026-12-10)."""
+    from . import lagsidor as LG
+    try:
+        d = dict(nhl=LG.nhl_data(udata), fotboll=LG.fotboll_data(udata))
+    except Exception:
+        d = dict(nhl=dict(lag=[], spel={}), fotboll=dict(ligor=[]))
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 def _fbl_param() -> dict | None:
@@ -5443,10 +5456,11 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
         "idag": "<path d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z'/>",
         "matcher": "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3v18'/>",
         "system": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
-        "historik": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>"}
+        "historik": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
+        "lag": "<path d='M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z'/>"}
     nav = "".join(f"<a href='#{a}'><svg viewBox='0 0 24 24' aria-hidden='true'>{ikon[a]}</svg><span>{t}</span></a>"
-                  for a, t in (("idag", "Dagens spel"), ("matcher", "Matcher"), ("historik", "Historik"),
-                               ("system", "Statistik")))   # ordningen enligt användaren 2026-12-07
+                  for a, t in (("idag", "Dagens spel"), ("matcher", "Matcher"), ("lag", "Lag"), ("historik", "Historik"),
+                               ("system", "Statistik")))   # ordningen enligt användaren 2026-12-07; Lag 2026-12-10
     nu = datetime.now(ZoneInfo("Europe/Stockholm"))
     p = [f"<!DOCTYPE html><html lang='sv'><head><meta charset='utf-8'><meta name='viewport' "
          f"content='width=device-width,initial-scale=1,viewport-fit=cover'><meta name='color-scheme' content='dark'><meta name='robots' content='noindex,nofollow'>"
@@ -5460,7 +5474,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
          f"navigator.serviceWorker.register('sw.js').catch(function(){{}});</script>"
          f"<link rel='preconnect' href='https://fonts.googleapis.com'>"
          f"<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&"
-         f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}</style>"
+         f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}{LAGW.LAG_CSS}</style>"
          f"{_livemeta()}"
          f"<body><div class='viz-root'><header class='topp'><div class='toppin'><button type='button' class='laddaom' aria-label='Uppdatera sidan' title='Uppdatera'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20 12a8 8 0 1 1-2.34-5.66'/><polyline points='20 4 20 9 15 9'/></svg></button><div class='marke'>Betsystem<span class='mdash'>dashboard</span>"
          f"</div><nav>{nav}</nav>{SPORTVALJARE}</div>@@TOPPSTATUS@@</header><main class='wrap'>"]
@@ -5648,6 +5662,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append(f"<div class='flik' id='historik'><div class='hero'><h1>Historik</h1></div>"
              f"{_historik_html(_historik_hockey(udata, _picks_data(db, sb)))}</div>")
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
+    p.append("<div class='flik' id='lag'><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='nhllag'></div></div>"
+             "<div id='fotbolllag' hidden><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='fblag'></div></div>")
     system.append("<details class='mer'><summary>Teknik</summary>" + _provperiod_html(udata, sport="hockey", fyndbok=True)
                   + "".join(teknik + system_mer) + SPELANSVAR + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
@@ -5664,7 +5680,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                           ensure_ascii=False).replace("</", "<\\/")
     p.append(f"</main></div><script type='application/json' id='fdata'>{data_js}</script>"
              f"<script type='application/json' id='livedata'>{live_js}</script>"
-             f"<script type='application/json' id='fbdet'>{fbdet_js}</script>{G.JS}{_kassa_js()}"
+             f"<script type='application/json' id='fbdet'>{fbdet_js}</script>"
+             f"<script type='application/json' id='lagdata'>{_lagdata_js(udata)}</script>{G.JS}{_kassa_js()}"
              "</body></html>")
     return "\n".join(p)
 

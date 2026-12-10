@@ -176,7 +176,7 @@ def test_hela_sidan_har_historikflik_tidslinje_och_ratt_ordning(tmp_path):
         matcher=[dict(match="Cagliari - AC Milan", start=(nu + timedelta(hours=3)).isoformat(), marknader=120)])), encoding="utf-8")
     html = dashboard.build(ROOT, user_dir=tmp_path)
     assert "href='#historik'" in html and "<div class='flik' id='historik'>" in html and "id='fotbollhist' hidden" in html
-    assert "'historik'].includes(h)" in html and "ritaTidslinje" in html and "closest('.rmeny button')" in html
+    assert "'historik','lag'].includes(h)" in html and "ritaTidslinje" in html and "closest('.rmeny button')" in html
     assert "prefers-reduced-motion:reduce" in html and "function glid(" in html
     assert "Mätningen har inte börjat" not in html                          # tomma mätrutor är borta
     assert html.count("id='fotbollhist'") == 1 and html.count("id='unibet'") == 1

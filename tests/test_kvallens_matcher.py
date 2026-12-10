@@ -80,7 +80,7 @@ def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
     assert "function kvTidslinje()" in js and "k.classList.toggle('harrapport',!!kvArtikel(g))" in js
     assert "'Live · uppdaterad '+kvSedan(t)" in js and "' s sedan'" in js
     assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in dashboard.CSS
-    assert "'historik','system','matcher'].includes(f)" in js
+    assert "'historik','system','matcher','lag'].includes(f)" in js
 
 
 def test_fotbollens_matchflik_visar_matcher_per_liga_med_1x2_och_kommande(tmp_path):
