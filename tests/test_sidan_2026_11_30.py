@@ -39,7 +39,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     varden = re.findall(r"<i class='(in|ut)'>([\d,]+)</i>", html)
     assert [v for _, v in varden] == ["1", "7", "2", "5", "2", "8", "2", "3", "0", "2"]
     assert [k for k, _ in varden].count("ut") == 2                        # 7 och 8 hörnor gick emot ett under 5,5
-    assert "<dt>Bedömning</dt><dd>Minst 8 av 10 har gått in</dd>" in html and "Värt att ta ned till odds" in html
+    assert "<dt>Bedömning</dt><dd>Minst 8 av 10 har gått in</dd>" in html and "Ta inte under" in html and "Spelstopp" in html
     # de tre talen står kvar (plan avsnitt 39): oddset och modellen på en stapel, träffen som text vid brickorna
     assert "Oddset <b>58 %</b>" in html and "Modellen <b>76 %</b>" in html and "8 av 10 senaste gick in · nyast till höger" in html
     assert "class='o' style='width:58.5%'" in html and "class='m' style='left:58.5%;width:17.5%'" in html
@@ -302,7 +302,7 @@ def test_historiken_har_filter_och_veckor_och_nedrakning_pa_korten():
     assert re.search(r"data-v='\d{4}-\d{2}'", html)
     assert "class='hfilter'" not in dashboard._historik_html(rader[:1])                    # en enda sort: inget filter
     kort = dashboard._listor_html([tips(nu + timedelta(hours=3))], [])
-    assert "class='nedr' data-start='" in kort
+    assert "class='nedr stopp' data-start='" in kort          # nedräkningen står i spelstoppet (2026-12-10)
 
 
 def test_sidan_har_ny_data_svep_och_kassans_fordelning(tmp_path):

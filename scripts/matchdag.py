@@ -270,6 +270,11 @@ def main(argv=None):
     except (OSError, ValueError):
         gammal = None
     last = TIPS.behall_tidigare(gammal, last)
+    last["tips"] = TIPS.linjelage(last["tips"], all_bets)     # Unibets pris nu på samma marknad (bara visning)
+    if (udata / FILBOK).exists():
+        fbl = Spelbok.load(udata / FILBOK)
+        if TIPS.spegla_linjer(fbl.spel, last["tips"]):
+            fbl.save()
     last["granskad"] = pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")   # visas som klockslag på sidan
     (udata / "senaste_matchdag.json").write_text(json.dumps(last, ensure_ascii=False, indent=1, default=float))
     dash = dashboard.write(out_root / "rapporter" / "dashboard.html", dashboard.build(ROOT, user_dir=out_root))

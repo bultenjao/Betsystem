@@ -776,6 +776,17 @@ article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255
  color:var(--text-secondary);margin-bottom:6px}
 .tksek .gap{margin-top:0}
 .tkfr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tkstopp{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.tkstc{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:grid;gap:2px;min-width:0}
+.tkstc .tkl{font-size:.7rem;color:var(--text-secondary)}
+.tkstc b{font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tkstc .nedr.stopp{color:var(--text-primary)}.tkstc .nedr.stopp.snart{color:var(--warning)}.tkstc .nedr.stopp.startad{color:var(--text-secondary)}
+.tklinje{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:.84rem;padding:7px 10px;
+ border-radius:10px;border:1px solid var(--border)}
+.tklinje .tkl{font-size:.72rem;color:var(--text-secondary)}
+.tklinje .tklh{margin-left:auto;font-weight:600}
+.tklinje.vart .tklh{color:var(--good-text)}.tklinje.mot .tklh{color:var(--warning)}
+.tklinje.varn{border-color:rgba(244,63,94,.45)}.tklinje.varn .tklh{color:var(--neg)}
 .kut{color:var(--text-secondary);font-weight:500;font-size:.88rem}.kut b{color:var(--text-primary)}
 .tk.kombo{border-left-color:var(--axis)}
 .kinfo{margin:-4px 0 12px;color:var(--text-secondary);font-size:.88rem}
@@ -857,6 +868,7 @@ details.stklass>summary{list-style:none}details.stklass>summary::-webkit-details
 .berc{fill:var(--warning)}
 .bertxt{font-size:.8rem;color:var(--text-secondary);line-height:1.4}
 .hist .ber{margin-top:6px}
+.hflytt{font-size:.76rem;margin-top:4px;color:var(--text-secondary)}.hflytt.vart{color:var(--good-text)}.hflytt.mot{color:var(--warning)}
 .pkfyll{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--series-1);transition:width .9s cubic-bezier(.2,.7,.2,1)}
 .pk.vann .pkfyll,.pk.livein .pkfyll,.pkben.vann .pkfyll{background:var(--good)}
 .pk.forlorade .pkfyll,.pk.liveut .pkfyll,.pkben.forlorade .pkfyll{background:var(--neg)}
@@ -1979,7 +1991,8 @@ function tlAxel(tl,nu){const kort=[...tl.querySelectorAll('.tlh')];if(!kort.leng
 setInterval(ritaTidslinje,30000);window.addEventListener('resize',()=>ritaTidslinje());
 // Nedräkning till avspark (plan avsnitt 50)
 function ritaNedr(){const nu=Date.now();document.querySelectorAll('.nedr').forEach(e=>{const d=Date.parse(e.dataset.start)-nu;
- let t='';if(!(d>0))t='startad';else if(d<=864e5){const m=Math.round(d/6e4),h=Math.floor(m/60);t='om '+(h?h+' h '+(m%60)+' min':m+' min');}
+ let t='';const st=e.classList.contains('stopp');if(!(d>0))t=st?'stängt':'startad';else if(d<=864e5){const m=Math.round(d/6e4),h=Math.floor(m/60);t=(st?'':'om ')+(h?h+' h '+(m%60)+' min':m+' min');}
+ else if(st)t=Math.round(d/864e5)+' d';
  e.textContent=t;e.classList.toggle('snart',d>0&&d<=18e5);e.classList.toggle('startad',!(d>0));});}
 setInterval(ritaNedr,30000);
 // fotbollens matchkort: matcher som startade för mer än tre timmar sedan döljs, ligor utan matcher likaså
@@ -3680,7 +3693,7 @@ def _elvarad(elva: str) -> str:
 
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     """Ett singelkort: bedömningen som färgad etikett överst, oddset till höger, sedan underlaget i bild och ord."""
-    from .tips import i_ord, kopvard, motivering, punkter, varfor
+    from .tips import i_ord, motivering, punkter, varfor
     ord_, bed = i_ord(x)
     elva = str(x.get("startelva") or "")
     if elva.startswith("Osäker"):
@@ -3690,8 +3703,6 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
     marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
     under = " · ".join(t for t in (_avspark(x.get("start")), marknad) if t)
-    nedr = _nedr(x.get("start"))
-    kop = kopvard(x)
     stapel, brickor = _gapstapel(x), _brickor(x)
     mb = x.get("matchbild") or {}
     if mb.get("ph") is not None:       # matchbilden ur Unibets odds (plan avsnitt 51)
@@ -3719,8 +3730,8 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
             f"<span class='tko'>{_vardechip(x.get('ev'))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
             f"<div class='tklag'>{LM.matchrad(str(x.get('match', '')))}</div>"
-            f"<div class='sub tkm'>{E(under)}{nedr}</div>{tal}"
-            + f"<div class='tkf tkfr'><span>{E(kop)}</span><span class='kut'>100 kr ger <b>{utbet} kr</b></span></div>"
+            f"<div class='sub tkm'>{E(under)}</div>{tal}"
+            + _stoppdel(x, utbet)
             # en sak per rad med etikett (2026-12-08, användaren: "lite bättre struktur här")
             + (f"<details class='tkmer'><summary>Varför det här spelet</summary><dl class='tkdl'>"
                + "".join(f"<div><dt>{E(a)}</dt><dd>{E(b)}</dd></div>" for a, b in rader_)
@@ -3728,6 +3739,39 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'{tke_attr}>{_elvarad(elva)}</div>" if elva
                else f"<div class='tke' hidden{tke_attr}></div>" if tke_attr else "")
             + "</article>")
+
+
+def _stoppdel(x: dict, utbet: str) -> str:
+    """Spelstoppet på tipskortet (2026-12-10, användarens önskemål): lägsta odds att ta, nedräkning till nedsläpp eller
+    avspark och vad 100 kr ger; under dem Unibets pris nu om det ändrats sedan tipset gavs (linjens rörelse)."""
+    from .tips import _tal
+    try:
+        p = float(x.get("p") or 0)
+        lagsta = float(x.get("lagsta_odds") or 0) or (1.05 / p if p > 0 else 0.0)
+    except (TypeError, ValueError):
+        lagsta = 0.0
+    t = _ts(x.get("start"))
+    celler = []
+    if lagsta:
+        celler.append(f"<div class='tkstc'><span class='tkl'>Ta inte under</span><b>{lagsta:.2f}</b></div>")
+    if t is not None:
+        celler.append(f"<div class='tkstc'><span class='tkl'>Spelstopp</span>"
+                      f"<b class='nedr stopp' data-start='{E(t.isoformat())}'></b></div>")
+    celler.append(f"<div class='tkstc'><span class='tkl'>100 kr ger</span><b>{utbet} kr</b></div>")
+    ut = "<div class='tkstopp'>" + "".join(celler) + "</div>"
+    nu = x.get("nu") or {}
+    try:
+        nl, no, linje = float(nu["linje"]), float(nu["odds"]), float(x.get("linje"))
+    except (KeyError, TypeError, ValueError):
+        return ut
+    hall = str(nu.get("hall") or "samma")
+    ord_ = {"vart": "åt vårt håll", "mot": "mot oss", "samma": "oförändrat"}[hall] if hall in ("vart", "mot", "samma") else ""
+    pil = {"vart": "↑", "mot": "↓"}.get(hall, "")
+    varn = f" · under {lagsta:.2f}: inget värde kvar" if abs(nl - linje) < 1e-9 and lagsta and no < lagsta - 1e-9 else ""
+    flyttad = "Linjen har flyttat" if abs(nl - linje) > 1e-9 else "Oddset har ändrats"
+    return ut + (f"<div class='tklinje {hall}{' varn' if varn else ''}'><span class='tkl'>{flyttad}</span>"
+                 f"<span>Unibet nu <b>{E(_tal(nl))}</b> till <b>{no:.2f}</b></span>"
+                 f"<span class='tklh'>{pil} {E(ord_)}{E(varn)}</span></div>")
 
 
 GLOD_EV = 0.08        # svagt sken runt kort med högt värde (bara visning)
@@ -4712,13 +4756,22 @@ def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
 
 
 def _hber(x: dict, sport: str) -> str:
-    """Berättelsen (kurva och mening) för en avgjord singel i historiken."""
+    """Berättelsen (kurva och mening) för en avgjord singel i historiken, och Unibets pris efter tipset."""
     from . import livelage as LL
+    from .tips import _tal
+    ut = ""
+    nu = x.get("linje_nu") or {}
+    if nu.get("hall") in ("vart", "mot"):
+        try:
+            ut = (f"<div class='hflytt {nu['hall']}'>Efter tipset: {E(_tal(float(nu['linje'])))} till {float(nu['odds']):.2f}"
+                  f" · {'åt vårt håll' if nu['hall'] == 'vart' else 'mot oss'}</div>")
+        except (KeyError, TypeError, ValueError):
+            ut = ""
     if not x.get("berattelse"):
-        return ""
+        return ut
     typ = LL.HOCKEYTYP.get(str(x.get("familj") or ""), "") if sport == "hockey" else str(x.get("stat") or "")
     return _berdel(dict(berattelse=x["berattelse"], linje=x.get("linje"), over=LL._sida(x), enhet=LL.ENHET.get(typ, ""),
-                        status=str(x.get("status") or "")), True)
+                        status=str(x.get("status") or "")), True) + ut
 
 
 def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "") -> dict:

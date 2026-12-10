@@ -45,8 +45,9 @@ def test_forsta_gangen_skickas_inget_gammalt_och_sedan_bara_nytt(tmp_path):
         lagsta_odds=1.53, start=iso(NU + timedelta(hours=3)))], kombos=[])), encoding="utf-8")
     assert notiser.kor(d, NU, AMNE, oppna) == 1
     rubriker, text = skickade[-1]
-    assert "Under 4,5 kort i matchen till 1,62" in text and "Ta ned till 1,53" in text
-    assert rubriker["Title"].startswith("Ny singel") and AMNE not in text
+    assert text.startswith("1.62 · Manchester City–Leeds · avspark") and "ta inte under 1.53" in text
+    assert rubriker["Title"].startswith("=?UTF-8?B?") or rubriker["Title"].startswith("Ny singel")
+    assert rubriker["Tags"] == "dart,soccer" and AMNE not in text
     assert notiser.kor(d, NU, AMNE, oppna) == 0                                      # redan skickad
     # utanför användarens tider väntar notisen
     (d / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[dict(match="A - B", val="Pastrnak över 2.5 skott", marknad="x",
@@ -72,7 +73,8 @@ def test_avgjorda_tips_paminnelse_och_morgonsammanfattning(tmp_path):
         dict(home="Anaheim Ducks", away="Minnesota Wild", start=iso(datetime(2026, 12, 3, 3, 0, tzinfo=timezone.utc)))], fotboll={})),
         encoding="utf-8")
     h = {x["nyckel"].split("|")[0]: x for x in notiser.handelser(d, NU)}
-    assert "Ipswich Town under 4,5 hörnor: gick in (+68 kr" in h["avgjord"]["text"] and "Inte tips" not in json.dumps(h)
+    assert h["avgjord"]["titel"] == "Gick in · Ipswich Town under 4,5 hörnor" and h["avgjord"]["text"] == "+68 kr"
+    assert h["avgjord"]["taggar"] == "white_check_mark" and "Inte tips" not in json.dumps(h)
     assert "1 av kvällens 1 NHL-matcher" in h["paminn"]["text"]                       # 19:30 svensk tid, inget uppladdat
     assert "I går: 1 av 1 tips gick in (+68 kr)" in h["morgon"]["text"]
     tidigt = datetime(2026, 12, 2, 7, 0, tzinfo=timezone.utc)                          # 08:00 svensk tid
@@ -175,9 +177,9 @@ def test_exempel_pa_varje_sorts_notis():
     sys.path.insert(0, str(ROOT / "scripts"))
     import moln
     titlar = [t for t, _ in notiser.exempel()]
-    for t in ("Ny singel (Hockey)", "Ny kombo (Hockey)", "Ny singel (Fotboll)", "Startelvan är ute", "Gick in", "Gick inte in",
-              "Dags att ladda upp", "God morgon"):
-        assert t in titlar
+    for t in ("Ny singel · Minnesota Wild", "Ny kombo · ", "Ny singel · Ipswich", "Startelvan är ute · ", "Gick in · ",
+              "Gick inte in · ", "Dags att ladda upp", "God morgon"):
+        assert any(x.startswith(t) for x in titlar), t
     assert any("fynd" in t for t in titlar) and any("nyheter" in t for t in titlar)
     fangat = []
 
@@ -194,8 +196,9 @@ def test_exempel_pa_varje_sorts_notis():
 
 def test_nedslapp_i_hockeyn_och_avspark_i_fotbollen():
     texter = dict(notiser.exempel())
-    assert "nedsläpp 03:30" in texter["Ny singel (Hockey)"] and "avspark" not in texter["Ny singel (Hockey)"]
-    assert "avspark 21:30" in texter["Ny singel (Fotboll)"]
+    hock = next(v for k, v in texter.items() if k.startswith("Ny singel · Minnesota"))
+    fot = next(v for k, v in texter.items() if k.startswith("Ny singel · Ipswich"))
+    assert "nedsläpp 03:30" in hock and "avspark" not in hock and "avspark 21:30" in fot
 
 
 def test_bedomningen_far_ett_skal_i_ord():

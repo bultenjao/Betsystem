@@ -53,7 +53,7 @@ def test_kombokortet_visar_benen_uträkningen_och_utbetalningen():
 def test_singelkortet_visar_vad_100_kr_ger():
     x = dict(match="A - B", val="Under 4.5", marknad="Totalt antal kort", odds=1.83, p=0.71, ev=0.3, oddschans=0.55,
              traff=16, matcher=20, start="2026-12-06T14:30:00Z")
-    assert "100 kr ger <b>183 kr</b>" in D._tipskort(1, x)
+    assert "100 kr ger</span><b>183 kr</b>" in D._tipskort(1, x)
 
 
 def _fake_anropa(nyckel, action=None, league_id=None, **_):

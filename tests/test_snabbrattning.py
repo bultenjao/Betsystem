@@ -84,7 +84,7 @@ def test_football_data_ar_facit_och_omrattning_aviseras(tmp_path):
     assert bok[1]["status"] == "vann" and bok[1]["kontrollerad"] and "omrattad" not in bok[1]
     assert FF.avgor(data, fd, START + timedelta(hours=15)) == 0            # kontrollen görs en gång
     texter = {h["nyckel"].split("|")[0]: h["text"] for h in notiser.handelser(data, START + timedelta(hours=15))}
-    assert "enligt football-data" in texter["omrattad"] and "gick inte in" in texter["omrattad"]
+    assert "enligt football-data" in texter["omrattad"] and "Gick inte in" in texter["omrattad"]
 
 
 def test_molnet_rattar_i_varje_korning():

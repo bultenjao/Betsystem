@@ -64,7 +64,8 @@ def _visning(x: dict, kombo: bool, sport: str) -> dict:
     except (TypeError, ValueError):
         linje = None
     return dict(start=start or _utc(x.get("tid") or x.get("registrerad")), titel=" + ".join(_rubrik(b) for b in ben),
-                faktiskt=float(fakt) if fakt is not None else None, linje=linje, enhet=enhet)
+                faktiskt=float(fakt) if fakt is not None else None, linje=linje, enhet=enhet,
+                flytt=(x.get("linje_nu") or {}).get("hall") if x.get("tips") and not kombo else None)
 
 
 def hockeyrader(udata: Path) -> list[dict]:
@@ -247,12 +248,18 @@ def _tabell(titel: str, grupper: list[dict], namn=lambda g: str(g)) -> str:
             f"<th class='num'>Modellen</th><th class='num'>Resultat</th></tr>{''.join(rad)}</table></div>")
 
 
+FLYTT = {"vart": "Åt vårt håll", "mot": "Mot oss", "samma": "Oförändrad"}
+
+
 def uppdelning_html(rader: list[dict]) -> str:
     if not rader:
         return ""
     delar = [_tabell("Per marknad", uppdelning(rader, lambda r: r["marknad"])),
              _tabell("Över mot under", uppdelning([r for r in rader if r["over"] is not None], lambda r: r["over"]),
                      lambda g: SIDA.get(g, str(g)))]
+    flytt = uppdelning([r for r in rader if r.get("flytt") in FLYTT], lambda r: r["flytt"])
+    if flytt:        # Unibets pris efter tipset (2026-12-10): rör sig marknaden åt vårt håll när vi har rätt?
+        delar.append(_tabell("Linjen efter tipset", flytt, lambda g: FLYTT.get(g, str(g))))
     ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
     if len(ligor) > 1:
         delar.append(_tabell("Per liga", ligor))

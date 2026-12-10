@@ -508,6 +508,10 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         gammal = {}
     from .tips import behall_visade
     ut["tips"], ut["kombos"] = behall_visade(gammal.get("tips"), ut["tips"], gammal.get("kombos"), ut["kombos"], now)
+    from .tips import linjelage, spegla_linjer
+    ut["tips"] = linjelage(ut["tips"], bets, now)          # Unibets pris nu på samma marknad (bara visning)
+    if lagg_i_bok and spegla_linjer(spel, ut["tips"]):
+        spara_bok(udata, spel)
     (Path(udata) / RESULTAT).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
     return ut
 

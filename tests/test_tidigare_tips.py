@@ -56,16 +56,17 @@ def test_sidan_visar_upp_till_tre_singlar_per_speldag():
 def test_visat_tips_ligger_kvar_nar_linjen_flyttas():
     """New Jersey över 27,5 visades, Unibet flyttade linjen och filen laddades upp igen (2026-12-09)."""
     njd = dict(match="New Jersey Devils - Detroit Red Wings", marknad="Skott NJD", val="Över 27.5", odds=1.87,
-               start="2026-12-03T00:00:00Z")
+               start="2026-12-03T00:00:00Z", linje=27.5, over=True)
     gammal = dict(datum="2026-12-02", filer=["8"], tips=[njd], tipskombos=[])
     # den nya filen ger ett annat spel i samma match: det först visade gäller
     ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8"], matcher=[njd["match"]],
                                       tips=[dict(njd, val="Över 28.5", odds=1.95)], tipskombos=[]), NU)
     assert [x["val"] for x in ny["tips"]] == ["Över 27.5"]
-    # samma spel i den nya analysen ersätter raden (nyare odds och fält)
+    # samma spel i den nya analysen ersätter raden (nyare fält; oddset när tipset gavs ligger kvar, dagens pris under nu)
     ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8"], matcher=[njd["match"]],
                                       tips=[dict(njd, odds=1.80, motst=[["DET", "h", "2026-12-01"]])], tipskombos=[]), NU)
-    assert len(ny["tips"]) == 1 and ny["tips"][0]["odds"] == 1.80 and ny["tips"][0]["motst"]
+    assert len(ny["tips"]) == 1 and ny["tips"][0]["odds"] == 1.87 and ny["tips"][0]["motst"]
+    assert ny["tips"][0]["nu"]["odds"] == 1.80 and ny["tips"][0]["nu"]["hall"] == "vart"
     # en ny match läggs till efter
     ny = behall_tidigare(gammal, dict(datum="2026-12-02", filer=["8", "9"], matcher=[njd["match"], "E - F"],
                                       tips=[dict(njd, match="E - F")], tipskombos=[]), NU)

@@ -88,6 +88,7 @@ def rad(b: Bet) -> dict:
                 motst_lag={k: list((b.meta.get("motst_lag") or {}).get(k, []))[:SENASTE] for k in ("h", "a")}, match=b.match, marknad=b.marknad, val=b.val, odds=float(b.odds), p=float(b.p), ev=float(b.ev),
                 traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), start=b.meta.get("start"),
                 senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
+                deltagare=b.meta.get("deltagare") or "", familj=b.meta.get("familj") or "",
                 grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),
                 lagsta_odds=(1 + FELODDS_EV) / float(b.p))       # under det oddset finns inget värde kvar enligt modellen
 
@@ -252,10 +253,79 @@ def _benen(c) -> tuple:
     return tuple(sorted(_spel(b) for b in c.get("ben") or []))
 
 
+# ------------------------------------------------------------------ linjens rörelse (2026-12-10, plan avsnitt 60)
+FLYTT_ODDS = 0.08       # oddsförändring på samma linje som räknas som en rörelse i notiserna
+
+
+def _blinje(b) -> float | None:
+    v = b.meta.get("marknadslinje", b.meta.get("linje"))
+    try:
+        return float(v) if v is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def hall(over: bool, linje: float, odds: float, ny_linje: float, nya_odds: float) -> str:
+    """Åt vilket håll marknaden rört sig sedan tipset: "vart" (spelbolaget tror mer på vårt spel), "mot" eller "samma".
+
+    Över: högre linje är åt vårt håll; under: lägre. Samma linje: lägre odds på vår sida är åt vårt håll."""
+    if abs(ny_linje - linje) > 1e-9:
+        return "vart" if (ny_linje > linje) == bool(over) else "mot"
+    if nya_odds < odds - 1e-9:
+        return "vart"
+    if nya_odds > odds + 1e-9:
+        return "mot"
+    return "samma"
+
+
+def linjelage(tips: list[dict] | None, bets: list, nu=None) -> list[dict]:
+    """Unibets nuvarande linje och odds på samma marknad och sida som varje visat tips, ur en ny analys (bara visning).
+
+    Finns tipsets linje kvar jämförs oddset där; annars tas den linje vars odds ligger närmast 1,90 (huvudlinjen).
+    Fältet "nu" sätts bara när något ändrats sedan tipset gavs, eller om det redan fanns; matcher som inte ingick i
+    analysen behåller sitt tidigare läge."""
+    from datetime import datetime, timezone
+    tid = (nu or datetime.now(timezone.utc)).isoformat(timespec="minutes")
+    ut = []
+    for t in tips or []:
+        t = dict(t)
+        try:
+            linje, odds = float(t["linje"]), float(t["odds"])
+        except (KeyError, TypeError, ValueError):
+            ut.append(t)
+            continue
+        spelare = "deltagare" in t
+        kand = [b for b in bets if b.match == t.get("match") and b.marknad == t.get("marknad")
+                and (b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES")) == bool(t.get("over")) and _blinje(b) is not None
+                and (str(b.meta.get("deltagare") or "") == str(t.get("deltagare") or "") if spelare
+                     else not str(b.meta.get("familj") or "").startswith("player"))]
+        if kand:
+            samma = [b for b in kand if abs(_blinje(b) - linje) < 1e-9]
+            b = samma[0] if samma else min(kand, key=lambda b: abs(float(b.odds) - 1.90))
+            nl, no = _blinje(b), float(b.odds)
+            if "nu" in t or abs(nl - linje) > 1e-9 or abs(no - odds) > 1e-9:
+                t["nu"] = dict(linje=nl, odds=no, hall=hall(bool(t.get("over")), linje, odds, nl, no), tid=tid)
+        ut.append(t)
+    return ut
+
+
+def spegla_linjer(spel: list[dict], tips: list[dict] | None) -> bool:
+    """Lägger tipsens "nu" på motsvarande spel i pappersboken (fältet linje_nu), för statistiken. True om något ändrats."""
+    nu = {(t.get("match"), t.get("marknad"), t.get("val")): t["nu"] for t in tips or [] if t.get("nu")}
+    andrat = False
+    for x in spel:
+        k = (x.get("match"), x.get("marknad"), x.get("val"))
+        if x.get("tips") and k in nu and x.get("linje_nu") != nu[k]:
+            x["linje_nu"] = nu[k]
+            andrat = True
+    return andrat
+
+
 def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[list, list]:
     """Tidigare visade singlar och kombos vars matcher inte startat ligger kvar; de nya läggs till efter dem.
 
-    Ett tidigare tips byts bara mot samma spel ur den nya analysen (samma match, marknad och val: nyare fält och odds).
+    Ett tidigare tips byts bara mot samma spel ur den nya analysen (samma match, marknad och val: nyare fält, men
+    oddset och värdet när tipset gavs ligger kvar och dagens pris står under "nu").
     Nya tips på en match som redan har ett tips tas inte med (ett per match, det först visade gäller), och inte heller
     nya kombos med en match som redan finns i en kvarvarande kombo. Används för hockeyn och fotbollen (2026-12-09).
     """
@@ -269,9 +339,28 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
             return (t.tz_localize("UTC") if t.tzinfo is None else t) > nu
         except (ValueError, TypeError):
             return False
+    def ersatt(gam: dict, ny: dict | None) -> dict:
+        """Samma spel i den nya analysen: nyare fält, men oddset och värdet när tipset gavs ligger kvar; dagens pris
+        hamnar under "nu" (2026-12-10)."""
+        if ny is None:
+            return gam
+        x = dict(ny)
+        for k in ("odds", "ev", "oddschans"):
+            if k in gam:
+                x[k] = gam[k]
+        if gam.get("nu"):
+            x["nu"] = gam["nu"]
+        try:
+            linje, o_gam, o_ny = float(gam["linje"]), float(gam["odds"]), float(ny["odds"])
+            if abs(o_ny - o_gam) > 1e-9 or "nu" in x:
+                x["nu"] = dict(linje=linje, odds=o_ny, hall=hall(bool(gam.get("over")), linje, o_gam, linje, o_ny),
+                               tid=nu.isoformat(timespec="minutes"))
+        except (KeyError, TypeError, ValueError):
+            pass
+        return x
     nya_tips, nya_kombos = list(nya_tips or []), list(nya_kombos or [])
     per_spel = {_spel(x): x for x in nya_tips}
-    tips = [per_spel.get(_spel(x), x) for x in gamla_tips or [] if kommande(x)]
+    tips = [ersatt(x, per_spel.get(_spel(x))) for x in gamla_tips or [] if kommande(x)]
     upptagna, sedda = {x.get("match") for x in tips}, {_spel(x) for x in tips}
     tips += [x for x in nya_tips if x.get("match") not in upptagna and _spel(x) not in sedda]
     per_kombo = {_benen(c): c for c in nya_kombos}

@@ -106,14 +106,14 @@ def _giltigt_amne(amne: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_-]{20,64}", amne or ""))
 
 
-def skicka(amne: str, titel: str, text: str, oppna=urllib.request.urlopen) -> bool:
+def skicka(amne: str, titel: str, text: str, oppna=urllib.request.urlopen, taggar: str = "hockey") -> bool:
     """Pushnotis via ntfy.sh till ämnet (hemligheten NTFY_TOPIC). Innehåller aldrig personuppgifter."""
     if not _giltigt_amne(amne):
         return False
     import base64          # rubriker måste vara ASCII: å, ä och ö skickas som RFC 2047, som ntfy förstår
     t = titel or "Betsystem"
     rubriker = {"Title": t if t.isascii() else "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode("ascii") + "?=",
-                "Tags": "hockey"}
+                "Tags": taggar if re.fullmatch(r"[a-z0-9_,]{1,80}", taggar or "") else "hockey"}
     sida = os.environ.get("DASHBOARD_URL", "").strip()          # tryck på notisen öppnar sidan (valfritt)
     if re.fullmatch(r"https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/#-]*)?", sida):
         rubriker["Click"] = sida

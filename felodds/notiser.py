@@ -1,7 +1,9 @@
 """Notiser till telefonen via ntfy (plan avsnitt 53). Bara information; ändrar aldrig vilka spel som väljs.
 
-Händelser: nya singlar och kombos efter en uppladdning, startelvan är ute för en fotbollssingel, ett tips är avgjort,
-påminnelse att ladda upp NHL-filer kl. 19 svensk tid och en morgonsammanfattning efter kl. 10. Allt skickas bara under
+Händelser: nya singlar och kombos efter en uppladdning, linjen eller oddset har flyttat för ett visat tips (en ny
+uppladdning visar Unibets pris nu), startelvan är ute för en fotbollssingel, ett tips är avgjort (med utfallet och hur
+det avgjordes), påminnelse att ladda upp NHL-filer kl. 19 svensk tid och en morgonsammanfattning efter kl. 10. Varje
+notis har en kort rubrik, en rad text och en ikon (ntfy-taggar, 2026-12-10). Allt skickas bara under
 användarens tider (`fynd.notistid`); det som uppstår utanför väntar till nästa körning inom tiderna. Ämnet ligger i
 hemligheten NTFY_TOPIC och skrivs aldrig ut. Utan ämne bokförs händelserna som skickade, så att en senare inkoppling
 inte skickar gamla händelser. Första gången (ingen fil) bokförs allt som redan finns, utan att något skickas.
@@ -44,12 +46,12 @@ def _ts(x):
 
 
 def _tal(v) -> str:
-    """Odds med två decimaler och decimalkomma, som på sidan."""
-    return f"{float(v or 0):.2f}".replace(".", ",")
+    """Odds med två decimaler och punkt, som på sidan och hos spelbolagen."""
+    return f"{float(v or 0):.2f}"
 
 
 def _ben(b: dict) -> str:
-    return f"{_rubrik(b)} ({b.get('match')})"
+    return _rubrik(b)
 
 
 def _kr(v: float) -> str:
@@ -61,21 +63,50 @@ def _rubrik(x: dict) -> str:
     return r(x)
 
 
+def _matchkort(match) -> str:
+    """"Anaheim Ducks–Minnesota Wild": matchen med tankstreck, som på sidan."""
+    delar = [d.strip() for d in str(match or "").split(" - ")]
+    return "–".join(delar) if len(delar) == 2 else str(match or "")
+
+
+def _utfall(x: dict, sport: str) -> str:
+    """"31 skott på mål" ur rättningen, för en avgjord singel."""
+    from .livelage import ENHET, HOCKEYTYP, hockey_faktiskt
+    from .tips import _tal as tal
+    if sport == "hockey":
+        fakt, enhet = hockey_faktiskt(x.get("forklaring")), ENHET.get(HOCKEYTYP.get(str(x.get("familj") or ""), ""), "")
+    else:
+        fakt, enhet = x.get("faktiskt"), ENHET.get(str(x.get("stat") or ""), "")
+    return f"{tal(float(fakt))} {enhet}".strip() if fakt is not None else ""
+
+
+def _historia(x: dict, sport: str) -> str:
+    """Det viktigaste i spelets berättelse ("Linjen passerades med 28:e skottet, P3 12:40")."""
+    from . import berattelse as BR
+    from .livelage import ENHET, HOCKEYTYP, _sida
+    if not x.get("berattelse"):
+        return ""
+    typ = HOCKEYTYP.get(str(x.get("familj") or ""), "") if sport == "hockey" else str(x.get("stat") or "")
+    meningar = [m.rstrip(".") for m in BR.text(x["berattelse"], x.get("linje"), _sida(x), ENHET.get(typ, "")).split(". ") if m]
+    if x["berattelse"].get("k") == "fb":          # fotbollens första mening (halvtid och slut) upprepar bara antalet
+        meningar = meningar[1:]
+    return meningar[0] if meningar else ""
+
+
 def _bocker(udata: Path) -> list[dict]:
-    """Tips och kombos ur filböckerna (hockey och fotboll) som avgjorts: (id, titel, status, kr, avgjord)."""
+    """Tips och kombos ur filböckerna (hockey och fotboll) som avgjorts: (id, titel, status, kr, avgjord, detalj)."""
     ut = []
-    fot = (_json(udata / "spelbok_fotboll.json") or {}).get("spel") or []
-    for x in fot:
-        if (x.get("tips") or x.get("niva") == "kombo") and x.get("status") in ("vann", "forlorade"):
-            titel = " + ".join(_rubrik(b) for b in x.get("ben") or []) if x.get("niva") == "kombo" else _rubrik(x)
-            ut.append(dict(id=f"f|{x.get('id')}", titel=titel, vann=x["status"] == "vann", kr=float(x.get("vinst") or 0),
-                           avgjord=x.get("avgjord"), start=x.get("start"), omrattad=x.get("omrattad")))
-    hock = (_json(udata / "spelbok_mojliga.json") or {}).get("spel") or []
-    for x in hock:
-        if (x.get("tips") or x.get("niva") == "kombo") and x.get("status") in ("vann", "forlorade"):
-            titel = " + ".join(_rubrik(b) for b in x.get("ben") or []) if x.get("niva") == "kombo" else _rubrik(x)
-            ut.append(dict(id=f"h|{x.get('tid')}|{x.get('beskrivning')}", titel=titel, vann=x["status"] == "vann",
-                           kr=float(x.get("utfall") or 0), avgjord=x.get("avgjord"), start=x.get("start")))
+    for sport, fil, krfalt in (("fotboll", "spelbok_fotboll.json", "vinst"), ("hockey", "spelbok_mojliga.json", "utfall")):
+        for x in (_json(udata / fil) or {}).get("spel") or []:
+            if not ((x.get("tips") or x.get("niva") == "kombo") and x.get("status") in ("vann", "forlorade")):
+                continue
+            kombo = x.get("niva") == "kombo"
+            titel = " + ".join(_rubrik(b) for b in x.get("ben") or []) if kombo else _rubrik(x)
+            id_ = f"f|{x.get('id')}" if sport == "fotboll" else f"h|{x.get('tid')}|{x.get('beskrivning')}"
+            detalj = "" if kombo else " · ".join(t for t in (_utfall(x, sport), _historia(x, sport)) if t)
+            ut.append(dict(id=id_, titel=titel, vann=x["status"] == "vann", kr=float(x.get(krfalt) or 0),
+                           avgjord=x.get("avgjord"), start=x.get("start"), omrattad=x.get("omrattad"), sport=sport,
+                           kombo=kombo, detalj=detalj))
     return ut
 
 
@@ -106,40 +137,63 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
     # nya singlar och kombos ur de uppladdade filerna (bara matcher som inte har startat)
     for sport, fil, kombonyckel in (("Hockey", "senaste_matchdag.json", "tipskombos"), ("Fotboll", "fotboll_marknad.json", "kombos")):
         d = _json(udata / fil) or {}
+        ikon = "ice_hockey" if sport == "Hockey" else "soccer"
         for x in d.get("tips") or []:
             t = _ts(x.get("start"))
             if t is not None and t > nu:
-                ut.append(dict(nyckel=f"singel|{x.get('match')}|{x.get('val')}", titel=f"Ny singel ({sport})",
-                               text=f"{_rubrik(x)} till {_tal(x.get('odds'))}. {x.get('match')}, {'nedsläpp' if sport == 'Hockey' else 'avspark'} "
-                                    f"{t.tz_convert(STHLM):%H:%M}. Ta ned till {_tal(x.get('lagsta_odds'))}."))
+                ut.append(dict(nyckel=f"singel|{x.get('match')}|{x.get('val')}", titel=f"Ny singel · {_rubrik(x)}",
+                               text=f"{_tal(x.get('odds'))} · {_matchkort(x.get('match'))} · "
+                                    f"{'nedsläpp' if sport == 'Hockey' else 'avspark'} {t.tz_convert(STHLM):%H:%M} · "
+                                    f"ta inte under {_tal(x.get('lagsta_odds'))}", taggar=f"dart,{ikon}"))
+            nuet = x.get("nu") or {}
+            if t is not None and t > nu and nuet.get("hall") in ("vart", "mot"):
+                try:
+                    nl, no, linje, odds = float(nuet["linje"]), float(nuet["odds"]), float(x["linje"]), float(x["odds"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                from .tips import FLYTT_ODDS, _tal as tal
+                flyttad = abs(nl - linje) > 1e-9
+                if flyttad or abs(no - odds) >= FLYTT_ODDS:
+                    vart = nuet["hall"] == "vart"
+                    under = (not flyttad and x.get("lagsta_odds") and no < float(x["lagsta_odds"]) - 1e-9)
+                    # en notis per ny linje, och för oddset på samma linje en per riktning (annars blir det tjatigt)
+                    ut.append(dict(nyckel=(f"linje|{x.get('match')}|{x.get('val')}|{nl:g}" if flyttad
+                                           else f"odds|{x.get('match')}|{x.get('val')}|{nuet['hall']}"),
+                                   titel=f"{'Linjen har flyttat' if flyttad else 'Oddset har ändrats'} · {_rubrik(x)}",
+                                   text=f"Unibet nu {tal(nl)} till {_tal(no)} · {'åt vårt håll' if vart else 'mot oss'}"
+                                        + (f" · under {_tal(x.get('lagsta_odds'))}, inget värde kvar" if under else
+                                           f" · tipset gavs på {tal(linje)} till {_tal(odds)}"),
+                                   taggar=("chart_with_upwards_trend" if vart else "chart_with_downwards_trend") + f",{ikon}"))
         for c in d.get(kombonyckel) or []:
             ben = c.get("ben") or []
             if ben and all((_ts(b.get("start")) or nu) > nu for b in ben):
-                ut.append(dict(nyckel="kombo|" + "|".join(f"{b.get('match')}|{b.get('val')}" for b in ben), titel=f"Ny kombo ({sport})",
-                               text=f"{' + '.join(_ben(b) for b in ben)} till {_tal(c.get('odds'))}."))
+                ut.append(dict(nyckel="kombo|" + "|".join(f"{b.get('match')}|{b.get('val')}" for b in ben),
+                               titel=f"Ny kombo · {_tal(c.get('odds'))}",
+                               text=" + ".join(_ben(b) for b in ben), taggar=f"dart,{ikon}"))
     # startelvan är ute för en fotbollssingel
     fm = {x.get("id"): x for x in (_json(udata / "fotboll_marknad.json") or {}).get("tips") or []}
     for nyckel, st in startelva_live.las(udata).items():
         lag = (st or {}).get("lag") or []
         x = fm.get(nyckel)
         if x and lag and all(y.get("ute") for y in lag) and (_ts(x.get("start")) or nu) > nu:
-            ut.append(dict(nyckel=f"elva|{nyckel}", titel="Startelvan är ute",
-                           text=f"{_rubrik(x)}. {startelva_live.text(st).replace('Startelva ', '')}"))
-    # avgjorda tips
+            ut.append(dict(nyckel=f"elva|{nyckel}", titel=f"Startelvan är ute · {_rubrik(x)}",
+                           text=startelva_live.text(st).replace("Startelva ", ""), taggar="clipboard,soccer"))
+    # avgjorda tips, med utfallet och hur det avgjordes
     for b in _bocker(udata):
-        ut.append(dict(nyckel=f"avgjord|{b['id']}", titel="Gick in" if b["vann"] else "Gick inte in",
-                       text=f"{b['titel']}: {'gick in' if b['vann'] else 'gick inte in'} ({_kr(b['kr'])}, papperspengar)."))
+        ut.append(dict(nyckel=f"avgjord|{b['id']}", titel=f"{'Gick in' if b['vann'] else 'Gick inte in'} · {b['titel']}",
+                       text=" · ".join(t for t in (b["detalj"], _kr(b["kr"]) + (" (kombo)" if b["kombo"] else "")) if t),
+                       taggar="white_check_mark" if b["vann"] else "x"))
     # football-data (facit) gav ett annat utfall än den snabba rättningen (plan avsnitt 54)
     for b in _bocker(udata):
         if b.get("omrattad"):
-            ut.append(dict(nyckel=f"omrattad|{b['id']}", titel="Rättat i efterhand",
-                           text=f"{b['titel']}: {'gick in' if b['vann'] else 'gick inte in'} enligt football-data "
-                                f"({_kr(b['kr'])}, papperspengar)."))
+            ut.append(dict(nyckel=f"omrattad|{b['id']}", titel=f"Rättat i efterhand · {b['titel']}",
+                           text=f"{'Gick in' if b['vann'] else 'Gick inte in'} enligt football-data · {_kr(b['kr'])}",
+                           taggar="warning"))
     # påminnelse att ladda upp kvällens NHL-filer
     kvar, alla, fot = _att_ladda(udata, now)
     if lokal.hour >= PAMINN_TIMME and kvar:
         ut.append(dict(nyckel=f"paminn|{dag}", titel="Dags att ladda upp",
-                       text=f"{kvar} av kvällens {alla} NHL-matcher är inte uppladdade än."))
+                       text=f"{kvar} av kvällens {alla} NHL-matcher är inte uppladdade än.", taggar="inbox_tray"))
     # morgonsammanfattning
     if lokal.hour >= MORGON_TIMME:
         igar = (lokal - pd.Timedelta(days=1)).date()
@@ -152,7 +206,7 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
         if fot:
             delar.append("Fotboll att ladda upp: " + ", ".join(f"{liga} {n}" for liga, n in fot.items()) + ".")
         if delar:
-            ut.append(dict(nyckel=f"morgon|{dag}", titel="God morgon", text=" ".join(delar)))
+            ut.append(dict(nyckel=f"morgon|{dag}", titel="God morgon", text=" ".join(delar), taggar="sunrise"))
     return ut
 
 
@@ -181,11 +235,11 @@ def kor(udata: Path, now: datetime | None = None, amne: str | None = None, oppna
         if not notistid(now):
             return 0            # väntar till användarens tider
         if len(nya) == 1:
-            titel, text = nya[0]["titel"], nya[0]["text"]
+            titel, text, taggar = nya[0]["titel"], nya[0]["text"], nya[0].get("taggar") or "bell"
         else:
-            titel = f"Betsystem: {len(nya)} nyheter"
+            titel, taggar = f"Betsystem · {len(nya)} nyheter", "bell"
             text = "\n".join(f"{h['titel']}: {h['text']}" for h in nya[:MAX_RADER])
-        if not skicka(amne, titel, text, oppna):
+        if not skicka(amne, titel, text, oppna, taggar=taggar):
             return 0            # försöks igen vid nästa körning
     skickat += [h["nyckel"] for h in nya]
     fil.write_text(json.dumps(dict(skickat=skickat[-600:]), ensure_ascii=False), encoding="utf-8")
@@ -203,8 +257,9 @@ def exempel(now: datetime | None = None) -> list[tuple[str, str]]:
         d = Path(tmp)
         fot = dict(id="ex1", match="Coventry City - Ipswich Town", val="Ipswich Town under 4.5 hörnor", odds=1.68,
                    lagsta_odds=1.49, start=iso(now + timedelta(hours=2)))
-        hock = dict(match="Anaheim Ducks - Minnesota Wild", val="Under 27.5", odds=1.77, lagsta_odds=1.59,
-                    marknad="Antal skott på mål av Minnesota Wild - Inklusive förlängning", start=iso(now + timedelta(hours=8)))
+        hock = dict(match="Anaheim Ducks - Minnesota Wild", val="Under 27.5", odds=1.77, lagsta_odds=1.59, linje=27.5,
+                    over=False, marknad="Antal skott på mål av Minnesota Wild - Inklusive förlängning",
+                    start=iso(now + timedelta(hours=8)), nu=dict(linje=26.5, odds=1.85, hall="vart"))
         ben2 = dict(match="Edmonton Oilers - Buffalo Sabres", val="Över 58.5", odds=1.45,
                     marknad="Antal skott på mål - Inklusive förlängning", start=iso(now + timedelta(hours=7)))
         (d / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[hock], tipskombos=[dict(odds=2.57, ben=[hock, ben2])])),
@@ -216,7 +271,8 @@ def exempel(now: datetime | None = None) -> list[tuple[str, str]]:
         igar = now - timedelta(hours=20)
         (d / "spelbok_fotboll.json").write_text(json.dumps(dict(spel=[
             dict(id="1", tips=True, val="AC Milan under 5.5 hörnor", status="forlorade", vinst=-100.0, start=iso(igar)),
-            dict(id="2", tips=True, val="Atalanta under 5.5 hörnor", status="vann", vinst=66.0, start=iso(igar))])),
+            dict(id="2", tips=True, val="Atalanta under 5.5 hörnor", status="vann", vinst=66.0, start=iso(igar), stat="hornor",
+                 faktiskt=4.0, linje=5.5, over=False, berattelse=dict(k="fb", h1=1.0, slut=4.0, off=4.0))])),
             encoding="utf-8")
         (d / "kommande.json").write_text(json.dumps(dict(tid=iso(now), fotboll={}, nhl=[
             dict(home="Anaheim Ducks", away="Minnesota Wild", start=iso(now + timedelta(hours=8))),
@@ -226,5 +282,5 @@ def exempel(now: datetime | None = None) -> list[tuple[str, str]]:
     rad = SimpleNamespace(godkand=False, price=1.62, p_fair=0.648, match="Leeds - Derby", val="Leeds vinner",
                           bookmaker="leovegas_se", ev=0.05, p_modell=0.66)
     ut.append(("Betsystem: 1 fynd (fotboll)", notisrad(rad)))
-    ut.append((f"Betsystem: {len(alla)} nyheter", "\n".join(f"{h['titel']}: {h['text']}" for h in alla[:MAX_RADER])))
+    ut.append((f"Betsystem · {len(alla)} nyheter", "\n".join(f"{h['titel']}: {h['text']}" for h in alla[:MAX_RADER])))
     return ut
