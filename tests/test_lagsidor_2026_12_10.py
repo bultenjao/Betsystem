@@ -152,3 +152,10 @@ def test_sidan_har_fliken_lag_i_bada_sporterna(tmp_path):
     assert d["nhl"]["lag"][0]["ab"] == "NJD"
     assert d["fotboll"]["ligor"][0]["namn"] == "Premier League"
     assert "['idag','matcher','system','historik','lag']" in html
+
+
+def test_spelare_hittas_aven_nar_lagnamnen_skiljer():
+    sp = {"Real Sociedad": [1], "Rayo Vallecano": [2], "Espanyol": [3], "Real Madrid": [4], "Bolton Wanderers": [5]}
+    assert L._spelare_ord("Sociedad", sp) == [1] and L._spelare_ord("Vallecano", sp) == [2]
+    assert L._spelare_ord("Espanol", sp) == [3] and L._spelare_ord("Bolton", sp) == [5]
+    assert L._spelare_ord("Levante", sp) == []

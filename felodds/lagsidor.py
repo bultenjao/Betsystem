@@ -264,6 +264,24 @@ def _nasta(kommande: dict, liga: str, nyckel: str, now: datetime) -> dict | None
     return bast[1] if bast else None
 
 
+_ORDALIAS = {"espanol": "espanyol"}
+
+
+def _ord(namn: str) -> set:
+    from . import lagmarken as LM
+    return {_ORDALIAS.get(o, o) for o in LM._norm(namn).split() if len(o) > 2 and o not in ("club", "real", "city")}
+
+
+def _spelare_ord(namn: str, spelare: dict) -> list:
+    """Reserv när lagnyckeln inte känner igen laget: football-datas namn ("Sociedad", "Vallecano", "Bolton") ska finnas
+    som ord i apifootballs namn ("Real Sociedad", "Rayo Vallecano", "Bolton Wanderers"), och bara ett lag får passa."""
+    egna = _ord(namn)
+    if not egna:
+        return []
+    traff = [v for n, v in spelare.items() if egna <= _ord(n)]
+    return traff[0] if len(traff) == 1 else []
+
+
 def fotboll_data(udata: Path, now: datetime | None = None) -> dict:
     """Det som bäddas in på sidan för fotbollens Lag-flik: en post per liga med tabell och lag."""
     from . import lagmarken as LM
@@ -287,7 +305,7 @@ def fotboll_data(udata: Path, now: datetime | None = None) -> dict:
         for k, L in lag.items():
             L["spel"] = spel.get(k, [])
             L["nasta"] = _nasta(kommande, kod, k, now)
-            L["spelare"] = sp_nyckel.get(k, [])
+            L["spelare"] = sp_nyckel.get(k) or _spelare_ord(L["namn"], spelare)
             if L["nasta"]:
                 marken.setdefault(L["nasta"]["mot"], L["nasta"].pop("marke"))
             else:
