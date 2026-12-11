@@ -88,3 +88,34 @@ def test_klubbmarken_hamtas_sparas_utan_nyckel_och_visas(tmp_path):
 def test_klubbmarken_utan_nyckel_gor_inget(tmp_path):
     (tmp_path / "data").mkdir()
     assert not LM.hamta(tmp_path, anropa=_fake_anropa, nyckel="")
+
+
+def test_klubbmarken_behaller_gamla_lag_nar_kallan_ger_farre(tmp_path):
+    """apifootballs gratisnivå ger bara Championship: övriga ligors märken får inte försvinna vid omhämtningen."""
+    import json
+    from datetime import datetime, timezone
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "fotboll_startelva_ligor.json").write_text(json.dumps({"E0": "152", "E1": "153"}))
+    (data / LM.KLUBBFIL).write_text(json.dumps(dict(tid="2026-11-01T00:00+00:00", lag={
+        "Real Madrid": "https://apiv3.apifootball.com/badges/76_real-madrid.jpg",
+        "Arsenal": "https://apiv3.apifootball.com/badges/gammal_arsenal.jpg",
+        "Ond": "https://evil.example/x.jpg"})))
+    now = datetime(2026, 12, 6, tzinfo=timezone.utc)
+    assert LM.hamta(tmp_path, now=now, anropa=_fake_anropa, nyckel="hemlig123")
+    lag = json.loads((data / LM.KLUBBFIL).read_text())["lag"]
+    assert lag["Real Madrid"].endswith("76_real-madrid.jpg")          # behållen
+    assert lag["Arsenal"].endswith("141_arsenal.jpg")                 # ersatt av den nya
+    assert "Ond" not in lag
+
+
+def test_klubbmarken_tomt_svar_ror_inte_filen(tmp_path):
+    import json
+    from datetime import datetime, timezone
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "fotboll_startelva_ligor.json").write_text(json.dumps({"E0": "999"}))
+    gammal = json.dumps(dict(tid="2026-11-01T00:00+00:00", lag={"Real Madrid": "https://apiv3.apifootball.com/badges/76.jpg"}))
+    (data / LM.KLUBBFIL).write_text(gammal)
+    assert not LM.hamta(tmp_path, now=datetime(2026, 12, 6, tzinfo=timezone.utc), anropa=_fake_anropa, nyckel="k")
+    assert (data / LM.KLUBBFIL).read_text() == gammal

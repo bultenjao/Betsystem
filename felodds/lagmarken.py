@@ -246,6 +246,7 @@ def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | No
     """
     now = now or datetime.now(timezone.utc)
     data = Path(lage) / "data"
+    gammal = {}
     try:
         gammal = json.loads((data / KLUBBFIL).read_text(encoding="utf-8"))
         if now - datetime.fromisoformat(gammal["tid"]) < timedelta(days=KLUBB_DAGAR) and gammal.get("lag"):
@@ -260,7 +261,7 @@ def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | No
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
     from .startelva_live import LIGOR, _liga_id
-    lag = {}
+    nya = {}
     for liga in LIGOR:
         lid = _liga_id(data, liga, nyckel, anropa)
         svar = anropa(nyckel, action="get_teams", league_id=lid) if lid else None
@@ -268,9 +269,14 @@ def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | No
             url = str(t.get("team_badge") or "").strip()
             namn = str(t.get("team_name") or "").strip()
             if namn and _BADGE.fullmatch(url) and nyckel not in url:
-                lag[namn] = url
-    if not lag:
+                nya[namn] = url
+    if not nya:
         return False
+    # Gamla märken behålls: på apifootballs gratisnivå svarar bara Championship (och Ligue 2), och de
+    # andra ligornas lag får inte försvinna ur filen för det.
+    gamla = gammal.get("lag") if isinstance(gammal, dict) else None
+    lag = {k: v for k, v in (gamla or {}).items() if isinstance(k, str) and isinstance(v, str) and _BADGE.fullmatch(v)}
+    lag.update(nya)
     (data / KLUBBFIL).write_text(json.dumps(dict(tid=now.isoformat(timespec="minutes"), lag=lag), ensure_ascii=False,
                                             indent=1), encoding="utf-8")
     return True
