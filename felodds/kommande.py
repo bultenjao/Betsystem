@@ -127,15 +127,20 @@ def uppladdade(mapp: Path) -> list[tuple[str, str, datetime]]:
             continue
         t = _tid(e.get("start"))
         if e.get("homeName") and e.get("awayName") and t is not None:
-            ut.append((str(e["homeName"]).strip(), str(e["awayName"]).strip(), t))
+            ut.append((str(e["homeName"]).strip(), str(e["awayName"]).strip(), t, f.parent.name))
     return ut
 
 
-def ar_inne(m: dict, filer: list, lika=samma_lag) -> bool:
-    """Är matchen uppladdad? Samma två lag och start inom en dag."""
+def ar_inne(m: dict, filer: list, lika=samma_lag, matchdag: bool = False) -> bool:
+    """Är matchen uppladdad? Samma två lag och start inom en dag.
+
+    matchdag=True (fotboll): filen ska ha laddats upp på matchdagen (mappen har uppladdningens datum i UTC), eftersom en
+    match bara granskas på sin matchdag (användaren 2026-12-12).
+    """
     t = _tid(m.get("start"))
-    return t is not None and any(abs((s - t).total_seconds()) <= 86400 and lika(h, m["home"]) and lika(a, m["away"])
-                                 for h, a, s in filer)
+    return t is not None and any(abs((s - t).total_seconds()) <= 86400 and lika(x[0], m["home"]) and lika(x[1], m["away"])
+                                 and (not matchdag or len(x) < 4 or x[3] == t.strftime("%Y-%m-%d"))
+                                 for x in filer for s in [x[2]])
 
 
 def las(udata: Path) -> dict:
@@ -146,5 +151,5 @@ def las(udata: Path) -> dict:
         return {}
     nhl_filer, fot_filer = uppladdade(Path(udata) / "odds"), uppladdade(Path(udata) / "odds_fotboll")
     d["nhl"] = [dict(m, inne=ar_inne(m, nhl_filer, samma_nhl_lag)) for m in d.get("nhl") or []]
-    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer)) for m in v] for k, v in (d.get("fotboll") or {}).items()}
+    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True)) for m in v] for k, v in (d.get("fotboll") or {}).items()}
     return d

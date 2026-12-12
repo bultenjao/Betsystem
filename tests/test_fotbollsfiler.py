@@ -393,3 +393,30 @@ def test_visad_singel_ligger_kvar_nar_linjen_flyttas(tmp_path):
     assert [(x["match"], x["val"]) for x in ut["tips"][:len(forst)]] == [(x["match"], x["val"]) for x in forst]
     assert len({x["match"] for x in ut["tips"]}) == len(ut["tips"])                       # fortfarande ett per match
     assert FF.analysera(ROOT, tmp_path, [fil], h, NU + timedelta(hours=7))["tips"] == []   # efter avspark: borta
+
+
+def test_bara_dagens_matcher_granskas_senare_dagar_tas_pa_matchdagen(tmp_path):
+    """Användaren 2026-12-12: lördagens matcher granskas på lördagen, söndagens på söndagen med söndagens odds."""
+    from felodds import dashboard  # noqa: F401
+    h = historik()
+    nu = datetime(2026, 12, 12, 11, 0, tzinfo=timezone.utc)
+    idag, imorgon = tmp_path / "a.json", tmp_path / "b.json"
+    idag.write_text(json.dumps(matchfil(nu + timedelta(hours=7))), encoding="utf-8")
+    d = matchfil(nu + timedelta(hours=26), home="Hull", away="Leeds")
+    d["events"][0]["id"] = 78
+    imorgon.write_text(json.dumps(d), encoding="utf-8")
+    # ett tidigare visat tips och en kombo för söndagen ligger inte kvar
+    (tmp_path / FF.RESULTAT).write_text(json.dumps(dict(
+        tips=[dict(id="x|1", match="Hull - Leeds", start=(nu + timedelta(hours=26)).isoformat(), val="v", marknad="m")],
+        kombos=[dict(id="kombo|x", ben=[dict(start=(nu + timedelta(hours=7)).isoformat()),
+                                        dict(start=(nu + timedelta(hours=26)).isoformat())])])), encoding="utf-8")
+    ut = FF.analysera(ROOT, tmp_path, [idag, imorgon], h, nu)
+    assert [m["match"] for m in ut["matcher"]] == ["Leeds - Hull"]
+    assert any("i morgon eller senare" in a for a in ut["avvisade"])
+    assert all(t["match"] != "Hull - Leeds" for t in ut["tips"]) and all(k["id"] != "kombo|x" for k in ut["kombos"])
+    assert all("Hull - Leeds" not in s["match"] for s in FF.las_bok(tmp_path))       # inget läggs i boken för söndagen
+    boken = {s["id"] for s in FF.las_bok(tmp_path)}
+    assert all(k["id"] in boken for k in ut["kombos"])                               # en visad kombo finns i boken
+    # på söndagen granskas söndagens fil
+    ut2 = FF.analysera(ROOT, tmp_path, [imorgon], h, nu + timedelta(hours=20))
+    assert [m["match"] for m in ut2["matcher"]] == ["Hull - Leeds"] and not any("i morgon" in a for a in ut2["avvisade"])

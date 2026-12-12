@@ -273,13 +273,15 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     d = json.loads((data / K.FIL).read_text(encoding="utf-8"))
     assert [m["home"] for m in d["nhl"]] == ["New York Rangers", "Montréal Canadiens"] and list(d["fotboll"]) == ["I1"]
 
-    def fil(mapp, namn, home, away, start):
-        (data / mapp / "2026-12-01").mkdir(parents=True, exist_ok=True)
-        (data / mapp / "2026-12-01" / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
+    def fil(mapp, namn, home, away, start, dag=None):   # fotbollens mapp har uppladdningsdagen, här matchdagen
+        dag = dag or f"{start:%Y-%m-%d}"
+        (data / mapp / dag).mkdir(parents=True, exist_ok=True)
+        (data / mapp / dag / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
             homeName=home, awayName=away, start=iso(start))])), encoding="utf-8")
     fil("odds", "1", "NY Rangers", "Carolina Hurricanes", kvall)          # Unibet skriver kortare namn
     fil("odds_fotboll", "2", "Cagliari", "Milan", nu + timedelta(hours=5))
     fil("odds_fotboll", "3", "Bologna", "Lazio", nu + timedelta(hours=6))                   # fel motståndare: inte samma match
+    fil("odds_fotboll", "4", "Bologna", "AS Roma", nu + timedelta(hours=6), dag="2020-01-01")  # uppladdad en annan dag: inte inne
     x = K.las(data)
     assert [m["inne"] for m in x["nhl"]] == [True, False] and [m["inne"] for m in x["fotboll"]["I1"]] == [True, False]
     assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")

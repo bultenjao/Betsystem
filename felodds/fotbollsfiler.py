@@ -439,6 +439,12 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
     return n
 
 
+def svensk_dag(t: datetime) -> str:
+    """Datumet i svensk tid (ÅÅÅÅ-MM-DD)."""
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d")
+
+
 def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame, now: datetime | None = None,
               lagg_i_bok: bool = True) -> dict:
     """Granskar filerna, lägger nya spel i pappersboken och skriver resultatet för dashboarden.
@@ -448,10 +454,14 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     now = now or datetime.now(timezone.utc)
     mod = Modeller(root, historik)
     bets, avvisade, okanda, matcher = [], [], {}, []
+    idag, senare = svensk_dag(now), 0
     for f in filer:
         fil = las_fil(f)
         if fil is None or fil["state"] != "NOT_STARTED" or _tid(fil["start"]) <= now:
             continue                       # liveodds får aldrig bli spel
+        if svensk_dag(_tid(fil["start"])) > idag:
+            senare += 1                    # en match granskas på sin matchdag, med den dagens odds (användaren 2026-12-12)
+            continue
         if fil.get("cup"):                 # ligan avgörs av lagnamnen; en cupmatch mellan två ligalag kan inte rättas
             avvisade.append(f"{fil['hemma']} - {fil['borta']}: cupmatch eller annan turnering, granskas inte")
             continue
@@ -463,6 +473,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         matcher.append(dict(match=f"{fil['hemma']} - {fil['borta']}", start=fil["start"], marknader=len(b),
                             **({"odds": {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")}} if mb else {})))
         bets += b
+    if senare:
+        avvisade.append(f"{senare} {'match' if senare == 1 else 'matcher'} i morgon eller senare granskas inte idag: "
+                        "ladda upp filerna på matchdagen.")
     cl = classify(bets)
     valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"])}     # högst ett tips per match och fem per uppladdning
     nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))
@@ -507,7 +520,14 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     except (OSError, ValueError):
         gammal = {}
     from .tips import behall_visade
-    ut["tips"], ut["kombos"] = behall_visade(gammal.get("tips"), ut["tips"], gammal.get("kombos"), ut["kombos"], now)
+
+    def i_dag(x) -> bool:          # tidigare visade tips för senare dagar ligger inte kvar (användaren 2026-12-12)
+        t = _tid(x.get("start")) if x.get("start") else None
+        return t is None or svensk_dag(t) <= idag
+    g_tips = [x for x in gammal.get("tips") or [] if i_dag(x)]
+    g_kombos = [c for c in gammal.get("kombos") or [] if all(i_dag(b) for b in c.get("ben") or [c])]
+    ut["tips"], ut["kombos"] = behall_visade(g_tips, ut["tips"], g_kombos, ut["kombos"], now)
+    ut["kombos"] = [c for c in ut["kombos"] if c.get("id") in finns]    # en visad kombo finns alltid i boken
     from .tips import linjelage, spegla_linjer
     ut["tips"] = linjelage(ut["tips"], bets, now)          # Unibets pris nu på samma marknad (bara visning)
     if lagg_i_bok and spegla_linjer(spel, ut["tips"]):
