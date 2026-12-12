@@ -458,6 +458,6 @@ def test_matchlankarna_visar_det_narmaste_dygnet_varje_dag(tmp_path):
     (lage / "data" / "unibet_matcher.json").write_text(json.dumps(m))
     html = dashboard._unibet_sektion(lage / "data", "2026-11-29")
     assert "betoffer/event/1.json" in html and "betoffer/event/2.json" in html and "event/5.json" not in html
-    rad = lambda i: html[:html.index(f"betoffer/event/{i}.json")].rsplit("<div class='urad dagens'", 1)[1]
+    rad = lambda i: html[:html.index(f"betoffer/event/{i}.json")].rsplit("<div class='urad dagens", 1)[1]
     assert " hidden" not in rad(1) and " hidden" in rad(2)                      # i dag syns, om två dagar är dold
     assert "har startat" not in html and "setInterval(dagens" in html

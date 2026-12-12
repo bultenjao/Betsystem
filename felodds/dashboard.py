@@ -3376,15 +3376,18 @@ ULADDA_JS = """<script>
     if (!f) return;
     var r = new FileReader();
     r.onload = function() {
-      var fynd = [], nu = Date.now(), sedda = {};
+      var fynd = [], nu = Date.now(), sedda = {}, finns = {};    // finns: står redan i den sparade listan nedanför
+      document.querySelectorAll('.urad.hdagens[data-id]').forEach(function(r) { finns[r.getAttribute('data-id')] = 1; });
       try { hitta(JSON.parse(String(r.result).replace(/^\uFEFF/, '')), fynd); } catch (e) { fynd = null; }
       if (!fynd) { ut.innerHTML = "<div class='uvarn'>Filen gick inte att läsa.</div>"; return; }
       var m = fynd.filter(function(e) {
         var t = Date.parse(e.start);
         if (sedda[e.id] || !lag.has(e.homeName) || !lag.has(e.awayName) || !(t > nu && t <= nu + 36 * 3600e3)) return false;
         return sedda[e.id] = true;
-      }).sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
-      if (!m.length) { ut.innerHTML = "<div class='uvarn'>Inga kommande NHL-matcher i filen.</div>"; return; }
+      }), inom = m.length;
+      m = m.filter(function(e) { return !finns[String(parseInt(e.id, 10))]; })
+        .sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
+      if (!m.length) { ut.innerHTML = inom ? '' : "<div class='uvarn'>Inga kommande NHL-matcher i filen.</div>"; return; }
       ut.innerHTML = m.map(function(e) {
         var kl = new Date(e.start).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm'});
         return "<div class='urad'><span class='kt'>" + txt(kl) + "</span><span class='um'>" + txt(e.homeName + ' - ' + e.awayName) +
@@ -3425,10 +3428,13 @@ ULADDA_FOTBOLL_JS = """<script>
   function txt(s) { var d = document.createElement('span'); d.textContent = s; return d.innerHTML; }
   var alla = {};
   function visa() {
-    var nu = Date.now(), m = Object.keys(alla).map(function(k) { return alla[k]; }).filter(function(e) {
+    var finns = {};     // matcher som redan står i den sparade listan nedanför visas inte två gånger
+    document.querySelectorAll('.urad.fdagens[data-id]').forEach(function(r) { finns[r.getAttribute('data-id')] = 1; });
+    var nu = Date.now(), inom = Object.keys(alla).map(function(k) { return alla[k]; }).filter(function(e) {
       var t = Date.parse(e.start); return t > nu && t <= nu + __TIMMAR__ * 3600e3;
-    }).sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
-    if (!m.length) { ut.innerHTML = "<div class='uvarn'>Inga kommande fotbollsmatcher i filerna.</div>"; return; }
+    }), m = inom.filter(function(e) { return !finns[String(parseInt(e.id, 10))]; })
+      .sort(function(a, b) { return Date.parse(a.start) - Date.parse(b.start); });
+    if (!m.length) { ut.innerHTML = inom.length ? '' : "<div class='uvarn'>Inga kommande fotbollsmatcher i filerna.</div>"; return; }
     ut.innerHTML = m.map(function(e) {
       var d = new Date(e.start), kl = d.toLocaleDateString('sv-SE', {weekday: 'short', timeZone: 'Europe/Stockholm'}) + ' ' +
               d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm'});
@@ -4051,7 +4057,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
         hoger = ("<span class='bricka vann'>analyserad</span>" if str(mid) in klara else
                  f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
         dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_FOTBOLL_H) else ""
-        rader.append(f"<div class='urad dagens fdagens' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
+        rader.append(f"<div class='urad dagens fdagens' data-id='{mid}' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
                      f"</span><span class='um'>{E(str(m.get('home')))} - {E(str(m.get('away')))}</span>{hoger}</div>")
     listor = "".join(f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(u)}'>{E(n)}</a> " for n, u in FOTBOLLSLISTOR)
     steg = (f"<div class='usteg'><b>1</b><span>Öppna översikterna och spara filerna<span class='ulankar'>{listor}</span></span>"
@@ -4192,8 +4198,8 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
             hoger = (f"<a class='knapp liten' target='_blank' rel='noopener' "
                      f"href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
         dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_MATCHER_H) else ""
-        rader.append(f"<div class='urad dagens' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
-                     f"</span><span class='um'>{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
+        rader.append(f"<div class='urad dagens hdagens' data-id='{mid}' data-start='{E(start.isoformat())}'{dold}><span class='kt'>"
+                     f"{E(dag[:3])} {E(kl)}</span><span class='um'>{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
     status = _read_json(udata / "inkorg_status.json") or {}
     if str(status.get("datum") or "") >= idag and status.get("avvisade"):
         rader.append("<div class='uvarn'>" + "<br>".join(E(str(x)) for x in status["avvisade"][:6]) + "</div>")
