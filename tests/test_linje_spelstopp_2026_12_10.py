@@ -55,11 +55,11 @@ def test_spegla_linjer_till_boken_och_statistiken():
     assert "Linjen efter tipset" in statistik.uppdelning_html(rader) and "Åt vårt håll" in statistik.uppdelning_html(rader)
 
 
-def test_tipskortet_har_spelstopp_och_unibets_pris_nu():
+def test_tipskortet_har_lagsta_odds_och_unibets_pris_nu():
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=28.5, odds=1.87, hall="vart", tid="t")))
-    assert "<span class='tkl'>Ta inte under</span><b>1.56</b>" in html
-    assert "<b class='nedr stopp' data-start=" in html and "100 kr ger</span><b>187 kr</b>" in html
+    assert "<div class='tkta'>Ta inte under <b>1.56</b></div>" in html
+    assert "nedr stopp" not in html and "100 kr ger" not in html      # spelstopp och utbetalning borta (2026-12-12)
     assert "Linjen har flyttat" in html and "Unibet nu <b>28,5</b> till <b>1.87</b>" in html and "åt vårt håll" in html
     # samma linje men under gränsen: varning
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,

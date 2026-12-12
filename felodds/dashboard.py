@@ -1417,6 +1417,24 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 @media (prefers-reduced-motion:reduce){.fmpuls{animation:none}}
 .fmgrp[data-g='slut'] .fmk:not(:has(details.fbstat[open])){opacity:.82}
 #fotbollmatch.envald .fmliga>.blkh{display:none}#fotbollmatch.envald .fmliga{margin-top:6px}
+/* Lugnare tipskort (2026-12-12, användarens svar: kortare rubrik, lagen som märke och förkortning, utan spelstopp och
+   "100 kr ger"; singlarna fyller raden på datorn och kombona står under i samma bredd) */
+.tkrad{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}
+.lmkod{display:inline-flex;align-items:center;gap:8px}.lmkod .lmlag{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.lmkod b{font-weight:650;font-size:.95rem;letter-spacing:.02em;color:var(--text-primary)}
+.lmkod .lm{--s:24px;flex:0 0 auto}.lmkod .lm.logga.nhl{--s:28px;margin:0}
+.lmkod .lmsep{color:var(--text-secondary)}
+.tktid{color:var(--text-secondary);font-size:.85rem;margin-left:auto;font-variant-numeric:tabular-nums}
+.tkta{margin-top:12px;font-size:.82rem;color:var(--text-secondary)}.tkta b{color:var(--text-primary);font-variant-numeric:tabular-nums;margin-left:2px}
+.kben .tkrad{padding-left:32px;margin-top:6px}.kben .tktid{margin-left:0}
+.kombo .kbena{margin-top:12px}
+@media (min-width:900px){
+ .tkgrid.t3.n1{grid-template-columns:minmax(0,1fr)}.tkgrid.t3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tkgrid.t2.n1{grid-template-columns:minmax(0,1fr)}
+ .tkgrid.t2.n1 .kbena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:0 10px}
+ .tkgrid.t2.n1 .kbena>.kx{align-self:center;margin:0}
+ .tkgrid.t3 .tkn{min-height:0}
+}
 """
 
 
@@ -3618,9 +3636,36 @@ def _komma(text: str) -> str:
     return re.sub(r"(\d)\.(\d)", r"\1,\2", str(text))
 
 
+def _kortnamn(namn: str) -> str:
+    """"Janis Jérôme Moser" blir "J.J. Moser": förnamnen som initialer, efternamnet helt (2026-12-12, kortare rubrik)."""
+    delar = [d for d in re.split(r"\s+", str(namn or "").strip()) if d]
+    if len(delar) < 2:
+        return " ".join(delar)
+    return "".join(d[0] + "." for d in delar[:-1]) + " " + delar[-1]
+
+
+def _spelarrubrik(val: str, deltagare=None) -> str:
+    """Spelarspelens rubrik kort: "J.J. Moser 0 poäng", "N. Kucherov över 2,5 skott". Tom sträng om texten är okänd."""
+    val = val.strip()
+    m = re.fullmatch(r"(.+?) skott (Över|Under) (\d+(?:\.\d+)?)", val)
+    if m:
+        return f"{_kortnamn(deltagare or m.group(1))} {m.group(2).lower()} {m.group(3)} skott på mål"
+    m = re.fullmatch(r"(.+?) Spelare som (?:gör|får|når) minst (\d+) (poäng|assist\w*|mål)\b.*?\b(Ja|Nej)", val)
+    if m:
+        namn, n, enhet, ja = _kortnamn(deltagare or m.group(1)), int(m.group(2)), m.group(3), m.group(4) == "Ja"
+        enhet = "assist" if enhet.startswith("assist") else enhet
+        if ja:
+            return f"{namn} minst {n} {enhet}"
+        return f"{namn} 0 {enhet}" if n == 1 else f"{namn} högst {n - 1} {enhet}"
+    return ""
+
+
 def _rubrik(x: dict) -> str:
     """Spelets rubrik i klartext: "Minnesota Wild under 27,5 skott på mål" i stället för bara "Under 27.5" (plan avsnitt 53)."""
     val = str(x.get("val") or x.get("beskrivning") or "")
+    sp = _spelarrubrik(val, x.get("deltagare"))
+    if sp:
+        return _komma(sp)
     m = re.fullmatch(r"(Över|Under) (\d+(?:\.\d+)?)", val.strip())
     if m:
         marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad") or ""), flags=re.I).strip()
@@ -3743,8 +3788,8 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     skal = varfor(x, bed, elva.startswith("Osäker"))
     rader_ = punkter(x, bed, elva.startswith("Osäker")) if (ord_ or skal) else []
     farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
-    marknad = re.sub(r"\s*[-–]\s*inklusive förlängning.*$", "", str(x.get("marknad", "")), flags=re.I) if med_marknad else ""
-    under = " · ".join(t for t in (_avspark(x.get("start")), marknad) if t)
+    # lagen som märke och förkortning på samma rad som starttiden (2026-12-12, användaren: lugnare kort)
+    under = _avspark(x.get("start"))
     stapel, brickor = _gapstapel(x), _brickor(x)
     mb = x.get("matchbild") or {}
     if mb.get("ph") is not None:       # matchbilden ur Unibets odds (plan avsnitt 51)
@@ -3771,8 +3816,8 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     return (f"<article class='tk {farg}{glod}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
             f"<span class='tko'>{_vardechip(x.get('ev'))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
-            f"<div class='tklag'>{LM.matchrad(str(x.get('match', '')))}</div>"
-            f"<div class='sub tkm'>{E(under)}</div>{tal}"
+            f"<div class='tkrad'>{LM.matchkod(str(x.get('match', '')))}"
+            + (f"<span class='tktid'>{E(under)}</span>" if under else "") + f"</div>{tal}"
             + _stoppdel(x, utbet)
             # en sak per rad med etikett (2026-12-08, användaren: "lite bättre struktur här")
             + (f"<details class='tkmer'><summary>Varför det här spelet</summary><dl class='tkdl'>"
@@ -3792,15 +3837,8 @@ def _stoppdel(x: dict, utbet: str) -> str:
         lagsta = float(x.get("lagsta_odds") or 0) or (1.05 / p if p > 0 else 0.0)
     except (TypeError, ValueError):
         lagsta = 0.0
-    t = _ts(x.get("start"))
-    celler = []
-    if lagsta:
-        celler.append(f"<div class='tkstc'><span class='tkl'>Ta inte under</span><b>{lagsta:.2f}</b></div>")
-    if t is not None:
-        celler.append(f"<div class='tkstc'><span class='tkl'>Spelstopp</span>"
-                      f"<b class='nedr stopp' data-start='{E(t.isoformat())}'></b></div>")
-    celler.append(f"<div class='tkstc'><span class='tkl'>100 kr ger</span><b>{utbet} kr</b></div>")
-    ut = "<div class='tkstopp'>" + "".join(celler) + "</div>"
+    # bara lägsta oddset kvar; spelstoppet och "100 kr ger" är borttagna (2026-12-12, användarens önskemål)
+    ut = f"<div class='tkta'>Ta inte under <b>{lagsta:.2f}</b></div>" if lagsta else ""
     nu = x.get("nu") or {}
     try:
         nl, no, linje = float(nu["linje"]), float(nu["odds"]), float(x.get("linje"))
@@ -3864,20 +3902,18 @@ def _kombokort(c: dict) -> str:
         rutor.append(
             f"<div class='kben'><div class='kbh'><span class='knr'>{n}</span><b class='kbt'>{E(_rubrik(b))}</b>"
             f"<span class='kbo'>{float(b.get('odds', 0)):.2f}</span></div>"
-            f"<div class='tklag'>{LM.matchrad(str(b.get('match', '')))}</div>"
-            f"<div class='sub tkm'>{E(_avspark(b.get('start')))}{_nedr(b.get('start'))}</div>"
+            f"<div class='tkrad'>{LM.matchkod(str(b.get('match', '')))}"
+            f"<span class='tktid'>{E(_avspark(b.get('start')))}</span></div>"
             f"<div class='kbtal'>{' · '.join(tal)}</div></div>")
     mellan = "<div class='kx' aria-hidden='true'><span>×</span></div>"
     odds = float(c.get("odds", 0))
     rakning = " × ".join(f"{float(b.get('odds', 0)):.2f}" for b in ben_l)
-    utbet = f"{100 * odds:,.0f}".replace(",", " ")
     return (f"<article class='tk kombo{_glod(c)}'><div class='tkh'><span class='dom'>Kombo · {len(ben_l)} spel</span>"
             f"<span class='tko'>{_vardechip(c.get('ev'))}<span class='uodds'>{odds:.2f}</span></span></div>"
-            f"<p class='kinfo'>Båda spelen måste gå in för att kombon ska vinna.</p>"
-            + mellan.join(rutor)
+            + f"<div class='kbena'>{mellan.join(rutor)}</div>"
             + f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
             + _chansstapel("Chans att båda går in", c.get("p"), 1 / odds if odds > 1 else None)
-            + f"<div class='kut'>100 kr ger <b>{utbet} kr</b> om båda går in</div></div></article>")
+            + "</div></article>")
 
 
 # ------------------------------------------------------------------ pågår och avgjort (2026-12-06; bara visning)
@@ -4053,10 +4089,10 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
         ut += (_blockrub("Dagens singlar", f"<span class='blkn'>{len(tips)}</span>"))
     # på datorn tre singlar och två kombos i bredd (användarens önskemål 2026-12-07); på mobilen under varandra
     if tips:
-        ut += "<div class='tkgrid t3'>" + "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1)) + "</div>"
+        ut += f"<div class='tkgrid t3 n{len(tips)}'>" + "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1)) + "</div>"
     if kombos:
         ut += _blockrub("Dagens kombos", f"<span class='blkn'>{len(kombos)}</span>")
-        ut += "<div class='tkgrid t2'>" + "".join(_kombokort(c) for c in kombos) + "</div>"
+        ut += f"<div class='tkgrid t2 n{len(kombos)}'>" + "".join(_kombokort(c) for c in kombos) + "</div>"
     return ut
 
 

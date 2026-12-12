@@ -46,14 +46,14 @@ def test_kombokortet_visar_benen_uträkningen_och_utbetalningen():
                   dict(match="Tottenham - Arsenal", val="Under 6.5", marknad="Antal hörnor av Arsenal", odds=1.32,
                        p=0.82, oddschans=0.76, traff=8, matcher=10, start="2026-12-06T16:30:00Z")])
     html = D._kombokort(c)
-    assert "Båda spelen måste gå in" in html and html.count("class='kben'") == 2
-    assert "1.83 × 1.32" in html and "242 kr" in html and "Modellen <b>59 %</b>" in html
+    assert "Båda spelen måste gå in" not in html and html.count("class='kben'") == 2     # lugnare kort (2026-12-12)
+    assert "1.83 × 1.32" in html and "242 kr" not in html and "<div class='kbena'>" in html and "Modellen <b>59 %</b>" in html
 
 
-def test_singelkortet_visar_vad_100_kr_ger():
+def test_singelkortet_visar_inte_vad_100_kr_ger():
     x = dict(match="A - B", val="Under 4.5", marknad="Totalt antal kort", odds=1.83, p=0.71, ev=0.3, oddschans=0.55,
              traff=16, matcher=20, start="2026-12-06T14:30:00Z")
-    assert "100 kr ger</span><b>183 kr</b>" in D._tipskort(1, x)
+    assert "100 kr ger" not in D._tipskort(1, x)       # borttaget på användarens begäran (2026-12-12)
 
 
 def _fake_anropa(nyckel, action=None, league_id=None, **_):

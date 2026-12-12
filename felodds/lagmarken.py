@@ -308,6 +308,16 @@ def marke(namn: str, storlek: str = "") -> str:
     return f"<span class='{klass}' style='{stil}' data-k='{html.escape(i['kod'])}' aria-hidden='true'></span>"
 
 
+def matchkod(match: str, storlek: str = "") -> str:
+    """"Hemma - Borta" kort: märke och förkortning per lag på en rad ("COL – WSH"); hela namnet som verktygstips."""
+    hemma, sep, borta = str(match or "").partition(" - ")
+    if not sep:
+        return html.escape(str(match or ""))
+    h, b = hemma.strip(), borta.strip()
+    return (f"<span class='lmkod'><span class='lmlag' title='{html.escape(h)}'>{marke(h, storlek)}<b>{html.escape(info(h)['kod'])}</b></span>"
+            f"<span class='lmsep'>–</span><span class='lmlag' title='{html.escape(b)}'><b>{html.escape(info(b)['kod'])}</b>{marke(b, storlek)}</span></span>")
+
+
 def matchrad(match: str, storlek: str = "") -> str:
     """"Hemma - Borta" med lagmärken framför vardera laget, som HTML."""
     hemma, sep, borta = str(match or "").partition(" - ")

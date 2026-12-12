@@ -145,7 +145,7 @@ def test_singlar_tre_i_bredd_och_kombos_tva_i_bredd():
     from felodds import dashboard as D
     t = dict(match="A - B", odds=1.8, p=0.66, oddschans=0.56, ev=0.18, titel="A under 26,5 skott på mål")
     html = D._listor_html([t], [])
-    assert "<div class='tkgrid t3'>" in html and "tkgrid t2" not in html
+    assert "<div class='tkgrid t3 n1'>" in html and "tkgrid t2" not in html
     assert ".tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}" in D.CSS and ".tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}" in dashboard.CSS
 
 
