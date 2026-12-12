@@ -3989,6 +3989,26 @@ def _blockrub(titel: str, hoger: str = "", live: bool = False) -> str:
     return f"<div class='blkh'><h2 class='blkrub'>{prick}{E(titel)}</h2>{hoger}</div>"
 
 
+def _senast_uppladdat(udata: Path, sport: str):
+    """När matchfiler för sporten senast laddades upp (UTC), ur inkorg_status.json; None om det inte är känt."""
+    st = _read_json(Path(udata) / "inkorg_status.json") or {}
+    t = st.get(f"{sport}_tid")
+    if not t and st.get("matchfiler" if sport == "hockey" else "fotbollsfiler"):
+        t = st.get("tid")              # äldre statusfil utan tid per sport
+    if not t and sport == "hockey":    # annars när NHL-filerna senast granskades
+        t = (_read_json(Path(udata) / "senaste_matchdag.json") or {}).get("granskad")
+    return _ts(t) if t else None
+
+
+def _efter_uppladdning(poster: list[dict], udata: Path, sport: str) -> list[dict]:
+    """Avgjort på Dagens spel töms när nya matchfiler laddas upp (användarens önskemål 2026-12-12): avgjorda tips vars
+    match startade före senaste uppladdningen visas inte där längre (de finns kvar i Historik och Sammanfattning)."""
+    t = _senast_uppladdat(udata, sport)
+    if t is None:
+        return poster
+    return [p for p in poster if p["status"] == "oppen" or (_ts(p.get("forst")) is not None and _ts(p.get("forst")) >= t)]
+
+
 def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada") -> str:
     """Pågår och Avgjort, var för sig, för tips vars match startat det senaste dygnet. Samma kort i båda delarna.
 
@@ -5387,7 +5407,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     ut.append(filer["spel"])                 # 2. dagens spel: systemets spel, singlar och kombos
     sk_fot = _las_skanningar(dbp)
     ut.append(_just_nu_html(sk_fot))
-    ut.append(_pagar_html(f_poster, delar="avgjort"))          # 3. avgjort
+    ut.append(_pagar_html(_efter_uppladdning(f_poster, udata, "fotboll"), delar="avgjort"))   # 3. avgjort
     # ligaväljare: en del per liga
     # bara ligor med matcher visas (användarens val, plan avsnitt 53); ligor som inte används finns inte i väljaren
     med = [(k, n) for k, (_, n) in LIGOR.items() if not jf.empty and (jf["event_id"].map(liga_for) == k).any()]
@@ -5529,7 +5549,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     hl_html, sk_hl = "", pd.DataFrame()       # SHL och Liiga är borttagna (plan avsnitt 42)
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
     idag.append(_just_nu_html(sk_nhl, sk_hl))
-    idag.append(_pagar_html(h_poster, delar="avgjort"))       # 3. avgjort
+    idag.append(_pagar_html(_efter_uppladdning(h_poster, udata, "hockey"), delar="avgjort"))   # 3. avgjort
     # ligaväljaren (Alla/NHL) är borta: bara NHL finns i hockeyn just nu (användaren 2026-12-07)
     idag.append(_hockey_x12(db["jamf"], db["matcher"]))
     idag.append(hl_html)

@@ -146,10 +146,19 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
                                                      ensure_ascii=False, indent=1), encoding="utf-8")
     if filer:   # visas på dashboarden
         data.mkdir(parents=True, exist_ok=True)
+        try:
+            gammal = json.loads((data / "inkorg_status.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            gammal = {}
+        senast = {k: gammal.get(k) for k in ("hockey_tid", "fotboll_tid") if gammal.get(k)}
+        if res["matchfiler"]:      # när matchfiler senast kom per sport: Avgjort töms då på sidan (2026-12-12)
+            senast["hockey_tid"] = now.isoformat(timespec="minutes")
+        if res["fotbollsfiler"]:
+            senast["fotboll_tid"] = now.isoformat(timespec="minutes")
         (data / "inkorg_status.json").write_text(json.dumps(
             dict(datum=dag, tid=now.isoformat(timespec="minutes"), listor=res["listor"],
-                 matchfiler=len(res["matchfiler"]), fotbollsfiler=len(res["fotbollsfiler"]), avvisade=res["avvisade"]),
-            ensure_ascii=False), encoding="utf-8")
+                 matchfiler=len(res["matchfiler"]), fotbollsfiler=len(res["fotbollsfiler"]), avvisade=res["avvisade"],
+                 **senast), ensure_ascii=False), encoding="utf-8")
     grans = (now - timedelta(days=BEHALL_ODDS_DAGAR)).strftime("%Y-%m-%d")
     for mapp in ("odds", FOTBOLLSMAPP):
         for kat in (data / mapp).glob("20*") if (data / mapp).exists() else []:
