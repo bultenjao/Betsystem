@@ -33,11 +33,14 @@ def test_tipskortet_ar_lugnare():
     assert "Spelstopp" not in html and "100 kr ger" not in html and "<div class='tkta'>Ta inte under" in html
 
 
-def test_rutnatet_foljer_antalet():
+def test_singlar_tre_platser_och_kombos_tva_platser_oavsett_antal():
     t = dict(match="A - B", odds=1.8, p=0.66, oddschans=0.56, ev=0.18, titel="A under 26,5 skott på mål")
     assert "<div class='tkgrid t3 n2'>" in D._listor_html([t, dict(t, match="C - D")], [])
     k = dict(odds=2.4, p=0.5, ev=0.2, ben=[dict(t, odds=1.8), dict(t, match="C - D", odds=1.33)])
-    html = D._listor_html([], [k])
-    assert "<div class='tkgrid t2 n1'>" in html and "<div class='kbena'>" in html and "100 kr ger" not in html
-    assert ".tkgrid.t3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}" in D.CSS
-    assert ".tkgrid.t2.n1 .kbena{" in D.CSS
+    html = D._listor_html([t], [k])
+    assert html.index("tkgrid t3") < html.index("tkgrid t2")          # singlarna först, kombos på egen rad under
+    assert "<div class='kbena'>" in html and "100 kr ger" not in html
+    css = D.CSS[D.CSS.find("Fasta platser"):]
+    assert ".tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}" in css
+    assert ".tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}" in css
+    assert ".tkgrid.t3.n1" not in D.CSS and ".tkgrid.t2.n1" not in D.CSS

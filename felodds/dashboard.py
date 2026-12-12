@@ -1429,10 +1429,9 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
 .kben .tkrad{padding-left:32px;margin-top:6px}.kben .tktid{margin-left:0}
 .kombo .kbena{margin-top:12px}
 @media (min-width:900px){
- .tkgrid.t3.n1{grid-template-columns:minmax(0,1fr)}.tkgrid.t3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tkgrid.t2.n1{grid-template-columns:minmax(0,1fr)}
- .tkgrid.t2.n1 .kbena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:0 10px}
- .tkgrid.t2.n1 .kbena>.kx{align-self:center;margin:0}
+/* Fasta platser (användaren 2026-12-12): singlarna en rad med plats för tre, kombos en egen rad med plats för två,
+   oavsett hur många som visas; en ensam singel tar en tredjedel och en ensam kombo halva raden. */
+ .tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tkgrid.t3 .tkn{min-height:0}
 }
 """
