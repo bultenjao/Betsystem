@@ -289,6 +289,17 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     fot = dashboard._att_ladda_upp(data, "fotboll")
     assert "Serie A" in fot and "<span>Cagliari</span>" in fot and "<span>AC Milan</span>" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
     assert dashboard._att_ladda_upp(tmp_path / "saknas", "hockey") == ""
+    # matchlänkarna ur den sparade Unibet-översikten står på raderna som saknas (2026-12-12; listan i uppladdningen är borta)
+    (data / "unibet_matcher.json").write_text(json.dumps(dict(matcher=[
+        dict(id=41, home="Montreal Canadiens", away="Utah Mammoth", start=iso(kvall + timedelta(hours=1))),
+        dict(id=42, home="NY Rangers", away="Carolina Hurricanes", start=iso(kvall))])), encoding="utf-8")
+    (data / "unibet_fotboll_matcher.json").write_text(json.dumps(dict(matcher=[
+        dict(id=51, home="Bologna", away="Roma", start=iso(nu + timedelta(hours=6))),
+        dict(id=52, home="Bologna", away="Lazio", start=iso(nu + timedelta(hours=6)))])), encoding="utf-8")
+    hockey = dashboard._att_ladda_upp(data, "hockey")
+    assert "event/41.json" in hockey and "event/42.json" not in hockey and hockey.count("alopna") == 1    # inne: ingen länk
+    fot = dashboard._att_ladda_upp(data, "fotboll")
+    assert "event/51.json" in fot and "event/52.json" not in fot                                         # fel motståndare
 
 
 def test_historiken_har_filter_och_veckor_och_nedrakning_pa_korten():

@@ -683,6 +683,7 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 .alst{font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(250,204,21,.14);color:var(--warning)}
 .alc.klar .alst{background:none;padding:0 4px;font-size:0;color:var(--good-text)}.alc.klar .alst::before{content:'✓';font-size:1rem;font-weight:800}.alc.klar .alpar{color:var(--text-secondary)}
 .alc[hidden]{display:none}
+.alst.alopna{text-decoration:none;cursor:pointer}.alst.alopna::after{content:' ↗';font-weight:600}.alst.alopna:hover{background:rgba(250,204,21,.24)}
 @media (max-width:640px){.vrad{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}.vrad .vtxt{grid-column:1/-1;order:5;font-size:.8rem}
  .perrad{grid-template-columns:minmax(0,1fr) 56px minmax(70px,auto)}.perrad .perbar{display:none}
  form.egetform{grid-template-columns:1fr 1fr}
@@ -3529,13 +3530,35 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
     def lag(namn: str) -> str:
         kort = FULLNAME_TO_ABBR.get(namn, namn) if sport == "hockey" else namn
         return f"<span class='allag'>{LM.marke(namn, 'liten')}<span>{E(kort)}</span></span>"
+    # Matchlänkarna ur den sparade Unibet-översikten (förr en egen lista i uppladdningen; användaren 2026-12-12)
+    unibet = (_read_json(udata / ("unibet_matcher.json" if sport == "hockey" else "unibet_fotboll_matcher.json")) or {}).get("matcher") or []
+    lika = K.samma_nhl_lag if sport == "hockey" else K.samma_lag
+
+    def lank(m: dict) -> str:
+        t = _ts(m.get("start"))
+        for u in unibet:
+            try:
+                ut, uid = _ts(u.get("start")), int(u["id"])
+            except (ValueError, TypeError, KeyError):
+                continue
+            if (t is not None and ut is not None and abs((ut - t).total_seconds()) <= 3 * 3600
+                    and lika(str(u.get("home", "")), m["home"]) and lika(str(u.get("away", "")), m["away"])):
+                return MATCHLANK.format(id=uid)
+        return ""
+
+    def status(m: dict) -> str:
+        if m["inne"]:
+            return "<span class='alst'>Inne</span>"
+        u = lank(m)
+        return (f"<a class='alst alopna' target='_blank' rel='noopener' href='{E(u)}'>Öppna</a>" if u
+                else "<span class='alst'>Saknas</span>")
     rader = []
     for namn, matcher, dagen in grupper:
         rad = "".join(
             f"<div class='alc{' klar' if m['inne'] else ''}' data-start='{E(m['start'])}'>"
             f"<span class='alt'>{E(_avspark(m['start']))}</span>"
             f"<span class='alpar'>{lag(m['home'])}<span class='alsep'>–</span>{lag(m['away'])}</span>"
-            f"<span class='alst'>{'Inne' if m['inne'] else 'Saknas'}</span></div>" for m in matcher)
+            f"{status(m)}</div>" for m in matcher)
         rader.append(f"<details class='algrupp' open{f' data-dag={chr(39)}{dagen}{chr(39)}' if dagen else ''}>"
                      f"<summary class='algh'><span class='alliga'>{E(namn)}</span><span class='albar'><i></i></span>"
                      f"<span class='alant'></span><span class='alpil' aria-hidden='true'></span></summary>"
@@ -4051,14 +4074,9 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
             continue
         if start <= nu:
             continue
-        kl, dag = _tid(m.get("start", ""))
         if str(mid) not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
             forsta = start                 # första matchen det närmaste dygnet som inte är uppladdad (för tidslinjen)
-        hoger = ("<span class='bricka vann'>analyserad</span>" if str(mid) in klara else
-                 f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
-        dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_FOTBOLL_H) else ""
-        rader.append(f"<div class='urad dagens fdagens' data-id='{mid}' data-start='{E(start.isoformat())}'{dold}><span class='kt'>{E(dag[:3])} {E(kl)}"
-                     f"</span><span class='um'>{E(str(m.get('home')))} - {E(str(m.get('away')))}</span>{hoger}</div>")
+        # Den sparade listan visas inte längre här (användaren 2026-12-12): länkarna står i Att ladda upp.
     listor = "".join(f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(u)}'>{E(n)}</a> " for n, u in FOTBOLLSLISTOR)
     steg = (f"<div class='usteg'><b>1</b><span>Öppna översikterna och spara filerna<span class='ulankar'>{listor}</span></span>"
             f"<span></span></div>"
@@ -4182,24 +4200,7 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
     klara = {f.stem for f in oddsmapp.glob("20*/*.json")} if oddsmapp.exists() else set()
     rader = []
     nu = pd.Timestamp.now(tz="UTC")
-    for m in sorted(lista.get("matcher", []), key=lambda x: str(x.get("start", ""))):
-        try:
-            start = pd.Timestamp(m.get("start"))
-            start = start.tz_localize("UTC") if start.tzinfo is None else start
-            mid = int(m["id"])
-        except (ValueError, TypeError, KeyError):
-            continue
-        if start <= nu:
-            continue
-        kl, dag = _tid(m.get("start", ""))
-        if str(mid) in klara:
-            hoger = "<span class='bricka vann'>analyserad</span>"
-        else:
-            hoger = (f"<a class='knapp liten' target='_blank' rel='noopener' "
-                     f"href='{E(MATCHLANK.format(id=mid))}'>Öppna</a>")
-        dold = " hidden" if start > nu + pd.Timedelta(hours=VISA_MATCHER_H) else ""
-        rader.append(f"<div class='urad dagens hdagens' data-id='{mid}' data-start='{E(start.isoformat())}'{dold}><span class='kt'>"
-                     f"{E(dag[:3])} {E(kl)}</span><span class='um'>{E(_abbr_match(m['home'], m['away']))}</span>{hoger}</div>")
+    # Den sparade listan visas inte längre här (användaren 2026-12-12): länkarna står i Att ladda upp.
     status = _read_json(udata / "inkorg_status.json") or {}
     if str(status.get("datum") or "") >= idag and status.get("avvisade"):
         rader.append("<div class='uvarn'>" + "<br>".join(E(str(x)) for x in status["avvisade"][:6]) + "</div>")

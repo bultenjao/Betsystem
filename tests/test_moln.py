@@ -96,7 +96,7 @@ def test_inkorg_sorterar_filer_och_visar_lankar(tmp_path):
     (lage / "data" / "repo.txt").write_text("agare/repo")
     html = dashboard.build(ROOT, user_dir=lage)
     assert "Hela marknaden från Unibet" in html and "github.com/agare/repo/upload/main/inkorg" in html
-    assert "analyserad" in html and "betoffer/event/111.json" not in html           # matchen är redan uppladdad
+    assert "betoffer/event/111.json" not in html                                     # matchen är redan uppladdad
     (lage / "data" / "repo.txt").write_text("<script>")                             # ogiltigt namn ger ingen länk
     assert "<script>/upload" not in dashboard.build(ROOT, user_dir=lage)
 
@@ -140,7 +140,7 @@ def test_molnets_inkorg_tar_emot_oversikten_och_tommer_inkorgen(tmp_path, monkey
     m = json.loads(_git(remote, "show", "data:data/unibet_matcher.json"))["matcher"]
     assert [x["id"] for x in m] == [7]
     html = _git(remote, "show", "dashboard:index.html")
-    assert "betoffer/event/7.json" in html and "agare/repo/upload/main/inkorg" in html
+    assert "agare/repo/upload/main/inkorg" in html          # länken till matchen står i Att ladda upp (kräver kommande.json)
     filer = _git(remote, "ls-tree", "-r", "--name-only", "main")
     assert "oversikt.json" not in filer and "inkorg/" in filer        # inkorgen tömd, LÄS MIG finns kvar
 
@@ -457,7 +457,6 @@ def test_matchlankarna_visar_det_narmaste_dygnet_varje_dag(tmp_path):
     m["datum"] = "2020-01-01"                                                  # listan är från en tidigare dag
     (lage / "data" / "unibet_matcher.json").write_text(json.dumps(m))
     html = dashboard._unibet_sektion(lage / "data", "2026-11-29")
-    assert "betoffer/event/1.json" in html and "betoffer/event/2.json" in html and "event/5.json" not in html
-    rad = lambda i: html[:html.index(f"betoffer/event/{i}.json")].rsplit("<div class='urad dagens", 1)[1]
-    assert " hidden" not in rad(1) and " hidden" in rad(2)                      # i dag syns, om två dagar är dold
+    # den sparade listan visas inte i uppladdningen (2026-12-12): länkarna står i Att ladda upp
+    assert "betoffer/event/1.json" not in html and "class='urad dagens" not in html
     assert "har startat" not in html and "setInterval(dagens" in html

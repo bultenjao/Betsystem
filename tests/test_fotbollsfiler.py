@@ -194,7 +194,7 @@ def test_fotbollssidans_uppladdning_visar_lankar_resultat_och_forbehall(tmp_path
         dict(id=6, home="Stoke", away="Derby", start=(nu - timedelta(hours=1)).isoformat())])), encoding="utf-8")
     html = dashboard._fotbollsfiler_sektion(tmp_path)
     assert "the_championship" in html and "ligue_1" in html and "la_liga" in html and "id='ulistaf'" in html
-    assert "betoffer/event/5.json" in html and "betoffer/event/6.json" not in html          # startade matcher visas aldrig
+    assert "betoffer/event/5.json" not in html and "betoffer/event/6.json" not in html      # länkarna står i Att ladda upp (2026-12-12)
     assert "Dagens singlar" in html and "inte mot spelbolaget" not in html and "Inga marknader kändes igen" not in html
     assert "senaste gick in" in html and "Modellen <b>" in html and "<b>1</b> singlar" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
