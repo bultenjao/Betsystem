@@ -115,15 +115,28 @@ def uppdatera(lage: Path, now: datetime | None = None, events=None, key: str | N
     return nyckel(ny) != nyckel(gammal)
 
 
-def uppladdade(mapp: Path) -> list[tuple[str, str, datetime]]:
-    """(hemmalag, bortalag, start) för varje uppladdad Unibet-fil i mappen (en undermapp per dag)."""
+def _har_skott(d: dict) -> bool:
+    """Har filen Unibets marknader för skott på mål? Tidigt på dagen finns bara mål, handikapp och vinnare."""
+    return any("skott på mål" in str(((o or {}).get("criterion") or {}).get("label", "")).lower()
+               for o in d.get("betOffers") or [])
+
+
+def uppladdade(mapp: Path, krav_skott: bool = False) -> list[tuple[str, str, datetime]]:
+    """(hemmalag, bortalag, start) för varje uppladdad Unibet-fil i mappen (en undermapp per dag).
+
+    krav_skott=True (NHL): bara filer med skott på mål. En fil sparad innan Unibet lagt ut skott- och spelarlinjerna
+    ger inga tips, så matchen ska laddas upp igen (användaren 2026-12-13: "Allt är inne" fast filerna saknade dem).
+    """
     ut = []
     if not Path(mapp).exists():
         return ut
     for f in sorted(Path(mapp).glob("20*/*.json"))[-400:]:
         try:
-            e = (json.loads(f.read_text(encoding="utf-8")).get("events") or [{}])[0]
+            d = json.loads(f.read_text(encoding="utf-8"))
+            e = (d.get("events") or [{}])[0]
         except (OSError, ValueError, AttributeError, IndexError):
+            continue
+        if krav_skott and not _har_skott(d):
             continue
         t = _tid(e.get("start"))
         if e.get("homeName") and e.get("awayName") and t is not None:
@@ -177,7 +190,9 @@ def las(udata: Path) -> dict:
     except (OSError, ValueError):
         return {}
     nhl_filer, fot_filer = uppladdade(Path(udata) / "odds"), uppladdade(Path(udata) / "odds_fotboll")
-    d["nhl"] = [dict(m, inne=ar_inne(m, nhl_filer, samma_nhl_lag)) for m in d.get("nhl") or []]
+    nhl_skott = uppladdade(Path(udata) / "odds", krav_skott=True)
+    d["nhl"] = [dict(m, inne=(inne := ar_inne(m, nhl_skott, samma_nhl_lag)),
+                     tidig=not inne and ar_inne(m, nhl_filer, samma_nhl_lag)) for m in d.get("nhl") or []]
     granskade = granskade_fotboll(udata)
     d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True) or ar_inne(m, granskade, matchdag=True))
                         for m in v] for k, v in (d.get("fotboll") or {}).items()}

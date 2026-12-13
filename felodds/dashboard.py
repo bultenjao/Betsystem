@@ -674,7 +674,7 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 .alpil{width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
 .algrupp[open] .alpil{transform:rotate(-135deg);margin-top:4px}
 .alm{display:flex;flex-direction:column;margin:2px 0 6px}
-.alc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;font-size:.88rem;border-top:1px solid rgba(255,255,255,.04)}
+.alc{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;font-size:.88rem;border-top:1px solid rgba(255,255,255,.04)}
 .alc:first-child{border-top:0}
 .alt{font:700 .84rem "Inter Tight","Inter",sans-serif;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .alpar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-width:0}
@@ -3567,6 +3567,10 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
         if m["inne"]:
             return "<span class='alst'>Inne</span>"
         u = lank(m)
+        if m.get("tidig"):     # filen saknade skottlinjerna: ladda upp matchen igen (2026-12-13)
+            return (f"<a class='alst alopna' target='_blank' rel='noopener' href='{E(u)}' "
+                    f"title='Filen saknade skott på mål'>Utan skott ↗</a>" if u
+                    else "<span class='alst' title='Filen saknade skott på mål'>Utan skott</span>")
         return (f"<a class='alst alopna' target='_blank' rel='noopener' href='{E(u)}'>Öppna</a>" if u
                 else "<span class='alst'>Saknas</span>")
     rader = []

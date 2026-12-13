@@ -276,8 +276,9 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     def fil(mapp, namn, home, away, start, dag=None):   # fotbollens mapp har uppladdningsdagen, här matchdagen
         dag = dag or f"{start:%Y-%m-%d}"
         (data / mapp / dag).mkdir(parents=True, exist_ok=True)
+        skott = [dict(criterion=dict(label="Antal skott på mål av NY Rangers - Inklusive förlängning"))] if mapp == "odds" else []
         (data / mapp / dag / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
-            homeName=home, awayName=away, start=iso(start))])), encoding="utf-8")
+            homeName=home, awayName=away, start=iso(start))], betOffers=skott)), encoding="utf-8")
     fil("odds", "1", "NY Rangers", "Carolina Hurricanes", kvall)          # Unibet skriver kortare namn
     fil("odds_fotboll", "2", "Cagliari", "Milan", nu + timedelta(hours=5))
     fil("odds_fotboll", "3", "Bologna", "Lazio", nu + timedelta(hours=6))                   # fel motståndare: inte samma match
