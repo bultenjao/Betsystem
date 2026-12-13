@@ -131,15 +131,42 @@ def uppladdade(mapp: Path) -> list[tuple[str, str, datetime]]:
     return ut
 
 
+def svensk_dag(t: datetime) -> str:
+    """Datumet i svensk tid (ÅÅÅÅ-MM-DD)."""
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d")
+
+
+def granskade_fotboll(udata: Path) -> list[tuple[str, str, datetime, str]]:
+    """Matcher i den senaste fotbollsgranskningen (fotboll_marknad.json), med granskningens svenska datum.
+
+    En match som granskats på sin matchdag är inne även om filen ligger i en mapp med annat datum (filer från före
+    2026-12-13 har mappar i UTC, så en uppladdning strax efter midnatt hamnade under gårdagen).
+    """
+    try:
+        d = json.loads((Path(udata) / "fotboll_marknad.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    g = _tid(d.get("tid"))
+    if g is None:
+        return []
+    ut = []
+    for m in d.get("matcher") or []:
+        t, delar = _tid(m.get("start")), str(m.get("match") or "").split(" - ")
+        if t is not None and len(delar) == 2:
+            ut.append((delar[0].strip(), delar[1].strip(), t, svensk_dag(g)))
+    return ut
+
+
 def ar_inne(m: dict, filer: list, lika=samma_lag, matchdag: bool = False) -> bool:
     """Är matchen uppladdad? Samma två lag och start inom en dag.
 
-    matchdag=True (fotboll): filen ska ha laddats upp på matchdagen (mappen har uppladdningens datum i UTC), eftersom en
-    match bara granskas på sin matchdag (användaren 2026-12-12).
+    matchdag=True (fotboll): filen ska ha laddats upp på matchdagen i svensk tid (mappen har uppladdningens svenska
+    datum), eftersom en match bara granskas på sin matchdag (användaren 2026-12-12).
     """
     t = _tid(m.get("start"))
     return t is not None and any(abs((s - t).total_seconds()) <= 86400 and lika(x[0], m["home"]) and lika(x[1], m["away"])
-                                 and (not matchdag or len(x) < 4 or x[3] == t.strftime("%Y-%m-%d"))
+                                 and (not matchdag or len(x) < 4 or x[3] == svensk_dag(t))
                                  for x in filer for s in [x[2]])
 
 
@@ -151,5 +178,7 @@ def las(udata: Path) -> dict:
         return {}
     nhl_filer, fot_filer = uppladdade(Path(udata) / "odds"), uppladdade(Path(udata) / "odds_fotboll")
     d["nhl"] = [dict(m, inne=ar_inne(m, nhl_filer, samma_nhl_lag)) for m in d.get("nhl") or []]
-    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True)) for m in v] for k, v in (d.get("fotboll") or {}).items()}
+    granskade = granskade_fotboll(udata)
+    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True) or ar_inne(m, granskade, matchdag=True))
+                        for m in v] for k, v in (d.get("fotboll") or {}).items()}
     return d

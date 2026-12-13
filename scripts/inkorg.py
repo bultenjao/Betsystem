@@ -33,6 +33,13 @@ FOTBOLLSMAPP = "odds_fotboll"      # uppladdade matchfiler för fotboll (plan av
 FOTBOLLSLISTA = "unibet_fotboll_matcher.json"
 
 
+
+def svensk_dag(t: datetime) -> str:
+    """Datumet i svensk tid. Fotbollsfilernas mappar har uppladdningens svenska datum, som matchdagen i
+    fotbollsfiler.analysera; med UTC hamnade en uppladdning strax efter midnatt under gårdagen (2026-12-13)."""
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d")
+
 def speldag(now: datetime | None = None) -> str:
     """NHL-speldagen i UTC: dygnet räknas från 10:00 UTC, så att nattens matcher hör till kvällen före."""
     return ((now or datetime.now(timezone.utc)) - timedelta(hours=10)).strftime("%Y-%m-%d")
@@ -116,7 +123,7 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
                 fotbollslista += matcher_fran_lista(d, now, fotboll=True)
                 res["listor"] += 1
             elif typ == "fotboll":
-                mal = data / FOTBOLLSMAPP / now.strftime("%Y-%m-%d")
+                mal = data / FOTBOLLSMAPP / svensk_dag(now)     # svensk tid, som matchdagen (2026-12-13)
                 mal.mkdir(parents=True, exist_ok=True)
                 ut = mal / f"{int(d['events'][0]['id'])}.json"
                 shutil.copyfile(p, ut)
@@ -170,8 +177,8 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
 
 
 def fotbollsfiler(lage: Path, now: datetime | None = None) -> list[Path]:
-    """Fotbollsfiler uppladdade idag (UTC). Äldre filer har gamla odds och granskas inte på nytt."""
-    idag = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+    """Fotbollsfiler uppladdade idag (svensk tid). Äldre filer har gamla odds och granskas inte på nytt."""
+    idag = svensk_dag(now or datetime.now(timezone.utc))
     return sorted((lage / "data" / FOTBOLLSMAPP / idag).glob("*.json"))
 
 

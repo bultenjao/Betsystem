@@ -4118,7 +4118,8 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
         pass
     ladda = _uppladdare(repo)
     mapp = udata / "odds_fotboll"
-    klara = {(f.stem, f.parent.name) for f in mapp.glob("20*/*.json")} if mapp.exists() else set()   # uppladdad på matchdagen
+    from . import kommande as K
+    klara = {(f.stem, f.parent.name) for f in mapp.glob("20*/*.json")} if mapp.exists() else set()   # uppladdad på matchdagen (svensk tid)
     nu, rader, forsta = pd.Timestamp.now(tz="UTC"), [], None
     for m in sorted((_read_json(udata / "unibet_fotboll_matcher.json") or {}).get("matcher", []), key=lambda x: str(x.get("start", ""))):
         try:
@@ -4129,7 +4130,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
             continue
         if start <= nu:
             continue
-        if (str(mid), f"{start:%Y-%m-%d}") not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
+        if (str(mid), K.svensk_dag(start)) not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
             forsta = start                 # första matchen det närmaste dygnet som inte är uppladdad (för tidslinjen)
         # Den sparade listan visas inte längre här (användaren 2026-12-12): länkarna står i Att ladda upp.
     listor = "".join(f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(u)}'>{E(n)}</a> " for n, u in FOTBOLLSLISTOR)

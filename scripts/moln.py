@@ -524,8 +524,8 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                     inkorg.analysera(lage, dict(res, datum=dag, matchfiler=dagar[dag] or vantar.get(dag, [])))
                 except Exception as e:   # får aldrig stoppa dagens spel
                     print(f"Analysen av Unibet-filerna ({dag}) misslyckades: {type(e).__name__}: {str(e)[:200]}")
-        idag_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")      # dagens fotbollsfiler körs om när sidan byggs om
-        om_fotboll = lage_namn == "inkorg" and any(f.parent.name == idag_utc for f in inkorg.fotbollsfiler(lage))
+        idag_sv = inkorg.svensk_dag(datetime.now(timezone.utc))      # dagens fotbollsfiler (svensk tid) körs om när sidan byggs om
+        om_fotboll = lage_namn == "inkorg" and any(f.parent.name == idag_sv for f in inkorg.fotbollsfiler(lage))
         if res.get("fotbollsfiler") or om_fotboll:
             try:   # fotbollsfilerna: hörnor, kort, skott och skott på mål mot modellerna (inga anrop)
                 inkorg.analysera_fotboll(lage, lagg_i_bok=bool(res.get("fotbollsfiler")))   # ombyggnad lägger inget i boken
