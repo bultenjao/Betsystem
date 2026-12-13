@@ -93,6 +93,14 @@ def ledger_clv(ledger: pd.DataFrame, closing: pd.DataFrame) -> pd.DataFrame:
     for k in ("deltagare",):
         L[k] = L[k].fillna("")
         closing = closing.assign(**{k: closing[k].fillna("")})
+    # samma typ på båda sidor: ett spel utan linje (None) gjorde kolumnen till object och kraschade sammanslagningen,
+    # så att kvällens uppladdning aldrig sparades (2026-12-13)
+    for k in ("offer_id", "linje"):
+        L[k] = pd.to_numeric(L[k], errors="coerce")
+        closing = closing.assign(**{k: pd.to_numeric(closing[k], errors="coerce")})
+    for k in ("utfallstyp",):
+        L[k] = L[k].astype(str)
+        closing = closing.assign(**{k: closing[k].astype(str)})
     m = L.merge(closing, on=key, how="inner")
     m["clv"] = m["odds"] * m["stangning_p"] - 1
     return m
