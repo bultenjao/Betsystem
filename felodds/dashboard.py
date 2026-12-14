@@ -4796,8 +4796,12 @@ def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
         t = _ts(x.get("start"))
         if t is not None:
             med_spel[(t, str(x.get("match", "")))] = True
+    from .apifootball_ligor import har as api_har      # startelvan bara där apifootball ger oss ligan (2026-12-14)
+    liga = {(_ts(x.get("start")), str(x.get("match", ""))): x.get("liga") for x in list(filer.get("tips") or [])
+            + [b for c in (filer.get("kombos") or []) for b in c.get("ben", [])]}
     for t, match in med_spel:
-        h.append((t - pd.Timedelta(minutes=60), f"Startelvan väntas · {match}", "gor"))
+        if api_har(liga.get((t, match))):
+            h.append((t - pd.Timedelta(minutes=60), f"Startelvan väntas · {match}", "gor"))
     # avsparkerna: en ruta per grupp (inom 20 minuter) med matcherna på var sin rad; webbläsaren fyller i ställning och
     # minut medan matchen pågår och slutresultatet efteråt (fbTidslinje, 2026-12-07), som i hockeyn
     starter: dict = {}

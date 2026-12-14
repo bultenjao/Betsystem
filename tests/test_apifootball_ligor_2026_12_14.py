@@ -93,3 +93,12 @@ def test_bevakningen_och_tipskortet_utanfor_championship(monkeypatch):
     nu = START - timedelta(minutes=60)
     tips = [_spel("E0", id="pl"), _spel("E1", id="ch")]
     assert [t["id"] for t in V.kandidater(tips, {}, nu)] == ["ch"]
+
+
+def test_tidslinjen_vantar_bara_startelva_i_championship(monkeypatch):
+    monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
+    st = (datetime.now(timezone.utc) + timedelta(hours=3)).isoformat()
+    filer = dict(tips=[dict(start=st, match="Atalanta - Genoa", liga="I1")],
+                 kombos=[dict(ben=[dict(start=st, match="Derby County - Hull City", liga="E1")])])
+    html = D._tidslinje_fotboll(filer, pd.DataFrame())
+    assert "Startelvan väntas · Derby County - Hull City" in html and "Startelvan väntas · Atalanta" not in html
