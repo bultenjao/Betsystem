@@ -1,0 +1,32 @@
+# Startar rättningen av hockeyns spel när matchen blivit officiell (2026-12-14, användarens önskemål: 15–20 minuter
+# efter matchen). De vanliga körningarna går bara till 02:45 svensk tid, men de flesta NHL-matcher slutar 02:30–07:30.
+# Den här körningen startar var 20:e minut på natten, tittar om någon match med ett öppet spel har blivit officiell hos
+# NHL och startar i så fall den vanliga körningen (läget inkorg), som rättar spelen och bygger om sidan. Annars
+# avslutas den på några sekunder. Bara standardbiblioteket, hämtar inga odds och lägger aldrig några spel.
+name: Rättning
+
+on:
+  schedule:
+    - cron: "5,25,45 1-6 * * *"   # 02:05–07:45 svensk vintertid
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write               # får starta den vanliga körningen
+
+concurrency:
+  group: rattning
+  cancel-in-progress: false
+
+jobs:
+  vakt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Är någon match med öppet spel officiell?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/rattning_vakt.py

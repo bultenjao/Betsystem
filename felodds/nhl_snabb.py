@@ -5,8 +5,13 @@ efter matchen. Varje molnkörning (alla lägen) rättar nu öppna spel i spelbok
 minst `avgorande.VANTA_EFTER_START` sedan (cirka en halvtimme efter slutsignalen), direkt mot NHL:s öppna API: resultatet
 ur /v1/score/{datum} och lagens skott på mål ur matchstatistiken (bara när matchen är officiell, gameState OFF).
 
-Samma regler som förut (`avgorande.settle`); bara tidpunkten ändras. Spelarspel rättas fortfarande vid morgonanalysen
-mot MoneyPucks spelarloggar, eftersom NHL:s matchstatistik bara har förkortade namn. Inga anrop när inget väntar.
+Samma regler som förut (`avgorande.settle`); bara tidpunkten ändras. Inga anrop när inget väntar.
+
+Spelarspel (skott, poäng, assist, mål) rättas sedan 2026-12-14 också här (användarens önskemål: 15–20 minuter efter
+matchen, så att korrigeringar hunnit göras): när NHL markerat matchen som officiell (gameState OFF) läses spelarnas
+siffror ur matchstatistiken (boxscore) och de fullständiga namnen ur play-by-playens trupplista. Spelare som inte kan
+identifieras entydigt rättas inte här utan vid morgonanalysen mot MoneyPuck som förut (där en spelare som inte spelade
+ger insatsen tillbaka). Nattbevakningen `scripts/rattning_vakt.py` startar en körning när en sådan match blivit officiell.
 """
 from __future__ import annotations
 
@@ -23,7 +28,10 @@ from .spelbok import Spelbok
 
 BOCKER = ("spelbok.json", "spelbok_mojliga.json")
 LAG_FAMILJER = {"ml", "total_ot", "reg_1x2", "dnb_reg", "shots_team", "shots_total"}
+SPELAR_FAMILJER = {"player_shots", "player_points", "player_assists", "player_goal"}
+FAMILJER = LAG_FAMILJER | SPELAR_FAMILJER
 FONSTER_H = 48              # äldre spel rättas vid morgonanalysen som förut
+MIN_EFTER_START = timedelta(hours=2, minutes=15)   # ingen NHL-match är slut tidigare; OFF (officiell) avgör resten
 BAS = "https://api-web.nhle.com/v1"
 
 
@@ -44,15 +52,17 @@ def _start(s: dict) -> datetime | None:
 
 
 def att_ratta(spel: list[dict], now: datetime) -> list[dict]:
-    """Öppna spel (eller kombos) där alla ben är lagmarknader och alla matcher började för minst 3 timmar sedan."""
-    vanta = AV.VANTA_EFTER_START.to_pytimedelta()
+    """Öppna spel (eller kombos) där alla ben går att rätta här och alla matcher började för minst 2 h 15 min sedan.
+
+    Själva rättningen kräver dessutom att NHL markerat matchen som officiell (OFF) för skott och spelarspel."""
+    vanta = MIN_EFTER_START
     ut = []
     for s in spel:
         if s.get("utfall") is not None:
             continue
         ben = s.get("ben") or [s]
         starter = [_start(b) for b in ben]
-        if any(t is None for t in starter) or any(b.get("familj") not in LAG_FAMILJER for b in ben):
+        if any(t is None for t in starter) or any(b.get("familj") not in FAMILJER for b in ben):
             continue
         if all(now - timedelta(hours=FONSTER_H) <= t <= now - vanta for t in starter):
             ut.append(s)
@@ -81,13 +91,32 @@ def uppdatera(lage: Path, now: datetime | None = None, hamta=None) -> int:
         return 0
     results = pd.DataFrame(rader).drop_duplicates("game_id")
 
+    boxar: dict[int, dict | None] = {}
+
+    def box(game_id: int) -> dict | None:
+        """Matchstatistiken, bara när matchen är officiell (OFF); hämtas högst en gång per körning och match."""
+        gid = int(game_id)
+        if gid not in boxar:
+            try:
+                d = hamta(f"{BAS}/gamecenter/{gid}/boxscore")
+                boxar[gid] = d if d.get("gameState") == "OFF" else None
+            except Exception as e:
+                print(f"NHL: matchstatistiken för {gid} kunde inte hämtas ({type(e).__name__}).")
+                boxar[gid] = None
+        return boxar[gid]
+
     def boxskott(game_id: int):
-        d = hamta(f"{BAS}/gamecenter/{int(game_id)}/boxscore")
-        if d.get("gameState") != "OFF":
+        d = box(game_id)
+        if d is None:
             return None
         return float(d["homeTeam"]["sog"]), float(d["awayTeam"]["sog"])
 
+    spelar_ben = [b for lista in kandidater.values() for s in lista for b in (s.get("ben") or [s])
+                  if b.get("familj") in SPELAR_FAMILJER]
+    loggar = spelarloggar(results, spelar_ben, box, hamta) if spelar_ben else None
+
     gammal, AV.BOXSKOTT = AV.BOXSKOTT, boxskott
+    gammal_vanta, AV.VANTA_EFTER_START = AV.VANTA_EFTER_START, pd.Timedelta(MIN_EFTER_START)
     n = 0
     try:
         for sb in bocker:
@@ -96,13 +125,19 @@ def uppdatera(lage: Path, now: datetime | None = None, hamta=None) -> int:
             for i, s in enumerate(sb.spel):
                 if id(s) not in valda:
                     continue
+                ben = s.get("ben") or [s]
+                # ett spelarben som inte kan läsas säkert här väntar till morgonanalysen (MoneyPuck), hela spelet med det
+                if any(b.get("familj") in SPELAR_FAMILJER and not _spelare_klar(b, results, loggar) for b in ben):
+                    continue
                 if s.get("ben"):
-                    status, odds, why = AV.settle_combo(s, results, None)
+                    status, odds, why = AV.settle_combo(s, results, loggar)
                 else:
-                    (status, why), odds = AV.settle(s, results, None), None
+                    (status, why), odds = AV.settle(s, results, loggar), None
                 # lagens skott kräver NHL:s officiella statistik: utan den väntar spelet (MoneyPuck tas vid morgonanalysen)
                 if status is None or "MoneyPuck" in str(why):
                     continue
+                if s.get("familj") in SPELAR_FAMILJER and str(why).endswith(")"):
+                    why = str(why)[:-1] + "; NHL)"
                 sb.avgor(i, status == "vann", status=status, forklaring=why, odds=odds)
                 n += 1
                 andrat = True
@@ -110,4 +145,53 @@ def uppdatera(lage: Path, now: datetime | None = None, hamta=None) -> int:
                 sb.save()
     finally:
         AV.BOXSKOTT = gammal
+        AV.VANTA_EFTER_START = gammal_vanta
     return n
+
+
+def _spelare_klar(b: dict, results: pd.DataFrame, loggar: pd.DataFrame | None) -> bool:
+    """Kan spelarbenet rättas säkert ur NHL:s statistik: matchen officiell och spelaren entydigt identifierad?"""
+    if loggar is None or loggar.empty:
+        return False
+    g = AV.find_game(results, b.get("home"), b.get("away"), b.get("start"))
+    if g is None:
+        return False
+    gl = loggar[loggar["gameId"] == g["game_id"]]
+    if gl.empty:
+        return False
+    from .spelarlogg import match_names
+    namn = b.get("deltagare") or ""
+    return namn in match_names([namn], list(gl["namn"]))
+
+
+def spelarloggar(results: pd.DataFrame, ben: list[dict], box, hamta) -> pd.DataFrame:
+    """Spelarnas siffror i de officiella matcherna, i samma form som MoneyPucks loggar (gameId, namn, skott, poang,
+    assist, mal, team). Namnen tas ur play-by-playens trupplista (boxscore har bara förkortade namn)."""
+    rader = []
+    spel_id = set()
+    for b in ben:
+        g = AV.find_game(results, b.get("home"), b.get("away"), b.get("start"))
+        if g is not None:
+            spel_id.add(int(g["game_id"]))
+    for gid in sorted(spel_id):
+        d = box(gid)
+        if d is None:
+            continue
+        try:
+            pbp = hamta(f"{BAS}/gamecenter/{gid}/play-by-play")
+        except Exception as e:
+            print(f"NHL: trupplistan för {gid} kunde inte hämtas ({type(e).__name__}).")
+            continue
+        namn = {r.get("playerId"): f"{(r.get('firstName') or {}).get('default', '')} {(r.get('lastName') or {}).get('default', '')}".strip()
+                for r in pbp.get("rosterSpots") or []}
+        per = d.get("playerByGameStats") or {}
+        for sida, lag in (("homeTeam", d["homeTeam"].get("abbrev")), ("awayTeam", d["awayTeam"].get("abbrev"))):
+            for grupp in ("forwards", "defense"):
+                for x in (per.get(sida) or {}).get(grupp) or []:
+                    fullt = namn.get(x.get("playerId"))
+                    if not fullt:
+                        continue
+                    rader.append(dict(gameId=gid, namn=fullt, team=lag, skott=float(x.get("sog") or 0),
+                                      mal=float(x.get("goals") or 0), assist=float(x.get("assists") or 0),
+                                      poang=float(x.get("points") or 0)))
+    return pd.DataFrame(rader, columns=["gameId", "namn", "team", "skott", "mal", "assist", "poang"])
