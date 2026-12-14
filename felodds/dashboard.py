@@ -444,6 +444,8 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .fmk.hmal{border-color:rgba(74,222,128,.8);animation:hmal 1.2s ease-out 3}.fmk.hmal .fmvs{color:#4ade80;transition:color .3s}
 @media (prefers-reduced-motion:reduce){.fmk.hmal{animation:none}}
 .fbstat{margin-top:14px;border-top:1px solid var(--border)}.fbstat[hidden]{display:none}
+.frad[hidden],.ligadel.x12tom,.ufel[hidden],.ufelblk[hidden]{display:none}
+.ufelblk{margin-top:22px}
 .fbstat .rmeny{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fbstat .rmeny button{text-align:center;padding:8px 4px}
 .nlevb svg.boll{width:14px;height:14px;fill:var(--text-primary);stroke:none}.nlevb svg.boll path{fill:var(--surface-1)}
 .nlevb.fbkort{min-width:27px;padding:0 6px}.nlevb.fbkort i{display:block;width:11px;height:15px;border-radius:2px}
@@ -1896,7 +1898,8 @@ def _kompakta_matcher(ma: list, jf: pd.DataFrame) -> str:
         return ""
     rows = []
     for m in ma:
-        kl, _ = _tid(m.get("start", ""))
+        from . import nhl_tider as NT
+        kl, _ = _tid(NT.officiell(m.get("start", ""), m.get("home", ""), m.get("away", "")) if m.get("start") else "")
         pin = None
         if not jf.empty:
             r = jf[(jf["event_id"] == m["event_id"]) & (jf["market"] == "h2h") & (jf["outcome"] == m["home"])]
@@ -2021,6 +2024,15 @@ const FBUTAN=2;    // kort utan livedata (ligor utan apifootball, 2026-12-14) d�
 function ritaFmk(){const nu=Date.now();document.querySelectorAll('.fmk[data-start]').forEach(k=>k.hidden=nu-Date.parse(k.dataset.start)>(k.dataset.utan?FBUTAN:FBBORTA)*36e5);
  if(typeof fbOrdna==='function')fbOrdna();else document.querySelectorAll('.fmliga').forEach(s=>{const n=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!n;const b=s.querySelector('.blkn');if(b)b.textContent=String(n);});}
 setInterval(ritaFmk,6e4);
+// 1X2-listan: färdiga matcher döljs när sidan står öppen (data-x12slut, 2026-12-14); en liga utan rader döljs
+function ritaX12(){const nu=Date.now();document.querySelectorAll('.frad[data-x12slut]').forEach(r=>{r.hidden=nu>Date.parse(r.dataset.x12slut);});
+ document.querySelectorAll('.ligadel').forEach(s=>{const r=s.querySelectorAll('.frad');if(!r.length)return;
+  const n=s.querySelectorAll('.frad:not([hidden])').length;s.classList.toggle('x12tom',!n);});}
+ritaX12();setInterval(ritaX12,6e4);
+// felodds i filerna: döljs vid matchens start, och hela delen när inget är kvar (2026-12-14)
+function ritaFelodds(){const nu=Date.now();document.querySelectorAll('.ufel[data-felstart]').forEach(r=>{r.hidden=nu>=Date.parse(r.dataset.felstart);});
+ document.querySelectorAll('.ufelblk').forEach(b=>{b.hidden=!b.querySelector('.ufel:not([hidden])');});}
+ritaFelodds();setInterval(ritaFelodds,6e4);
 // Historiken: filter och en rad per vecka
 function ritaHist(w){const f=w.dataset.filter||'alla';let dag=null,synligaIDag=0;const veckor={};
  const slutaDag=()=>{if(dag)dag.hidden=!synligaIDag;};
@@ -3996,7 +4008,7 @@ def _pkkort(p: dict) -> str:
     st = p["status"]
     kr = (f"<span class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</span>"
           if p.get("kr") is not None else "")
-    huvud = (f"<div class='pkh'>{_pk_etikett(st, p['forst'], p['sport'])}"
+    huvud = (f"<div class='pkh'>{_pk_etikett(st, max((str(b.get('start') or '') for b in (p.get('ben') or [p])), default=p['forst']) or p['forst'], p['sport'])}"
              f"<span class='tko'>{kr}<span class='uodds'>{float(p['odds']):.2f}</span></span></div>")
     attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sport='{p['sport']}'"
     if p.get("vantar"):
@@ -4050,7 +4062,7 @@ def _efter_uppladdning(poster: list[dict], udata: Path, sport: str) -> list[dict
     return [p for p in poster if p["status"] == "oppen" or (_ts(p.get("forst")) is not None and _ts(p.get("forst")) >= t)]
 
 
-def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada") -> str:
+def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", nu=None) -> str:
     """Pågår och Avgjort, var för sig, för tips vars match startat det senaste dygnet. Samma kort i båda delarna.
 
     delar: "pagar", "avgjort" eller "bada". kompakt (Sammanfattning): de pågående först och högst åtta sammanlagt.
@@ -4063,8 +4075,15 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada") 
     poster = [p for p in poster if not p.get("vantar")]
     if kompakt:
         poster = sorted(poster, key=lambda p: p["status"] != "oppen")[:8]
-    oppna = [p for p in poster if p["status"] == "oppen"] if delar != "avgjort" else []
-    klara = [p for p in poster if p["status"] != "oppen"] if delar != "pagar" else []
+    # spel vars match är slut men inte rättad står under Avgjort, märkta "Väntar på rättning" (2026-12-14, användarens val)
+    _nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    def slut(p) -> bool:
+        from .livelage import PAGAR_H
+        t = [_ts(b.get("start")) for b in (p.get("ben") or [p])]
+        t = [x for x in t if x is not None]
+        return bool(t) and _nu > max(t) + pd.Timedelta(hours=PAGAR_H[p.get("sport") or "hockey"])
+    oppna = [p for p in poster if p["status"] == "oppen" and not slut(p)] if delar != "avgjort" else []
+    klara = [p for p in poster if p["status"] != "oppen" or slut(p)] if delar != "pagar" else []
     if not oppna and not klara and not vantande:
         return ""
     bara = " data-bara='pagar'" if delar == "pagar" else ""
@@ -4293,18 +4312,32 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
         # en sammanfattning i raden i stället för sex brickor (användaren 2026-12-07: samma siffror stod tre gånger)
         res = ""
         rader_fel = ""
+        # felodds vars match har startat visas inte (2026-12-14, användarens val); webbläsaren döljer dem vid start
+        nu_ = pd.Timestamp.now(tz="UTC")
+
+        def startar(*xs) -> pd.Timestamp | None:
+            t = [_ts(x.get("start")) for x in xs]
+            t = [x for x in t if x is not None]
+            return min(t) if t else None
+
+        def ostartad(t) -> bool:
+            return t is None or t > nu_
+
+        def dstart(t) -> str:
+            return f" data-felstart='{E(t.isoformat())}'" if t is not None else ""
+        fel = [x for x in fel if ostartad(startar(x))]
         for x in fel[:6]:
-            rader_fel += (f"<div class='ufel'><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
+            rader_fel += (f"<div class='ufel'{dstart(startar(x))}><div><b>{E(str(x.get('val', '')))}</b><div class='sub'>"
                           f"{E(str(x.get('match', '')))} · {E(str(x.get('marknad', '')))}</div></div>"
                           f"<div class='uodds'>{float(x.get('odds', 0)):.2f}</div>"
                           f"<div class='pvalue'>{_p(float(x.get('ev', 0)), 0, True)}</div></div>")
-        for c in (last.get("kombos") or [])[:3]:
+        for c in [c for c in (last.get("kombos") or []) if ostartad(startar(*(c.get("ben") or [])))][:3]:
             ben = " + ".join(f"{E(str(b.get('val', '')))} ({float(b.get('odds', 0)):.2f})" for b in c.get("ben", []))
-            rader_fel += (f"<div class='ufel'><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
+            rader_fel += (f"<div class='ufel'{dstart(startar(*(c.get('ben') or [])))}><div><b>Kombo</b><div class='sub'>{ben}</div></div>"
                           f"<div class='uodds'>{float(c.get('odds', 0)):.2f}</div>"
                           f"<div class='pvalue'>{_p(float(c.get('ev', 0)), 0, True)}</div></div>")
         if rader_fel:
-            spel += f"<div class='urub'>Felodds i filerna</div><div class='panel'>{rader_fel}</div>"
+            spel += f"<div class='ufelblk'><div class='urub'>Felodds i filerna</div><div class='panel'>{rader_fel}</div></div>"
         spel += _listor_html(tipsen, tkombos, med_marknad=True)
     mp = _read_json(udata / "unibet_marknad.json") or {}
     if str(mp.get("datum") or "") >= idag:   # vinnare, totalmål och handikapp mot Pinnacle (plan avsnitt 24)
@@ -4434,7 +4467,11 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
     for eid, g in sorted(d.groupby("event_id"), key=lambda kv: str(kv[1]["start"].iloc[0])):
         match = str(g["match"].iloc[0])
         home, _, away = match.partition(" - ")
-        kl, dag = _tid(str(g["start"].iloc[0]))
+        start_s = str(g["start"].iloc[0])
+        if nhl:      # NHL:s officiella tid, som Unibet (The Odds API ligger tio minuter efter, 2026-12-14)
+            from . import nhl_tider as NT
+            start_s = NT.officiell(start_s, home, away)
+        kl, dag = _tid(start_s)
         p = {u: (float(g[g["outcome"] == u]["p_fair"].iloc[0]) if (g["outcome"] == u).any() else None)
              for u in (home, "Draw", away)}
         if p["Draw"] is None and p[home] is not None and p[away] is not None:
@@ -4466,11 +4503,14 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
         attr = ""
         if nhl:      # ställning och period fylls i webbläsaren när matchen pågår (kvRitaAndra)
             from .livemodel import FULLNAME_TO_ABBR
-            attr = f" data-nhlmatch='{E(FULLNAME_TO_ABBR.get(home, home))}|{E(FULLNAME_TO_ABBR.get(away, away))}|{E(str(g['start'].iloc[0]))}'"
+            attr = f" data-nhlmatch='{E(FULLNAME_TO_ABBR.get(home, home))}|{E(FULLNAME_TO_ABBR.get(away, away))}|{E(start_s)}'"
             tid = f"<span class='ftt'>{tid}</span><span class='kvlive' hidden><b></b><small></small></span>"
         elif fotboll:  # ställning och minut fylls i webbläsaren när matchen pågår (fbRitaAndra, 2026-12-07)
             attr = f" data-fmatch='{E(_fnamn_json(home, away, str(g['start'].iloc[0])))}'"
             tid = f"<span class='ftt'>{tid}</span><span class='kvlive' hidden><b></b><small></small></span>"
+        st = _ts(start_s)
+        if st is not None:
+            attr += f" data-x12slut='{E((st + pd.Timedelta(hours=X12_BORTA_H['hockey' if nhl else 'fotboll'])).isoformat())}'"
         rader.append(f"<div class='frad'{attr}><div class='ft'>{tid}</div>"
                      f"<div class='fm'><div class='fnamn'><span>{LM.marke(home, 'liten')}<em>{E(visa(home))}</em></span>"
                      f"<span class='b'><em>{E(visa(away))}</em>{LM.marke(away, 'liten')}</span></div>"
@@ -4478,6 +4518,20 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
                      + (f"<div class='fbar modell'>{''.join(mbar)}</div>" if mbar else "")
                      + f"</div><div class='fodds'>{''.join(celler)}</div></div>")
     return "".join(rader)
+
+
+# Färdiga matcher döljs i 1X2-listan (2026-12-14, användarens val): fotbollen visade på måndagsmorgonen gårdagens tio
+# avslutade matcher. Ungefär tre timmar efter slutsignalen: fotboll 5 h och hockey 5,5 h efter start. Webbläsaren gör
+# samma sak med data-x12slut när sidan står öppen.
+X12_BORTA_H = {"fotboll": 5.0, "hockey": 5.5}
+
+
+def _ej_fardiga(d: pd.DataFrame, sport: str, nu: pd.Timestamp | None = None) -> pd.DataFrame:
+    if d is None or d.empty or "start" not in d.columns:
+        return d
+    nu = nu if nu is not None else pd.Timestamp.now(tz="UTC")
+    st = pd.to_datetime(d["start"], utc=True, errors="coerce")
+    return d[~(st < nu - pd.Timedelta(hours=X12_BORTA_H[sport]))]
 
 
 X12_FORKLARING = "<p class='sub fforkl'>Övre stapeln = marknaden · Tunna stapeln = vår modell</p>"
@@ -4662,6 +4716,7 @@ def _hockeyligor_html(udata: Path) -> tuple[str, pd.DataFrame]:
 def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
     """NHL på samma sätt som fotbollen: 1X2 i ordinarie tid för kvällens matcher."""
     d = jf[jf["market"] == "h2h_3_way"] if not jf.empty else jf
+    d = _ej_fardiga(d, "hockey")
     if d.empty:
         return ("<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2></div><div class='panel'>"
                 "<div class='sub'>Inga jämförpriser för kvällens matcher än.</div></div></section>")
@@ -4768,12 +4823,14 @@ def _tidslinje_hockey(matcher: list, filer: dict, idag: str) -> str:
     # Nedsläppen: en ruta per grupp (inom 20 minuter) med matcherna på var sin rad. Webbläsaren fyller i ställning och
     # period medan matchen pågår och slutresultatet efteråt (kvTidslinje, 2026-12-06).
     from .livemodel import FULLNAME_TO_ABBR
+    from . import nhl_tider as NT
     starter: dict = {}
     for m in matcher:
-        t = _ts(m.get("start"))
+        st = NT.officiell(m.get("start"), m["home"], m["away"]) if m.get("start") else m.get("start")
+        t = _ts(st)
         if t is not None:
             starter.setdefault(t, []).append((FULLNAME_TO_ABBR.get(m["home"], m["home"]), FULLNAME_TO_ABBR.get(m["away"], m["away"]),
-                                              str(m.get("start", ""))))
+                                              str(st or "")))
     grupper: list = []
     for t in sorted(starter):
         if grupper and t - grupper[-1][0] <= pd.Timedelta(minutes=20):
@@ -5476,12 +5533,13 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     ut.append(_pagar_html(_efter_uppladdning(f_poster, udata, "fotboll"), delar="avgjort"))   # 3. avgjort
     # ligaväljare: en del per liga
     # bara ligor med matcher visas (användarens val, plan avsnitt 53); ligor som inte används finns inte i väljaren
-    med = [(k, n) for k, (_, n) in LIGOR.items() if not jf.empty and (jf["event_id"].map(liga_for) == k).any()]
+    jf_x = _ej_fardiga(jf, "fotboll")
+    med = [(k, n) for k, (_, n) in LIGOR.items() if not jf_x.empty and (jf_x["event_id"].map(liga_for) == k).any()]
     if len(med) > 1:
         ut.append("<div class='ligaval' data-grupp='fotboll'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
                   + "".join(f"<button type='button' class='lv' data-liga='{E(k)}'>{E(n)}</button>" for k, n in med) + "</div>")
     for liga, namn in med:
-        d = jf[jf["event_id"].map(liga_for) == liga]
+        d = jf_x[jf_x["event_id"].map(liga_for) == liga]
         ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2>"
                   f"<p class='sub'>{d['event_id'].nunique()} matcher</p></div>"
                   f"<div class='panel fliga'>{_x12_rader(d, fotboll=True)}</div></section>")
@@ -5524,6 +5582,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     data = root / "data"
     udata = Path(user_dir) / "data" if user_dir else data
     LM.ladda(udata)
+    from . import nhl_tider as NT
+    NT.ladda(data / "raw")          # NHL:s officiella nedsläppstider för visningen (2026-12-14)
     from zoneinfo import ZoneInfo
     now = datetime.now(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d %H:%M")
 

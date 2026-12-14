@@ -540,15 +540,16 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         pin = None if x.empty else float(x["p_fair"].iloc[0])
     if m.get("p_marknad") is not None:
         pin = m["p_marknad"]
-    kl, dag = _tid(m.get("start", ""))
+    from . import nhl_tider as NT     # NHL:s officiella tid, som Unibet (2026-12-14)
+    start_s = NT.officiell(m.get("start", ""), m.get("home", ""), m.get("away", "")) if m.get("start") else ""
+    kl, dag = _tid(start_s)
     try:      # en match som har börjat ska inte se ut som en kommande
-        t0 = pd.Timestamp(m.get("start"))
+        t0 = pd.Timestamp(start_s)
         if (t0.tz_localize("UTC") if t0.tzinfo is None else t0) <= pd.Timestamp.now(tz="UTC"):
             dag += " · startad"
     except (ValueError, TypeError):
         pass
     godk = int(j["godkand"].sum()) if not j.empty else 0
-    best = j["ev"].max() if not j.empty else None
     huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
              f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='h'></div></div></div>"
              f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div>"
@@ -557,9 +558,8 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
              f"{_rekord_html(ta.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='a'></div></div>{LM.marke(m['away'], 'stor')}</div></div>")
     mv = m.get("malvakter") or {}
     lagen = (f"<div class='lagkol lagrader'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
-    best_txt = "–" if best is None else f"{best:+.1%}"
-    status = (f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else
-              f"<span class='bricka'>bästa värde hos bolagen {best_txt.replace('.', ',').replace('%', ' %')}</span>")
+    # chipet "bästa värde hos bolagen" är borttaget (användarens val 2026-12-14); godkända ben visas som förut
+    status = f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else ""
     # oddstabellen och "Så räknade vi" är borttagna ur matchrapporten (användarens önskemål 2026-12-07)
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"

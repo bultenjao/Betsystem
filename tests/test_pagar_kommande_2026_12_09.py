@@ -45,12 +45,12 @@ def test_kommande_tips_tas_med_markta_som_vantande(bok):
 
 def test_pagar_visar_bara_startade_och_doljer_kommande(bok):
     p = LL.poster(bok, "hockey", nu=BYGGD, framat_h=LL.FRAMAT_H)
-    h = D._pagar_html(p, delar="pagar")
+    h = D._pagar_html(p, delar="pagar", nu=BYGGD)
     assert re.findall(r"<article class='pk ([^']*)'", h) == ["oppen", "oppen vantar", "oppen vantar"]
     assert "<span class='blkn'>1</span>" in h
-    assert D._pagar_html(p, delar="avgjort") == ""                 # väntande hamnar aldrig under Avgjort
+    assert D._pagar_html(p, delar="avgjort", nu=BYGGD) == ""                 # väntande hamnar aldrig under Avgjort
     # bara kommande: hela delen dold tills nedsläpp
-    h2 = D._pagar_html([x for x in p if x["vantar"]], delar="pagar")
+    h2 = D._pagar_html([x for x in p if x["vantar"]], delar="pagar", nu=BYGGD)
     assert "<section class='pa blk' data-bara='pagar' hidden>" in h2 and "data-pagar hidden" in h2
     # statusraden räknar inte väntande som live
     assert " hidden></span>" in D._toppstatus("x", "y", [x for x in p if x["vantar"]]).split("data-sport='hockey'")[2][:40]
