@@ -151,6 +151,7 @@ def uppdatera_dag(udata: Path, nu: datetime | None = None, nyckel: str | None = 
     import os
     import pandas as pd
     from . import lagmarken as LM
+    from .apifootball_ligor import har as api_har      # bara ligor som apifootball ger oss (2026-12-14)
     from .livelage import _norm, fotboll_norm, passar
     try:
         nu = pd.Timestamp(nu or datetime.now(timezone.utc))
@@ -167,7 +168,7 @@ def uppdatera_dag(udata: Path, nu: datetime | None = None, nyckel: str | None = 
                 except (KeyError, ValueError, TypeError):
                     continue
                 st = st.tz_localize("UTC") if st.tzinfo is None else st
-                if nu - pd.Timedelta(hours=12) <= st <= nu - pd.Timedelta(minutes=105):
+                if nu - pd.Timedelta(hours=12) <= st <= nu - pd.Timedelta(minutes=105) and api_har(kod):
                     behov.append(dict(hn=LM.livenamn(m.get("home")), an=LM.livenamn(m.get("away")), hs=LM.skilj(m.get("home")),
                                       as_=LM.skilj(m.get("away")), liga=kod, start=st.isoformat()))
     if not behov:

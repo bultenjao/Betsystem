@@ -364,7 +364,8 @@ def hamta_fotboll(lage: Path, now: datetime | None = None, anropa=None, nyckel: 
             sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
             from apifootball_com_test import anropa
         from .startelva_live import LIGOR, _liga_id
-        ider = {kod: _liga_id(data, kod, nyckel, anropa) for kod in LIGOR}
+        from .apifootball_ligor import har as api_har  # övriga ligors loggor och spelare ligger kvar (2026-12-14)
+        ider = {kod: _liga_id(data, kod, nyckel, anropa) for kod in LIGOR if api_har(kod)}
         loggor = dict(gammal.get("loggor") or {})
         alla = anropa(nyckel, action="get_leagues")
         for x in alla if isinstance(alla, list) else []:

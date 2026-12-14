@@ -46,8 +46,12 @@ def ute(post: dict | None) -> bool:
 
 def kandidater(tips: list, elvor: dict, now: datetime, horisont: int = HORISONT_MIN) -> list[dict]:
     """Singlar vars match börjar inom horisonten och som saknar startelva, närmast avspark först."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from felodds.apifootball_ligor import har as api_har     # bara standardbiblioteket; ligor utan apifootball bevakas inte
     ut = []
     for t in tips or []:
+        if t.get("liga") and not api_har(t.get("liga")):
+            continue
         try:
             kvar = _tid(t["start"]) - now
         except (KeyError, ValueError, TypeError):

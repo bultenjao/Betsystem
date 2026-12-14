@@ -105,7 +105,11 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
-    ben = {(b.get("liga"), b.get("home"), b.get("away"), str(b.get("start"))[:10]): b for s in kandidater for b in _ben(s)}
+    from .apifootball_ligor import har as api_har      # övriga ligor rättas mot football-data (2026-12-14)
+    ben = {(b.get("liga"), b.get("home"), b.get("away"), str(b.get("start"))[:10]): b for s in kandidater for b in _ben(s)
+           if api_har(b.get("liga"))}
+    if not ben:
+        return 0
     rader, per_liga, ogiltiga, klara = [], {}, [], []
     for (liga, _h, _a, dag), b in ben.items():
         if liga not in per_liga:

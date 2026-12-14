@@ -41,4 +41,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+          APIFOOTBALL_LIGOR: ${{ vars.APIFOOTBALL_LIGOR }}
         run: python3 scripts/startelva_vakt.py vakta

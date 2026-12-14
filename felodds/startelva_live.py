@@ -160,8 +160,10 @@ def uppdatera(lage: Path, now: datetime | None = None, anropa=None, nyckel: str 
     tips = tips + [t for t in kommande_matcher(data) if not any(
         x.get("liga") == t["liga"] and x.get("sida") not in ("home", "away") and _samma_lag(str(x.get("home") or x.get("match", "").split(" - ")[0]), t["home"])
         and abs((_tid(x["start"]) - _tid(t["start"])).total_seconds()) < 3 * 3600 for x in tips)]
-    aktuella = [t for t in tips if timedelta(0) < _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN)
-                or (timedelta(minutes=FONSTER_MIN) < _tid(t["start"]) - now <= timedelta(hours=FORVAG_H) and not har_ordinarie(t))]
+    from .apifootball_ligor import har as api_har      # bara ligor som apifootball ger oss (2026-12-14)
+    aktuella = [t for t in tips if api_har(t.get("liga")) and timedelta(0) < _tid(t["start"]) - now <= timedelta(minutes=FONSTER_MIN)
+                or (api_har(t.get("liga")) and timedelta(minutes=FONSTER_MIN) < _tid(t["start"]) - now <= timedelta(hours=FORVAG_H)
+                    and not har_ordinarie(t))]
     if not aktuella:
         return _rensa(data, gammal, tips, now)
     nyckel = nyckel if nyckel is not None else os.environ.get("APIFOOTBALL_KEY", "").strip()

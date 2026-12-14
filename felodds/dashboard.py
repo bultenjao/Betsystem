@@ -2017,7 +2017,8 @@ function ritaNedr(){const nu=Date.now();document.querySelectorAll('.nedr').forEa
 setInterval(ritaNedr,30000);
 // fotbollens matchkort: matcher som startade för mer än tre timmar sedan döljs, ligor utan matcher likaså
 const FBBORTA=9;   // timmar efter avspark som ett fotbollskort står kvar (som hockeyns, 2026-12-07)
-function ritaFmk(){const nu=Date.now();document.querySelectorAll('.fmk[data-start]').forEach(k=>k.hidden=nu-Date.parse(k.dataset.start)>FBBORTA*36e5);
+const FBUTAN=2;    // kort utan livedata (ligor utan apifootball, 2026-12-14) döljs två timmar efter avspark
+function ritaFmk(){const nu=Date.now();document.querySelectorAll('.fmk[data-start]').forEach(k=>k.hidden=nu-Date.parse(k.dataset.start)>(k.dataset.utan?FBUTAN:FBBORTA)*36e5);
  if(typeof fbOrdna==='function')fbOrdna();else document.querySelectorAll('.fmliga').forEach(s=>{const n=s.querySelectorAll('.fmk:not([hidden])').length;s.hidden=!n;const b=s.querySelector('.blkn');if(b)b.textContent=String(n);});}
 setInterval(ritaFmk,6e4);
 // Historiken: filter och en rad per vecka
@@ -3221,7 +3222,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#fotbollmatch .f
  try{localStorage.setItem(FBLV,b.dataset.liga);}catch(x){}fbOrdna();});
 // varje liga i delarna Live, Kommande och Avslutade (2026-12-08, användarens önskemål): pågående och matcher vars
 // avspark passerats står under Live, slutspelade (och inställda) under Avslutade, resten under Kommande; tomma delar döljs
-function fbGrupp(k){if(k.classList.contains('slut')||k.classList.contains('okand'))return 'slut';if(k.classList.contains('live'))return 'live';
+function fbGrupp(k){if(k.dataset.utan)return Date.now()>=Date.parse(k.dataset.start)?'start':'kom';if(k.classList.contains('slut')||k.classList.contains('okand'))return 'slut';if(k.classList.contains('live'))return 'live';
  const c=fbKalla(k);if(c.l&&(c.l.kl==='ej'||c.l.kl==='okand'))return 'slut';return Date.now()>=Date.parse(k.dataset.start)?'live':'kom';}
 function fbOrdna(){const v=fbLigaVal(),visa=lig=>!v||lig===v;
  const fm=document.getElementById('fotbollmatch');if(fm)fm.classList.toggle('envald',!!v);
@@ -3811,9 +3812,9 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
         tal = f"<div class='tksek'><div class='tkl'>Underlag</div>{brickor}<div class='sub tkm'>{E(motivering(x))}</div></div>"
     if matchbild_txt:
         rader_.append(("Matchbild", matchbild_txt))
-    from .startelva_live import LIGOR as _FLIGOR
+    from .apifootball_ligor import har as api_har
     tke_attr = (f" data-start='{E(str(x.get('start') or ''))}' data-match='{E(str(x.get('match') or ''))}'"
-                if x.get("liga") in _FLIGOR and x.get("start") else "")
+                if api_har(x.get("liga")) and x.get("start") else "")
     utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
     glod = _glod(x) if farg == "gron" else ""      # grön glöd bara när bedömningen är grön (användaren 2026-12-07)
     return (f"<article class='tk {farg}{glod}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
@@ -3945,7 +3946,8 @@ def _livedel(b: dict, liten: bool = False) -> str:
             f"<span class='pklin'>{E(lin)}</span>"
             f"<span class='pkklocka'></span></div>"
             f"<div class='pkbar'><i class='pkfyll' style='{fyll}'></i>{stl}</div>"
-            + ("<div class='pktxt'></div>" if b.get("status") == "oppen" else "") + "</div>")
+            + (f"<div class='pktxt'>{'' if lv else 'Ingen livedata · rättas efter matchen'}</div>" if b.get("status") == "oppen" else "")
+            + "</div>")
 
 
 PK_ETIKETT = {"vann": ("✓", "Gick in"), "forlorade": ("✕", "Gick inte in"), "ogiltigt": ("–", "Ogiltigt"),
@@ -4159,8 +4161,9 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
         tips, fkombos = last.get("tips") or [], last.get("kombos") or []
         from . import startelva_live      # startelvan som information bredvid singeln (plan avsnitt 44)
         elvor = startelva_live.las(udata)
+        from .apifootball_ligor import har as api_har      # startelvan bara där apifootball ger oss ligan (2026-12-14)
         tips = [dict(x, startelva=startelva_live.text(elvor.get(x.get("id"))) or "Startelvan hämtas inom två timmar före avspark")
-                for x in tips]
+                if api_har(x.get("liga")) else x for x in tips]
         tips, fkombos = _visade(tips, fkombos)
         res = (f"<div class='ures'>" + (f"<span class='pill ugransk'><i></i>Granskade <b>{E(gr_txt)}</b></span>" if gr_txt else "")
                + f"<span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
@@ -5286,20 +5289,27 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
                     kort_.append(_pkkort(p))
         return f"<template class='kvspel'>{''.join(kort_)}</template>" if kort_ else ""
 
+    from .apifootball_ligor import har as api_har
+
+    def x12(m: dict) -> str:
+        """Vår modell mot marknaden i 1X2 (Pinnacle utan marginal), tom sträng utan priser."""
+        if not m["p"]:
+            return ""
+        rader = ""
+        for namn, i in (("Vår modell", 0), ("Marknaden", 1)):
+            v = [m["p"].get(k, (None, None))[i] for k in ("h", "x", "b")]
+            hogst = max((x for x in v if x is not None), default=None)
+            celler = "".join(f"<span class='{'max' if x is not None and x == hogst else ''}'>{round(x * 100)} %</span>"
+                             if x is not None else "<span>–</span>" for x in v)
+            rader += f"<div class='f1r'><span class='f1n'>{namn}</span>{celler}</div>"
+        return f"<div class='f1x2'><div class='f1r f1h'><span></span><span>1</span><span>X</span><span>2</span></div>{rader}</div>"
+
     def kort(m: dict) -> str:
+        if not api_har(m.get("kod")):
+            return enkelt(m)
         kl, dag = _tid(m["start"].isoformat())
         iso = m["start"].isoformat()
-        rader = ""
-        if m["p"]:
-            def tal(i, v):
-                return f"<span>{round(v * 100)} %</span>" if v is not None else "<span>–</span>"
-            for namn, i in (("Vår modell", 0), ("Marknaden", 1)):
-                v = [m["p"].get(k, (None, None))[i] for k in ("h", "x", "b")]
-                hogst = max((x for x in v if x is not None), default=None)
-                celler = "".join(f"<span class='{'max' if x is not None and x == hogst else ''}'>{round(x * 100)} %</span>"
-                                 if x is not None else "<span>–</span>" for x in v)
-                rader += f"<div class='f1r'><span class='f1n'>{namn}</span>{celler}</div>"
-            rader = f"<div class='f1x2'><div class='f1r f1h'><span></span><span>1</span><span>X</span><span>2</span></div>{rader}</div>"
+        rader = x12(m)
         # alla matcher följs live (2026-12-07, användarens önskemål): samma hämtning ger alla pågående matcher,
         # så det kostar inga extra anrop; tipsmatcherna syns längre efter slutsignalen
         tips = tuple(sorted(set((m.get("tips") or ([], []))[i]) | set(LM.livenamn(x))) for i, x in enumerate((m["hemma"], m["borta"])))
@@ -5329,6 +5339,18 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
                 + f"{rader}" + elvadel(m)
                 + FBSTAT_HTML + spelmall(m) + "</article>")
 
+    def enkelt(m: dict) -> str:
+        """Enkelt matchkort för ligor utan apifootball (2026-12-14, användarens val): tid, nedräkning, lag med märken
+        och vår modell mot marknaden. Ingen livescore, startelva eller Matchstatistik. Webbläsaren lägger det under
+        Startade vid avspark och döljer det två timmar senare (data-utan)."""
+        kl, dag = _tid(m["start"].isoformat())
+        iso = m["start"].isoformat()
+        return (f"<article class='fmk utan' data-start='{E(iso)}' data-liga='{E(m.get('kod', ''))}' data-utan='1'>"
+                f"<div class='fmkt'><span class='fmtid'>{E(dag[:3])} {E(kl)}</span><span class='nedr' data-start='{E(iso)}'></span></div>"
+                f"<div class='fmkl'><div class='fmlag'>{LM.marke(m['hemma'])}<span class='fmln'><b>{E(m['hemma'].strip())}</b></span></div>"
+                f"<div class='fmlag b'>{LM.marke(m['borta'])}<span class='fmln'><b>{E(m['borta'].strip())}</b></span></div></div>"
+                + x12(m) + "</article>")
+
     delar, ligor = [], []
     idag = _svensk(nu, "%Y-%m-%d")
     for kod, (_, namn) in KO.FOTBOLL.items():
@@ -5342,7 +5364,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
             grp = "".join(f"<div class='fmgrp{' live' if g == 'live' else ''}' data-g='{g}' hidden><h3 class='fmgrub'>"
                           f"{'<i class=fmpuls></i>' if g == 'live' else ''}{t}<span class='fmgn'></span></h3><div class='fmlista'>"
                           f"{''.join(kort(m) for m in ms) if g == 'kom' else ''}</div></div>"
-                          for g, t in (("live", "Live"), ("kom", "Kommande"), ("slut", "Avslutade")))
+                          for g, t in (("live", "Live"), ("kom", "Kommande"), ("start", "Startade"), ("slut", "Avslutade")))
             delar.append(f"<section class='sektion fmliga' data-liga='{E(kod)}'><div class='blkh'><h2 class='blkrub'>{E(namn)}</h2>"
                          f"<span class='blkn'>{len(ms)}</span></div>{grp}</section>")
     # ligaväljare överst (2026-12-08, användarens önskemål): en knapp per liga med antal matcher idag, "Liga (x)";

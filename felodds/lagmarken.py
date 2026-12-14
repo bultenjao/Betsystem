@@ -261,8 +261,9 @@ def hamta(lage: Path, now: datetime | None = None, anropa=None, nyckel: str | No
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         from apifootball_com_test import anropa
     from .startelva_live import LIGOR, _liga_id
+    from .apifootball_ligor import har as api_har      # övriga ligors märken ligger kvar från tidigare (2026-12-14)
     nya = {}
-    for liga in LIGOR:
+    for liga in [x for x in LIGOR if api_har(x)]:
         lid = _liga_id(data, liga, nyckel, anropa)
         svar = anropa(nyckel, action="get_teams", league_id=lid) if lid else None
         for t in svar if isinstance(svar, list) else []:

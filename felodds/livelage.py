@@ -145,6 +145,7 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
     (kombo). Bara de singlar som visats som tips tas med, som i Historiken.
     """
     from .dashboard import _rubrik
+    from .apifootball_ligor import har as api_har      # live bara i ligor som apifootball ger oss (2026-12-14)
     nu = pd.Timestamp(nu or datetime.now(timezone.utc))
     nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu.tz_convert("UTC")
     if sport == "hockey":
@@ -184,7 +185,8 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
                         odds=float(b.get("odds") or 0), linje=b.get("linje"), over=_sida(b),
                         faktiskt=float(fakt) if fakt is not None else None, enhet=ENHET.get(
                             HOCKEYTYP.get(str(b.get("familj") or ""), "") if sport == "hockey" else str(b.get("stat") or ""), ""),
-                        status=st, live=beskrivning(b, sport), berattelse=b.get("berattelse"))
+                        status=st, live=beskrivning(b, sport) if sport == "hockey" or api_har(b.get("liga")) else None,
+                        berattelse=b.get("berattelse"))
         if kombo:
             post = dict(typ="kombo", odds=float(x.get("odds") or 0), status=_status(x), ben=[benpost(b, False) for b in ben])
         else:
