@@ -13,7 +13,7 @@ def test_procent_skrivs_svenskt_men_odds_med_punkt():
     assert dashboard._p(0.62) == "62 %"
     assert dashboard._p(0.0004, 1, True) == "0,0 %"          # noll får inget tecken
     src = open(dashboard.__file__, encoding="utf-8").read()
-    assert "<small>{_p(r.ev, 1, True)}</small>" in src and "<b>{r.odds:.2f}</b>" in src     # 1X2-rutorna
+    assert "_p(r.ev, 1, True) if pd.notna(r.ev) and float(r.ev) > 0" in src and "<b>{r.odds:.2f}</b>" in src     # 1X2-rutorna (bara plusvärde sedan 2026-12-15)
 
 def test_en_statusrad_med_uppdaterad_och_nasta():
     tider = "<span class='tsm'><span class='tsupp' data-uppd='2026-12-07T19:05:00+00:00'>uppdaterad <b>20:05</b></span> · nästa <b>20:30</b></span>"

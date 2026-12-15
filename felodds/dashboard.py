@@ -1436,6 +1436,38 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
  .tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tkgrid.t3 .tkn{min-height:0}
 }
+.fodds .fo.dold{visibility:hidden}
+/* Jämn luft under statusraden (2026-12-15): Matcher börjar på samma avstånd som flikarna med rubrik */
+#matcher>.nlv>.blkh:first-child{margin-top:18px}
+@media (max-width:640px){#matcher>.nlv>.blkh:first-child{margin-top:10px}#matcher>.nlv.allarapport+#matcherna{margin-top:10px}}
+/* Veckokortet på hela bredden (2026-12-15): siffrorna till vänster, bäst, sämst och närmast till höger */
+@media (min-width:900px){.vkv{max-width:none}.vkv .vk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:start}
+ .vkv .vk .vkh,.vkv .vk .vkmitt{grid-column:1}.vkv .vk .vkrader{grid-column:2;grid-row:1/span 2;margin-top:0}}
+/* Kompakta matchkort (2026-12-15, användarens val): mindre loggor och luft, lagens rader bredvid varandra på datorn */
+.match .tavla .lm.stor{--s:44px}
+.match .vvt{font-size:.72rem}
+.match .vvrad{margin-top:5px}
+.match .vvbar{height:10px}.match .vvrad+.vvrad .vvbar{height:7px}
+.match .lagrader{margin-top:12px}
+.match .lrad{padding:8px 0}
+.match details.rapport{margin-top:10px}
+@media (min-width:900px){
+ .match{padding:16px 20px;margin:12px 0}
+ .match .mrad{margin-top:12px;padding-top:10px}
+ .match .lagrader{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;padding-top:2px}
+ .match .lagrader .lrad{grid-template-columns:58px auto auto minmax(0,1fr);gap:12px;border-bottom:0}
+ .match .lagrader .lrad:nth-child(2){padding-left:28px;border-left:1px solid var(--grid);margin-left:-28px}
+ .match .lrm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:640px){
+ .match{padding:12px 12px 4px;margin:8px 0}
+ .match .tavla .lm.stor{--s:38px}
+ .match .tavla .tid{font-size:1.25rem}
+ .match .mrad{margin-top:10px;padding-top:8px}
+ .match .lagrader{margin-top:8px}
+ .match .lrad{padding:7px 0;row-gap:3px}
+ .match details.rapport{margin-top:6px}
+}
 """
 
 
@@ -2456,7 +2488,7 @@ function kvTvStart(id,so){const nu=Date.now();let m={};try{m=JSON.parse(localSto
 function kvTv(g){const t=KV.tv&&KV.tv[g.id];if(!t||g.gar||g.paus)return '';const kvar=TVPAUS-(Date.now()-t)/1e3;
  return ' · TV-timeout'+(kvar>0?' '+mmss(kvar):'');}
 function kvSynlig(g,l){const nu=Date.now(),t=Date.parse(g.start);if(l.kl==='slut')return nu-t<BORTA_EFTER;
- if(l.kl==='live')return true;return t-nu<=12*36e5;}
+ if(l.kl==='live')return true;return t-nu<=24*36e5;}
 // ---- rutnätet: lika stora kort, bara tid, ställning och skott på mål
 function kvKort(g){const k=el('article','nlk');k.dataset.id=String(g.id);const st=el('div','nlkt');st.append(el('span','nlst'));
  const lag=(a,b)=>{const d=el('div','nll'+(b?' b':''));const t=el('div','nlln');t.append(el('b','',a),el('small',''));
@@ -2470,7 +2502,7 @@ function kvRutTxt(g,l){if(l.kl!=='kommer'||g.sched==='PPD'||g.sched==='CNCL')ret
  const m=Math.round((Date.parse(g.start)-Date.now())/6e4);if(!(m>0))return 'Nedsläpp strax';const h=Math.floor(m/60);
  return 'Nedsläpp om '+(h?h+' h '+(m%60)+' min':m+' min');}
 function kvRitaRutnat(lista){const box=document.getElementById('nlvlista');if(!box)return;const tom=document.getElementById('nlvtom');
- if(tom){tom.hidden=!!lista.length;tom.textContent=KV.ok?'Inga NHL-matcher de närmaste tolv timmarna.':KV.fel?'NHL svarar inte just nu. Försöker igen strax.':'Hämtar kvällens matcher …';}
+ if(tom){tom.hidden=!!lista.length;tom.textContent=KV.ok?'Inga NHL-matcher ikväll.':KV.fel?'NHL svarar inte just nu. Försöker igen strax.':'Hämtar kvällens matcher …';}
  const finns=new Map([...box.children].map(k=>[k.dataset.id,k]));const nya=[];
  for(const {g,l} of lista){let k=finns.get(String(g.id));if(!k)k=kvKort(g);finns.delete(String(g.id));
   k.className='nlk '+l.kl;k.querySelector('.nlst').textContent=kvRutTxt(g,l);const smaa=k.querySelectorAll('.nlln small');
@@ -4491,13 +4523,16 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
                             f"Vår modell: {etikett}'></span>")
             r = g[g["outcome"] == utfall]
             if r.empty:
-                celler.append(f"<span class='fo tom'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
+                # NHL saknar ofta oavgjort-pris: rutan hålls tom och osynlig så att oddsen står i linje (2026-12-15)
+                celler.append(f"<span class='fo tom{' dold' if nhl and utfall == 'Draw' else ''}' aria-hidden='true'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
                 continue
             r = r.iloc[0]
             # markeras bara inom användarens odds (avsnitt 36): grönt = fynd, gult = möjligt fynd (allt utom BH)
             mojlig = bool(r.godkand) or str(getattr(r, "skal", "") or "") == BARA_BH
             farg = ("bra" if r.godkand else "nara" if mojlig else "") if inom_odds(float(r.odds)) else ""
-            celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{_p(r.ev, 1, True)}</small></span>")
+            # värdet i procent bara när det är plus (användarens val 2026-12-15: lugnare lista)
+            ev = _p(r.ev, 1, True) if pd.notna(r.ev) and float(r.ev) > 0 else "&nbsp;"
+            celler.append(f"<span class='fo {farg}'><i>{etikett}</i><b>{r.odds:.2f}</b><small>{ev}</small></span>")
         visa = forkorta or (lambda x: x)
         tid = f"<small>{E(dag[:3])}</small> {E(kl)}"
         attr = ""
