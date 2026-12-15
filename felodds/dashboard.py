@@ -1436,7 +1436,7 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
  .tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tkgrid.t3 .tkn{min-height:0}
 }
-.fodds .fo.dold{visibility:hidden}
+.fodds .fo.dold{display:none}
 /* Jämn luft under statusraden (2026-12-15): Matcher börjar på samma avstånd som flikarna med rubrik */
 #matcher>.nlv>.blkh:first-child{margin-top:18px}
 @media (max-width:640px){#matcher>.nlv>.blkh:first-child{margin-top:10px}#matcher>.nlv.allarapport+#matcherna{margin-top:10px}}
