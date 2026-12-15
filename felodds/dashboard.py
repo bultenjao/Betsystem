@@ -531,6 +531,7 @@ ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color
  border:1px solid var(--border);color:var(--text-secondary);font-size:.9rem}
 .lugnrad i{width:7px;height:7px;border-radius:50%;background:var(--text-secondary);opacity:.55;flex:none}
 .lugnrad span{margin-left:auto;font-size:.8rem;opacity:.8;font-variant-numeric:tabular-nums}
+.fmnasta span{font-size:.9rem;opacity:1;color:var(--text)}
 @media (max-width:640px){
  .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
   border-bottom:none}.toppin{justify-content:center;padding:14px 12px 0}
@@ -5263,6 +5264,21 @@ def _kort_lag(namn: str) -> str:
     return str(LM.info(namn).get("kod") or "")
 
 
+VECKODAGAR = ("måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag")
+MANADER = ("januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober",
+           "november", "december")
+
+
+def _nasta_matchdag(start) -> str:
+    """Tom Matcher-flik: bara när nästa matchdag är, inga lag (användarens val 2026-12-15)."""
+    t = _ts(start)
+    if t is None:
+        return "<p class='lugnrad fmnasta'><i></i>Inga matcher det närmaste dygnet</p>"
+    sv = t.tz_convert("Europe/Stockholm")
+    return (f"<p class='lugnrad fmnasta'><i></i>Nästa matchdag<span>{VECKODAGAR[sv.weekday()]} {sv.day} "
+            f"{MANADER[sv.month - 1]}</span></p>")
+
+
 def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler: list | None = None) -> str:
     """Fotbollens Matcher-flik, statisk: det närmaste dygnets matcher per liga med tid, lag och märken, vår modell mot
     marknaden (1X2, Pinnacle utan marginal) där det finns, och startelvan eller "Brukar starta" där den är hämtad.
@@ -5472,7 +5488,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
         val = ("<div class='fmligval' role='group' aria-label='Liga'>" + "".join(
             f"<button type='button' class='fmlv{' vald' if i == 0 else ''}' data-liga='{E(k)}' aria-pressed='{'true' if i == 0 else 'false'}'>"
             f"{E(n)} <span class='fmlvn'>({c})</span></button>" for i, (k, n, c) in enumerate(knappar)) + "</div>")
-    inne = "".join(delar) or "<div class='tomt'><b>Inga matcher det närmaste dygnet</b>Listan fylls på vid nästa körning.</div>"
+    inne = "".join(delar) or _nasta_matchdag(ko.get("fotboll_nasta"))
     return (f"<div id='fotbollmatch' hidden><div class='hero'><h1>Matcher</h1></div>"
             f"<div class='fmtopp'>{val}<span class='nlvupd' id='fbmupd'></span></div>{inne}</div>")
 

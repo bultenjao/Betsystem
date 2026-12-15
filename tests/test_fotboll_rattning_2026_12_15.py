@@ -69,3 +69,23 @@ def test_nhl_visar_bara_1_och_2():
     h = D._x12_rader(d, nhl=True)
     assert "<i>X</i>" not in h and "<i>1</i>" in h and "<i>2</i>" in h
     assert "<i>X</i>" in D._x12_rader(d, fotboll=True)
+
+
+def test_tom_matcherflik_visar_nasta_matchdag():
+    from felodds import dashboard as D
+    h = D._nasta_matchdag("2026-12-18T19:30:00Z")
+    assert "Nästa matchdag" in h and "fredag 18 december" in h
+    assert "Inga matcher" in D._nasta_matchdag(None)
+
+
+def test_kommande_sparar_fotbollens_narmaste_avspark():
+    from felodds import kommande as KO
+
+    def events(key, sport):
+        if sport == KO.NHL:
+            return [dict(commence_time="2026-12-16T00:10:00Z", home_team="A", away_team="B")]
+        if sport == "soccer_epl":
+            return [dict(commence_time="2026-12-19T12:30:00Z", home_team="Brentford", away_team="Newcastle United")]
+        return [dict(commence_time="2026-12-18T19:30:00Z", home_team="X", away_team="Y")] if sport == "soccer_germany_bundesliga" else []
+    ut = KO.hamta("k", NU, events=events)
+    assert ut["fotboll"] == {} and ut["fotboll_nasta"] == "2026-12-18T19:30:00Z"

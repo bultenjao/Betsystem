@@ -54,10 +54,14 @@ def hamta(key: str, now: datetime, events=None) -> dict:
         from .oddsapi import events
     slut = now + timedelta(hours=HORISONT_H)
 
+    nasta = []        # fotbollens närmaste avspark, även bortom HORISONT_H (raden "Nästa matchdag", 2026-12-15)
+
     def lista(sport):
         ut = []
         for e in events(key, sport) or []:
             t = _tid(e.get("commence_time"))
+            if t is not None and t > now and sport != NHL:
+                nasta.append(t)
             if t is not None and now < t <= slut and e.get("home_team") and e.get("away_team"):
                 ut.append(dict(home=str(e["home_team"]), away=str(e["away_team"]), start=t.isoformat().replace("+00:00", "Z")))
         return sorted(ut, key=lambda m: m["start"])
@@ -72,6 +76,8 @@ def hamta(key: str, now: datetime, events=None) -> dict:
             ut["nhl"] = matcher
         elif matcher:
             ut["fotboll"][namn] = matcher
+    if nasta:
+        ut["fotboll_nasta"] = min(nasta).isoformat().replace("+00:00", "Z")
     return ut
 
 
