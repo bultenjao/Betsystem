@@ -114,11 +114,39 @@ LAG_CSS = r"""
 .sphuvud .lgseg{margin:0;max-width:none;flex:0 1 auto}
 .sphuvud .lgseg button{padding:0 14px;white-space:nowrap}
 .spfilter{display:flex;gap:8px;flex:1 1 280px;justify-content:flex-end}
-.spfilter select,.spfilter input{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-1);
+.spfilter input{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-1);
  color:var(--text-primary);font:500 .88rem 'Inter',sans-serif;min-width:0}
-.spfilter select{flex:0 0 150px;cursor:pointer}.spfilter input{flex:0 1 220px}
+.spfilter input{flex:0 1 220px}
+.splv{position:relative;flex:0 0 auto;min-width:0}
+.splvk{display:flex;align-items:center;gap:8px;height:36px;max-width:230px;padding:0 10px 0 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface-1);
+ color:var(--text-primary);font:600 .88rem 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.splvk:hover{border-color:rgba(255,255,255,.22)}.splvk.har{border-color:color-mix(in srgb,var(--lf) 70%,#fff 10%);background:color-mix(in srgb,var(--lf) 18%,var(--surface-1))}
+.splvk span{overflow:hidden;text-overflow:ellipsis}.splvk i{font-style:normal;font-size:.7rem;color:var(--text-secondary);margin-left:2px;transition:transform .15s}
+.splv.oppen .splvk i{transform:rotate(180deg)}
+.splvk .lm,.splag .lm,.splalla .lm{--s:22px;margin:0;flex:none}
+.splnhl{width:20px;height:20px;object-fit:contain;flex:none}
+.splbak{display:none}
+.splp{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:min(760px,calc(100vw - 40px));padding:14px;border-radius:16px;border:1px solid var(--border);
+ background:#151b23;box-shadow:0 18px 48px rgba(0,0,0,.55);animation:splin .16s cubic-bezier(.2,.7,.2,1)}
+@keyframes splin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.splph{display:none}
+.splalla{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;margin-bottom:12px;border-radius:10px;border:1px solid var(--border);
+ background:transparent;color:var(--text-primary);font:600 .9rem 'Inter',sans-serif;cursor:pointer;text-align:left}
+.splalla small{margin-left:auto;color:var(--text-secondary);font-weight:500;font-size:.78rem}
+.splalla:hover{background:rgba(255,255,255,.05)}.splalla.vald{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.splgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px}
+.spldiv h4{margin:0 0 6px;padding:0 8px 6px;border-bottom:1px solid var(--grid);font:600 .72rem 'Inter',sans-serif;color:var(--text-secondary)}
+.splag{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:9px;width:100%;min-height:38px;padding:0 8px;border:0;border-radius:9px;
+ background:transparent;color:var(--text-primary);font:500 .86rem 'Inter',sans-serif;cursor:pointer;text-align:left;position:relative}
+.splag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.splag small{display:none}
+.splag em{font-style:normal;font-size:.72rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.splag:hover{background:rgba(255,255,255,.06)}
+.splag.vald{background:color-mix(in srgb,var(--lf) 30%,transparent);font-weight:650}
+.splag.vald:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--lf) 60%,#fff 40%)}
+@media (prefers-reduced-motion:reduce){.splp{animation:none}}
 .spfilter input::placeholder{color:var(--text-secondary)}
-.spfilter select:focus,.spfilter input:focus{outline:none;border-color:rgba(255,255,255,.3)}
+.spfilter input:focus{outline:none;border-color:rgba(255,255,255,.3)}
 .spgrp{display:none}
 .splista{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:4px 6px 6px;overflow-x:auto}
 .spr{display:grid;grid-template-columns:34px minmax(200px,2.2fr) repeat(var(--n),minmax(46px,1fr));align-items:center;width:100%;min-width:calc(250px + var(--n)*48px);
@@ -171,7 +199,24 @@ LAG_CSS = r"""
  .lgtopp{max-width:none}
  .sphuvud{gap:8px}
  .sphuvud .lgseg{flex:1 1 100%;overflow-x:auto}.sphuvud .lgseg button{padding:0 8px;font-size:.84rem}
- .spfilter{flex:1 1 100%;justify-content:stretch;min-width:0}.spfilter select{flex:0 0 42%;width:42%}.spfilter input{flex:1 1 0;width:0}
+ .spfilter{flex:1 1 100%;justify-content:stretch;min-width:0}.spfilter input{flex:1 1 0;width:0}
+ .splv{flex:0 0 44%;width:44%;position:static}.splvk{width:100%;max-width:none}.splvk i{margin-left:auto}
+ .splv.oppen .splbak{display:block;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);animation:splbak .18s ease}
+ @keyframes splbak{from{opacity:0}to{opacity:1}}
+ .splp{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:61;width:auto;max-height:82vh;overflow-y:auto;overscroll-behavior:contain;
+  padding:6px 14px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border-width:1px 0 0;animation:splupp .22s cubic-bezier(.2,.7,.2,1)}
+ @keyframes splupp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+ .splph{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-6px;z-index:1;margin:0 -14px 8px;padding:12px 14px 10px;background:#151b23}
+ .splph b{font:700 1rem 'Inter',sans-serif}
+ .splx{flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--text-primary);font-size:.85rem;cursor:pointer}
+ .splgrid{grid-template-columns:1fr;gap:14px}
+ .spldiv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .spldiv h4{grid-column:1/-1;margin:0;padding:0 2px 4px}
+ .splag{grid-template-columns:1fr;justify-items:center;row-gap:3px;min-height:68px;padding:8px 2px 6px;border-radius:12px;background:rgba(255,255,255,.03);text-align:center}
+ .splag .lm{--s:32px}.splag>span:not(.lm){display:none}.splag small{display:block;font:600 .74rem 'Inter',sans-serif;color:var(--text-primary)}
+ .splag em{position:absolute;top:4px;right:6px;font-size:.62rem}
+ .splag.vald{background:color-mix(in srgb,var(--lf) 38%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lf) 55%,#fff 45%)}
+ .splag.vald:before{display:none}
  .spgrp{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}
  .spgrp button{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);
   font:600 .8rem 'Inter',sans-serif;cursor:pointer}
@@ -361,10 +406,10 @@ function spBody(){const kol=spKol(),mv=SPS.lista==='mv',grupper=SPGRP[mv?'mv':'u
   (c&&c.kv?`<p class='spnot'>${lgE(c.t)}: minst ${spKval()} matcher.</p>`:'');}
 function spLista(){if(!SPD){spHamta().then(()=>{if(SPS.lvy==='spelare')lgNhlRita(false);}).catch(()=>{if(SPS.lvy==='spelare')lgNhlRita(false);});
   return spFel?"<p class='lgtom'>Spelarstatistiken kunde inte hämtas. Ladda om sidan om en stund.</p>":"<p class='lgtom'>Hämtar spelarna …</p>";}
- const mv=SPS.lista==='mv',lagen=(LAGD.nhl.lag||[]).slice().sort((a,b)=>a.namn.localeCompare(b.namn,'sv'));
+ const mv=SPS.lista==='mv';
  const tid=SPD.tid?new Date(SPD.tid).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace(/\./g,''):'';
  return `<div class='sphuvud'><div class='lgseg'>`+SPLISTOR.map(([k,t])=>`<button type='button' data-slista='${k}' class='${SPS.lista===k?'vald':''}'>${t}</button>`).join('')+`</div>`+
-  `<div class='spfilter'><select id='splag' aria-label='Lag'><option value=''>Alla lag</option>${lagen.map(t=>`<option value='${lgE(t.ab)}'${SPS.lag===t.ab?' selected':''}>${lgE(t.namn)}</option>`).join('')}</select>`+
+  `<div class='spfilter'>${spLagVal(false)}`+
   `<input id='spsok' type='search' placeholder='Sök spelare' autocomplete='off' value='${lgE(SPS.sok)}' aria-label='Sök spelare'></div></div>`+
   `<div class='spgrp'>`+SPGRP[mv?'mv':'ut'].map(([k,t])=>`<button type='button' data-sgrp='${k}' class='${SPS.grp===k?'vald':''}'>${t}</button>`).join('')+`</div>`+
   `<div id='spbody'>${spBody()}</div>`+(tid?`<p class='lgnot'>Säsongen ${lgE(String(SPD.sasong||'').replace(/^(\d{4})\d{2}(\d{2})$/,'$1/$2'))} · grundserien · uppdaterad ${tid}</p>`:'');}
@@ -423,7 +468,35 @@ function spFyll(id,typ,c){const la=c.la||{},mv=typ==='mv'||la.position==='G';
  box.innerHTML=h;}
 function lgToppVal(){return `<div class='lgseg lgtopp'><button type='button' data-lvy='lag' class='${SPS.lvy!=='spelare'?'vald':''}'>Lag</button><button type='button' data-lvy='spelare' class='${SPS.lvy==='spelare'?'vald':''}'>Spelare</button></div>`;}
 document.addEventListener('input',e=>{if(e.target.id==='spsok'){SPS.sok=e.target.value;SPS.vis=50;spBodyRita();}});
-document.addEventListener('change',e=>{if(e.target.id==='splag'){SPS.lag=e.target.value;SPS.vis=50;spSpara();spBodyRita();}});
+// Lagväljaren (2026-12-15): loggor per division i stället för en vanlig rullista
+const NHLLOGGA="<img class='splnhl' src='https://assets.nhle.com/logos/nhl/svg/NHL_dark.svg' alt='' referrerpolicy='no-referrer' onerror='this.remove()'>";
+function spLagGrupper(){const L=LAGD.nhl.lag||[],ordn=[].concat(...Object.values(NHLDIV));
+ const g=ordn.map(d=>[d,L.filter(t=>t.div===d)]).filter(x=>x[1].length);
+ const rest=L.filter(t=>!ordn.includes(t.div));if(rest.length||!g.length)g.push(['',rest.length?rest:L]);
+ return g.map(([d,t])=>[d,t.slice().sort((a,b)=>(a.kort||a.namn).localeCompare(b.kort||b.namn,'sv'))]);}
+function spLagVal(oppen){const t=(LAGD.nhl.lag||[]).find(x=>x.ab===SPS.lag),r=SPD?(SPS.lista==='mv'?SPD.mv:SPD.ut):[];
+ const antal=ab=>r.filter(x=>x.lag===ab&&(SPS.lista!=='back'||x.pos==='D')&&(SPS.lista!=='rook'||x.rookie)).length;
+ const knapp=`<button type='button' class='splvk${t?' har':''}' data-splv='1' aria-haspopup='listbox' aria-expanded='${oppen?'true':'false'}'${t?` style='--lf:${NHLF[t.ab]||'#2a3445'}'`:''}>`+
+  (t?lgNhl(t.ab):NHLLOGGA)+`<span>${t?lgE(t.kort||t.namn):'Alla lag'}</span><i aria-hidden='true'>▾</i></button>`;
+ if(!oppen)return `<div class='splv'>${knapp}</div>`;
+ return `<div class='splv oppen'>${knapp}<div class='splbak' data-splstang='1'></div><div class='splp' role='listbox' aria-label='Välj lag'>`+
+  `<div class='splph'><b>Välj lag</b><button type='button' class='splx' data-splstang='1' aria-label='Stäng'>✕</button></div>`+
+  `<button type='button' class='splalla${!t?' vald':''}' data-splag='' role='option' aria-selected='${!t}'>${NHLLOGGA}<span>Alla lag</span><small>${r.length?r.filter(x=>(SPS.lista!=='back'||x.pos==='D')&&(SPS.lista!=='rook'||x.rookie)).length+' spelare':''}</small></button>`+
+  `<div class='splgrid'>`+spLagGrupper().map(([d,lag])=>`<div class='spldiv'>${d?`<h4>${lgE(d)}</h4>`:''}`+
+   lag.map(x=>{const n=antal(x.ab);return `<button type='button' class='splag${x.ab===SPS.lag?' vald':''}' data-splag='${lgE(x.ab)}' role='option' aria-selected='${x.ab===SPS.lag}' style='--lf:${NHLF[x.ab]||'#2a3445'}' title='${lgE(x.namn)}'>`+
+    `${lgNhl(x.ab)}<span>${lgE(x.kort||x.namn)}</span><small>${lgE(x.ab)}</small>${SPD?`<em>${n}</em>`:''}</button>`;}).join('')+`</div>`).join('')+`</div></div></div>`;}
+function spLagRita(oppen){const v=document.querySelector('#nhllag .splv');if(!v)return;v.outerHTML=spLagVal(oppen);
+ if(oppen){const s=document.querySelector('#nhllag .splag.vald');if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});}
+ else{const k=document.querySelector('#nhllag .splvk');if(k&&oppen===false&&spLagFokus)k.focus();}spLagFokus=false;}
+let spLagFokus=false;
+document.addEventListener('click',e=>{const v=document.querySelector('#nhllag .splv');if(!v)return;
+ const b=e.target.closest('[data-splv],[data-splag],[data-splstang]');
+ if(b&&b.closest('.splv')){e.preventDefault();e.stopPropagation();const d=b.dataset;
+  if(d.splv)spLagRita(!v.classList.contains('oppen'));
+  else if(d.splstang!=null&&d.splag==null)spLagRita(false);
+  else{SPS.lag=d.splag;SPS.vis=50;spSpara();spLagRita(false);spBodyRita();}return;}
+ if(v.classList.contains('oppen')&&!e.target.closest('.splp'))spLagRita(false);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#nhllag .splv.oppen')){spLagFokus=true;spLagRita(false);}});
 // ---- fotboll
 function lgLiga(kod){return (LAGD.fotboll.ligor||[]).find(l=>l.kod===kod);}
 const LGKORT={E0:'PL',E1:'EFL',SP1:'LL',I1:'SA',D1:'BL',F1:'L1'};
