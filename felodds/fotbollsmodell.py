@@ -4,12 +4,13 @@ All indata för en match bygger bara på tidigare matcher. Data: football-data.c
 """
 from __future__ import annotations
 
+import json
 import time
 import unicodedata
 import urllib.error
 import urllib.request
 import warnings
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -330,6 +331,57 @@ def hamta_historik(mapp: str | Path, now: datetime, paus: float = 1.0, oppna=url
             except (urllib.error.URLError, TimeoutError, OSError) as e:
                 print(f"football-data: {liga} {kod} kunde inte hämtas ({getattr(e, 'reason', e)}).")
             time.sleep(paus)
+    return n
+
+
+RATTNING_VANTA_H = 2.5    # timmar efter avspark innan resultatet efterfrågas
+RATTNING_MAX_D = 6        # äldre öppna spel väntar inte längre på football-data (de blir ogiltiga efter fem dygn)
+RATTNING_PAUS_H = 3       # den pågående säsongens filer hämtas högst så här ofta för rättningen
+RATTNING_STATUS = "rattning_hamtad.json"
+
+
+def hamta_for_rattning(mapp: str | Path, now: datetime, starter, paus: float = 1.0,
+                       oppna=urllib.request.urlopen) -> int:
+    """Hämtar den pågående säsongens filer när ett öppet spel väntar på resultat (fel som rättats 2026-12-15).
+
+    Förut hämtades filerna bara när någon liga hade match inom 36 timmar, så måndagens spel rättades först vid
+    nästa omgång. starter: avsparkstider (ISO) för öppna spel. Högst en hämtning per RATTNING_PAUS_H timmar;
+    tiden sparas i mappen (filernas ändringstid säger inget, mappen checkas ut på nytt i varje körning).
+    """
+    mapp = Path(mapp)
+    vantar = False
+    for x in starter:
+        try:
+            t = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=timezone.utc)
+        if now - timedelta(days=RATTNING_MAX_D) <= t <= now - timedelta(hours=RATTNING_VANTA_H):
+            vantar = True
+            break
+    if not vantar:
+        return 0
+    status = mapp / RATTNING_STATUS
+    try:
+        senast = datetime.fromisoformat(json.loads(status.read_text(encoding="utf-8"))["tid"])
+        if now - senast < timedelta(hours=RATTNING_PAUS_H):
+            return 0
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    mapp.mkdir(parents=True, exist_ok=True)
+    kod, n = sasongskod(now), 0
+    for liga in (*LIGA_KOD.values(), *ANTAL_EXTRA):
+        try:
+            with oppna(urllib.request.Request(f"{BAS_URL}/{kod}/{liga}.csv", headers=UA), timeout=30) as r:
+                data = r.read()
+            if data[:200].lstrip(b"\xef\xbb\xbf").startswith(b"Div"):
+                (mapp / f"{liga}_{kod}.csv").write_bytes(data)
+                n += 1
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            print(f"football-data: {liga} {kod} kunde inte hämtas ({getattr(e, 'reason', e)}).")
+        time.sleep(paus)
+    status.write_text(json.dumps(dict(tid=now.isoformat(timespec="seconds"), filer=n)), encoding="utf-8")
     return n
 
 

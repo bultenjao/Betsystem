@@ -4521,10 +4521,11 @@ def _x12_rader(d: pd.DataFrame, forkorta=None, nhl: bool = False, fotboll: bool 
             if all(v is not None for v in pm.values()):
                 mbar.append(f"<span class='{klass}' style='width:{pm[utfall] * 100:.1f}%' data-tip='{_p(pm[utfall], 0)}|"
                             f"Vår modell: {etikett}'></span>")
+            if nhl and utfall == "Draw":
+                continue         # NHL visar bara 1 och 2, även när ett oavgjort-pris finns (användarens val 2026-12-15)
             r = g[g["outcome"] == utfall]
             if r.empty:
-                # NHL saknar ofta oavgjort-pris: rutan hålls tom och osynlig så att oddsen står i linje (2026-12-15)
-                celler.append(f"<span class='fo tom{' dold' if nhl and utfall == 'Draw' else ''}' aria-hidden='true'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
+                celler.append(f"<span class='fo tom' aria-hidden='true'><i>{etikett}</i><b>–</b><small>&nbsp;</small></span>")
                 continue
             r = r.iloc[0]
             # markeras bara inom användarens odds (avsnitt 36): grönt = fynd, gult = möjligt fynd (allt utom BH)

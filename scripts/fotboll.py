@@ -270,6 +270,15 @@ def main(argv=None) -> int:
     try:   # rätta spel vars matcher finns i football-datas resultat (hämtas vid analysen)
         from felodds import fotbollsmodell as M
         mapp = udata / "fotboll_historik"
+        from felodds import fotbollsfiler as FF
+        starter = [x.get("start") for x in FF.las_bok(udata) if x.get("status") == "oppen"]
+        try:
+            starter += [r[0] for r in con.execute("SELECT start FROM pappersfynd WHERE status = 'oppen'")]
+        except Exception:
+            pass
+        n_h = M.hamta_for_rattning(mapp, now, starter)
+        if n_h:
+            print(f"football-data: {n_h} filer för pågående säsong hämtade för rättningen.")
         if mapp.exists():
             from felodds import pappersbok
             historik = M.las_historik(mapp)
