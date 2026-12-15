@@ -141,9 +141,15 @@ def _nhl_nyckel(namn: str) -> str | None:
 
 def nhl_data(udata: Path) -> dict:
     """Det som bäddas in på sidan för hockeyns Lag-flik."""
+    from . import spelarstats as SPS
     t = _las(Path(udata) / NHL_FIL) or {}
+    sp = SPS.sida(udata)
+    try:
+        sps = SPS.spel_per_spelare(udata, sp)
+    except Exception:
+        sps = {}
     return dict(tid=t.get("tid"), datum=t.get("datum"), sasong=t.get("sasong"), lag=t.get("lag") or [],
-                spel=spel_per_lag(udata, "hockey", _nhl_nyckel))
+                spel=spel_per_lag(udata, "hockey", _nhl_nyckel), spelartid=sp.get("tid"), spelarspel=sps)
 
 
 # ---------------------------------------------------------------- fotboll

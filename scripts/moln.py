@@ -118,7 +118,10 @@ def publicera_lage(root: Path, lage: Path):
     if html.exists():   # grenarna sparas utan historik så att repot inte växer
         from felodds.publicera import webbfiler
         try:
-            c = commit_dashboard(root, html, extra=webbfiler(root) or None, historik=False)
+            extra = webbfiler(root)
+            if (lage / "data" / "nhl_spelare.json").exists():   # spelarstatistiken hämtas av sidan när fliken öppnas
+                extra["spelare.json"] = lage / "data" / "nhl_spelare.json"
+            c = commit_dashboard(root, html, extra=extra or None, historik=False)
             if c:
                 push(root, "dashboard")
                 print(f"Dashboarden uppdaterad på grenen dashboard ({c[:7]}).")
@@ -379,6 +382,9 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("NHL-tabellen uppdaterad.")
         if lagsidor.hamta_fotboll(lage):
             print("Ligornas loggor och lagens bästa spelare hämtade.")
+        from felodds import spelarstats      # spelarstatistiken i fliken Lag (2026-12-15), högst var tredje timme
+        if spelarstats.hamta(lage):
+            print("NHL:s spelarstatistik uppdaterad.")
     except Exception as e:
         print(f"Tabellen eller spelarna kunde inte hämtas ({type(e).__name__}).")
     ny_ratt = 0

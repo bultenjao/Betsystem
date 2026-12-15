@@ -172,6 +172,13 @@ class Hanterare(BaseHTTPRequestHandler):
         if vag == "/logout":
             return self._svara(303, b"", extra={"Location": "/login",
                                                 "Set-Cookie": f"{KAKA}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"})
+        if vag == "/spelare.json":      # spelarstatistiken i fliken Lag (2026-12-15), bara inloggad
+            if not self._inloggad(inst):
+                return self._svara(401, b"Logga in", "text/plain; charset=utf-8")
+            fil = KATALOG / "spelare.json"
+            if not fil.is_file():
+                return self._svara(404, b"Finns inte", "text/plain; charset=utf-8")
+            return self._svara(200, fil.read_bytes(), "application/json; charset=utf-8", csp=CSP_LOGIN)
         if vag not in ("/", "/index.html", "/login"):
             return self._svara(404, b"Finns inte", "text/plain; charset=utf-8")
         if not self._inloggad(inst):
