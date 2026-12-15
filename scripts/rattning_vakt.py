@@ -28,7 +28,8 @@ BOCKER = ("spelbok.json", "spelbok_mojliga.json")
 FAMILJER = {"ml", "total_ot", "reg_1x2", "dnb_reg", "shots_team", "shots_total",
             "player_shots", "player_points", "player_assists", "player_goal"}
 FRAN = timedelta(hours=2, minutes=15)     # ingen NHL-match är slut tidigare
-TILL = timedelta(hours=4, minutes=30)     # senare än så tar morgonanalysen över (begränsar omstarter)
+TILL = timedelta(hours=7)                 # GitHubs schema kan gå 1–2 timmar sent (natten till 2026-12-15)
+MAX_FORSOK = 2                            # så många startade rättningar efter matchen; sedan tar morgonanalysen över
 SAMMA_START = timedelta(minutes=40)       # The Odds API listar NHL-matcher cirka 10 minuter efter NHL:s schema
 NYLIGEN = timedelta(minutes=15)           # har den vanliga körningen startat så nyligen väntar vi till nästa varv
 HUVUD = "dagens.yml"
@@ -49,7 +50,7 @@ def _norm(s: str) -> str:
 
 
 def oppna_ben(bocker: list[list[dict]], now: datetime) -> list[dict]:
-    """Ben i öppna hockeyspel vars match började för 2 h 15 min till 4 h 30 min sedan."""
+    """Ben i öppna hockeyspel vars match började för 2 h 15 min till 7 h sedan."""
     ut = []
     for spel in bocker:
         for s in spel or []:
@@ -104,16 +105,30 @@ def resultatlista(ben: list[dict], hamta=_nhl) -> list[dict]:
     return ut
 
 
-def huvud_nyligen(repo: str, token: str, now: datetime, api=_api) -> bool:
-    """Pågår den vanliga körningen, eller startade den nyss? Då behövs ingen ny."""
-    kod, text = api("GET", f"{repo}/actions/workflows/{HUVUD}/runs?per_page=5", token)
+def korningar(repo: str, token: str, api=_api) -> list[dict]:
+    kod, text = api("GET", f"{repo}/actions/workflows/{HUVUD}/runs?per_page=10", token)
     if kod != 200:
-        return False
+        return []
     try:
-        korningar = json.loads(text).get("workflow_runs") or []
+        return json.loads(text).get("workflow_runs") or []
     except ValueError:
-        return False
-    for r in korningar:
+        return []
+
+
+def redan_forsokt(korn: list[dict], efter: datetime) -> int:
+    """Startade rättningar (workflow_dispatch) som blivit klara efter tidpunkten. Ett spel som ändå är öppet
+    (t.ex. en spelare som inte går att känna igen) rättas av morgonanalysen; då startar vakten inte om och om igen."""
+    n = 0
+    for r in korn:
+        t = _tid(r.get("created_at"))
+        if r.get("event") == "workflow_dispatch" and r.get("status") == "completed" and t is not None and t >= efter:
+            n += 1
+    return n
+
+
+def huvud_nyligen(repo: str, token: str, now: datetime, api=_api, korn: list[dict] | None = None) -> bool:
+    """Pågår den vanliga körningen, eller startade den nyss? Då behövs ingen ny."""
+    for r in (korningar(repo, token, api) if korn is None else korn):
         if r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested"):
             return True
         t = _tid(r.get("created_at"))
@@ -138,8 +153,12 @@ def kolla(repo: str, token: str, now: datetime, hamta_fil_=hamta_fil, hamta_nhl=
     klara = officiella(ben, resultatlista(ben, hamta_nhl))
     if not klara:
         return f"{len(ben)} ben väntar, ingen match officiell än"
-    if huvud_nyligen(repo, token, now, api):
+    korn = korningar(repo, token, api)
+    if huvud_nyligen(repo, token, now, api, korn):
         return "den vanliga körningen pågår eller startade nyss"
+    senast = max(t for b in klara for t in [_tid(b.get("start"))] if t is not None)
+    if redan_forsokt(korn, senast + FRAN) >= MAX_FORSOK:
+        return "rättningen har redan startats två gånger efter matchen; morgonanalysen tar över"
     ok = starta_(repo, token, HUVUD, dict(lage="inkorg"))
     matcher = ", ".join(sorted({str(b.get("match") or f"{b.get('home')} - {b.get('away')}") for b in klara}))
     return f"{'startade' if ok else 'kunde inte starta'} rättningen ({matcher})"

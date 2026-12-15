@@ -118,7 +118,7 @@ def test_vakten_startar_inte_i_onodan():
     assert _kolla(_bocker(SKOTT), state="FINAL")[1] == []                                  # inte officiell än
     assert _kolla(_bocker(dict(SKOTT, utfall=70.0)))[1] == []                                # redan rättat
     assert _kolla(_bocker(SKOTT), now=START + timedelta(hours=1))[1] == []                   # matchen pågår
-    assert _kolla(_bocker(SKOTT), now=START + timedelta(hours=6))[1] == []                   # morgonanalysen tar över
+    assert _kolla(_bocker(SKOTT), now=START + timedelta(hours=8))[1] == []                   # morgonanalysen tar över
     assert _kolla({})[1] == []
     pagar = [dict(status="in_progress", created_at="2026-12-14T03:00:00Z")]
     assert _kolla(_bocker(SKOTT), korningar=pagar)[1] == []                                  # vanliga körningen pågår
@@ -128,4 +128,20 @@ def test_vakten_startar_inte_i_onodan():
 
 def test_arbetsflodet_finns_och_kor_pa_natten():
     yml = (ROOT / ".github/workflows/rattning.yml").read_text()
-    assert "5,25,45 1-6 * * *" in yml and "actions: write" in yml and "scripts/rattning_vakt.py" in yml
+    assert "5,25,45 1-9 * * *" in yml and "actions: write" in yml and "scripts/rattning_vakt.py" in yml
+
+
+def test_vakten_fangar_sena_matcher_och_startar_inte_om_och_om_igen():
+    # Natten till 2026-12-15 gick GitHubs schema 1–2 timmar sent: en match som blev officiell kl. 07 svensk tid
+    # ska fortfarande fångas när bevakningen kommer fram fem–sex timmar efter nedsläpp.
+    sent = START + timedelta(hours=5, minutes=45)
+    assert _kolla(_bocker(SKOTT), now=sent)[1] == [("dagens.yml", {"lage": "inkorg"})]
+    # Har rättningen redan startats två gånger efter matchen och spelet ändå är öppet tar morgonanalysen över.
+    gjorda = [dict(event="workflow_dispatch", status="completed",
+                   created_at=(START + timedelta(hours=m / 60)).isoformat()) for m in (160, 200)]
+    svar, startade = _kolla(_bocker(SKOTT), now=sent, korningar=gjorda)
+    assert startade == [] and "morgonanalysen" in svar
+    # Schemalagda körningar och körningar före matchens slut räknas inte som försök.
+    andra = [dict(event="schedule", status="completed", created_at=(START + timedelta(hours=3)).isoformat()),
+             dict(event="workflow_dispatch", status="completed", created_at=(START + timedelta(hours=1)).isoformat())]
+    assert _kolla(_bocker(SKOTT), now=sent, korningar=andra)[1] == [("dagens.yml", {"lage": "inkorg"})]
