@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-15",
+ "tid": "2026-12-15T10:31:05+00:00",
+ "jamforda": 46,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Nashville Predators - Seattle Kraken",
+   "val": "Nashville Predators vinner (inkl. förlängning)",
+   "odds": 1.49,
+   "rattvist": 1.49,
+   "ev": 0.0018376665734787245,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (61.1%)"
+  },
+  {
+   "match": "New Jersey Devils - New York Rangers",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.0,
+   "rattvist": 2.03,
+   "ev": -0.013316104834484088,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New Jersey Devils - New York Rangers",
+   "val": "New Jersey Devils -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.08,
+   "rattvist": 2.11,
+   "ev": -0.013321828303865968,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Dallas Stars - Washington Capitals",
+   "val": "Washington Capitals +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.43,
+   "rattvist": 1.45,
+   "ev": -0.013736517442513696,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New Jersey Devils - New York Rangers",
+   "val": "New Jersey Devils vinner (inkl. förlängning)",
+   "odds": 1.43,
+   "rattvist": 1.45,
+   "ev": -0.01513154446259668,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (64.3%)"
+  },
+  {
+   "match": "Dallas Stars - Washington Capitals",
+   "val": "Washington Capitals vinner (inkl. förlängning)",
+   "odds": 2.12,
+   "rattvist": 2.15,
+   "ev": -0.01518972089010584,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (43.3%)"
+  },
+  {
+   "match": "Columbus Blue Jackets - Carolina Hurricanes",
+   "val": "Carolina Hurricanes vinner (inkl. förlängning)",
+   "odds": 1.4,
+   "rattvist": 1.42,
+   "ev": -0.015696853254670073,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (64.5%)"
+  },
+  {
+   "match": "Pittsburgh Penguins - Tampa Bay Lightning",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.85,
+   "rattvist": 1.88,
+   "ev": -0.01750104445401346,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Buffalo Sabres - Calgary Flames",
+   "val": "Buffalo Sabres vinner (inkl. förlängning)",
+   "odds": 1.67,
+   "rattvist": 1.7,
+   "ev": -0.018106003039513707,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Columbus Blue Jackets - Carolina Hurricanes",
+   "val": "Carolina Hurricanes -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.0,
+   "rattvist": 2.05,
+   "ev": -0.025182906761854085,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Nashville Predators - Seattle Kraken",
+   "val": "Nashville Predators -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.2,
+   "rattvist": 2.26,
+   "ev": -0.027429876060012792,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "St Louis Blues - Winnipeg Jets",
+   "val": "St Louis Blues vinner (inkl. förlängning)",
+   "odds": 1.8,
+   "rattvist": 1.86,
+   "ev": -0.03141170152048034,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}

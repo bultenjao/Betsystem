@@ -1,0 +1,58 @@
+{
+ "tid": "2026-12-16T00:09+00:00",
+ "nhl": [
+  {
+   "home": "Detroit Red Wings",
+   "away": "Los Angeles Kings",
+   "start": "2026-12-16T00:40:00Z"
+  },
+  {
+   "home": "Minnesota Wild",
+   "away": "Toronto Maple Leafs",
+   "start": "2026-12-16T01:10:00Z"
+  },
+  {
+   "home": "Nashville Predators",
+   "away": "Seattle Kraken",
+   "start": "2026-12-16T01:10:00Z"
+  },
+  {
+   "home": "St Louis Blues",
+   "away": "Winnipeg Jets",
+   "start": "2026-12-16T01:10:00Z"
+  },
+  {
+   "home": "Utah Mammoth",
+   "away": "New York Islanders",
+   "start": "2026-12-16T02:10:00Z"
+  },
+  {
+   "home": "Dallas Stars",
+   "away": "Washington Capitals",
+   "start": "2026-12-16T02:40:00Z"
+  },
+  {
+   "home": "Philadelphia Flyers",
+   "away": "New York Rangers",
+   "start": "2026-12-17T00:40:00Z"
+  },
+  {
+   "home": "Anaheim Ducks",
+   "away": "Vancouver Canucks",
+   "start": "2026-12-17T02:10:00Z"
+  },
+  {
+   "home": "Colorado Avalanche",
+   "away": "New York Islanders",
+   "start": "2026-12-17T02:10:00Z"
+  },
+  {
+   "home": "Vegas Golden Knights",
+   "away": "San Jose Sharks",
+   "start": "2026-12-17T03:10:00Z"
+  }
+ ],
+ "fotboll": {},
+ "fotboll_nasta": "2026-12-18T17:30:00Z",
+ "fotboll_startade": {}
+}
