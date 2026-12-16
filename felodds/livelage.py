@@ -158,6 +158,13 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
         for b in x.get("ben") or [x]:
             if b.get("faktiskt") is not None:
                 kanda[(b.get("home"), b.get("away"), b.get("stat"), b.get("sida"), str(b.get("start"))[:10])] = b["faktiskt"]
+    kanda_h = {}                     # hockey: antal ur rättningen av samma spel som singel (kombons ben saknar egen förklaring)
+    if sport == "hockey":
+        for x in bok:
+            if x.get("niva") != "kombo" and x.get("status") in ("vann", "forlorade"):
+                f = hockey_faktiskt(x.get("forklaring"))
+                if f is not None:
+                    kanda_h[(str(x.get("match")), str(x.get("val")), str(x.get("start"))[:10])] = (f, x["status"])
     ut = []
     for x in bok:
         kombo = x.get("niva") == "kombo"
@@ -175,11 +182,14 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
         def benpost(b, sjalv: bool) -> dict:
             if sport == "hockey":
                 fakt = hockey_faktiskt(b.get("forklaring")) if sjalv else None
+                singel = None if sjalv else kanda_h.get((str(b.get("match")), str(b.get("val")), str(b.get("start"))[:10]))
+                if singel:
+                    fakt = singel[0]
             else:
                 fakt = b.get("faktiskt")
                 if fakt is None:
                     fakt = kanda.get((b.get("home"), b.get("away"), b.get("stat"), b.get("sida"), str(b.get("start"))[:10]))
-            st = _status(x) if sjalv else _benstatus(b, fakt, _status(x))
+            st = _status(x) if sjalv else (singel[1] if sport == "hockey" and singel else _benstatus(b, fakt, _status(x)))
             t = _utc(b.get("start"))
             return dict(titel=_rubrik(b), match=str(b.get("match", "")), start=t.isoformat() if t is not None else "",
                         odds=float(b.get("odds") or 0), linje=b.get("linje"), over=_sida(b),

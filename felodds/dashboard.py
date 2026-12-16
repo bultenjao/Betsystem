@@ -1469,6 +1469,57 @@ article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,va
  .match .lrad{padding:7px 0;row-gap:3px}
  .match details.rapport{margin-top:6px}
 }
+/* Mobil v3 (2026-12-16, användaren: bättre struktur och luft på mobilen, använd hela bredden; hockeyns Matcher först) */
+@media (max-width:640px){
+ /* Kvällens matcher: en tät rad per match, status i lugn text ovanför ställningen */
+ .nlv .nlk{padding:8px 12px 10px;border-radius:12px;background:var(--surface-1)}
+ .nlv .nlkt{justify-content:center;font-size:.72rem}
+ .nlv .nlst{padding:0;border:0;background:none;font-size:.72rem;font-weight:600;color:var(--text-secondary)}
+ .nlv .nlk.live .nlst{background:none;border:0}
+ .nlv .nlkm{margin-top:2px;gap:8px}
+ .nlv .nll{gap:8px}.nlv .nll .lm.logga.nhl{--s:32px;margin:0}
+ .nlv .nlln b{font-size:.95rem}.nlv .nlln small{font-size:.72rem}
+ .nlv .nlres{font-size:1.65rem;gap:6px}
+ /* Matchkort: knappen Matchrapport över hela bredden */
+ .match details.rapport > summary{display:flex;justify-content:center;width:100%;box-sizing:border-box;padding:10px 12px}
+ /* Matchrapportens och Matchstatistikens flikar: en jämn rad som i fotbollen */
+ details.rapport .rmeny,.kvstat .rmeny{display:grid;gap:3px;padding:3px;margin:12px 0;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);overflow:visible}
+ details.rapport .rmeny{grid-template-columns:repeat(5,minmax(0,1fr))}
+ details.rapport .rmeny button,.kvstat .rmeny button{min-height:38px;min-width:0;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--text-secondary);
+  font-size:.8rem;line-height:1.1;text-align:center;white-space:nowrap}
+ details.rapport .rmeny button.vald,.kvstat .rmeny button.vald{background:rgba(255,255,255,.1);color:var(--text-primary)}
+ details.rapport .rmeny button small{font-size:.58rem;margin-top:1px}
+ /* Lagval (Spelare i rapport och statistik): en tunn tvådelad rad i stället för två stora rutor */
+ .nllagval{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:4px 0 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+ .nllv{flex-direction:row;justify-content:center;gap:8px;min-width:0;min-height:38px;padding:4px 8px;border:0;border-radius:7px;background:transparent}
+ .nllv.vald{background:rgba(255,255,255,.1);box-shadow:none}
+ .nllv:not(.vald){opacity:.6}
+ .nllv .nllvi .lm.logga.nhl{--s:24px}
+ /* Målvakt: inga ramar i ramar */
+ .mvkort{padding:0;border:0;background:none;gap:10px}
+ .mvlista{gap:6px}.mvrad{padding:8px 10px}.mvnamn{margin-bottom:4px}
+ .mvtal small{font-size:.68rem}
+ .mvkort+.mvkort{padding-top:14px;border-top:1px solid var(--border)}
+ .nlvlista{gap:8px}
+ /* Statusraden i linje med innehållet */
+ .toppstatusin{padding:6px 12px}
+ /* Kombons ben utan indrag */
+ .pkben .pkm,.pkben .pkl{margin-left:0}
+ /* Historik: märken, status och odds på första raden, spelet och utfallet över hela bredden */
+ .hrad{grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;padding:10px 0}
+ .hrad .hmid{display:contents}
+ .hrad .hst{grid-column:1;grid-row:1;width:22px;height:22px;font-size:.68rem}
+ .hrad .hlm{grid-column:2;grid-row:1;margin:0}
+ .hrad .hho{grid-column:3;grid-row:1;flex-direction:row;align-items:baseline;gap:8px}
+ .hrad .hmid > :not(.hlm){grid-column:1/-1}
+ .hrad:not(:has(.hlm)) .hmid > b{grid-column:2;grid-row:1}
+ /* Tidslinjen fyller bredden när korten ryms */
+ .tl .tlh{flex:1 0 auto}
+ /* Lag: växlarna över hela bredden */
+ .lgseg{display:flex;width:100%;box-sizing:border-box}.lgseg button{flex:1 1 0;min-width:0}
+ /* Statistik: tabellerna går ut till kortets kant */
+ .stdel th:first-child,.stdel td:first-child{padding-left:0}.stdel th:last-child,.stdel td:last-child{padding-right:0}
+}
 """
 
 
@@ -5099,7 +5150,7 @@ def _historik_html(rader: list[dict]) -> str:
         ut.append(f"<div class='hrad {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
                   f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'>"
                   f"<span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
-                  f"<div><b>{_hmarken(r)}{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div>{r.get('ber') or ''}</div>"
+                  f"<div class='hmid'>{_hmarken(r)}<b>{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div>{r.get('ber') or ''}</div>"
                   f"<div class='hho'><span class='uodds'>{r['odds']:.2f}</span>{_hvarde(r.get('ev'))}{kr}</div></div>")
     kurva = "<div class='panel diagram hkurvbox'><div class='dtitel'>Resultat över tid</div><div class='hkurva'></div></div>"
     return (f"<div class='hlada'><div class='kpi'>{kort}</div>{filter_}{kurva}"
