@@ -6,6 +6,7 @@ Privat analysverktyg för att hitta felprissatta odds (felodds) i ishockey, frä
 - `docs/utveckling-plan.md` – plan, beslut och i förväg skrivna flaggningsnivåer.
 - `docs/backtest-resultat.md` – backtest och verifiering, inklusive tillägget om totalmål och marknadsgrinden.
 - `README.md` – körning och skyddsräcken.
+- `docs/overlamning.md` – överlämningen 2026-12-16 till ett nytt Claude-konto: arbetssätt, verktyg (`verktyg/skarmbild/`), användarens stil och vad som väntar vid kontrollpunkten. `docs/anvandarens-meddelanden.md` har alla användarens meddelanden från första sessionen.
 
 ## Läge (2026-11-28)
 - Backtest på 1 711 NHL-matcher utanför träningsdata: den kalibrerade ensemblen slår en konstant basnivå (log loss 0,6830 mot 0,6924) men inte Elo signifikant. Någon kant mot marknaden är inte visad. Det kräver historiska odds eller CLV framåt.
