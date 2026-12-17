@@ -1,0 +1,631 @@
+{
+ "datum": "2026-12-14",
+ "tid": "2026-12-14T15:31+00:00",
+ "matcher": [
+  {
+   "match": "Juventus - Monza",
+   "start": "2026-12-14T19:45:00Z",
+   "marknader": 121,
+   "odds": {
+    "ph": 0.6922,
+    "pa": 0.114,
+    "po": 0.567
+   }
+  },
+  {
+   "match": "Atalanta - Genoa",
+   "start": "2026-12-14T17:30:00Z",
+   "marknader": 119,
+   "odds": {
+    "ph": 0.5361,
+    "pa": 0.2168,
+    "po": 0.5558
+   }
+  },
+  {
+   "match": "Espanyol - Celta Vigo",
+   "start": "2026-12-14T20:00:00Z",
+   "marknader": 122,
+   "odds": {
+    "ph": 0.3723,
+    "pa": 0.3264,
+    "po": 0.4595
+   }
+  },
+  {
+   "match": "Hull - Tottenham",
+   "start": "2026-12-14T20:00:00Z",
+   "marknader": 121,
+   "odds": {
+    "ph": 0.2302,
+    "pa": 0.5017,
+    "po": 0.4726
+   }
+  }
+ ],
+ "granskade": 483,
+ "per_statistik": {
+  "hornor": 180,
+  "mal": 115,
+  "sot": 60,
+  "kort": 76,
+  "skott": 52
+ },
+ "felodds": [],
+ "mojliga": [
+  {
+   "id": "1027911592|fb_sot_lag|6.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Juventus - Monza",
+   "liga": "I1",
+   "home": "Juventus",
+   "away": "Monza",
+   "start": "2026-12-14T19:45:00Z",
+   "familj": "fb_sot_lag",
+   "stat": "sot",
+   "sida": "home",
+   "linje": 6.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott på mål av Juventus (avgörs genom Opta Data)",
+   "val": "Juventus över 6.5 skott på mål",
+   "odds": 2.04,
+   "p": 0.5649231587025957,
+   "ev": 0.1524432437532952,
+   "traff": 2,
+   "matcher": 10,
+   "oddschans": 0.49019607843137253,
+   "skal": [
+    "väntat 7.2 skott på mål för Juventus"
+   ],
+   "senaste": [
+    6.0,
+    1.0,
+    8.0,
+    6.0,
+    4.0,
+    4.0,
+    2.0,
+    2.0,
+    10.0,
+    5.0
+   ],
+   "motst": [
+    [
+     "Udinese",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Como",
+     "b",
+     "2026-11-29"
+    ],
+    [
+     "Venezia",
+     "h",
+     "2026-11-22"
+    ],
+    [
+     "Fiorentina",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Napoli",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Genoa",
+     "b",
+     "2026-10-28"
+    ],
+    [
+     "Lecce",
+     "b",
+     "2026-10-25"
+    ],
+    [
+     "Lazio",
+     "h",
+     "2026-10-18"
+    ],
+    [
+     "Cagliari",
+     "b",
+     "2026-10-11"
+    ],
+    [
+     "Atalanta",
+     "h",
+     "2026-09-20"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.20628394499682,
+   "lagsta_odds": 1.8586598616552266,
+   "grans": 6.5,
+   "over": true,
+   "modell": "matchbild",
+   "matchbild": {
+    "ph": 0.6922,
+    "pa": 0.114,
+    "po": 0.567
+   }
+  },
+  {
+   "id": "1027911621|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Atalanta - Genoa",
+   "liga": "I1",
+   "home": "Atalanta",
+   "away": "Genoa",
+   "start": "2026-12-14T17:30:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Genoa",
+   "val": "Genoa under 2.5 kort",
+   "odds": 1.38,
+   "p": 0.8110360227999248,
+   "ev": 0.11922971146389627,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.7246376811594204,
+   "skal": [
+    "väntat 1.5 kort för Genoa"
+   ],
+   "senaste": [
+    1.0,
+    1.0,
+    0.0,
+    2.0,
+    1.0,
+    0.0,
+    1.0,
+    3.0,
+    5.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Torino",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Inter",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Sassuolo",
+     "b",
+     "2026-11-22"
+    ],
+    [
+     "Milan",
+     "h",
+     "2026-11-08"
+    ],
+    [
+     "Lecce",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Juventus",
+     "h",
+     "2026-10-28"
+    ],
+    [
+     "Venezia",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Roma",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Fiorentina",
+     "h",
+     "2026-10-10"
+    ],
+    [
+     "Parma",
+     "b",
+     "2026-09-20"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.491265683647347,
+   "lagsta_odds": 1.294640398801405,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "matchbild": {
+    "ph": 0.5361,
+    "pa": 0.2168,
+    "po": 0.5558
+   }
+  },
+  {
+   "id": "1027911621|fb_kort_total|4.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Atalanta - Genoa",
+   "liga": "I1",
+   "home": "Atalanta",
+   "away": "Genoa",
+   "start": "2026-12-14T17:30:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.36,
+   "p": 0.802357252783993,
+   "ev": 0.09120586378623052,
+   "traff": 12,
+   "matcher": 20,
+   "oddschans": 0.7352941176470588,
+   "skal": [
+    "väntat 3.0 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     6.0,
+     4.0,
+     3.0,
+     6.0,
+     0.0,
+     5.0,
+     5.0,
+     3.0,
+     3.0,
+     3.0
+    ],
+    "a": [
+     4.0,
+     3.0,
+     1.0,
+     6.0,
+     3.0,
+     1.0,
+     1.0,
+     5.0,
+     8.0,
+     6.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Lazio",
+      "b",
+      "2026-12-06"
+     ],
+     [
+      "Lecce",
+      "b",
+      "2026-11-30"
+     ],
+     [
+      "Inter",
+      "h",
+      "2026-11-22"
+     ],
+     [
+      "Monza",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Parma",
+      "h",
+      "2026-11-02"
+     ],
+     [
+      "Fiorentina",
+      "b",
+      "2026-10-29"
+     ],
+     [
+      "Frosinone",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Milan",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Venezia",
+      "h",
+      "2026-10-12"
+     ],
+     [
+      "Juventus",
+      "b",
+      "2026-09-20"
+     ]
+    ],
+    "a": [
+     [
+      "Torino",
+      "h",
+      "2026-12-06"
+     ],
+     [
+      "Inter",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "Sassuolo",
+      "b",
+      "2026-11-22"
+     ],
+     [
+      "Milan",
+      "h",
+      "2026-11-08"
+     ],
+     [
+      "Lecce",
+      "b",
+      "2026-11-01"
+     ],
+     [
+      "Juventus",
+      "h",
+      "2026-10-28"
+     ],
+     [
+      "Venezia",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Roma",
+      "b",
+      "2026-10-17"
+     ],
+     [
+      "Fiorentina",
+      "h",
+      "2026-10-10"
+     ],
+     [
+      "Parma",
+      "b",
+      "2026-09-20"
+     ]
+    ]
+   },
+   "vantat": 3.0020145878196787,
+   "lagsta_odds": 1.3086439941269856,
+   "grans": 4.5,
+   "over": false,
+   "modell": "matchbild",
+   "matchbild": {
+    "ph": 0.5361,
+    "pa": 0.2168,
+    "po": 0.5558
+   }
+  }
+ ],
+ "nya_i_boken": 0,
+ "tips": [
+  {
+   "id": "1027911621|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Atalanta - Genoa",
+   "liga": "I1",
+   "home": "Atalanta",
+   "away": "Genoa",
+   "start": "2026-12-14T17:30:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Genoa",
+   "val": "Genoa under 2.5 kort",
+   "odds": 1.38,
+   "p": 0.8110360227999248,
+   "ev": 0.11922971146389627,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.7246376811594204,
+   "skal": [
+    "väntat 1.5 kort för Genoa"
+   ],
+   "senaste": [
+    1.0,
+    1.0,
+    0.0,
+    2.0,
+    1.0,
+    0.0,
+    1.0,
+    3.0,
+    5.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Torino",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Inter",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Sassuolo",
+     "b",
+     "2026-11-22"
+    ],
+    [
+     "Milan",
+     "h",
+     "2026-11-08"
+    ],
+    [
+     "Lecce",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Juventus",
+     "h",
+     "2026-10-28"
+    ],
+    [
+     "Venezia",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Roma",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Fiorentina",
+     "h",
+     "2026-10-10"
+    ],
+    [
+     "Parma",
+     "b",
+     "2026-09-20"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.491265683647347,
+   "lagsta_odds": 1.294640398801405,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "matchbild": {
+    "ph": 0.5361,
+    "pa": 0.2168,
+    "po": 0.5558
+   }
+  }
+ ],
+ "kombos": [],
+ "bevakning": [
+  {
+   "match": "Juventus - Monza",
+   "marknad": "Antal skott på mål av Juventus (avgörs genom Opta Data)",
+   "val": "Juventus över 8.5 skott på mål",
+   "odds": 4.0,
+   "p": 0.3070116854292807,
+   "ev": 0.2280467417171228
+  },
+  {
+   "match": "Juventus - Monza",
+   "marknad": "Antal skott på mål av Juventus (avgörs genom Opta Data)",
+   "val": "Juventus över 7.5 skott på mål",
+   "odds": 2.85,
+   "p": 0.42892976375735997,
+   "ev": 0.22244982670847602
+  },
+  {
+   "match": "Hull - Tottenham",
+   "marknad": "Antal mål för Hull ",
+   "val": "Hull över 1.5 mål",
+   "odds": 3.3,
+   "p": 0.3698359047463847,
+   "ev": 0.22045848566306958
+  },
+  {
+   "match": "Hull - Tottenham",
+   "marknad": "Antal mål för Hull ",
+   "val": "Hull över 2.5 mål",
+   "odds": 8.5,
+   "p": 0.1407238980993247,
+   "ev": 0.19615313384425992
+  },
+  {
+   "match": "Juventus - Monza",
+   "marknad": "Antal skott på mål av Juventus (avgörs genom Opta Data)",
+   "val": "Juventus över 6.5 skott på mål",
+   "odds": 2.04,
+   "p": 0.5649231587025957,
+   "ev": 0.1524432437532952
+  },
+  {
+   "match": "Atalanta - Genoa",
+   "marknad": "Antal kort - Genoa",
+   "val": "Genoa under 2.5 kort",
+   "odds": 1.38,
+   "p": 0.8110360227999248,
+   "ev": 0.11922971146389627
+  },
+  {
+   "match": "Atalanta - Genoa",
+   "marknad": "Antal kort",
+   "val": "Under 1.5 kort i matchen",
+   "odds": 5.0,
+   "p": 0.2234239293721011,
+   "ev": 0.11711964686050536
+  },
+  {
+   "match": "Atalanta - Genoa",
+   "marknad": "Antal kort - Genoa",
+   "val": "Genoa under 0.5 kort",
+   "odds": 4.9,
+   "p": 0.2250878357683196,
+   "ev": 0.102930395264766
+  }
+ ],
+ "avvisade": [],
+ "okanda": [
+  "Player's fouls conceded (Settled using Opta data)",
+  "Player's shots (Settled using Opta data)",
+  "Player's shots on target (Settled using Opta data)",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Asian Total",
+  "Goalkeeper Saves (Settled using Opta data)",
+  "Asian Total - 1st Half",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Goals - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Corners - 1st Half",
+  "Total Corners - 2nd Half",
+  "Total Offsides (Settled using Opta data)",
+  "Goalkeeper Saves - Monza (Settled using Opta data)",
+  "Goalkeeper Saves - Genoa (Settled using Opta data)",
+  "Total Goals - 0:00-4:59",
+  "Total Goals - 0:00-14:59",
+  "Total Penalties Scored",
+  "Total Corners Interval - 0:00-4:59",
+  "Total Penalties Awarded",
+  "Total Corners Interval - 0:00-14:59",
+  "Goalkeeper Saves - Juventus (Settled using Opta data)",
+  "Goalkeeper Saves - Atalanta (Settled using Opta data)",
+  "Goalkeeper Saves - Celta Vigo (Settled using Opta data)",
+  "Goalkeeper Saves - Espanyol (Settled using Opta data)"
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-16",
+ "tid": "2026-12-16T10:10:05+00:00",
+ "jamforda": 18,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Philadelphia Flyers - New York Rangers",
+   "val": "Philadelphia Flyers vinner (inkl. förlängning)",
+   "odds": 1.68,
+   "rattvist": 1.69,
+   "ev": -0.008531844314648929,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (52.0%)"
+  },
+  {
+   "match": "Vegas Golden Knights - San Jose Sharks",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.86,
+   "rattvist": 1.9,
+   "ev": -0.019066600981091142,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Colorado Avalanche - New York Islanders",
+   "val": "Colorado Avalanche vinner (inkl. förlängning)",
+   "odds": 1.4,
+   "rattvist": 1.43,
+   "ev": -0.023392921632358177,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (66.6%)"
+  },
+  {
+   "match": "Anaheim Ducks - Vancouver Canucks",
+   "val": "Anaheim Ducks vinner (inkl. förlängning)",
+   "odds": 1.37,
+   "rattvist": 1.41,
+   "ev": -0.0265286260073192,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - San Jose Sharks",
+   "val": "San Jose Sharks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.8,
+   "rattvist": 1.86,
+   "ev": -0.031657158630843174,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - San Jose Sharks",
+   "val": "San Jose Sharks vinner (inkl. förlängning)",
+   "odds": 3.0,
+   "rattvist": 3.12,
+   "ev": -0.03960853154805011,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Vancouver Canucks",
+   "val": "Vancouver Canucks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.91,
+   "rattvist": 1.99,
+   "ev": -0.04116079814557638,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Philadelphia Flyers - New York Rangers",
+   "val": "New York Rangers +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.48,
+   "rattvist": 1.55,
+   "ev": -0.04451728027296098,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Colorado Avalanche - New York Islanders",
+   "val": "New York Islanders +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.82,
+   "rattvist": 1.91,
+   "ev": -0.04528525482886547,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - San Jose Sharks",
+   "val": "Vegas Golden Knights vinner (inkl. förlängning)",
+   "odds": 1.4,
+   "rattvist": 1.47,
+   "ev": -0.04818268527757674,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Colorado Avalanche - New York Islanders",
+   "val": "Colorado Avalanche -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.0,
+   "rattvist": 2.1,
+   "ev": -0.04913708260564209,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Vancouver Canucks",
+   "val": "Anaheim Ducks -1.5 (handikapp inkl. förlängning)",
+   "odds": 1.89,
+   "rattvist": 2.01,
+   "ev": -0.05879900078788536,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}
