@@ -60,7 +60,8 @@ def las_underlag(raw: str | Path, dfo=None, season: str | None = None) -> Underl
         cols = ["playerId", "name", "gameId", "season", "playerTeam", "opposingTeam", "gameDate", "position",
                 "situation", "icetime", "I_F_shotsOnGoal", "I_F_points", "I_F_primaryAssists", "I_F_secondaryAssists",
                 "I_F_goals"]
-        u.spelare = skater_logs(pd.read_csv(sk, usecols=cols))
+        from . import nhl_loggar
+        u.spelare = nhl_loggar.komplettera(skater_logs(pd.read_csv(sk, usecols=cols)), raw)
     return u
 
 

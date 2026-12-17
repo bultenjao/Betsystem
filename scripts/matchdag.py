@@ -66,7 +66,8 @@ def load_player_logs(today: str):
         return None, {}
     sk = pd.concat([pd.read_csv(f, usecols=SK_COLS) for f in files])
     tm = pd.read_csv(mp / "all_teams.csv", usecols=TM_COLS)
-    return skater_logs(sk), latest_opp_factors(tm[tm["gameId"] >= 2024_000_000], today)
+    from felodds import nhl_loggar      # matcher som MoneyPucks fil saknar (efter 2026-12-03), ur NHL
+    return nhl_loggar.komplettera(skater_logs(sk), ROOT / "data" / "raw"), latest_opp_factors(tm[tm["gameId"] >= 2024_000_000], today)
 
 
 def main(argv=None):

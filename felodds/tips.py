@@ -242,7 +242,8 @@ def i_ord(x: dict) -> tuple[str, str]:
 
 # Höjs när tipsraderna får nya fält som sidan visar; en analys med lägre nummer görs om en gång (inkorg.ej_analyserade).
 # 2 = motståndarna på brickorna (2026-12-09).
-TIPSFORMAT = 2
+# 3 = senaste matcherna efter 2026-12-03 ur NHL:s matchstatistik (MoneyPucks fil stod still, 2026-12-17).
+TIPSFORMAT = 3
 
 
 def _spel(x) -> tuple:

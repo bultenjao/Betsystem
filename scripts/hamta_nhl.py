@@ -246,6 +246,14 @@ def main(argv: list[str] | None = None) -> None:
     hamta_nhl(a.seasons, a.forny)
     if not a.utan_moneypuck:
         hamta_moneypuck(a.moneypuck_ar, a.forny)
+    # MoneyPucks fil slutade växa 2026-12-03: matcher som saknas där hämtas ur NHL:s matchstatistik
+    import sys
+    sys.path.insert(0, str(OUT.parents[1]))
+    from felodds import nhl_loggar
+    try:
+        nhl_loggar.hamta(OUT, max(a.seasons), datetime.now().strftime("%Y-%m-%d"))
+    except Exception as e:      # ett avbrott hos NHL får inte stoppa analysen; MoneyPucks loggar används ändå
+        print(f"NHL-loggar kunde inte kompletteras ({type(e).__name__}).")
 
 
 if __name__ == "__main__":

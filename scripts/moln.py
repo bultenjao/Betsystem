@@ -201,11 +201,26 @@ def har_sparad_nhl_data(root: Path) -> bool:
     return (raw / "moneypuck").is_dir() and any(raw.glob("nhl_games_*.json"))
 
 
-def hamta_nhl_data():
+def hamta_nhl_data(root: Path = ROOT, lage: Path = LAGE):
     import hamta_nhl
     s, y = sasong(datetime.now(timezone.utc))
     a0 = int(s[:4])
-    hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
+    flytta_nhl_loggar(lage / "data", Path(root) / "data" / "raw")
+    try:
+        hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
+    finally:
+        flytta_nhl_loggar(Path(root) / "data" / "raw", lage / "data")
+
+
+def flytta_nhl_loggar(fran: Path, till: Path):
+    """NHL-loggarna (felodds.nhl_loggar) sparas på grenen data, så att matcher bara hämtas en gång.
+    Den större filen vinner, så att en äldre kopia aldrig skriver över en nyare."""
+    import shutil
+    till.mkdir(parents=True, exist_ok=True)
+    for f in Path(fran).glob("nhl_loggar_*.json"):
+        mal = till / f.name
+        if not mal.exists() or f.stat().st_size >= mal.stat().st_size:
+            shutil.copyfile(f, mal)
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
@@ -507,7 +522,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         nhl_ok = nhl_filer_ok = True
         if eff in ("analys", "uppdatering") or res["matchfiler"] or vantar:
             try:
-                hamta_nhl_data()
+                hamta_nhl_data(root, lage)
             except BaseException as e:      # NHL eller MoneyPuck svarar inte: oddsen ska ändå loggas
                 if isinstance(e, KeyboardInterrupt):
                     raise

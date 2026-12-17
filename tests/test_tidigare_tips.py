@@ -37,7 +37,7 @@ def test_ingen_omanalys_fram_och_tillbaka(tmp_path):
             (tmp_path / "data" / "odds" / dag / f"{i}.json").write_text(json.dumps(dict(
                 events=[dict(id=int(i), homeName="Edmonton Oilers", awayName="Buffalo Sabres", start="2026-12-04T01:00:00Z",
                              state="NOT_STARTED")], betOffers=[dict(id=1, eventId=int(i), criterion=dict(label="x"), outcomes=[])])))
-    last = behall_tidigare(dict(datum="2026-12-02", filer=["11"]), dict(datum="2026-12-03", filer=["21"], matcher=[], tipsformat=2), NU)
+    last = behall_tidigare(dict(datum="2026-12-02", filer=["11"]), dict(datum="2026-12-03", filer=["21"], matcher=[], tipsformat=3), NU)
     (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(last))
     assert inkorg.ej_analyserade(tmp_path, NU) == {}
 
