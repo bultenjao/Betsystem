@@ -1673,10 +1673,13 @@ def datakontroll(root: Path, udata: Path, idag: datetime | None = None) -> list[
                                           "uppdateras av scripts/dagens.py"))
     else:
         out.append(("NHL-resultat", "saknas", "kör python3 scripts/hamta_nhl.py"))
-    gs = sorted(raw.glob("nhl_goalie_starts_*.json"))
-    out.append(("Målvaktsstarter (NHL)", "ok" if gs else "saknas",
-                f"{gs[-1].name}, hämtad {datetime.fromtimestamp(gs[-1].stat().st_mtime):%Y-%m-%d %H:%M}" if gs
-                else "kör python3 scripts/hamta_nhl.py"))
+    from . import farskhet      # innehållets senaste matchdatum, inte filens ålder (2026-12-17)
+    fk = farskhet.kontroll(raw, idag.date())
+    for namn, d in fk["kallor"].items():
+        if namn == "NHL-resultat":
+            continue
+        niva = "saknas" if not d else ("varning" if namn in fk["efter"] else "ok")
+        out.append((namn, niva, f"senaste match {d or '–'}" + (" · står still" if niva == "varning" else "")))
     mp = raw / "moneypuck" / "all_teams.csv"
     if mp.exists():
         t = datetime.fromtimestamp(mp.stat().st_mtime)

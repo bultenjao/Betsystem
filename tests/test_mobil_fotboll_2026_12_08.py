@@ -23,7 +23,7 @@ def test_unibet_blir_en_rad_med_listan_bakom_nar_inget_saknas(tmp_path):
     assert "1 match granskade" in d["uppladdning"] and "0 tips" in d["uppladdning"]
     # en match det närmaste dygnet saknar fil: listan står för sig, raden fälls ut till stegen
     (tmp_path / "kommande.json").write_text(json.dumps(dict(tid=nu.isoformat(), nhl=[], fotboll={"E1": [
-        dict(home="Blackburn Rovers", away="Norwich City", start=(nu + timedelta(hours=5)).isoformat())]})), encoding="utf-8")
+        dict(home="Blackburn Rovers", away="Norwich City", start=(nu + timedelta(minutes=30)).isoformat())]})), encoding="utf-8")   # samma svenska dag till 23:30
     assert dashboard._fotboll_saknas(tmp_path) == 1
     d = dashboard._fotbollsfiler(tmp_path, al)
     assert not d["ihop"] and "LISTAN" not in d["uppladdning"] and "<details class='uladd'>" in d["uppladdning"]

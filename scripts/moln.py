@@ -244,6 +244,12 @@ def nhl_status(raw: Path, s: str, y: str, status: dict, ut: Path):
         m = json.loads(lf.read_text())["matcher"]
         status["nhl_loggar_matcher"] = len(m)
         status["nhl_loggar_senaste"] = max((v["datum"] for v in m.values()), default=None)
+    from felodds import farskhet      # står någon källa still? (2026-12-17)
+    fk = farskhet.kontroll(raw)
+    status["farskhet"] = fk["kallor"]
+    status["efter"] = fk["efter"]
+    if fk["efter"]:
+        print("VARNING: datakällor som står still: " + ", ".join(fk["efter"]))
     ut.parent.mkdir(parents=True, exist_ok=True)
     ut.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -253,7 +259,7 @@ def flytta_nhl_loggar(fran: Path, till: Path):
     Den större filen vinner, så att en äldre kopia aldrig skriver över en nyare."""
     import shutil
     till.mkdir(parents=True, exist_ok=True)
-    for f in Path(fran).glob("nhl_loggar_*.json"):
+    for f in [*Path(fran).glob("nhl_loggar_*.json"), *Path(fran).glob("nhl_lagmatcher_*.json")]:
         mal = till / f.name
         if not mal.exists() or f.stat().st_size >= mal.stat().st_size:
             shutil.copyfile(f, mal)
