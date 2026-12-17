@@ -245,7 +245,8 @@ def i_ord(x: dict) -> tuple[str, str]:
 # 3 = senaste matcherna efter 2026-12-03 ur NHL:s matchstatistik (MoneyPucks fil stod still, 2026-12-17).
 # 4 = samma sak igen, med statusfilen för NHL-hämtningen (2026-12-17).
 # 5 = samma sak, nu när ett fel i ett hämtsteg inte stoppar MoneyPuck (2026-12-17).
-TIPSFORMAT = 5
+# 6 = kvarliggande tips får de senaste matcherna ur den nya analysen (2026-12-17).
+TIPSFORMAT = 6
 
 
 def _spel(x) -> tuple:
@@ -372,6 +373,27 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
     i_kombo, sedda = {b.get("match") for c in kombos for b in c["ben"]}, {_benen(c) for c in kombos}
     kombos += [c for c in nya_kombos if _benen(c) not in sedda and not any(b.get("match") in i_kombo for b in c.get("ben") or [])]
     return tips, kombos
+
+
+UNDERLAG = ("senaste", "motst", "senaste_lag", "motst_lag", "traff", "matcher", "vantat")
+
+
+def uppdatera_underlag(tips: list[dict], bets) -> list[dict]:
+    """Ett kvarliggande tips får de senaste matcherna ur den nya analysen (samma match, marknad och val), även när
+    spelet inte längre är ett tips där. Oddset, värdet och modellens chans när tipset gavs ligger kvar.
+
+    Utan det visade Edmonton- och Bostontipsen 2026-12-17 brickor som slutade 3 december, fast analysen hade
+    matcher till och med 16 december (MoneyPucks fil hade stått still). Bara visning."""
+    per = {(b.match, b.marknad, b.val): b for b in bets or []}
+    ut = []
+    for x in tips or []:
+        b = per.get(_spel(x))
+        if b is None or not b.meta.get("senaste"):
+            ut.append(x)
+            continue
+        ny = rad(b)
+        ut.append(dict(x, **{k: ny[k] for k in UNDERLAG}))
+    return ut
 
 
 def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:

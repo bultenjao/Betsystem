@@ -145,3 +145,16 @@ def test_utan_matchlista_rapporteras_fel(monkeypatch):
     monkeypatch.setattr(NL, "hamta", lambda *a: None)
     with pytest.raises(RuntimeError):
         H.main(["20262027"])
+
+
+def test_kvarliggande_tips_far_nya_brickor_men_behaller_oddset():
+    from felodds import tips as T
+    from felodds.flagging import Bet
+    gam = dict(match="EDM - DAL", marknad="Skott EDM", val="Under 26.5", odds=1.74, ev=0.18, p=0.70, traff=8, matcher=10,
+               senaste=[20.0] * 10, motst=[["TBL", "b", "2026-12-03"]] * 10)
+    b = Bet("EDM - DAL", "Skott EDM", "Under 26.5", 1.80, 0.66, 0.03,
+            meta=dict(traff=[5, 10], senaste=[30.0] * 10, motst=[["SEA", "h", "2026-12-16"]] * 10, vantat=24.1))
+    x = T.uppdatera_underlag([gam], [b])[0]
+    assert x["odds"] == 1.74 and x["p"] == 0.70 and x["ev"] == 0.18
+    assert x["traff"] == 5 and x["senaste"][0] == 30.0 and x["motst"][0][2] == "2026-12-16" and x["vantat"] == 24.1
+    assert T.uppdatera_underlag([gam], [])[0] is gam

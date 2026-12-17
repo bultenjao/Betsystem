@@ -271,6 +271,7 @@ def main(argv=None):
     except (OSError, ValueError):
         gammal = None
     last = TIPS.behall_tidigare(gammal, last)
+    last["tips"] = TIPS.uppdatera_underlag(last["tips"], all_bets)   # kvarliggande tips får de senaste matcherna
     last["tips"] = TIPS.linjelage(last["tips"], all_bets)     # Unibets pris nu på samma marknad (bara visning)
     if (udata / FILBOK).exists():
         fbl = Spelbok.load(udata / FILBOK)
