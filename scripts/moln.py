@@ -260,7 +260,7 @@ def flytta_nhl_loggar(fran: Path, till: Path):
 
 
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
-         "apitest", "lineuptest", "lineuphistorik", "notistest", "notisexempel")
+         "apitest", "lineuptest", "lineuphistorik", "notistest", "notisexempel", "nyanalys")
 
 
 ORDINARIE = {   # läge -> (databas, schemalagda tider i UTC) för körningar som kan trängas undan av en tät körning
@@ -356,6 +356,33 @@ def notistest(amne: str | None = None, oppna=None, spara: Path | None = None) ->
     return 0 if status["ok"] else 1
 
 
+def glom_visade_nhl(lage: Path, nu: datetime | None = None) -> int:
+    """Släpper visade NHL-singlar och kombos vars matcher inte har startat och markerar analysen som gammal, så att
+    nästa inkorgskörning analyserar de uppladdade filerna om från början (läget nyanalys, användarens begäran
+    2026-12-17). Tips på startade matcher ligger kvar. Böckerna ändras inte."""
+    import pandas as pd
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    fil = lage / "data" / "senaste_matchdag.json"
+    try:
+        d = json.loads(fil.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+
+    def startat(t):
+        try:
+            return pd.Timestamp(t.get("start")) <= nu
+        except Exception:
+            return True
+
+    tips = d.get("tips") or []
+    kombos = d.get("tipskombos") or []
+    kvar_t = [t for t in tips if startat(t)]
+    kvar_k = [k for k in kombos if any(startat(b) for b in (k.get("ben") or []))]
+    d.update(tips=kvar_t, tipskombos=kvar_k, tipsformat=0)
+    fil.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    return len(tips) - len(kvar_t) + len(kombos) - len(kvar_k)
+
+
 def lage_fran_push(root: Path) -> str:
     """Vilket läge en push till main ska köra.
 
@@ -408,10 +435,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             push(root, "data")
         return kod
     har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
-    if lage_namn != "inkorg" and not har_nyckel:
+    if lage_namn not in ("inkorg", "nyanalys") and not har_nyckel:
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
+    if lage_namn == "nyanalys":   # användarens begäran: kvällens NHL-filer analyseras om från början, inga kvarliggande tips
+        n = glom_visade_nhl(lage)
+        print(f"Ny analys av kvällens NHL-filer: {n} visade tips och kombos för ej startade matcher släppta.")
+        lage_namn = "inkorg"
     spara_repo(lage)
     ny_elva = False
     try:      # fotbollens startelvor för singlar vars match börjar snart (plan avsnitt 44); bara information
