@@ -92,3 +92,19 @@ def test_flytt_till_grenen_data_skriver_inte_over_storre(tmp_path):
     (raw / "nhl_loggar_2026.json").write_text('{"matcher":{}}')
     moln.flytta_nhl_loggar(raw, data)
     assert (data / "nhl_loggar_2026.json").read_text() == '{"matcher":{"1":1,"2":2}}'
+
+
+def test_status_visar_senaste_datum_utan_adresser(tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import moln
+    raw = tmp_path / "raw"
+    (raw / "moneypuck").mkdir(parents=True)
+    (raw / "nhl_games_20262027.json").write_text(json.dumps(_matcher()))
+    pd.DataFrame(dict(gameDate=[20261201, 20261203])).to_csv(raw / "moneypuck" / "skaters_2026.zip", index=False,
+                                                              compression="zip")
+    ut = tmp_path / "status.json"
+    moln.nhl_status(raw, "20262027", "2026", dict(ok=True), ut)
+    s = json.loads(ut.read_text())
+    assert s["matcher_senaste"] == "2026-12-16" and s["moneypuck_utespelare"] == "20261203" and "http" not in ut.read_text()

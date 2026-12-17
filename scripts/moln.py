@@ -206,10 +206,44 @@ def hamta_nhl_data(root: Path = ROOT, lage: Path = LAGE):
     s, y = sasong(datetime.now(timezone.utc))
     a0 = int(s[:4])
     flytta_nhl_loggar(lage / "data", Path(root) / "data" / "raw")
+    status = dict(start=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     try:
         hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
+        status["ok"] = True
+    except BaseException as e:
+        status.update(ok=False, fel=type(e).__name__)
+        raise
     finally:
         flytta_nhl_loggar(Path(root) / "data" / "raw", lage / "data")
+        try:
+            nhl_status(Path(root) / "data" / "raw", s, y, status, lage / "data" / "nhl_hamtning_status.json")
+        except Exception:
+            pass
+
+
+def nhl_status(raw: Path, s: str, y: str, status: dict, ut: Path):
+    """Vad NHL-hämtningen gav (Claude når inte Actions-loggarna): senaste datum i varje källa, aldrig adresser eller nycklar."""
+    import pandas as pd
+    status["slut"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    g = raw / f"nhl_games_{s}.json"
+    if g.exists():
+        rows = json.loads(g.read_text())
+        klara = [str(r.get("gameDate")) for r in rows if r.get("gameStateId") in (6, 7)]
+        status["matcher_senaste"] = max(klara) if klara else None
+        status["matcher_klara"] = len(klara)
+    for namn, f, kol in (("moneypuck_utespelare", raw / "moneypuck" / f"skaters_{y}.zip", "gameDate"),
+                         ("moneypuck_lag", raw / "moneypuck" / "all_teams.csv", "gameDate")):
+        if f.exists():
+            d = pd.read_csv(f, usecols=[kol])[kol]
+            status[namn] = str(d.max())
+            status[namn + "_andrad"] = datetime.fromtimestamp(f.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
+    lf = raw / f"nhl_loggar_{y}.json"
+    if lf.exists():
+        m = json.loads(lf.read_text())["matcher"]
+        status["nhl_loggar_matcher"] = len(m)
+        status["nhl_loggar_senaste"] = max((v["datum"] for v in m.values()), default=None)
+    ut.parent.mkdir(parents=True, exist_ok=True)
+    ut.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def flytta_nhl_loggar(fran: Path, till: Path):
