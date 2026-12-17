@@ -210,7 +210,9 @@ def hamta_nhl_data(root: Path = ROOT, lage: Path = LAGE):
     try:
         hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
         status["ok"] = True
+        status["steg"] = dict(hamta_nhl.STEG)
     except BaseException as e:
+        status["steg"] = dict(hamta_nhl.STEG)
         status.update(ok=False, fel=type(e).__name__)
         raise
     finally:

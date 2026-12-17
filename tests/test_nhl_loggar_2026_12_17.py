@@ -108,3 +108,40 @@ def test_status_visar_senaste_datum_utan_adresser(tmp_path):
     moln.nhl_status(raw, "20262027", "2026", dict(ok=True), ut)
     s = json.loads(ut.read_text())
     assert s["matcher_senaste"] == "2026-12-16" and s["moneypuck_utespelare"] == "20261203" and "http" not in ut.read_text()
+
+
+def test_ett_fel_i_lagstatistiken_stoppar_inte_moneypuck(monkeypatch):
+    import sys
+    import urllib.error
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import hamta_nhl as H
+    gjort = []
+
+    def fel(*a):
+        raise urllib.error.HTTPError("u", 400, "Bad", None, None)
+    monkeypatch.setattr(H, "hamta_matcher", lambda *a: gjort.append("matcher"))
+    monkeypatch.setattr(H, "hamta_lagstatistik", fel)
+    monkeypatch.setattr(H, "hamta_malvakter", lambda *a: gjort.append("malvakter"))
+    monkeypatch.setattr(H, "hamta_moneypuck", lambda *a: gjort.append("moneypuck"))
+    monkeypatch.setattr(NL, "hamta", lambda *a: gjort.append("loggar"))
+    H.main(["20262027", "--forny"])
+    assert gjort == ["matcher", "malvakter", "moneypuck", "loggar"]
+    assert H.STEG["lagstatistik"] == "HTTPError 400" and H.STEG["moneypuck"] == "ok"
+
+
+def test_utan_matchlista_rapporteras_fel(monkeypatch):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import pytest
+    import hamta_nhl as H
+
+    def fel(*a):
+        raise TimeoutError
+    for f in ("hamta_lagstatistik", "hamta_malvakter", "hamta_moneypuck"):
+        monkeypatch.setattr(H, f, lambda *a: None)
+    monkeypatch.setattr(H, "hamta_matcher", fel)
+    monkeypatch.setattr(NL, "hamta", lambda *a: None)
+    with pytest.raises(RuntimeError):
+        H.main(["20262027"])

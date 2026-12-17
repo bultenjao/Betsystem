@@ -122,7 +122,7 @@ def fetch_nhl_web(season: str, hamta=None) -> list:
     return sorted(alla.values(), key=lambda g: g["id"])
 
 
-def hamta_nhl(seasons: list[str], forny: bool) -> None:
+def hamta_matcher(seasons: list[str], forny: bool) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     current = max(seasons)
     for s in seasons:
@@ -143,6 +143,10 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
     if not teams.exists():
         download(TEAMS_URL, teams, timeout=30)
         time.sleep(1.0)
+
+
+def hamta_lagstatistik(seasons: list[str], forny: bool) -> None:
+    current = max(seasons)
     target = OUT / f"nhl_team_games_{current}.json"   # lagstatistik per match, pågående säsong
     if not target.exists() or forny:
         rows = fetch_team_games(current)
@@ -150,6 +154,10 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
         print(f"NHL lagstatistik {current}: {len(rows)} lagmatcher")
     else:
         print(f"NHL lagstatistik {current}: finns redan i cache")
+
+
+def hamta_malvakter(seasons: list[str], forny: bool) -> None:
+    current = max(seasons)
     for s in seasons:
         target = OUT / f"nhl_goalie_starts_{s}.json"
         if target.exists() and not (forny and s == current):
@@ -158,6 +166,12 @@ def hamta_nhl(seasons: list[str], forny: bool) -> None:
         rows = fetch_goalie_games(s)
         target.write_text(json.dumps(rows))
         print(f"NHL målvakter {s}: {len(rows)} målvaktsmatcher ({sum(r['gamesStarted'] for r in rows)} starter)")
+
+
+def hamta_nhl(seasons: list[str], forny: bool) -> None:
+    hamta_matcher(seasons, forny)
+    hamta_lagstatistik(seasons, forny)
+    hamta_malvakter(seasons, forny)
 
 
 TEAM_REPORTS = {
@@ -236,6 +250,23 @@ def hamta_moneypuck(years: list[str], forny: bool) -> None:
     print("Data: MoneyPuck.com (krediteras enligt villkoren, icke-kommersiellt bruk).")
 
 
+STEG: dict = {}     # steg -> "ok" eller feltyp (HTTP-kod), läses av moln.nhl_status
+
+
+def _steg(namn: str, f, *args) -> bool:
+    """Kör ett steg för sig: ett fel i ett steg får inte stoppa de andra (2026-12-17: ett HTTP-fel i lagstatistiken
+    gjorde att MoneyPuck aldrig hämtades efter 5 december och analysen körde på en gammal kopia)."""
+    try:
+        f(*args)
+        STEG[namn] = "ok"
+        return True
+    except Exception as e:
+        kod = getattr(e, "code", None)
+        STEG[namn] = f"{type(e).__name__}{f' {kod}' if kod else ''}"
+        print(f"{namn}: misslyckades ({STEG[namn]}); sparad fil används.")
+        return False
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("seasons", nargs="*", default=NHL_SEASONS, help="NHL-säsonger, t.ex. 20252026")
@@ -243,17 +274,19 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--utan-moneypuck", action="store_true")
     p.add_argument("--forny", action="store_true", help="hämta om pågående säsong och all_teams.csv")
     a = p.parse_args(argv)
-    hamta_nhl(a.seasons, a.forny)
+    STEG.clear()
+    matcher_ok = _steg("matcher", hamta_matcher, a.seasons, a.forny)
+    _steg("lagstatistik", hamta_lagstatistik, a.seasons, a.forny)
+    _steg("malvakter", hamta_malvakter, a.seasons, a.forny)
     if not a.utan_moneypuck:
-        hamta_moneypuck(a.moneypuck_ar, a.forny)
-    # MoneyPucks fil slutade växa 2026-12-03: matcher som saknas där hämtas ur NHL:s matchstatistik
+        _steg("moneypuck", hamta_moneypuck, a.moneypuck_ar, a.forny)
+    # matcher som MoneyPucks fil saknar hämtas ur NHL:s matchstatistik (felodds.nhl_loggar)
     import sys
     sys.path.insert(0, str(OUT.parents[1]))
     from felodds import nhl_loggar
-    try:
-        nhl_loggar.hamta(OUT, max(a.seasons), datetime.now().strftime("%Y-%m-%d"))
-    except Exception as e:      # ett avbrott hos NHL får inte stoppa analysen; MoneyPucks loggar används ändå
-        print(f"NHL-loggar kunde inte kompletteras ({type(e).__name__}).")
+    _steg("nhl_loggar", nhl_loggar.hamta, OUT, max(a.seasons), datetime.now().strftime("%Y-%m-%d"))
+    if not matcher_ok:      # utan matchlistan går ingen analys att göra: molnkörningen använder då sparad data
+        raise RuntimeError("NHL:s matchlista kunde inte hämtas")
 
 
 if __name__ == "__main__":

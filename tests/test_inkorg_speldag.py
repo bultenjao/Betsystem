@@ -43,20 +43,20 @@ def test_felplacerade_filer_flyttas_och_oanalyserade_gors_om(tmp_path):
     vantar = inkorg.ej_analyserade(tmp_path, nu)
     assert list(vantar) == ["2026-12-01"] and len(vantar["2026-12-01"]) == 3
     # när analysen har gjorts (fältet filer) finns inget kvar att göra
-    (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=3, tipsformat=4,
+    (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=3, tipsformat=5,
                                                                             filer=["10", "11", "12"])), encoding="utf-8")
     assert inkorg.ej_analyserade(tmp_path, nu) == {}
     # en ny fil samma speldag som inte ingick: görs om
     nhlfil(odds / "2026-12-01" / "13.json", 13, datetime(2026, 12, 2, 2, 0, tzinfo=timezone.utc))
     assert [f.name for f in inkorg.ej_analyserade(tmp_path, nu)["2026-12-01"]] == ["10.json", "11.json", "12.json", "13.json"]
     # gammal analys utan fältet filer räknas som gjord om antalet räcker
-    (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=4, tipsformat=4)), encoding="utf-8")
+    (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=4, tipsformat=5)), encoding="utf-8")
     assert inkorg.ej_analyserade(tmp_path, nu) == {}
     # analys i ett äldre tipsformat (utan motståndarna på brickorna) görs om en gång, sedan inte igen
     (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=4,
                                                                             filer=["10", "11", "12", "13"])), encoding="utf-8")
     assert len(inkorg.ej_analyserade(tmp_path, nu)["2026-12-01"]) == 4
-    (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=4, tipsformat=4,
+    (tmp_path / "data" / "senaste_matchdag.json").write_text(json.dumps(dict(datum="2026-12-01", antal_filer=4, tipsformat=5,
                                                                             filer=["10", "11", "12", "13"])), encoding="utf-8")
     assert inkorg.ej_analyserade(tmp_path, nu) == {}
     # startade matcher räknas aldrig

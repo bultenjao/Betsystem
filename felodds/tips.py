@@ -244,7 +244,8 @@ def i_ord(x: dict) -> tuple[str, str]:
 # 2 = motståndarna på brickorna (2026-12-09).
 # 3 = senaste matcherna efter 2026-12-03 ur NHL:s matchstatistik (MoneyPucks fil stod still, 2026-12-17).
 # 4 = samma sak igen, med statusfilen för NHL-hämtningen (2026-12-17).
-TIPSFORMAT = 4
+# 5 = samma sak, nu när ett fel i ett hämtsteg inte stoppar MoneyPuck (2026-12-17).
+TIPSFORMAT = 5
 
 
 def _spel(x) -> tuple:
