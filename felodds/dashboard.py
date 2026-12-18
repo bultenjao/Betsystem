@@ -889,6 +889,7 @@ details.stklass>summary{list-style:none}details.stklass>summary::-webkit-details
  60%{transform:none;opacity:1}100%{}}
 @keyframes stamp{0%{transform:scale(1.6);opacity:0}100%{transform:none;opacity:1}}
 .pkben.livein .pkfyll{background:var(--good)}.pkben.liveut .pkfyll{background:var(--neg)}
+.pkben.livein .pkikon{color:var(--good-text)}.pkben.liveut .pkikon{color:var(--neg)}
 .pktal.nytt{animation:bump .7s cubic-bezier(.2,1.6,.4,1)}@keyframes bump{0%{transform:scale(1.35);color:#f43f5e}100%{transform:none}}
 .pktal{display:inline-block;transform-origin:left bottom}
 .pk .tklag{margin-top:6px}.pk .tklag .lmrad{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
@@ -2406,7 +2407,7 @@ function tal(v){return String(Math.round(v*10)/10).replace('.',',');}
 function ritaBen(el){const d=JSON.parse(el.dataset.live),l=benLage(d),k=el.closest('.pkben')||el.closest('.pk');
  if(!k||!['oppen'].includes(k.dataset.st))return null;const fel=k.closest('.pk');
  const klocka=el.querySelector('.pkklocka'),txt=el.querySelector('.pktxt'),ta=el.querySelector('.pktal'),fy=el.querySelector('.pkfyll');
- k.classList.remove('pagar','livein','liveut');
+ k.classList.remove('pagar','livein','liveut');benIkon(k,'');
  if(!l){klocka.textContent='';const slut=Date.now()>Date.parse(d.start)+(d.s==='nhl'?4:2.5)*36e5;
   txt.textContent=slut?'':d.s==='fb'&&!LIVEBAS?'Livesiffror för fotboll är inte påslagna':
   (d.s==='fb'?LV.fbt:LV.tid)?'Matchen syns inte i livekällan än':'Hämtar livesiffror …';return null;}
@@ -2432,7 +2433,9 @@ function ritaBen(el){const d=JSON.parse(el.dataset.live),l=benLage(d),k=el.close
   else t='Får bli högst '+kvar+' till';}
  if(l.live&&lage==='pagar'&&l.andel>=.15&&L!=null)t+=' · takt cirka '+Math.round(v/l.andel);
  if(lage!=='pagar')t+=' · rättas efter matchen';txt.textContent=t;
- k.classList.add(lage);if(l.live&&lage==='pagar')k.classList.add('pagar');return lage;}
+ k.classList.add(lage);if(l.live&&lage==='pagar')k.classList.add('pagar');benIkon(k,lage);return lage;}
+// kombons ben: bock när benet redan gått in, kryss när det gått emot, annars den röda pricken (eller inget)
+function benIkon(k,lage){if(!k.classList.contains('pkben'))return;const i=k.querySelector('.pkbh .pkikon');if(i)i.textContent=lage==='livein'?'✓':lage==='liveut'?'✕':'';}
 // tips vars match började efter senaste bygget ligger dolda under Pågår och visas vid nedsläpp
 function visaStartade(){const nu=Date.now();document.querySelectorAll('.pk.vantar').forEach(k=>{if(nu>=Date.parse(k.dataset.start))k.classList.remove('vantar');});
  document.querySelectorAll('.padel[data-pagar]').forEach(d=>{const n=d.querySelectorAll('.pk:not(.vantar)').length;d.hidden=!n;
