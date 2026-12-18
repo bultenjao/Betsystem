@@ -851,7 +851,7 @@ details.stklass>summary{list-style:none}details.stklass>summary::-webkit-details
 .pk.vann .pkst,.pk.livein .pkst{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good-text)}
 .pk.forlorade .pkst,.pk.liveut .pkst{background:color-mix(in srgb,var(--neg) 20%,transparent);color:var(--neg)}
 .pkikon{font-style:normal;font-weight:900}
-.pk.pagar .pkikon,.pkben.pagar .pkikon{width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 0 0 rgba(244,63,94,.6);
+.pk.pagar>.pkh .pkikon,.pkben.pagar .pkikon{width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 0 0 rgba(244,63,94,.6);
  animation:livepuls 1.6s infinite;font-size:0}
 @keyframes livepuls{0%{box-shadow:0 0 0 0 rgba(244,63,94,.55)}70%{box-shadow:0 0 0 9px rgba(244,63,94,0)}100%{box-shadow:0 0 0 0 rgba(244,63,94,0)}}
 .pkkr{font-weight:800}.pkn{font-size:1.05rem;line-height:1.3}
@@ -965,7 +965,7 @@ article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transpare
 /* staplar som växer fram och tal som räknas upp när en flik öppnas */
 .vx{animation:vaxa .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
 @keyframes vaxa{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,article.tk.glod,.pk.pagar .pkikon,.tslive::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,article.tk.glod,.pk.pagar>.pkh .pkikon,.pkben.pagar .pkikon,.tslive::before{animation:none}}
 /* Kvällens NHL-matcher live på fliken Matcher (2026-12-06): rutnätet (kvRitaRutnat) och livekortet i matchrapporterna */
 .nlv .blkh{margin-top:6px}
 .nlvlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:stretch}
