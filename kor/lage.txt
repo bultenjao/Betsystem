@@ -1,3 +1,1 @@
-uppdatering 2026-12-17T22:16:07Z
-Ändra första ordet till ett läge (analys, uppdatering, skanning, inkorg, nyanalys, eftersyn, fotboll, fotbollsskanning, tat, lineuptest)
-och pusha till main, så startar den körningen. Filen används av Claude för att starta körningar.
+inkorg 202612182338
