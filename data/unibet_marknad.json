@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-17",
+ "tid": "2026-12-17T10:56:01+00:00",
+ "jamforda": 46,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Columbus Blue Jackets - Seattle Kraken",
+   "val": "Columbus Blue Jackets vinner (inkl. förlängning)",
+   "odds": 1.62,
+   "rattvist": 1.61,
+   "ev": 0.005906914253444029,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (54.9%)"
+  },
+  {
+   "match": "Pittsburgh Penguins - Los Angeles Kings",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.1,
+   "rattvist": 2.1,
+   "ev": -6.821746826946029e-05,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New Jersey Devils - Toronto Maple Leafs",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.91,
+   "rattvist": 1.92,
+   "ev": -0.003175114814711111,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Boston Bruins - St Louis Blues",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.93,
+   "rattvist": 1.95,
+   "ev": -0.008116006966523592,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Columbus Blue Jackets - Seattle Kraken",
+   "val": "Columbus Blue Jackets -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.5,
+   "rattvist": 2.52,
+   "ev": -0.009339258618847879,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Tampa Bay Lightning - Calgary Flames",
+   "val": "Tampa Bay Lightning vinner (inkl. förlängning)",
+   "odds": 1.44,
+   "rattvist": 1.45,
+   "ev": -0.010184521360991905,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Utah Mammoth - Carolina Hurricanes",
+   "val": "Utah Mammoth +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.7,
+   "rattvist": 1.73,
+   "ev": -0.019859515564594754,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Edmonton Oilers - Dallas Stars",
+   "val": "Dallas Stars vinner (inkl. förlängning)",
+   "odds": 1.95,
+   "rattvist": 1.99,
+   "ev": -0.02002551020408172,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (46.5%)"
+  },
+  {
+   "match": "Boston Bruins - St Louis Blues",
+   "val": "St Louis Blues vinner (inkl. förlängning)",
+   "odds": 2.12,
+   "rattvist": 2.17,
+   "ev": -0.021640614642628453,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Washington Capitals - Detroit Red Wings",
+   "val": "Detroit Red Wings +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.66,
+   "rattvist": 1.7,
+   "ev": -0.023959045609951324,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Columbus Blue Jackets - Seattle Kraken",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.07,
+   "rattvist": 2.12,
+   "ev": -0.02414682242465649,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Washington Capitals - Detroit Red Wings",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.85,
+   "rattvist": 1.9,
+   "ev": -0.024871553729131857,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}
