@@ -28,6 +28,9 @@ INSATS = 100.0
 MIN_LAGMATCHER = 5          # båda lagen ska ha så många matcher i datan
 LIGANAMN = {"E1": "Championship", "F1": "Ligue 1", "SP1": "La Liga", "E0": "Premier League", "I1": "Serie A", "D1": "Bundesliga"}
 ALLA_LIGOR = (*M.LIGOR, *A.EXTRA_LIGOR)
+# Ligor som inte granskas och inte visas (användarens beslut 2026-12-19: Serie A skrotas helt). Historiken och
+# modellerna läser fortfarande ALLA_LIGOR, så att lag och resultat känns igen och gamla spel kan rättas.
+BORTTAGNA = ("I1",)
 _STAT = {"goals": "mal", "corners": "hornor", "cards": "kort", "shots on target": "sot", "shots": "skott"}
 _RX = re.compile(r"^total (goals|corners|cards|shots on target|shots)(?:\s+(?:by|for|-)\s+(.+?))?(?:\s*\(.*\))?$", re.I)
 _RX_BTTS = re.compile(r"^both teams to score(?:\s*\(.*\))?$", re.I)
@@ -190,6 +193,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
     if ll is None:
         return [], f"{fil['hemma']} - {fil['borta']}: lagen hittas inte i någon av de sex ligorna"
     liga, h, a = ll
+    if liga in BORTTAGNA:
+        return [], f"{fil['hemma']} - {fil['borta']}: {LIGANAMN.get(liga, liga)} granskas inte längre"
     match = f"{fil['hemma']} - {fil['borta']}"
     bets = []
     mb = matchbild(fil) if mod.matchbild else None          # matchbilden ur filens egna odds (plan avsnitt 51)

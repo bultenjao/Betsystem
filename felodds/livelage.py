@@ -165,6 +165,8 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
                 f = hockey_faktiskt(x.get("forklaring"))
                 if f is not None:
                     kanda_h[(str(x.get("match")), str(x.get("val")), str(x.get("start"))[:10])] = (f, x["status"])
+    from .tips import ar_dubbel, visade_singlar
+    singlar = visade_singlar(bok)
     ut = []
     for x in bok:
         kombo = x.get("niva") == "kombo"
@@ -198,7 +200,8 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
                         status=st, live=beskrivning(b, sport) if sport == "hockey" or api_har(b.get("liga")) else None,
                         berattelse=b.get("berattelse"))
         if kombo:
-            post = dict(typ="kombo", odds=float(x.get("odds") or 0), status=_status(x), ben=[benpost(b, False) for b in ben])
+            post = dict(typ="kombo", odds=float(x.get("odds") or 0), status=_status(x), ben=[benpost(b, False) for b in ben],
+                        dubbel=ar_dubbel(x, singlar))
         else:
             post = dict(typ="singel", **benpost(x, True))
         post.update(vantar=bool(forst > nu and post["status"] == "oppen"),

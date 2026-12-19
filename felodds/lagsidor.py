@@ -298,7 +298,7 @@ def fotboll_data(udata: Path, now: datetime | None = None) -> dict:
     kommande = _las(udata / "kommande.json") or {}
     spel = spel_per_lag(udata, "fotboll", LM._nyckel)
     ligor = []
-    for kod in ("E0", "E1", "SP1", "I1", "D1", "F1"):
+    for kod in ("E0", "E1", "SP1", "D1", "F1"):      # Serie A borttagen 2026-12-19
         f = _senaste_fil(udata / "fotboll_historik", kod)
         rader = _csv(f) if f else []
         if not rader:

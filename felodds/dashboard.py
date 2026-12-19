@@ -2126,10 +2126,11 @@ function ritaHist(w){const f=w.dataset.filter||'alla';let dag=null,synligaIDag=0
  const slutaDag=()=>{if(dag)dag.hidden=!synligaIDag;};
  w.querySelectorAll('.hist > *').forEach(e=>{if(e.classList.contains('hdag')){slutaDag();dag=e;synligaIDag=0;return;}
   const vis=f==='alla'||e.dataset.typ===f;e.hidden=!vis;if(!vis)return;synligaIDag++;
+  if(f==='alla'&&e.dataset.dubbel)return;   // kombo av visade singlar: räknas inte i totalen (2026-12-19)
   const v=e.dataset.v||'';const x=veckor[v]||(veckor[v]={n:0,in:0,vant:0,kr:0});
   if(e.dataset.st==='oppen')x.vant++;else if(e.dataset.st!=='ogiltigt'){x.n++;if(e.dataset.st==='vann')x.in++;x.kr+=parseFloat(e.dataset.kr)||0;}});
  slutaDag();const kb=w.querySelector('.hkurva');if(kb){let s=0;const ku=[['start',0]];
-  [...w.querySelectorAll('.hist .hrad')].reverse().forEach(e=>{if(e.hidden||e.dataset.st==='oppen'||e.dataset.st==='ogiltigt')return;
+  [...w.querySelectorAll('.hist .hrad')].reverse().forEach(e=>{if(e.hidden||e.dataset.st==='oppen'||e.dataset.st==='ogiltigt'||(f==='alla'&&e.dataset.dubbel))return;
    s+=parseFloat(e.dataset.kr)||0;ku.push([e.dataset.v||'',s]);});
   ritaKurva(kb,ku,'Kurvan visas när det första tipset är avgjort.');}
  const box=w.querySelector('.hveckor');if(!box)return;box.replaceChildren();
@@ -3526,7 +3527,7 @@ ULADDA_JS = """<script>
 _KAMBI = "https://eu-offering-api.kambicdn.com/offering/v2018/ubse/listView/football/{}.json?lang=sv_SE&market=SE"
 FOTBOLLSLISTOR = (("Championship", _KAMBI.format("england/the_championship")), ("Ligue 1", _KAMBI.format("france/ligue_1")),
                   ("La Liga", _KAMBI.format("spain/la_liga")), ("Premier League", _KAMBI.format("england/premier_league")),
-                  ("Serie A", _KAMBI.format("italy/serie_a")), ("Bundesliga", _KAMBI.format("germany/bundesliga")))
+                  ("Bundesliga", _KAMBI.format("germany/bundesliga")))
 VISA_FOTBOLL_H = 48   # så långt fram visas matchlänkarna för fotboll
 
 ULADDA_FOTBOLL_JS = """<script>
@@ -3588,7 +3589,8 @@ def _morgonrad(rader: list[dict], udata: Path, sport: str) -> str:
     igar = (pd.Timestamp.now(tz=STHLM) - pd.Timedelta(days=1)).date()
     def dag(t):   # NHL: nattens matcher (före kl. 10 UTC) hör till kvällen före, som speldagen i övrigt
         return (t.tz_convert("UTC") - pd.Timedelta(hours=10)).date() if sport == "hockey" else t.tz_convert(STHLM).date()
-    gar = [r for r in rader if r["typ"] in ("singel", "kombo") and r["tid"] is not None and dag(r["tid"]) == igar]
+    gar = [r for r in rader if r["typ"] in ("singel", "kombo") and not r.get("dubbel") and r["tid"] is not None
+           and dag(r["tid"]) == igar]
     klara = [r for r in gar if r["status"] in ("vann", "forlorade")]
     delar = []
     if klara:
@@ -4186,7 +4188,8 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", 
                + ("<div class='blkmellan'></div>" if klara else "") + "</div>")
     if klara:
         vunna = sum(p["status"] == "vann" for p in klara)
-        avg = [p for p in klara if p["status"] in ("vann", "forlorade")]
+        avg = [p for p in klara if p["status"] in ("vann", "forlorade") and not p.get("dubbel")]   # som du spelar (2026-12-19)
+        vunna = sum(p["status"] == "vann" for p in avg)
         summa = sum(float(p.get("kr") or 0) for p in avg)
         krk = "pos" if summa > 0 else "neg" if summa < 0 else ""
         sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
@@ -5013,8 +5016,10 @@ def _hber(x: dict, sport: str) -> str:
                         status=str(x.get("status") or "")), True) + ut
 
 
-def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "") -> dict:
+def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "",
+                 dubbel: bool = False) -> dict:
     return dict(typ=typ, titel=titel, under=under, odds=float(odds or 0), kr=kr, tid=_ts(tid), detalj=detalj, ev=ev, ber=ber,
+                dubbel=dubbel,
                 status={"vann": "vann", "forlorade": "forlorade", "ogiltigt": "ogiltigt"}.get(str(status or ""), "oppen"))
 
 
@@ -5025,6 +5030,8 @@ def _historik_hockey(udata: Path, picks: list) -> list[dict]:
         bok = Spelbok.load(udata / "spelbok_mojliga.json").spel if (udata / "spelbok_mojliga.json").exists() else []
     except Exception:
         bok = []
+    from .tips import ar_dubbel, visade_singlar
+    singlar = visade_singlar(bok)
     for x in bok:
         if x.get("niva") == "kombo":
             ben = x.get("ben") or []
@@ -5032,7 +5039,7 @@ def _historik_hockey(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("utfall"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("tid")),
-                                      str(x.get("forklaring") or ""), x.get("ev")))
+                                      str(x.get("forklaring") or ""), x.get("ev"), dubbel=ar_dubbel(x, singlar)))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")),
                                       x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
@@ -5061,15 +5068,19 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
         if b.get("faktiskt") is None:
             return ""
         return f"slutade {_tal(float(b['faktiskt']))} {A.NAMN.get(b.get('stat'), '')}".strip()
+    from .tips import ar_dubbel, visade_singlar
     rader = []
-    for x in FF.las_bok(udata):
+    bok = FF.las_bok(udata)
+    singlar = visade_singlar(bok)
+    for x in bok:
         if x.get("niva") == "kombo":
             ben = x.get("ben") or []
             rader.append(_historikrad("kombo", " + ".join(_rubrik(b) for b in ben),
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("vinst"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
-                                      " · ".join(t for t in (slut(b) for b in ben) if t), x.get("ev")))
+                                      " · ".join(t for t in (slut(b) for b in ben) if t), x.get("ev"),
+                                      dubbel=ar_dubbel(x, singlar)))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
                                       x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x), x.get("ev"),
@@ -5154,7 +5165,8 @@ def _historik_html(rader: list[dict]) -> str:
             f"<span class='hkr {'pos' if r['kr'] > 0 else 'neg' if r['kr'] < 0 else ''}'>{_fmt_kr(float(r['kr']))} kr</span>"
         under = _hutfall(r, typnamn, ord_)
         ut.append(f"<div class='hrad {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
-                  f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'>"
+                  f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'"
+                  f"{' data-dubbel=1' if r.get('dubbel') else ''}>"
                   f"<span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
                   f"<div class='hmid'>{_hmarken(r)}<b>{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div>{r.get('ber') or ''}</div>"
                   f"<div class='hho'><span class='uodds'>{r['odds']:.2f}</span>{_hvarde(r.get('ev'))}{kr}</div></div>")

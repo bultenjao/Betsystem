@@ -30,7 +30,7 @@ def sammanfatta(rader: list[dict], fran: pd.Timestamp, till: pd.Timestamp) -> di
     """Singlar och kombos med match i [fran, till): träff mot modellen, kronor, marknader och närmaste missen."""
     d = [r for r in rader if r.get("start") is not None and fran <= r["start"] < till]
     singlar = [r for r in d if not r["kombo"] and r["status"] in ("vann", "forlorade") and r.get("p") is not None]
-    klara = [r for r in d if r["status"] in ("vann", "forlorade")]
+    klara = [r for r in d if r["status"] in ("vann", "forlorade") and not r.get("dubbel")]   # som du spelar (2026-12-19)
     kr = sum(float(r["kr"] or 0) for r in klara)
     marknad: dict = {}
     for r in klara:

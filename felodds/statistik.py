@@ -72,13 +72,16 @@ def hockeyrader(udata: Path) -> list[dict]:
     """Hockeyns pappersböcker (filboken och systemets spel) som enhetliga rader."""
     import json
     t0, t1 = _period()
+    from .tips import ar_dubbel, visade_singlar
     ut = []
     for fil, bok in (("spelbok_mojliga.json", "Unibet-filerna"), ("spelbok.json", "Systemets spel")):
         try:
             d = json.loads((Path(udata) / fil).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        for x in (d.get("spel") if isinstance(d, dict) else d) or []:
+        alla = (d.get("spel") if isinstance(d, dict) else d) or []
+        singlar = visade_singlar(alla)
+        for x in alla:
             t = _utc(x.get("tid"))
             if t is None or not (t0 <= t < t1):
                 continue
@@ -86,7 +89,7 @@ def hockeyrader(udata: Path) -> list[dict]:
             p = x.get("p_modell", x.get("p"))
             fam = str(x.get("familj") or "")
             kombo = x.get("niva") == "kombo"
-            ut.append(dict(sport="hockey", bok=bok, kombo=kombo, tips=bool(x.get("tips")),
+            ut.append(dict(sport="hockey", bok=bok, kombo=kombo, tips=bool(x.get("tips")), dubbel=ar_dubbel(x, singlar),
                            p=float(p) if p is not None else None, odds=float(x.get("odds") or 0), status=st,
                            kr=float(x["utfall"]) if x.get("utfall") is not None else None,
                            marknad="Kombos" if kombo else HOCKEYMARKNAD.get(fam, str(x.get("marknad") or "Övrigt").split(" - ")[0]),
@@ -98,10 +101,13 @@ def hockeyrader(udata: Path) -> list[dict]:
 def fotbollsrader(udata: Path) -> list[dict]:
     """Fotbollsfilernas bok som enhetliga rader."""
     from . import fotbollsfiler as FF
-    from .kommande import FOTBOLL
+    from .fotbollsfiler import LIGANAMN   # även borttagna ligor, så att äldre spel behåller sitt liganamn
     t0, t1 = _period()
+    from .tips import ar_dubbel, visade_singlar
     ut = []
-    for x in FF.las_bok(udata):
+    alla = FF.las_bok(udata)
+    singlar = visade_singlar(alla)
+    for x in alla:
         t = _utc(x.get("registrerad"))
         if t is None or not (t0 <= t < t1):
             continue
@@ -109,11 +115,11 @@ def fotbollsrader(udata: Path) -> list[dict]:
         stat = FOTBOLLSTAT.get(str(x.get("stat") or ""), "Övrigt")
         typ = "i matchen" if str(x.get("familj") or "").endswith("_total") else "för laget"
         over = x.get("over") if x.get("over") is not None else _sida(x.get("val"), x.get("utfallstyp"))
-        ut.append(dict(sport="fotboll", bok="Fotbollsfilerna", kombo=kombo, tips=bool(x.get("tips")),
+        ut.append(dict(sport="fotboll", bok="Fotbollsfilerna", kombo=kombo, tips=bool(x.get("tips")), dubbel=ar_dubbel(x, singlar),
                        p=float(x["p"]) if x.get("p") is not None else None, odds=float(x.get("odds") or 0),
                        status=x.get("status") or "oppen", kr=float(x["vinst"]) if x.get("vinst") is not None else None,
                        marknad="Kombos" if kombo else f"{stat} {typ}", over=None if kombo else over,
-                       liga=None if kombo else FOTBOLL.get(x.get("liga"), (None, x.get("liga") or "Okänd liga"))[1],
+                       liga=None if kombo else LIGANAMN.get(x.get("liga"), x.get("liga") or "Okänd liga"),
                        **_visning(x, kombo, "fotboll")))
     return ut
 
@@ -270,7 +276,7 @@ def uppdelning_html(rader: list[dict]) -> str:
 def kompakt_html(rader: list[dict], namn: str, ikon: str, sport: str) -> str:
     """En rad per sport på Sammanfattning: träff mot modellen sedan provperiodens start och kronorna (100 kr per spel)."""
     t = traffbild(rader)
-    klara = _avgjorda(rader)
+    klara = [r for r in _avgjorda(rader) if not r.get("dubbel")]      # som du spelar (2026-12-19)
     kr = sum(float(r["kr"] or 0) for r in klara)
     etikett, farg, _ = dom(t)
     kl = "pos" if kr > 0 else "neg" if kr < 0 else ""

@@ -1149,3 +1149,23 @@ Användarens val efter frågan om vad som kan förbättras: chans live på spele
 **Utfall 2026-12-10 (version 20 i `docs/backtest-resultat.md`): inte godkänd, ingen siffra visas.** Play-by-play stämmer med NHL:s lagstatistik i 882 av 888 lag-matcher. G slår Före med bred marginal (log loss 0,4390 mot 0,6644), men H och I tillför inget mot G (intervallen går över noll), och G klarar inte kalibreringskravet: i grupperna 70–80 % och 80–90 % ligger utfallet 3,3 och 3,2 procentenheter under prognosen (kravet är högst 3). Modellen är alltså något för säker när spelet ser ut att gå in. Enligt förregistreringen visas ingen chans live. Testdelen används inte för justeringar.
 
 **Nästa prov (förregistrerat 2026-12-10):** J (variant 128) = G med logistisk kalibrering (a + b · logit p) skattad på träningsdatan 2025/26. Prövas framåt på grundseriematcher spelade från 2026-12-11, när minst 300 nya matcher finns (omkring mitten av januari), med samma krav (lägre log loss än Före med intervallet under noll och kalibrering inom 3 procentenheter). G:s prov ovan används inte igen.
+
+## 61. Efter provperioden: rätta det vi vet har gått fel (2026-12-19; användarens beslut efter redovisningen)
+
+Följer färdplanen "Efter provperioden" (steg 3 Rätta, steg 4 Gratis källor, steg 5 Bygga ut). Allt efter 2026-12-19 kl. 13:29 svensk tid redovisas som ny modellversion.
+
+### Beslut som gäller direkt (inga modellprov)
+
+- **Serie A skrotas helt** (användarens beslut). Filer från Serie A granskas inte (`fotbollsfiler.BORTTAGNA`), ligan finns inte i matchlistan, Att ladda upp, Matcher, översiktslänkarna eller fliken Lag. Historik och statistik behåller provperiodens Serie A-spel med sitt namn. Redovisat utfall som skäl: 8 av 20 gick in mot 15 väntade, −762 kr; mest hörnor-under och kort-under. Championship behålls (8 avgjorda spel säger inget).
+- **Kombo av visade singlar räknas inte i totalerna** (användarens val b: man spelar antingen singlarna eller kombon). En kombo vars alla ben också visades som singlar (`tips.ar_dubbel`) står kvar i listan och i kombosraden, men räknas inte i Avgjort-summan, gårdagsraden, veckokorten, Sammanfattningens kronor eller Historikens kurva och veckor under "Alla". Bara visning och redovisning; böckerna är oförändrade.
+
+### Förregistrering (innan något räknats), varianterna 129–132
+
+Provperiodens data räcker inte för att skatta en justering: en krympning mot oddset per sida gav intervallet 0–1 för vikten i båda sporterna. Justeringarna skattas därför på historiken och prövas där, med samma uppdelning i tränings- och provsäsonger som tidigare (version 13–15). Provsäsongerna har använts förut; varianterna räknas därför med i Benjamini–Hochberg.
+
+- **129, omkalibrering per sida i fotbollens antalsmodeller:** för varje familj (hörnor, kort, skott, skott på mål; lag och match) skattas a + b · logit(p_över) på träningssäsongerna, med matchbilden där den används. Under = 1 − över. Krav: lägre log loss än dagens modell med 95 % intervall helt under noll (bootstrap per match), och ingen chansgrupp med minst 500 punkter avviker mer än 2 procentenheter, på över- och under-sidan var för sig. Klarar en familj kraven ersätter kalibreringen dagens modell för den familjen.
+- **130, samma kalibrering för hockeyns lag- och matchskott** (skottmodellen, version 10).
+- **131, domaren i kortmodellen (Premier League och Championship, football-datas kolumn Referee):** domarens kort per match i tidigare matcher, krympt mot ligasnittet med k matcher (k väljs på träningen bland 5, 10, 20), som faktor på båda lagens väntade kort. Krav som för 129 på kortlinjerna i de två ligorna, mot 129-versionen om den godkänts, annars mot dagens modell. Övriga ligor saknar domaren gratis.
+- **132, spelarmodellens överskattning:** samma logistiska kalibrering per marknad (skott, poäng, assist) på MoneyPucks matchloggar, träning 2024/25, prov 2025/26. Krav som för 129.
+
+Uppföljning framåt: från 2026-12-20 märks böckernas spel med modellversion, och över och under redovisas för sig.

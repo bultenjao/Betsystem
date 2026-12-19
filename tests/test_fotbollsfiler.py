@@ -314,7 +314,8 @@ def test_nya_ligor_har_egna_godkanda_linjer_och_egen_historik(tmp_path):
     assert set(M.las_historik(tmp_path, ligor=FF.ALLA_LIGOR)["liga"]) == {"E1", "E0"}
     assert FF.LIGANAMN["E0"] == "Premier League" and M.fd_namn("Borussia Dortmund", {"Dortmund", "Bayern Munich"}) == "Dortmund"
     from felodds import dashboard
-    assert all(x in dashboard._fotbollsfiler_sektion(tmp_path) for x in ("premier_league", "serie_a", "bundesliga"))
+    sek = dashboard._fotbollsfiler_sektion(tmp_path)
+    assert all(x in sek for x in ("premier_league", "bundesliga")) and "serie_a" not in sek     # Serie A borttagen 2026-12-19
 
 
 def test_matchbild_ur_filens_odds_justerar_lagens_vantade_antal(tmp_path):

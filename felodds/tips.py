@@ -417,3 +417,20 @@ def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
         return ny
     tips, kombos = behall_visade(gammal.get("tips"), ny.get("tips"), gammal.get("tipskombos"), ny.get("tipskombos"), nu)
     return dict(ny, tips=tips, tipskombos=kombos)
+
+
+# ---- kombo av två visade singlar (användarens beslut 2026-12-19) -------------------------------------------------------
+def _spelnyckel(x: dict) -> tuple[str, str]:
+    return str(x.get("match") or "").strip(), str(x.get("val") or "").strip()
+
+
+def visade_singlar(bok: list[dict]) -> set[tuple[str, str]]:
+    """(match, val) för singlar som visats som tips i boken."""
+    return {_spelnyckel(x) for x in bok or [] if x.get("niva") != "kombo" and x.get("tips")}
+
+
+def ar_dubbel(kombo: dict, singlar: set[tuple[str, str]]) -> bool:
+    """En kombo vars alla ben också visades som singlar. Man spelar då antingen singlarna eller kombon, inte båda, så
+    totalerna räknar singlarna och inte kombon (redovisning "som du spelar"); kombon redovisas fortfarande för sig."""
+    ben = kombo.get("ben") or []
+    return kombo.get("niva") == "kombo" and bool(ben) and all(_spelnyckel(b) in singlar for b in ben)

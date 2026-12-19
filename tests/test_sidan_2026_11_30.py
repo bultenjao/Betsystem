@@ -260,18 +260,18 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
                     dict(commence_time=iso(kvall + timedelta(hours=1)), home_team="Montréal Canadiens", away_team="Utah Mammoth"),
                     dict(commence_time=iso(nu + timedelta(hours=60)), home_team="A", away_team="B"),            # för långt fram
                     dict(commence_time=iso(nu - timedelta(hours=1)), home_team="C", away_team="D")]             # har startat
-        if sport == "soccer_italy_serie_a":
+        if sport == "soccer_spain_la_liga":
             return [dict(commence_time=iso(nu + timedelta(hours=5)), home_team="Cagliari", away_team="AC Milan"),
                     dict(commence_time=iso(nu + timedelta(hours=6)), home_team="Bologna", away_team="AS Roma")]
         if sport == "soccer_epl":
             raise OSError("svarar inte")                                                                       # hoppas över
         return []
     data = tmp_path / "data"
-    assert K.uppdatera(tmp_path, nu, events, "nyckel") is True and len(anrop) == 7
-    assert K.uppdatera(tmp_path, nu + timedelta(minutes=30), events, "nyckel") is False and len(anrop) == 7   # högst varannan timme
+    assert K.uppdatera(tmp_path, nu, events, "nyckel") is True and len(anrop) == 6
+    assert K.uppdatera(tmp_path, nu + timedelta(minutes=30), events, "nyckel") is False and len(anrop) == 6   # högst varannan timme
     assert K.uppdatera(tmp_path, nu, events, "") is False
     d = json.loads((data / K.FIL).read_text(encoding="utf-8"))
-    assert [m["home"] for m in d["nhl"]] == ["New York Rangers", "Montréal Canadiens"] and list(d["fotboll"]) == ["I1"]
+    assert [m["home"] for m in d["nhl"]] == ["New York Rangers", "Montréal Canadiens"] and list(d["fotboll"]) == ["SP1"]
 
     def fil(mapp, namn, home, away, start, dag=None):   # fotbollens mapp har uppladdningsdagen, här matchdagen
         dag = dag or f"{start:%Y-%m-%d}"
@@ -284,13 +284,13 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     fil("odds_fotboll", "3", "Bologna", "Lazio", nu + timedelta(hours=6))                   # fel motståndare: inte samma match
     fil("odds_fotboll", "4", "Bologna", "AS Roma", nu + timedelta(hours=6), dag="2020-01-01")  # uppladdad en annan dag: inte inne
     x = K.las(data)
-    assert [m["inne"] for m in x["nhl"]] == [True, False] and [m["inne"] for m in x["fotboll"]["I1"]] == [True, False]
+    assert [m["inne"] for m in x["nhl"]] == [True, False] and [m["inne"] for m in x["fotboll"]["SP1"]] == [True, False]
     assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")
     hockey = dashboard._att_ladda_upp(data, "hockey")
     assert "Att ladda upp" in hockey and "data-tillmal='unibet'" in hockey and hockey.count("class='alc") == 2
     assert hockey.count("class='alc klar'") == 1 and "<span>NYR</span>" in hockey and "<span>CAR</span>" in hockey and ("NHL ikväll" in hockey or "NHL i morgon" in hockey)
     fot = dashboard._att_ladda_upp(data, "fotboll")
-    assert "Serie A" in fot and "<span>Cagliari</span>" in fot and "<span>AC Milan</span>" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
+    assert "La Liga" in fot and "<span>Cagliari</span>" in fot and "<span>AC Milan</span>" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
     assert dashboard._att_ladda_upp(tmp_path / "saknas", "hockey") == ""
     # matchlänkarna ur den sparade Unibet-översikten står på raderna som saknas (2026-12-12; listan i uppladdningen är borta)
     (data / "unibet_matcher.json").write_text(json.dumps(dict(matcher=[

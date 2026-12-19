@@ -94,10 +94,10 @@ def test_fotbollens_matchflik_visar_matcher_per_liga_med_1x2_och_kommande(tmp_pa
         dict(event_id="e1", match="Getafe - Valencia", start=start, outcome="Draw", p_modell=0.30, p_fair=0.31),
         dict(event_id="e1", match="Getafe - Valencia", start=start, outcome="Valencia", p_modell=0.29, p_fair=0.31)])
     (tmp_path / "kommande.json").write_text(json.dumps({"tid": "", "nhl": [], "fotboll": {
-        "I1": [{"home": "Venezia", "away": "Sassuolo", "start": (nu + pd.Timedelta(hours=20)).isoformat()}],
+        "D1": [{"home": "Venezia", "away": "Sassuolo", "start": (nu + pd.Timedelta(hours=20)).isoformat()}],
         "SP1": [{"home": "Getafe", "away": "Valencia", "start": start}]}}), encoding="utf-8")
     html = D._fotboll_matcher(tmp_path, jf, {"e1": "laliga"})
-    assert html.startswith("<div id='fotbollmatch' hidden>") and "La Liga" in html and "Serie A" in html
+    assert html.startswith("<div id='fotbollmatch' hidden>") and "La Liga" in html and "Bundesliga" in html and "Serie A" not in html
     assert html.count("class='fmk'") == 2           # Getafe–Valencia en gång trots att den finns i båda källorna
     assert "41 %" in html and "38 %" in html and "Vår modell" in html and "Marknaden" in html
     assert "Venezia" in html and "Sassuolo" in html

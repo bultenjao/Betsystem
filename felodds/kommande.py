@@ -18,7 +18,7 @@ BEHALL_STARTADE_H = 9   # timmar en startad fotbollsmatch står kvar på fliken 
 NHL = "icehockey_nhl"
 FOTBOLL = {"E0": ("soccer_epl", "Premier League"), "E1": ("soccer_efl_champ", "Championship"),
            "SP1": ("soccer_spain_la_liga", "La Liga"), "F1": ("soccer_france_ligue_one", "Ligue 1"),
-           "I1": ("soccer_italy_serie_a", "Serie A"), "D1": ("soccer_germany_bundesliga", "Bundesliga")}
+           "D1": ("soccer_germany_bundesliga", "Bundesliga")}       # Serie A borttagen 2026-12-19 (användarens beslut)
 HORISONT_H = 36             # så långt fram visas matcherna
 PAUS_H = 2                  # listan hämtas högst så här ofta (den är gratis, men körningen ska gå fort)
 
@@ -200,6 +200,9 @@ def las(udata: Path) -> dict:
     d["nhl"] = [dict(m, inne=(inne := ar_inne(m, nhl_skott, samma_nhl_lag)),
                      tidig=not inne and ar_inne(m, nhl_filer, samma_nhl_lag)) for m in d.get("nhl") or []]
     granskade = granskade_fotboll(udata)
+    for del_ in ("fotboll", "fotboll_startade"):     # en äldre lista kan ha ligor som inte längre används
+        if isinstance(d.get(del_), dict):
+            d[del_] = {k: v for k, v in d[del_].items() if k in FOTBOLL}
     d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True) or ar_inne(m, granskade, matchdag=True))
                         for m in v] for k, v in (d.get("fotboll") or {}).items()}
     return d
