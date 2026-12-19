@@ -481,3 +481,8 @@ Förregistrerat innan något hämtats. Ny modell logit(p') = a + b · logit(p) +
 - **136, domaren i La Liga, Ligue 1 och Bundesliga** (apifootballs sparade historik, träning 2021/22–2023/24, prov 2024/25–2026/27): inte godkänd; lagens kort +0,0019 med intervall som når noll, matchens kort felkalibrerat.
 
 Införs som modellversion 3 (bara spelarens skott, bara nya filer). Inget av detta visar värde mot spelbolagen.
+
+
+## Version 23 – modellen mot Unibets eget pris på provperiodens filer (2026-12-19, plan avsnitt 63, varianterna 137–142)
+
+Alla tvåsidiga linjer i Unibet-filerna 2–19 december (senaste filen per match), Unibets pris utan marginal, modellens chans walk-forward. Blandningen logit(p') = a + b · logit(p_modell) + c · logit(p_Unibet) prövades en dag i taget utanför skattningen. **Ingen grupp klarade kraven**; modellerna är oförändrade. Modellen slår Unibets pris i log loss för lagens och matchens skott i NHL (0,6810 mot 0,6896), spelarens poäng och assist (0,5427 mot 0,5459) och fotbollens kort (0,5523 mot 0,5582), är lika för hörnor och sämre för spelarens skott (0,6875 mot 0,6825). På linjer med minst +5 % värde överskattar modellen under för spelarens skott (61,7 % mot 51,8 % utfall, 276 linjer, avkastning −6,7 %, KI −18,6 till +5,7 %) och spelarens poäng (65,2 % mot 58,0 %). Detaljer i plan avsnitt 63 och `data/marknadsprov.json`.

@@ -1231,3 +1231,32 @@ En godkänd variant gäller bara nya filer och märks modellversion 3.
 Domaren i NHL säger inget om skotten eller poängen. Domaren i de tre fotbollsligorna pekar åt samma håll som i England men är inte säkerställd på tre provsäsonger; det finns alltså inget mätt skäl att betala apifootball för domarnas skull. Istiden i powerplay klarade kraven för skott, men förbättringen är mycket liten (ungefär en tredjedel av 132): en spelare som flyttats upp i powerplay får cirka 0,2–0,5 procentenheter högre chans för över.
 
 **Införande (modellversion 3, `felodds/kalibrering.py`):** `PP_SKOTT` på spelarens skott, x ur MoneyPucks istid i 5 mot 4 (`spelarlogg.pp_andel_x`, `med_pp` i `matchdag.load_player_logs`; matcher som bara finns i NHL:s loggar saknar powerplay-istid och räknas inte in i x). Bara för NHL-filer som inte var uppladdade när versionen infördes (`GAMLA_V3`); spelen märks `modellversion` "v3". Övriga marknader är oförändrade (version 2). Testperioden räknar v3-spelen som förut.
+
+## 63. Modellen mot Unibets eget pris på alla linjer i provperiodens filer (2026-12-19; användarens beslut: kalibrera efter vad provperioden visade)
+
+Provperioden visade att de valda spelen gick in mer sällan än modellen sa (fotboll 65 % mot 69 %, hockey 60 % mot 64 %), mest på under. Det väntas även för en välkalibrerad modell: vi väljer just de linjer där modellen och oddset är oense, och där har oddset ofta rätt. Frågan är därför om modellen säger något utöver Unibets pris, och hur mycket den ska väga mot det. Skrivet innan något räknats.
+
+**Underlag:** alla Unibet-filer som laddades upp 2–19 december (grenen data och säkerhetskopiorna; för en match som laddats upp flera gånger används den senaste filen), bara tvåsidiga linjer (över/under, ja/nej), Unibets pris utan marginal (proportionellt). Modellens chans tas ur samma walk-forward-räkning som valideringen (bara tidigare matcher), med modellversion 2 där den gäller. Utfallet ur MoneyPuck och NHL (hockey) och football-data (fotboll).
+
+**Förregistrering, varianterna 137–142:** logit(p') = a + b · logit(p_modell) + c · logit(p_Unibet), skattad och prövad med en dag i taget utanför skattningen (leave-one-day-out). Grupper: 137 NHL lagets och matchens skott, 138 spelarens skott, 139 spelarens poäng och assist, 140 fotbollens hörnor, 141 kort, 142 skott och skott på mål (bara tvåsidiga linjer).
+
+Krav för att blandningen ska ersätta modellens chans när tips väljs: (1) lägre log loss än modellen ensam, 95 % intervall helt på rätt sida (bootstrap per match); (2) BH (FDR 0,20) över de sex grupperna; (3) ingen chansgrupp om 10 pe med minst 200 punkter avviker mer än 3 pe (mindre underlag än i avsnitt 61). En godkänd blandning gäller nya filer som modellversion 4.
+
+Redovisas också, utan krav: modellen mot Unibet ensam (log loss), om modellen tillför något utöver Unibet (blandningen mot Unibet ensam med a + c · logit(p_Unibet)), och träffen för linjer med minst +5 % värde enligt modellen mot modellens, blandningens och Unibets väntade träff.
+
+**Resultat (2026-12-19, `scripts/marknadsprov.py`, `data/marknadsprov.json`): ingen grupp klarade kraven. Ingen modellversion 4.**
+
+| Nr | Grupp | Linjer (matcher) | Log loss modell | Unibet | Blandning | Blandning mot modell (95 % KI) | BH | Kalibrering | Klarar |
+|---|---|---|---|---|---|---|---|---|---|
+| 137 | NHL lagets och matchens skott | 363 (121) | 0,6810 | 0,6896 | 0,6737 | +0,0073 (−0,0151 till +0,0280) | nej | ja | nej |
+| 138 | NHL spelarens skott | 1 752 (96) | 0,6875 | 0,6825 | 0,6838 | +0,0037 (−0,0012 till +0,0088) | ja | nej | nej |
+| 139 | NHL spelarens poäng och assist | 7 145 (121) | 0,5427 | 0,5459 | 0,5411 | +0,0016 (−0,0007 till +0,0040) | ja | ja | nej |
+| 140 | Fotboll hörnor | 1 855 (99) | 0,6139 | 0,6142 | 0,6131 | +0,0009 (−0,0112 till +0,0136) | nej | ja | nej |
+| 141 | Fotboll kort | 532 (92) | 0,5523 | 0,5582 | 0,5573 | −0,0050 (−0,0235 till +0,0140) | nej | ja | nej |
+| 142 | Fotboll skott och skott på mål | 0 | – | – | – | Unibet har bara över, inga tvåsidiga linjer | – | – | – |
+
+Redovisat utan krav:
+- **Modellen mot Unibet:** modellen har lägre log loss än Unibets pris utan marginal för lagens och matchens skott i NHL, spelarens poäng och assist, och fotbollens kort; lika för hörnor; **sämre för spelarens skott** (0,6875 mot 0,6825). Där väger modellen nästan ingenting i blandningen (b 0,13 mot Unibets c 0,89), och modellen tillför ingenting utöver Unibet (−0,0004, KI −0,0013 till +0,0003).
+- **Linjer med minst +5 % värde enligt modellen (odds 1,20–2,29), avkastning till Unibets odds, KI per match:** spelarens skott under 276 linjer, gick in 51,8 % mot modellens 61,7 %, −6,7 % (−18,6 till +5,7); spelarens poäng under 307 linjer, 58,0 % mot 65,2 %, −2,4 %; spelarens assist under 237 linjer, 68,8 % mot 70,6 %, +6,6 % (−3,6 till +16,1); lagets skott under 58 linjer, 55,2 % mot 61,2 %, −0,6 %; matchens skott under 41 linjer, 61,0 % mot 60,9 %, +11,7 %; fotbollens kort under (lag 58, match 41) 74 % och 73 % mot modellens 74 %, +10,8 % och +10,3 %; hörnor över och under −1 till +12 %. Alla intervall utom lagets skott över (14 linjer, +46 %) går genom noll. Linjer i samma match hänger ihop; underlaget är litet.
+- **Tolkning:** felet på provperiodens under-spel sitter framför allt i **spelarens skott (under)** och i mindre mån **spelarens poäng (under)**: där överskattar modellen under med 7–10 pe på just de linjer den väljer, medan Unibets pris träffar. På fotbollens kort och hörnor och på lagens skott i NHL stämmer modellens chans på de valda linjerna. NHL-modellen för lagens skott ligger cirka 0,7–1 skott per match för lågt den här säsongen (54,9 mot 53,9), mindre än i valideringen före säsongen.
+- **Vad som följer:** reglerna ändras inte av det här provet (inget klarade kraven). Ett eventuellt stopp eller hårdare krav för spelarens skott under kräver användarens beslut och en egen förregistrering.
