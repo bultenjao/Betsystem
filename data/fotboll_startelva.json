@@ -1,0 +1,46 @@
+{
+ "tid": "2026-12-19T00:10+00:00",
+ "spel": {
+  "1028142877|fb_kort_total|4.5||OT_UNDER": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T12:30:00Z|Birmingham City|West Ham United": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T12:30:00Z|Watford|Bolton Wanderers": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T12:30:00Z|Millwall|Charlton Athletic": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T12:30:00Z|Swansea City|Preston North End": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T15:00:00Z|Southampton|Blackburn Rovers": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T15:00:00Z|Burnley|Stoke City": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T15:00:00Z|Derby County|Lincoln City": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T15:00:00Z|Middlesbrough|Portsmouth": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T15:00:00Z|Norwich City|Wolverhampton Wanderers": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "match|E1|2026-12-19T15:00:00Z|Wrexham AFC|Queens Park Rangers": {
+   "fel": "källan har inte ligan eller svarade inte"
+  },
+  "1028142812|fb_skott_lag|13.5|home|OT_OVER": {
+   "fel": "källan har inte ligan eller svarade inte",
+   "start": "2026-12-18T20:00:00Z"
+  },
+  "match|E1|2026-12-18T20:00:00Z|West Bromwich Albion|Sheffield United": {
+   "fel": "källan har inte ligan eller svarade inte",
+   "start": "2026-12-18T20:00:00Z"
+  }
+ }
+}

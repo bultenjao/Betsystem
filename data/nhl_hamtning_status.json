@@ -1,0 +1,28 @@
+{
+ "start": "2026-12-18T21:44:19+00:00",
+ "ok": true,
+ "steg": {
+  "matcher": "ok",
+  "lagstatistik": "HTTPError 400",
+  "malvakter": "HTTPError 400",
+  "moneypuck": "ok",
+  "nhl_loggar": "ok",
+  "nhl_lagmatcher": "ok"
+ },
+ "slut": "2026-12-18T21:44:40+00:00",
+ "matcher_senaste": "2026-12-18",
+ "matcher_klara": 559,
+ "moneypuck_utespelare": "20261217",
+ "moneypuck_utespelare_andrad": "2026-12-18T21:44:38+00:00",
+ "moneypuck_lag": "20261217",
+ "moneypuck_lag_andrad": "2026-12-18T21:44:35+00:00",
+ "nhl_loggar_matcher": 12,
+ "nhl_loggar_senaste": "2026-12-17",
+ "farskhet": {
+  "NHL-resultat": "2026-12-18",
+  "Lagstatistik per match": "2026-12-17",
+  "Målvaktsstarter": "2026-12-17",
+  "Spelarloggar (skott, poäng)": "2026-12-17"
+ },
+ "efter": []
+}
