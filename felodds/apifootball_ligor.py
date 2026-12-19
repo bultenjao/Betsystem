@@ -9,13 +9,16 @@ och rättas mot football-data som förut. Urvalet, modellerna och pappersböcker
 Slå på igen efter köp: sätt repovariabeln APIFOOTBALL_LIGOR till "alla" (Settings → Secrets and variables →
 Actions → Variables), eller ändra STANDARD nedan. En kommaseparerad lista med football-datas koder går också
 ("E1,E0").
+
+2026-12-19: användaren har köpt en plan med alla ligor; standard är nu ALLA. Tillbaka till gratisnivån:
+sätt APIFOOTBALL_LIGOR till "E1" eller ändra STANDARD till ("E1",).
 """
 from __future__ import annotations
 
 import os
 
 ALLA = ("E1", "SP1", "F1", "E0", "I1", "D1")
-STANDARD = ("E1",)          # gratisnivån: Championship
+STANDARD = ALLA             # köpt plan sedan 2026-12-19 (användarens besked); gratisnivån var ("E1",)
 
 
 def ligor() -> set[str]:

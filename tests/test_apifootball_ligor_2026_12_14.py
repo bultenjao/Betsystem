@@ -20,7 +20,9 @@ START = datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc)
 
 def test_standard_ar_championship_och_kan_slas_pa_igen(monkeypatch):
     monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
-    assert AF.ligor() == {"E1"} and AF.har("E1") and not AF.har("E0") and not AF.har(None)
+    assert AF.ligor() == set(AF.ALLA) and AF.har("E0") and not AF.har(None)   # köpt plan sedan 2026-12-19
+    monkeypatch.setenv("APIFOOTBALL_LIGOR", "E1")
+    assert AF.ligor() == {"E1"} and AF.har("E1") and not AF.har("E0")
     monkeypatch.setenv("APIFOOTBALL_LIGOR", "alla")
     assert AF.ligor() == set(AF.ALLA)
     monkeypatch.setenv("APIFOOTBALL_LIGOR", "e1, E0")
@@ -47,7 +49,7 @@ def _anropare():
 
 
 def test_ingen_snabbrattning_eller_startelva_utanfor_championship(tmp_path, monkeypatch):
-    monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
+    monkeypatch.setenv("APIFOOTBALL_LIGOR", "E1")
     data = tmp_path / "data"
     data.mkdir()
     FF.spara_bok(data, [_spel("E0")])
@@ -61,7 +63,7 @@ def test_ingen_snabbrattning_eller_startelva_utanfor_championship(tmp_path, monk
 
 
 def test_pagar_har_ingen_livedata_utanfor_championship(tmp_path, monkeypatch):
-    monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
+    monkeypatch.setenv("APIFOOTBALL_LIGOR", "E1")
     FF.spara_bok(tmp_path, [_spel("E0"), _spel("E1", id="2|E1")])
     poster = {p["id"]: p for p in LL.poster(tmp_path, "fotboll", START + timedelta(minutes=30))}
     assert poster["1|E0"]["live"] is None and poster["2|E1"]["live"]
@@ -71,7 +73,7 @@ def test_pagar_har_ingen_livedata_utanfor_championship(tmp_path, monkeypatch):
 
 
 def test_matcher_ger_enkla_kort_utanfor_championship(tmp_path, monkeypatch):
-    monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
+    monkeypatch.setenv("APIFOOTBALL_LIGOR", "E1")
     start = pd.Timestamp(datetime.now(timezone.utc) + timedelta(hours=3)).floor("min")
     fler = [dict(start=start, hemma="Arsenal", borta="Chelsea", p={"h": (0.5, 0.48), "x": (0.25, 0.26), "b": (0.25, 0.26)}, kod="E0"),
             dict(start=start, hemma="Derby County", borta="Hull City", p={}, kod="E1")]
@@ -89,14 +91,14 @@ def test_matcher_ger_enkla_kort_utanfor_championship(tmp_path, monkeypatch):
 
 def test_bevakningen_och_tipskortet_utanfor_championship(monkeypatch):
     import startelva_vakt as V
-    monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
+    monkeypatch.setenv("APIFOOTBALL_LIGOR", "E1")
     nu = START - timedelta(minutes=60)
     tips = [_spel("E0", id="pl"), _spel("E1", id="ch")]
     assert [t["id"] for t in V.kandidater(tips, {}, nu)] == ["ch"]
 
 
 def test_tidslinjen_vantar_bara_startelva_i_championship(monkeypatch):
-    monkeypatch.delenv("APIFOOTBALL_LIGOR", raising=False)
+    monkeypatch.setenv("APIFOOTBALL_LIGOR", "E1")
     st = (datetime.now(timezone.utc) + timedelta(hours=3)).isoformat()
     filer = dict(tips=[dict(start=st, match="Atalanta - Genoa", liga="I1")],
                  kombos=[dict(ben=[dict(start=st, match="Derby County - Hull City", liga="E1")])])

@@ -250,6 +250,8 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     nu = datetime.now(timezone.utc).replace(microsecond=0)
     iso = lambda t: t.isoformat().replace("+00:00", "Z")      # noqa: E731
     anrop = []
+    # fotbollsfiler räknas bara på matchdagen (svensk tid): avsparken ska ligga samma svenska dag som nu
+    F1, F2 = timedelta(minutes=20), timedelta(minutes=40)
     kvall = datetime.combine(nu.date() + timedelta(days=1), datetime.min.time(), timezone.utc) + timedelta(minutes=30)   # natt UTC
 
     def events(key, sport):
@@ -261,8 +263,8 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
                     dict(commence_time=iso(nu + timedelta(hours=60)), home_team="A", away_team="B"),            # för långt fram
                     dict(commence_time=iso(nu - timedelta(hours=1)), home_team="C", away_team="D")]             # har startat
         if sport == "soccer_spain_la_liga":
-            return [dict(commence_time=iso(nu + timedelta(hours=5)), home_team="Cagliari", away_team="AC Milan"),
-                    dict(commence_time=iso(nu + timedelta(hours=6)), home_team="Bologna", away_team="AS Roma")]
+            return [dict(commence_time=iso(nu + F1), home_team="Cagliari", away_team="AC Milan"),
+                    dict(commence_time=iso(nu + F2), home_team="Bologna", away_team="AS Roma")]
         if sport == "soccer_epl":
             raise OSError("svarar inte")                                                                       # hoppas över
         return []
@@ -280,9 +282,9 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
         (data / mapp / dag / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
             homeName=home, awayName=away, start=iso(start))], betOffers=skott)), encoding="utf-8")
     fil("odds", "1", "NY Rangers", "Carolina Hurricanes", kvall)          # Unibet skriver kortare namn
-    fil("odds_fotboll", "2", "Cagliari", "Milan", nu + timedelta(hours=5))
-    fil("odds_fotboll", "3", "Bologna", "Lazio", nu + timedelta(hours=6))                   # fel motståndare: inte samma match
-    fil("odds_fotboll", "4", "Bologna", "AS Roma", nu + timedelta(hours=6), dag="2020-01-01")  # uppladdad en annan dag: inte inne
+    fil("odds_fotboll", "2", "Cagliari", "Milan", nu + F1)
+    fil("odds_fotboll", "3", "Bologna", "Lazio", nu + F2)                   # fel motståndare: inte samma match
+    fil("odds_fotboll", "4", "Bologna", "AS Roma", nu + F2, dag="2020-01-01")  # uppladdad en annan dag: inte inne
     x = K.las(data)
     assert [m["inne"] for m in x["nhl"]] == [True, False] and [m["inne"] for m in x["fotboll"]["SP1"]] == [True, False]
     assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")
@@ -297,8 +299,8 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
         dict(id=41, home="Montreal Canadiens", away="Utah Mammoth", start=iso(kvall + timedelta(hours=1))),
         dict(id=42, home="NY Rangers", away="Carolina Hurricanes", start=iso(kvall))])), encoding="utf-8")
     (data / "unibet_fotboll_matcher.json").write_text(json.dumps(dict(matcher=[
-        dict(id=51, home="Bologna", away="Roma", start=iso(nu + timedelta(hours=6))),
-        dict(id=52, home="Bologna", away="Lazio", start=iso(nu + timedelta(hours=6)))])), encoding="utf-8")
+        dict(id=51, home="Bologna", away="Roma", start=iso(nu + F2)),
+        dict(id=52, home="Bologna", away="Lazio", start=iso(nu + F2))])), encoding="utf-8")
     hockey = dashboard._att_ladda_upp(data, "hockey")
     assert "event/41.json" in hockey and "event/42.json" not in hockey and hockey.count("alopna") == 1    # inne: ingen länk
     fot = dashboard._att_ladda_upp(data, "fotboll")
