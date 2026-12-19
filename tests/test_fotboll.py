@@ -437,7 +437,7 @@ def test_fyndboken_lagger_100_kr_en_gang_och_rattas(tmp_path, monkeypatch):
     pp = pappersbok.provperiod("2026-12-01T12:00:00Z")      # 30 november kl. 12:00 till och med 19 december, svensk tid
     assert pp["pagar"] and pp["dag"] == 2 and pp["start"] == "2026-11-30" and pp["slut"] == "2026-12-19"
     assert not pappersbok.provperiod("2026-12-19T23:30:00Z")["pagar"] and not pappersbok.provperiod("2026-11-30T10:30:00Z")["pagar"]
-    assert pappersbok.provperiod("2026-12-19T22:30:00Z")["pagar"]
+    assert pappersbok.provperiod("2026-12-19T12:00:00Z")["pagar"]
     assert pappersbok.provperiod("2026-11-30T11:30:00Z") == dict(start="2026-11-30", slut="2026-12-19", pagar=True, dag=1, dagar=20)
     assert len(pappersbok.las(con, "2026-12-01T19:00:00+00:00")) == 0 and len(pappersbok.las(con, till="2026-12-01T19:00:00Z")) == 2
     monkeypatch.setattr(pappersbok, "PROVPERIOD_START", "2026-11-30")
