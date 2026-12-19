@@ -2407,7 +2407,7 @@ function benLage(d){const nu=Date.now(),st=Date.parse(d.start);
  // skott på mål, så ett korttips "under" stod som klart). Saknas bara kort eller hörnor medan skotten finns är de 0.
  const st2=m.stat||{},harB=('skott' in st2)||('sot' in st2),par=k=>st2[k]||(harB&&(k==='hornor'||k==='gula'||k==='roda')?[0,0]:null);let p=null;
  if(d.typ==='kort'){const g=par('gula'),r=par('roda'),gk=Array.isArray(m.gk)?m.gk:null,rk=Array.isArray(m.rk)?m.rk:null;
-  if(g||r||gk){const gg=[0,1].map(i=>Math.max(g?g[i]:0,gk?gk[i]:0)),rr=[0,1].map(i=>Math.max(r?r[i]:0,rk?rk[i]:0));p=[gg[0]+rr[0],gg[1]+rr[1]];}}
+  if(g||r||gk){const gg=[0,1].map(i=>Math.max(g?g[i]:0,gk?gk[i]:0)),rr=[0,1].map(i=>Math.max(r?r[i]:0,rk?rk[i]:0));p=[gg[0]+2*rr[0],gg[1]+2*rr[1]];}}  /* rött kort = 2 kort, som hos Unibet */
  else if(d.typ==='mal')p=[Number(m.hm)||0,Number(m.am)||0];else p=par(d.typ);
  const v=p?(d.sida==='home'?p[0]:d.sida==='away'?p[1]:p[0]+p[1]):null;
  return {klar,live,varde:v,klocka:klar?'Slut':L.txt,andel:Number.isFinite(min)?Math.min(1,min/90):(L.kl==='paus'?.5:null)};}

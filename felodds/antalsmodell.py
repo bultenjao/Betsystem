@@ -32,12 +32,17 @@ SE = 0.05                   # osäkerhet per spel i sannolikheten (tumregel, som
 RESULTATFIL = "fotboll_antal.json"
 RESULTATFIL_EXTRA = "fotboll_antal_extra.json"      # Premier League, Serie A och Bundesliga (plan avsnitt 41)
 EXTRA_LIGOR = ("E0", "I1", "D1")
+KORT_ROTT = 2                # ett rött kort räknas som två kort i kortmarknaderna (Unibets regel)
+KORTREGEL = 2                # spel rättade med den regeln märks kortregel=2 (äldre kontrolleras om en gång)
 
 
 def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
-    """Lägger till kort per lag (gula plus röda) på historiken från fotbollsmodell.las_historik."""
+    """Lägger till kort per lag på historiken från fotbollsmodell.las_historik.
+
+    Ett rött kort räknas som 2 kort, som hos Unibet (användaren 2026-12-19); ett gult som 1.
+    """
     d = d.copy()
-    d["kort_h"], d["kort_a"] = d["hy"] + d["hr"], d["ay"] + d["ar"]
+    d["kort_h"], d["kort_a"] = d["hy"] + KORT_ROTT * d["hr"], d["ay"] + KORT_ROTT * d["ar"]
     # målvaktens räddningar ≈ motståndarens skott på mål minus motståndarens mål (football-data saknar räddningar)
     if {"ast", "ag", "hst", "hg"} <= set(d.columns):
         d["rd_h"], d["rd_a"] = (d["ast"] - d["ag"]).clip(lower=0), (d["hst"] - d["hg"]).clip(lower=0)

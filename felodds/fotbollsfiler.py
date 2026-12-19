@@ -395,6 +395,10 @@ def _ogiltig(rad: dict, h: pd.DataFrame, ogiltiga: list[dict], nu: datetime, fac
     return u, ""
 
 
+def _har_kort(s: dict) -> bool:
+    return any(b.get("stat") == "kort" for b in (s.get("ben") or [s]))
+
+
 def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla: str = "football-data") -> int:
     """Rättar bokens öppna spel mot historiken. Returnerar antal nyrättade (och omrättade).
 
@@ -411,8 +415,11 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
     ogiltiga, facit = las_ogiltiga(udata), kalla == "football-data"
     tid = nu.isoformat(timespec="seconds")
     for s in spel:
-        kontroll = (s.get("status", "oppen") != "oppen" and facit and s.get("kalla") in ("apifootball", "manuell")
-                    and not s.get("kontrollerad"))
+        avgjord = s.get("status", "oppen") not in ("oppen", "ogiltigt")
+        kontroll = (avgjord and facit and s.get("kalla") in ("apifootball", "manuell") and not s.get("kontrollerad"))
+        # kortspel rättade innan ett rött kort räknades som 2 kort (2026-12-19) kontrolleras om en gång
+        kortkoll = avgjord and _har_kort(s) and s.get("kortregel") != A.KORTREGEL
+        kontroll = kontroll or kortkoll
         if s.get("status", "oppen") != "oppen" and not kontroll:
             continue
         odds = float(s["odds"])
@@ -451,8 +458,11 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
             n += 1
             continue
         status = "vann" if res else "forlorade"
+        if _har_kort(s):
+            s["kortregel"] = A.KORTREGEL
         if kontroll:
-            s["kontrollerad"] = True
+            if facit:
+                s["kontrollerad"] = True
             if status == s["status"]:
                 n += 1             # bokförs (kontrollen sparas), men räknas inte som ändrad i notiserna
                 continue
