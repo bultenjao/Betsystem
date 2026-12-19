@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import antalsmodell as A
+from . import kalibrering as KAL
 from . import fotbollsmodell as M
 from .flagging import Bet, classify
 from .fynd import inom_odds
@@ -219,6 +220,12 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                 bh, bb, g = mod.matchbild[stat]
                 mu_h, mu_a = mu_h * math.exp(bh * mb["d"] + g * mb["o"]), mu_a * math.exp(-bb * mb["d"] + g * mb["o"])
                 modell = "matchbild"
+            v2 = KAL.ny_modell(fil["id"])     # version 2 bara för matcher som inte var uppladdade när den infördes
+            domare = None
+            if v2 and stat == "kort" and liga in KAL.DOMARLIGOR and getattr(mod, "domare", None) is not None:
+                domare = mod.domare.faktor(liga, h, a)       # variant 133: domarens kort per match
+                if domare:
+                    mu_h, mu_a = mu_h * domare[0], mu_a * domare[0]
             if familj == "fb_mal_btts":
                 if typer != {"OT_YES", "OT_NO"} or len(ut) != 2:
                     continue
@@ -239,6 +246,11 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     mu = mu_h if sida == "home" else mu_a
                     po = A.p_over(mu, k, linje)
                 skal = [f"väntat {mu:.1f} {A.NAMN[stat]}" + ("" if sida is None else f" för {h if sida == 'home' else a}")]
+                if v2 and domare and familj in KAL.DOMARE:
+                    po = KAL.kalibrera(po, KAL.DOMARE[familj])
+                    skal.append(f"domare {domare[1]}")
+                elif v2 and familj in KAL.FOTBOLL:
+                    po = KAL.kalibrera(po, KAL.FOTBOLL[familj])
             for x in ut:
                 ja = x["type"] in ("OT_OVER", "OT_YES")
                 p = po if ja else 1 - po
@@ -252,6 +264,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     val = val[0].upper() + val[1:]
                 meta = dict(familj=familj, marknadslinje=float(linje), stat=stat, sida=sida, liga=liga, home=h, away=a,
                             event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"), modell=modell,
+                            modellversion=KAL.VERSION if v2 else "v1", domare=domare[1] if domare else None,
                             matchbild=None if modell != "matchbild" else {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")})
                 if familj != "fb_mal_btts":
                     if sida is None:      # matchens total: båda lagens senaste matcher räknas ihop
@@ -288,6 +301,7 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 senaste=m.get("senaste") or [], motst=m.get("motst") or [],
                 senaste_lag=m.get("senaste_lag") or {}, motst_lag=m.get("motst_lag") or {}, vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
                 grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"), modell=m.get("modell", "v1"),
+                modellversion=m.get("modellversion", "v1"), domare=m.get("domare"),
                 matchbild=m.get("matchbild"))
 
 
@@ -458,6 +472,10 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     """
     now = now or datetime.now(timezone.utc)
     mod = Modeller(root, historik)
+    try:     # domaren i Premier League och Championship (variant 133); saknas den räknas korten utan domare
+        mod.domare = KAL.Domare(Path(udata) / "fotboll_historik")
+    except Exception:
+        pass
     bets, avvisade, okanda, matcher = [], [], {}, []
     idag, senare = svensk_dag(now), 0
     for f in filer:

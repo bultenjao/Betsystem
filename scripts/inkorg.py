@@ -216,6 +216,8 @@ def analysera_fotboll(lage: Path, now: datetime | None = None, lagg_i_bok: bool 
     if not list(mapp.glob("E0_*.csv")):         # historiken saknas, eller saknar de tre nya ligorna (plan avsnitt 41)
         M.hamta_historik(mapp, now)
     historik = M.las_historik(mapp, ligor=FF.ALLA_LIGOR)
+    from felodds import kalibrering as KAL
+    KAL.hamta_fixtures(mapp, now)              # domarna i Premier League och Championship (modellversion 2)
     FF.avgor(data, historik, now)
     ut = FF.analysera(ROOT, data, filer, historik, now, lagg_i_bok=lagg_i_bok)
     print(f"Fotbollsfiler: {len(ut['matcher'])} matcher, {ut['granskade']} spel granskade, {len(ut['felodds'])} felodds, "

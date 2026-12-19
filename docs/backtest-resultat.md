@@ -465,3 +465,9 @@ Alla tre ligorna klarar båda kraven, och sidan visar B med ligans egna takter (
 - Kalibrering (G): 0–60 % inom 1,6 pe; 60–70 % 64,9 mot 62,4; 70–80 % 74,9 mot 71,6; 80–90 % 84,9 mot 81,7; 90–100 % 97,8 mot 97,1. Två grupper avviker mer än 3 pe.
 - **Inte godkänd** (kalibreringskravet). Ingen chans live visas. Medelnivån stämmer (väntat 27,0 skott per lag mot utfall 27,3), så felet ligger i spridningen: modellen är för säker när spelet ser ut att gå in.
 - Nästa prov (J, variant 128, förregistrerat i plan avsnitt 60): G med kalibrering skattad på 2025/26, prövas framåt på matcher från 2026-12-11.
+
+## Version 21 – omkalibrering per sida och domaren, förregistrerad (2026-12-19, plan avsnitt 61, varianterna 129–133)
+
+Efter provperioden låg modellen för högt på under (fotboll 64 % mot väntade 73 %, hockey 59 % mot 65 %). Provperiodens spel räcker inte för att skatta en justering, så den skattades och prövades på historiken. Godkänt: fotbollens matchens kort och lagens skott (129), spelarens skott i NHL (132), domaren plus omkalibrering för korten i Premier League och Championship (133). Inte godkänt: övriga fotbollsfamiljer, hockeyns lag- och matchskott (130), domaren utan kalibrering (131), spelarens poäng och assist. Tabell och siffror i plan avsnitt 61; rådata i `data/kalibrering_fotboll.json`, `kalibrering_fotboll_133.json`, `kalibrering_nhl.json`, `kalibrering_spelare.json`.
+
+I historiken låg dagens modell 1,5–2 pe för lågt på över för korten, vilket stämmer med provperiodens överskattning av kort-under; för hörnor och hockeyns skott går det inte att skilja justeringen från slumpen på historiken. Ingen av förbättringarna visar värde mot spelbolagen: det mäts i testperioden.

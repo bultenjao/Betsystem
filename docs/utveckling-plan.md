@@ -1169,3 +1169,26 @@ Provperiodens data räcker inte för att skatta en justering: en krympning mot o
 - **132, spelarmodellens överskattning:** samma logistiska kalibrering per marknad (skott, poäng, assist) på MoneyPucks matchloggar, träning 2024/25, prov 2025/26. Krav som för 129.
 
 Uppföljning framåt: från 2026-12-20 märks böckernas spel med modellversion, och över och under redovisas för sig.
+
+### Resultat (2026-12-19, version 21 i `docs/backtest-resultat.md`)
+
+Testsäsonger fotboll 2021/22–2026/27 (fem ligor, Serie A borttagen), hockey från 2025-10-01. BH över avsnittets 15 prov.
+
+| Variant | Familj | Förbättring i log loss [95 % KI] | Kalibrering | Utfall |
+|---|---|---|---|---|
+| 129 | Fotboll, matchens kort | +0,00065 [+0,00014; +0,00118] | inom 2 pe | **godkänd** |
+| 129 | Fotboll, lagens skott | +0,00043 [+0,00025; +0,00060] | inom 2 pe | **godkänd** |
+| 129 | Fotboll, lagens kort | +0,00052 [+0,00017; +0,00089] | 10–20 % och 80–90 % utanför | inte godkänd |
+| 129 | Fotboll, matchens skott | +0,00044 [+0,00021; +0,00069] | 0–10 % utanför | inte godkänd |
+| 129 | Fotboll, hörnor (lag, match), skott på mål (lag, match) | intervallet når noll | | inte godkända |
+| 130 | Hockey, lagets och matchens skott | −0,00006 resp. +0,00019, intervallen når noll | | inte godkända |
+| 131 | Domaren i kortmodellen (E0, E1) | +0,00322 [+0,00153; +0,00506] | 10–20 % utanför (+2,8 pe) | inte godkänd |
+| 132 | Spelarens skott | +0,00008 [+0,00001; +0,00016] | inom 2 pe | **godkänd** |
+| 132 | Spelarens poäng och assist | intervallet når noll | | inte godkända |
+| 133 | Domaren plus omkalibrering (E0, E1, kort) | +0,00369 [+0,00188; +0,00554] | inom 2 pe | **godkänd** |
+
+Variant 133 registrerades efter att 131 fallit på kalibreringskravet, före körningen; testsäsongerna var redan använda av 131 och provet räknas i BH. Förbättringarna är små: kort över låg 1,5–2 pe för lågt i dagens modell och flyttas upp; domaren är den största enskilda förbättringen hittills i fotbollens antalsmodeller. Inget av detta visar värde mot spelbolagen.
+
+**Införande (modellversion 2, `felodds/kalibrering.py`):** bara för matcher vars filer inte var uppladdade när versionen infördes (`GAMLA`, användarens beslut). Domaren läses ur football-datas `fixtures.csv` (hämtas högst var tredje timme); saknas den används 129 för matchens kort och dagens modell för lagens kort. Testperioden 2026-12-19 kl. 14:30 till 2027-01-09 kl. 14:30 svensk tid (`pappersbok.TESTPERIOD_*`) räknar bara spel registrerade i perioden på nya matcher.
+
+**Kombo-redovisningen ändrad samma dag (användarens andra svar):** visas två singlar som också bildar en visad kombo räknas kombon i totalerna och singlarna inte (`tips.raknas_ej`, `tackta_singlar`); är bara ett ben en visad singel räknas både singeln och kombon.

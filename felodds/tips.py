@@ -430,7 +430,23 @@ def visade_singlar(bok: list[dict]) -> set[tuple[str, str]]:
 
 
 def ar_dubbel(kombo: dict, singlar: set[tuple[str, str]]) -> bool:
-    """En kombo vars alla ben också visades som singlar. Man spelar då antingen singlarna eller kombon, inte båda, så
-    totalerna räknar singlarna och inte kombon (redovisning "som du spelar"); kombon redovisas fortfarande för sig."""
+    """En kombo vars alla ben också visades som singlar."""
     ben = kombo.get("ben") or []
     return kombo.get("niva") == "kombo" and bool(ben) and all(_spelnyckel(b) in singlar for b in ben)
+
+
+def tackta_singlar(bok: list[dict]) -> set[tuple[str, str]]:
+    """(match, val) för visade singlar som ingår i en kombo där alla ben visades som singlar."""
+    singlar = visade_singlar(bok)
+    ut: set[tuple[str, str]] = set()
+    for x in bok or []:
+        if ar_dubbel(x, singlar):
+            ut |= {_spelnyckel(b) for b in x.get("ben") or []}
+    return ut
+
+
+def raknas_ej(x: dict, tackta: set[tuple[str, str]]) -> bool:
+    """Användarens beslut 2026-12-19 (andra svaret): man spelar kombon, inte två singlar. Visas två singlar som också
+    bildar en visad kombo räknas kombon i totalerna och singlarna inte. Är bara ett ben en visad singel räknas både
+    singeln och kombon. Singlarna står kvar i listan och i singelraden."""
+    return x.get("niva") != "kombo" and bool(x.get("tips")) and _spelnyckel(x) in tackta

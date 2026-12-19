@@ -11,6 +11,44 @@ INSATS = 100.0
 PROVPERIOD_START = "2026-11-30T11:00:00+00:00"   # 2026-11-30 kl. 12:00 svensk tid (användarens beslut 2026-11-29, plan avsnitt 38 G)
 PROVPERIOD_SLUT = "2026-12-19T12:29:00+00:00"    # 2026-12-19 kl. 13:29 svensk tid: användaren skrev "kolla datan" (beslut samma dag)
 PROVPERIOD_DAGAR = (pd.Timestamp(PROVPERIOD_SLUT) - pd.Timestamp(PROVPERIOD_START)) / pd.Timedelta(days=1)
+# Testperioden (användarens beslut 2026-12-19): modellversion 2 i tre veckor, från införandet. Spel på matcher som var
+# uppladdade före införandet (kalibrering.GAMLA) räknas med den gamla modellen och hör inte till testperioden.
+TESTPERIOD_START = "2026-12-19T13:30:00+00:00"   # 2026-12-19 kl. 14:30 svensk tid (införandet)
+TESTPERIOD_SLUT = "2027-01-09T13:30:00+00:00"    # tre veckor
+PERIODER = {"prov": ("Provperioden", PROVPERIOD_START, PROVPERIOD_SLUT),
+            "test": ("Testperioden", TESTPERIOD_START, TESTPERIOD_SLUT)}
+AKTIV = "test"
+
+
+def granser(namn: str | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
+    _, a, b = PERIODER[namn or AKTIV]
+    return pd.Timestamp(a), pd.Timestamp(b)
+
+
+def gammal_match(x: dict) -> bool:
+    """Spelet gäller en match som var uppladdad före modellversion 2 (räknas inte i testperioden)."""
+    from .kalibrering import GAMLA
+    ben = x.get("ben") or [x]
+    for b in ben:
+        eid = b.get("event_id")
+        if eid is None:
+            eid = str(b.get("id") or "").split("|")[0]
+        if str(eid) in GAMLA:
+            return True
+    return False
+
+
+def i_period(x: dict, tid, namn: str | None = None) -> bool:
+    """Om ett spel registrerat vid tid hör till perioden (testperioden utan gamla matcher)."""
+    t0, t1 = granser(namn)
+    try:
+        t = pd.Timestamp(tid)
+    except (ValueError, TypeError):
+        return False
+    if t is pd.NaT or t != t:
+        return False
+    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    return bool(t0 <= t < t1) and not ((namn or AKTIV) == "test" and gammal_match(x))
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pappersfynd (
     id INTEGER PRIMARY KEY, hittad TEXT, niva TEXT, event_id TEXT, match TEXT, home TEXT, away TEXT, start TEXT,
@@ -20,17 +58,16 @@ CREATE TABLE IF NOT EXISTS pappersfynd (
 """
 
 
-def provperiod(nu=None) -> dict:
-    """Start, slut och om provperioden pågår."""
-    start = pd.Timestamp(PROVPERIOD_START)
-    start = start.tz_localize("UTC") if start.tzinfo is None else start.tz_convert("UTC")
-    slut = start + pd.Timedelta(days=PROVPERIOD_DAGAR)
+def provperiod(nu=None, namn: str = "prov") -> dict:
+    """Start, slut och om perioden pågår (provperioden eller testperioden)."""
+    start, slut = granser(namn)
     t = (pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC"))
     t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
     dag = int((t - start) // pd.Timedelta(days=1)) + 1 if t >= start else 0
     lokal = lambda x: x.tz_convert("Europe/Stockholm").strftime("%Y-%m-%d")       # datumen visas i svensk tid
+    dagar = (slut - start) / pd.Timedelta(days=1)
     return dict(start=lokal(start), slut=lokal(slut - pd.Timedelta(seconds=1)), pagar=bool(start <= t < slut), dag=dag,
-                dagar=int(-(-PROVPERIOD_DAGAR // 1)))       # påbörjade dygn
+                dagar=int(-(-dagar // 1)), namn=PERIODER[namn][0])       # påbörjade dygn
 
 
 def _schema(con):
@@ -138,9 +175,9 @@ def las(con, fran: str | None = None, till: str | None = None) -> pd.DataFrame:
     return d[urval]
 
 
-def provperiodens_rader(con) -> pd.DataFrame:
-    start = pd.Timestamp(PROVPERIOD_START)
-    return las(con, PROVPERIOD_START, (start + pd.Timedelta(days=PROVPERIOD_DAGAR)).isoformat())
+def provperiodens_rader(con, namn: str = "prov") -> pd.DataFrame:
+    t0, t1 = granser(namn)
+    return las(con, t0.isoformat(), t1.isoformat())
 
 
 def sammanfatta(d: pd.DataFrame, n_boot: int = 2000, seed: int = 1) -> dict:

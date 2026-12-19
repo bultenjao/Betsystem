@@ -3600,5 +3600,229 @@
     0.003456784773590484
    ]
   }
+ },
+ {
+  "namn": "omkalibrering_fotboll",
+  "parametrar": {
+   "avsnitt": "61",
+   "nr": 129
+  },
+  "matt": {
+   "fb_hornor_lag": {
+    "ll_gammal": 0.5496470677867276,
+    "ll_ny": 0.5495607817448552,
+    "forbattring": 8.62860418722628e-05,
+    "ki": [
+     -6.537341749202176e-05,
+     0.00023673773452489235
+    ],
+    "p": 0.1344327836081959,
+    "kalibrering_ok": true,
+    "godkand": false
+   },
+   "fb_hornor_total": {
+    "ll_gammal": 0.6154144355675535,
+    "ll_ny": 0.615152198657636,
+    "forbattring": 0.0002622369099175379,
+    "ki": [
+     -5.298047093020912e-05,
+     0.0005501224457188416
+    ],
+    "p": 0.051974012993503245,
+    "kalibrering_ok": false,
+    "godkand": false
+   },
+   "fb_kort_total": {
+    "ll_gammal": 0.6010996884225817,
+    "ll_ny": 0.600454632206164,
+    "forbattring": 0.0006450562164176509,
+    "ki": [
+     0.00013655312399761492,
+     0.0011791565741166694
+    ],
+    "p": 0.0069965017491254375,
+    "kalibrering_ok": true,
+    "godkand": true
+   },
+   "fb_kort_lag": {
+    "ll_gammal": 0.6375968677167829,
+    "ll_ny": 0.637076630411623,
+    "forbattring": 0.0005202373051598434,
+    "ki": [
+     0.0001655008050194841,
+     0.0008944064584400084
+    ],
+    "p": 0.0014992503748125937,
+    "kalibrering_ok": false,
+    "godkand": false
+   },
+   "fb_skott_lag": {
+    "ll_gammal": 0.5104537570063844,
+    "ll_ny": 0.5100248061072515,
+    "forbattring": 0.0004289508991328579,
+    "ki": [
+     0.0002548210958054008,
+     0.0006045336383648549
+    ],
+    "p": 0.0004997501249375312,
+    "kalibrering_ok": true,
+    "godkand": true
+   },
+   "fb_skott_total": {
+    "ll_gammal": 0.5544616206053543,
+    "ll_ny": 0.5540198417882783,
+    "forbattring": 0.0004417788170760327,
+    "ki": [
+     0.0002079776778753816,
+     0.0006869793283585815
+    ],
+    "p": 0.0004997501249375312,
+    "kalibrering_ok": false,
+    "godkand": false
+   },
+   "fb_sot_lag": {
+    "ll_gammal": 0.5407489407468363,
+    "ll_ny": 0.5406918216959116,
+    "forbattring": 5.7119050924794593e-05,
+    "ki": [
+     -6.869079521270113e-05,
+     0.00018771033959675204
+    ],
+    "p": 0.20389805097451275,
+    "kalibrering_ok": true,
+    "godkand": false
+   },
+   "fb_sot_total": {
+    "ll_gammal": 0.5345079565820072,
+    "ll_ny": 0.5344675677367139,
+    "forbattring": 4.038884529336456e-05,
+    "ki": [
+     -0.00019611680445278605,
+     0.0002860175350050293
+    ],
+    "p": 0.3698150924537731,
+    "kalibrering_ok": true,
+    "godkand": false
+   }
+  }
+ },
+ {
+  "namn": "omkalibrering_nhl_skott",
+  "parametrar": {
+   "avsnitt": "61",
+   "nr": 130
+  },
+  "matt": {
+   "nhl_skott_lag": {
+    "ll_gammal": 0.5848573622302682,
+    "ll_ny": 0.5849126423682306,
+    "forbattring": -5.5280137962363646e-05,
+    "ki": [
+     -0.001177099860748887,
+     0.0010528533547617166
+    ],
+    "p": 0.5302348825587206,
+    "kalibrering_ok": false,
+    "godkand": false
+   },
+   "nhl_skott_total": {
+    "ll_gammal": 0.6271260815789159,
+    "ll_ny": 0.6269368128493567,
+    "forbattring": 0.00018926872955937562,
+    "ki": [
+     -0.0019893660100890184,
+     0.0023884871902590307
+    ],
+    "p": 0.42128935532233885,
+    "kalibrering_ok": false,
+    "godkand": false
+   }
+  }
+ },
+ {
+  "namn": "domare_kort_e0_e1",
+  "parametrar": {
+   "avsnitt": "61",
+   "nr": 131,
+   "k": 20
+  },
+  "matt": {
+   "ll_gammal": 0.6204046510589386,
+   "ll_ny": 0.6171802386895445,
+   "forbattring": 0.003224412369394078,
+   "ki": [
+    0.0015310664966072635,
+    0.005058587391731468
+   ],
+   "p": 0.0004997501249375312,
+   "kalibrering_ok": false,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "omkalibrering_spelare",
+  "parametrar": {
+   "avsnitt": "61",
+   "nr": 132
+  },
+  "matt": {
+   "player_shots": {
+    "ll_gammal": 0.4484920264029855,
+    "ll_ny": 0.4484142734905185,
+    "forbattring": 7.77529124670961e-05,
+    "ki": [
+     5.553439021818283e-06,
+     0.00015543183098934302
+    ],
+    "p": 0.019490254872563718,
+    "kalibrering_ok": true,
+    "godkand": true
+   },
+   "player_points": {
+    "ll_gammal": 0.3170563381114927,
+    "ll_ny": 0.3170086801951652,
+    "forbattring": 4.765791632751824e-05,
+    "ki": [
+     -4.6904296326705974e-05,
+     0.00014829721097374364
+    ],
+    "p": 0.17541229385307347,
+    "kalibrering_ok": true,
+    "godkand": false
+   },
+   "player_assists": {
+    "ll_gammal": 0.34038919699424786,
+    "ll_ny": 0.34031703630205973,
+    "forbattring": 7.216069218815413e-05,
+    "ki": [
+     -1.72414883872288e-05,
+     0.0001631233107978158
+    ],
+    "p": 0.05997001499250375,
+    "kalibrering_ok": true,
+    "godkand": false
+   }
+  }
+ },
+ {
+  "namn": "domare_plus_kalibrering",
+  "parametrar": {
+   "avsnitt": "61",
+   "nr": 133,
+   "k": 20,
+   "registrerad": "efter 131, före körningen"
+  },
+  "matt": {
+   "ll_gammal": 0.6204046510589386,
+   "ll_ny": 0.6167164640261579,
+   "forbattring": 0.0036881870327807004,
+   "ki": [
+    0.0018762407227253016,
+    0.005538532343824667
+   ],
+   "p": 0.0004997501249375312,
+   "kalibrering_ok": true,
+   "godkand": true
+  }
  }
 ]

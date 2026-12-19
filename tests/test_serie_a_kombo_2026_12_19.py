@@ -1,4 +1,4 @@
-"""Användarens beslut 2026-12-19: Serie A skrotas, och en kombo av visade singlar räknas inte i totalerna."""
+"""Användarens beslut 2026-12-19: Serie A skrotas, och kombon räknas i stället för två visade singlar som bildar den."""
 import json
 from datetime import datetime, timezone
 
@@ -45,12 +45,14 @@ def test_kombo_av_visade_singlar_raknas_inte_i_totalen(tmp_path):
     singlar = tips.visade_singlar(bok)
     assert tips.ar_dubbel(dubbel, singlar) and not tips.ar_dubbel(egen, singlar) and not tips.ar_dubbel(a, singlar)
     FF.spara_bok(tmp_path, bok)
-    rader = S.fotbollsrader(tmp_path)
-    assert [r["dubbel"] for r in rader if r["kombo"]] == [True, False]
+    rader = S.fotbollsrader(tmp_path, "prov")
+    assert [r["dubbel"] for r in rader if r["kombo"]] == [False, False]
+    assert [r["dubbel"] for r in rader if not r["kombo"]] == [True, True, False]    # a och b ingår i kombon av två singlar
+    assert not tips.raknas_ej(c, tips.tackta_singlar(bok))
     import pandas as pd
     v = vecka.sammanfatta(rader, pd.Timestamp("2026-12-07", tz="UTC"), pd.Timestamp("2026-12-14", tz="UTC"))
-    assert v["avgjorda"] == 4 and round(v["kr"]) == -220             # −100 −100 +80 −100; kombon av två singlar räknas inte
-    assert "−220 kr" in S.kompakt_html(rader, "Fotboll", "", "fotboll")
+    assert v["avgjorda"] == 3 and round(v["kr"]) == -120             # +80 −100 −100: kombon räknas, inte singlarna a och b
+    assert "−120 kr" in S.kompakt_html(rader, "Fotboll", "", "fotboll")
     hist = dashboard._historik_fotboll(tmp_path, [])
     html = dashboard._historik_html(hist)
-    assert html.count("data-dubbel=1") == 1 and "Kombos" in html     # kombon står kvar i listan och redovisas för sig
+    assert html.count("data-dubbel=1") == 2 and "Kombos" in html     # singlarna står kvar i listan och redovisas för sig

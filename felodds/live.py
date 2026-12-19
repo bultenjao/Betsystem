@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
+from . import kalibrering as KAL
 from .flagging import Bet
 from .goals import MatchProbs
 from .ingest import classify_market
@@ -168,6 +169,9 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             pp = g.player_params
             if key == "player_shots":
                 po = p_over(pin, line, "skott", params=pp)
+                if KAL.ny_modell(r.event_id):      # modellversion 2 (variant 132), bara för nya matcher
+                    po = KAL.kalibrera(po, KAL.SPELARE["player_shots"])
+                    meta["modellversion"] = KAL.VERSION
                 meta["marknadslinje"] = float(line)
                 yes = r.utfallstyp == "OT_OVER"
                 p = po if yes else 1 - po

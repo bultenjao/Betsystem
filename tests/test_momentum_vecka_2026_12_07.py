@@ -29,7 +29,7 @@ def test_sammanfattning_idag_forst_med_rader_per_sport(tmp_path):
     t = dict(match="Anaheim Ducks - Winnipeg Jets", start=(pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=3)).isoformat(),
              odds=1.78, p=0.66, oddschans=0.56, ev=0.17, titel="Winnipeg Jets under 26,5 skott på mål", traff=7, matcher=10)
     html = D._sammanfattning_html(tmp_path, [], [], [], [t], [])
-    assert html.index(">Idag<") < html.index("Sedan provperiodens start")
+    assert html.index(">Idag<") < html.index("Sedan testperiodens start")
     assert "class='sfrad' role='button' tabindex='0' data-tillsport='hockey'" in html and "class='lmrad'" in html
     assert "status-rad" not in html                     # inga dubbla piller i hjälten
     tom = D._sammanfattning_html(tmp_path, [], [], [])

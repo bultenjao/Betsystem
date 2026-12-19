@@ -25,9 +25,18 @@ HOCKEYMARKNAD = {"shots_total": "Skott på mål i matchen", "shots_team": "Laget
 FOTBOLLSTAT = {"hornor": "Hörnor", "kort": "Kort", "skott": "Skott", "sot": "Skott på mål", "mal": "Mål"}
 
 
-def _period() -> tuple[pd.Timestamp, pd.Timestamp]:
-    t0 = pd.Timestamp(pappersbok.PROVPERIOD_START)
-    return t0, t0 + pd.Timedelta(days=pappersbok.PROVPERIOD_DAGAR)
+def _period(period: str | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """"prov", "test" (standard: den pågående, pappersbok.AKTIV) eller "alla" (från provperiodens start)."""
+    if period == "alla":
+        return pd.Timestamp(pappersbok.PROVPERIOD_START), max(pappersbok.granser(n)[1] for n in pappersbok.PERIODER)
+    return pappersbok.granser(period)
+
+
+def _med(x: dict, t, period: str | None) -> bool:
+    if period == "alla":
+        t0, t1 = _period("alla")
+        return t is not None and t0 <= t < t1
+    return pappersbok.i_period(x, t, period) if t is not None else False
 
 
 def _utc(x) -> pd.Timestamp | None:
@@ -68,11 +77,10 @@ def _visning(x: dict, kombo: bool, sport: str) -> dict:
                 flytt=(x.get("linje_nu") or {}).get("hall") if x.get("tips") and not kombo else None)
 
 
-def hockeyrader(udata: Path) -> list[dict]:
+def hockeyrader(udata: Path, period: str | None = None) -> list[dict]:
     """Hockeyns pappersböcker (filboken och systemets spel) som enhetliga rader."""
     import json
-    t0, t1 = _period()
-    from .tips import ar_dubbel, visade_singlar
+    from .tips import raknas_ej, tackta_singlar
     ut = []
     for fil, bok in (("spelbok_mojliga.json", "Unibet-filerna"), ("spelbok.json", "Systemets spel")):
         try:
@@ -80,16 +88,16 @@ def hockeyrader(udata: Path) -> list[dict]:
         except (OSError, ValueError):
             continue
         alla = (d.get("spel") if isinstance(d, dict) else d) or []
-        singlar = visade_singlar(alla)
+        singlar = tackta_singlar(alla)
         for x in alla:
             t = _utc(x.get("tid"))
-            if t is None or not (t0 <= t < t1):
+            if not _med(x, t, period):
                 continue
             st = x.get("status") or "oppen"
             p = x.get("p_modell", x.get("p"))
             fam = str(x.get("familj") or "")
             kombo = x.get("niva") == "kombo"
-            ut.append(dict(sport="hockey", bok=bok, kombo=kombo, tips=bool(x.get("tips")), dubbel=ar_dubbel(x, singlar),
+            ut.append(dict(sport="hockey", bok=bok, kombo=kombo, tips=bool(x.get("tips")), dubbel=raknas_ej(x, singlar),
                            p=float(p) if p is not None else None, odds=float(x.get("odds") or 0), status=st,
                            kr=float(x["utfall"]) if x.get("utfall") is not None else None,
                            marknad="Kombos" if kombo else HOCKEYMARKNAD.get(fam, str(x.get("marknad") or "Övrigt").split(" - ")[0]),
@@ -98,24 +106,23 @@ def hockeyrader(udata: Path) -> list[dict]:
     return ut
 
 
-def fotbollsrader(udata: Path) -> list[dict]:
+def fotbollsrader(udata: Path, period: str | None = None) -> list[dict]:
     """Fotbollsfilernas bok som enhetliga rader."""
     from . import fotbollsfiler as FF
     from .fotbollsfiler import LIGANAMN   # även borttagna ligor, så att äldre spel behåller sitt liganamn
-    t0, t1 = _period()
-    from .tips import ar_dubbel, visade_singlar
+    from .tips import raknas_ej, tackta_singlar
     ut = []
     alla = FF.las_bok(udata)
-    singlar = visade_singlar(alla)
+    singlar = tackta_singlar(alla)
     for x in alla:
         t = _utc(x.get("registrerad"))
-        if t is None or not (t0 <= t < t1):
+        if not _med(x, t, period):
             continue
         kombo = x.get("niva") == "kombo"
         stat = FOTBOLLSTAT.get(str(x.get("stat") or ""), "Övrigt")
         typ = "i matchen" if str(x.get("familj") or "").endswith("_total") else "för laget"
         over = x.get("over") if x.get("over") is not None else _sida(x.get("val"), x.get("utfallstyp"))
-        ut.append(dict(sport="fotboll", bok="Fotbollsfilerna", kombo=kombo, tips=bool(x.get("tips")), dubbel=ar_dubbel(x, singlar),
+        ut.append(dict(sport="fotboll", bok="Fotbollsfilerna", kombo=kombo, tips=bool(x.get("tips")), dubbel=raknas_ej(x, singlar),
                        p=float(x["p"]) if x.get("p") is not None else None, odds=float(x.get("odds") or 0),
                        status=x.get("status") or "oppen", kr=float(x["vinst"]) if x.get("vinst") is not None else None,
                        marknad="Kombos" if kombo else f"{stat} {typ}", over=None if kombo else over,

@@ -1,0 +1,117 @@
+"""Modellversion 2 efter provperioden (plan avsnitt 61): de omkalibreringar som klarade de förregistrerade kraven.
+
+Godkänt 2026-12-19 (data/kalibrering_fotboll.json, kalibrering_nhl.json, kalibrering_spelare.json):
+  129 fotboll, matchens kort (alla fem ligorna) och lagens skott: logit(p') = a + b · logit(p_över).
+  133 fotboll, kort i Premier League och Championship när domaren är känd: domarens kort per match krympt mot ligans snitt
+      med 20 matcher som faktor på båda lagens väntade kort, sedan omkalibrering per familj.
+  132 hockey, spelarens skott på mål: omkalibrering.
+Inte godkänt (används inte): hörnor, skott på mål och matchens skott i fotboll, lagens kort utan domare, domaren utan
+kalibrering (131), hockeyns lag- och matchskott (130), spelarens poäng och assist.
+
+Användarens beslut 2026-12-19: den nya modellen gäller bara filer för matcher som inte redan laddats upp. Matcher vars
+filer fanns när versionen infördes (GAMLA) räknas alltid med den gamla modellen, även vid ombyggnad och ny uppladdning.
+"""
+from __future__ import annotations
+
+import math
+import warnings
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+VERSION = "v2"
+INFORD = "2026-12-19"
+FOTBOLL = {'fb_kort_total': (0.07487, 0.99506), 'fb_skott_lag': (0.00975, 0.95955)}
+DOMARE_K = 20
+DOMARLIGOR = ("E0", "E1")
+DOMARE = {'fb_kort_total': (0.06486, 0.97869), 'fb_kort_lag': (0.02788, 0.93306)}
+SPELARE = {'player_shots': (-0.03728, 0.99302)}
+FIXTURES = "https://www.football-data.co.uk/fixtures.csv"
+FIXTURES_FIL = "fixtures.csv"
+FIXTURES_H = 3          # hämtas högst var tredje timme
+
+# Kambis matchid för filer som var uppladdade när version 2 infördes (grenen data, mapparna 2026-12-18 och framåt)
+GAMLA = frozenset((
+    "1027911526", "1027911527", "1027911627", "1027911630", "1027911633", "1028072746",
+    "1028072747", "1028072748", "1028072800", "1028072853", "1028142810", "1028142811",
+    "1028142812", "1028142815", "1028142825", "1028142877", "1028142880", "1028142891",
+    "1028142892", "1028142893", "1028142895", "1028142901", "1028209133", "1028209134",
+    "1028209135", "1028209138", "1028230583", "1028230585", "1028230590", "1028230597",
+    "1028230599", "1028230603", "1028410670", "1028410691", "1028410696", "1028410699",
+    "1028410700", "1028410705", "1028410707", "1028410711", "1028410715", "1028410718",
+    "1028449326",
+))
+
+
+def ny_modell(event_id) -> bool:
+    """Sant om matchen ska räknas med version 2 (den laddades inte upp före införandet)."""
+    return str(event_id) not in GAMLA
+
+
+def kalibrera(p: float, ab: tuple[float, float]) -> float:
+    p = min(max(float(p), 1e-6), 1 - 1e-6)
+    a, b = ab
+    return 1 / (1 + math.exp(-(a + b * math.log(p / (1 - p)))))
+
+
+def hamta_fixtures(mapp: Path, now: datetime | None = None) -> None:
+    """football-datas lista över kommande matcher (med domare i England), högst var tredje timme. Fel stoppar inget."""
+    now = now or datetime.now(timezone.utc)
+    f = Path(mapp) / FIXTURES_FIL
+    try:
+        if f.exists() and now.timestamp() - f.stat().st_mtime < FIXTURES_H * 3600:
+            return
+        import requests
+        r = requests.get(FIXTURES, timeout=30, headers={"User-Agent": "felodds (privat analys)"})
+        if r.ok and r.content.lstrip(b"\xef\xbb\xbf").startswith(b"Div"):
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(r.content)
+    except Exception:
+        pass
+
+
+class Domare:
+    """Domarens kort per match i tidigare matcher och kvällens domare ur fixtures.csv (Premier League och Championship)."""
+
+    def __init__(self, mapp: Path):
+        import pandas as pd
+        self.kommande: dict = {}
+        self.summa: dict = {}
+        self.antal: dict = {}
+        self.snitt: dict = {}
+        mapp = Path(mapp)
+        for liga in DOMARLIGOR:
+            tot, n = 0.0, 0
+            for fil in sorted(mapp.glob(f"{liga}_*.csv")):
+                try:
+                    x = pd.read_csv(fil, encoding="latin-1", on_bad_lines="skip")
+                    x.columns = [c.lstrip("\ufeff").replace("ï»¿", "") for c in x.columns]
+                    if "Referee" not in x.columns:
+                        continue
+                    kort = x["HY"] + x["HR"] + x["AY"] + x["AR"]
+                except Exception:
+                    continue
+                for dom, k in zip(x["Referee"].astype(str).str.strip(), kort):
+                    if k != k:
+                        continue
+                    tot, n = tot + float(k), n + 1
+                    if len(dom) > 1 and dom != "nan":
+                        self.summa[(liga, dom)] = self.summa.get((liga, dom), 0.0) + float(k)
+                        self.antal[(liga, dom)] = self.antal.get((liga, dom), 0) + 1
+            if n:
+                self.snitt[liga] = tot / n
+        try:
+            fx = pd.read_csv(mapp / FIXTURES_FIL, encoding="utf-8-sig")
+            for r in fx.itertuples():
+                if r.Div in DOMARLIGOR and isinstance(r.Referee, str) and len(r.Referee.strip()) > 1:
+                    self.kommande[(r.Div, str(r.HomeTeam).strip(), str(r.AwayTeam).strip())] = r.Referee.strip()
+        except Exception:
+            pass
+
+    def faktor(self, liga: str, home: str, away: str) -> tuple[float, str] | None:
+        """(faktor, domare) eller None om domaren inte är känd."""
+        dom = self.kommande.get((liga, home, away))
+        snitt = self.snitt.get(liga)
+        if not dom or not snitt:
+            return None
+        s, n = self.summa.get((liga, dom), 0.0), self.antal.get((liga, dom), 0)
+        return ((s + DOMARE_K * snitt) / (n + DOMARE_K)) / snitt, dom

@@ -21,7 +21,7 @@ def test_traffbild_raknar_bara_avgjorda_singlar_i_provperioden(tmp_path):
         _fspel(5, "vann", niva="kombo", stat=None, familj=None, over=None),
         _fspel(6, "vann", registrerad="2026-11-20T10:00:00+00:00"),     # före provperioden
     ])
-    r = ST.fotbollsrader(tmp_path)
+    r = ST.fotbollsrader(tmp_path, "prov")
     assert len(r) == 5
     t = ST.traffbild(r)
     assert t["n"] == 2 and t["vunna"] == 1
@@ -45,7 +45,7 @@ def test_uppdelning_per_marknad_sida_och_liga(tmp_path):
         _fspel(1, "vann", over=True, liga="I1"), _fspel(2, "forlorade", stat="kort", familj="fb_kort_total"),
         _fspel(3, None, liga="D1"), _fspel(4, "vann", niva="kombo", stat=None, familj=None, over=None, liga=None),
     ])
-    r = ST.fotbollsrader(tmp_path)
+    r = ST.fotbollsrader(tmp_path, "prov")
     marknad = {g["namn"]: g for g in ST.uppdelning(r, lambda x: x["marknad"])}
     assert set(marknad) == {"Hörnor för laget", "Kort i matchen", "Kombos"}
     assert marknad["Hörnor för laget"]["spel"] == 2 and marknad["Hörnor för laget"]["avgjorda"] == 1
@@ -64,7 +64,7 @@ def test_hockeyns_bocker_las(tmp_path):
             dict(tid="2026-12-02T18:05", odds=1.7, insats=100.0, p_modell=0.66, utfall=None, status=None,
                  familj="shots_total", val="Över 58.5", utfallstyp="OT_OVER", niva="mojligt")]
     (tmp_path / "spelbok_mojliga.json").write_text(json.dumps({"spel": spel}), encoding="utf-8")
-    r = ST.hockeyrader(tmp_path)
+    r = ST.hockeyrader(tmp_path, "prov")
     assert [x["marknad"] for x in r] == ["Lagets skott på mål", "Skott på mål i matchen"]
     assert [x["over"] for x in r] == [False, True] and r[1]["status"] == "oppen"
     assert ST.traffbild(r)["n"] == 1
