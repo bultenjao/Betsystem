@@ -471,3 +471,13 @@ Alla tre ligorna klarar båda kraven, och sidan visar B med ligans egna takter (
 Efter provperioden låg modellen för högt på under (fotboll 64 % mot väntade 73 %, hockey 59 % mot 65 %). Provperiodens spel räcker inte för att skatta en justering, så den skattades och prövades på historiken. Godkänt: fotbollens matchens kort och lagens skott (129), spelarens skott i NHL (132), domaren plus omkalibrering för korten i Premier League och Championship (133). Inte godkänt: övriga fotbollsfamiljer, hockeyns lag- och matchskott (130), domaren utan kalibrering (131), spelarens poäng och assist. Tabell och siffror i plan avsnitt 61; rådata i `data/kalibrering_fotboll.json`, `kalibrering_fotboll_133.json`, `kalibrering_nhl.json`, `kalibrering_spelare.json`.
 
 I historiken låg dagens modell 1,5–2 pe för lågt på över för korten, vilket stämmer med provperiodens överskattning av kort-under; för hörnor och hockeyns skott går det inte att skilja justeringen från slumpen på historiken. Ingen av förbättringarna visar värde mot spelbolagen: det mäts i testperioden.
+
+## Version 22 – domaren i NHL, istid i powerplay och domaren i fler fotbollsligor (2026-12-19, plan avsnitt 62, varianterna 134–136)
+
+Förregistrerat innan något hämtats. Ny modell logit(p') = a + b · logit(p) + c · x, skattad på träningen; krav: bättre än live och bättre än kalibreringen utan x (95 % KI på rätt sida, bootstrap per match), BH (FDR 0,20) över 9 prov, chansgrupper (minst 500) inom 2 pe. `scripts/kalibrering_v3.py`, `data/kalibrering_v3.json`.
+
+- **134, domaren i NHL** (right-rail, 4 502 matcher, faktor ur utvisningar per match krympt med 20 matcher): inget av de fyra proven (lagets skott, matchens skott, spelarens poäng och assist) klarade kraven; förbättringarna ligger på noll.
+- **135, istid i powerplay** (MoneyPuck 5 mot 4): spelarens skott **godkänd** (+0,00003 i log loss mot live, KI +0,00000 till +0,00005, p 0,009, c = +0,24); poäng och assist inte godkända.
+- **136, domaren i La Liga, Ligue 1 och Bundesliga** (apifootballs sparade historik, träning 2021/22–2023/24, prov 2024/25–2026/27): inte godkänd; lagens kort +0,0019 med intervall som når noll, matchens kort felkalibrerat.
+
+Införs som modellversion 3 (bara spelarens skott, bara nya filer). Inget av detta visar värde mot spelbolagen.

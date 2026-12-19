@@ -96,7 +96,13 @@ def test_spelarens_skott_kalibreras_bara_for_nya_matcher(monkeypatch):
     rad = dict(offer_id=1, utfallstyp="OT_OVER", deltagare="A B", linje=2.5, event_id=999, start="2026-12-20T01:00:00Z",
                kriterium_en="Player's shots on goal - Including Overtime", kriterium="Skott", val="Över", val_sv="över", odds=1.9)
     monkeypatch.setattr(KAL, "GAMLA", frozenset({"999"}))
+    monkeypatch.setattr(KAL, "GAMLA_V3", frozenset({"999"}))
     p_gammal = [b.p for b in live.evaluate_game(g, pd.DataFrame([rad]))]
     monkeypatch.setattr(KAL, "GAMLA", frozenset())
     p_ny = [b.p for b in live.evaluate_game(g, pd.DataFrame([rad]))]
     assert len(p_gammal) == 1 and abs(p_ny[0] - KAL.kalibrera(p_gammal[0], KAL.SPELARE["player_shots"])) < 1e-12
+    # version 3 (plan avsnitt 62): istiden i powerplay, för filer uppladdade efter införandet
+    monkeypatch.setattr(KAL, "GAMLA_V3", frozenset())
+    pin.pp_x = 0.08
+    b3 = live.evaluate_game(g, pd.DataFrame([rad]))
+    assert abs(b3[0].p - KAL.kalibrera3(p_gammal[0], 0.08, KAL.PP_SKOTT)) < 1e-12 and b3[0].meta["modellversion"] == "v3"

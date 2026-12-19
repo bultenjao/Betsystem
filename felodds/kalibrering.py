@@ -47,6 +47,29 @@ def ny_modell(event_id) -> bool:
     return str(event_id) not in GAMLA
 
 
+# Modellversion 3 (plan avsnitt 62, variant 135, godkänd 2026-12-19): spelarens skott på mål med istiden i powerplay,
+# logit(p') = a + b · logit(p) + c · x, x = andel istid i powerplay senaste fem minus andelen i fönstret (spelarlogg.pp_andel_x).
+# Gäller matcher vars filer inte var uppladdade när versionen infördes (GAMLA_V3 = alla NHL-filer på grenen data då).
+VERSION3 = "v3"
+INFORD3 = "2026-12-19"
+PP_SKOTT = (-0.03605, 0.99314, 0.23907)
+GAMLA_V3 = GAMLA | frozenset((
+    "1028410721", "1028410722", "1028410723", "1028410724", "1028410728", "1028410731", "1028410732", "1028410734",
+    "1028410741", "1028410744", "1028410779", "1028410780",
+))
+
+
+def ny_modell3(event_id) -> bool:
+    """Sant om spelarens skott ska räknas med version 3 (filen laddades inte upp före införandet)."""
+    return str(event_id) not in GAMLA_V3
+
+
+def kalibrera3(p: float, x: float, abc: tuple[float, float, float]) -> float:
+    p = min(max(float(p), 1e-6), 1 - 1e-6)
+    a, b, c = abc
+    return 1 / (1 + math.exp(-(a + b * math.log(p / (1 - p)) + c * float(x or 0.0))))
+
+
 def kalibrera(p: float, ab: tuple[float, float]) -> float:
     p = min(max(float(p), 1e-6), 1 - 1e-6)
     a, b = ab

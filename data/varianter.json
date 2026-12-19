@@ -3824,5 +3824,230 @@
    "kalibrering_ok": true,
    "godkand": true
   }
+ },
+ {
+  "namn": "domare_nhl_nhl_skott_lag",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 134,
+   "familj": "nhl_skott_lag",
+   "c": 0.3692375333505843
+  },
+  "matt": {
+   "mot_live": 3.393214842751858e-05,
+   "ki_live": [
+    -0.0010519186156442305,
+    0.0010877383696162668
+   ],
+   "mot_kalibrering": 8.921228638988225e-05,
+   "ki_kalibrering": [
+    -4.965442556204699e-05,
+    0.00023015893468379697
+   ],
+   "p": 0.4672663668165917,
+   "bh": false,
+   "kalibrering_ok": false,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "domare_nhl_nhl_skott_total",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 134,
+   "familj": "nhl_skott_total",
+   "c": 1.5276605176141784
+  },
+  "matt": {
+   "mot_live": 0.00029010648070829635,
+   "ki_live": [
+    -0.0018592113224936006,
+    0.0025508783702591995
+   ],
+   "mot_kalibrering": 0.00010083775114892074,
+   "ki_kalibrering": [
+    -0.0008516763193456308,
+    0.0010299513401229132
+   ],
+   "p": 0.4207896051974013,
+   "bh": false,
+   "kalibrering_ok": false,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "domare_nhl_player_points",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 134,
+   "familj": "player_points",
+   "c": 0.06668701290163656
+  },
+  "matt": {
+   "mot_live": 5.077001621519895e-05,
+   "ki_live": [
+    -4.522497336501646e-05,
+    0.0001534311772753712
+   ],
+   "mot_kalibrering": 3.1120998876807133e-06,
+   "ki_kalibrering": [
+    -2.771711765781205e-06,
+    8.825394115482402e-06
+   ],
+   "p": 0.15992003998001,
+   "bh": false,
+   "kalibrering_ok": true,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "domare_nhl_player_assists",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 134,
+   "familj": "player_assists",
+   "c": 0.08359151356948506
+  },
+  "matt": {
+   "mot_live": 7.57776064169391e-05,
+   "ki_live": [
+    -1.4558751554928736e-05,
+    0.00016727938408802004
+   ],
+   "mot_kalibrering": 3.616914228784999e-06,
+   "ki_kalibrering": [
+    -3.525335592815548e-06,
+    1.0628222089389463e-05
+   ],
+   "p": 0.15142428785607195,
+   "bh": false,
+   "kalibrering_ok": true,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "pp_istid_player_shots",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 135,
+   "familj": "player_shots",
+   "c": 0.2390717264489951
+  },
+  "matt": {
+   "mot_live": 2.7109235581430727e-05,
+   "ki_live": [
+    4.769347863665378e-06,
+    4.910708684083687e-05
+   ],
+   "mot_kalibrering": 2.7108254998058363e-05,
+   "ki_kalibrering": [
+    4.772249498524168e-06,
+    4.910838453138652e-05
+   ],
+   "p": 0.008995502248875561,
+   "bh": true,
+   "kalibrering_ok": true,
+   "godkand": true
+  }
+ },
+ {
+  "namn": "pp_istid_player_points",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 135,
+   "familj": "player_points",
+   "c": -0.026046142607380154
+  },
+  "matt": {
+   "mot_live": 4.4500047967569855e-05,
+   "ki_live": [
+    -4.939486643696347e-05,
+    0.00014584376864194067
+   ],
+   "mot_kalibrering": -3.157868359948393e-06,
+   "ki_kalibrering": [
+    -5.333556799036071e-06,
+    -9.203755316131264e-07
+   ],
+   "p": 0.9975012493753124,
+   "bh": false,
+   "kalibrering_ok": true,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "pp_istid_player_assists",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 135,
+   "familj": "player_assists",
+   "c": -0.4697304105677468
+  },
+  "matt": {
+   "mot_live": -1.6334913347118212e-05,
+   "ki_live": [
+    -0.00012030840642281493,
+    8.60241027144901e-05
+   ],
+   "mot_kalibrering": -8.849560553527233e-05,
+   "ki_kalibrering": [
+    -0.000130605176477536,
+    -4.822412333558543e-05
+   ],
+   "p": 1.0,
+   "bh": false,
+   "kalibrering_ok": true,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "domare_fotboll_sp1_f1_d1_fb_kort_total",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 136,
+   "familj": "fb_kort_total",
+   "c": 2.8287276747179186
+  },
+  "matt": {
+   "mot_live": 0.0008793738520216092,
+   "ki_live": [
+    -0.0018123153861879023,
+    0.0035644226294341045
+   ],
+   "mot_kalibrering": 0.0018915228890104621,
+   "ki_kalibrering": [
+    -0.0006591181142169349,
+    0.004406410836740953
+   ],
+   "p": 0.2723638180909545,
+   "bh": false,
+   "kalibrering_ok": false,
+   "godkand": false
+  }
+ },
+ {
+  "namn": "domare_fotboll_sp1_f1_d1_fb_kort_lag",
+  "parametrar": {
+   "avsnitt": "62",
+   "nr": 136,
+   "familj": "fb_kort_lag",
+   "c": 2.147187911265326
+  },
+  "matt": {
+   "mot_live": 0.0019178332337299415,
+   "ki_live": [
+    -8.904875095182879e-05,
+    0.003791986284068692
+   ],
+   "mot_kalibrering": 0.0015379279853698748,
+   "ki_kalibrering": [
+    -7.320932946999202e-05,
+    0.0031276999443533046
+   ],
+   "p": 0.03398300849575212,
+   "bh": true,
+   "kalibrering_ok": true,
+   "godkand": false
+  }
  }
 ]

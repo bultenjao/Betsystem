@@ -169,7 +169,10 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             pp = g.player_params
             if key == "player_shots":
                 po = p_over(pin, line, "skott", params=pp)
-                if KAL.ny_modell(r.event_id):      # modellversion 2 (variant 132), bara för nya matcher
+                if KAL.ny_modell3(r.event_id):     # modellversion 3 (variant 135: istid i powerplay), bara för nya matcher
+                    po = KAL.kalibrera3(po, getattr(pin, "pp_x", 0.0), KAL.PP_SKOTT)
+                    meta["modellversion"] = KAL.VERSION3
+                elif KAL.ny_modell(r.event_id):    # modellversion 2 (variant 132), bara för nya matcher
                     po = KAL.kalibrera(po, KAL.SPELARE["player_shots"])
                     meta["modellversion"] = KAL.VERSION
                 meta["marknadslinje"] = float(line)

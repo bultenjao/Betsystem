@@ -1192,3 +1192,42 @@ Variant 133 registrerades efter att 131 fallit på kalibreringskravet, före kö
 **Införande (modellversion 2, `felodds/kalibrering.py`):** bara för matcher vars filer inte var uppladdade när versionen infördes (`GAMLA`, användarens beslut). Domaren läses ur football-datas `fixtures.csv` (hämtas högst var tredje timme); saknas den används 129 för matchens kort och dagens modell för lagens kort. Testperioden 2026-12-19 kl. 14:30 till 2027-01-09 kl. 14:30 svensk tid (`pappersbok.TESTPERIOD_*`) räknar bara spel registrerade i perioden på nya matcher.
 
 **Kombo-redovisningen ändrad samma dag (användarens andra svar):** visas två singlar som också bildar en visad kombo räknas kombon i totalerna och singlarna inte (`tips.raknas_ej`, `tackta_singlar`); är bara ett ben en visad singel räknas både singeln och kombon.
+
+## 62. Gratis källor: domaren i NHL, istid i powerplay och domaren i fler fotbollsligor (2026-12-19; användarens beslut)
+
+Följer steg 4 (Gratis källor) i färdplanen "Efter provperioden". Skrivet innan något hämtats eller räknats.
+
+### Förregistrering, varianterna 134–136
+
+Gemensamt: den nya modellen är logit(p') = a + b · logit(p) + c · x, där p är dagens modells chans före kalibrering och x den nya variabeln; a, b och c skattas på träningen. Krav för godkännande:
+
+1. lägre log loss än det som används live i dag (modellversion 2), med 95 % intervall helt på rätt sida (bootstrap per match);
+2. lägre log loss än samma kalibrering utan variabeln (a + b · logit(p), skattad på samma träning), med 95 % intervall helt på rätt sida, så att det är variabeln och inte kalibreringen som ger förbättringen;
+3. Benjamini–Hochberg (FDR 0,20) över avsnittets 9 prov, med det större av de två p-värdena;
+4. ingen chansgrupp om 10 procentenheter med minst 500 punkter avviker mer än 2 procentenheter.
+
+En godkänd variant gäller bara nya filer och märks modellversion 3.
+
+- **134, domaren i NHL:** domarnas namn ur NHL:s `right-rail` för alla matcher i grundserien från 2023/24. Domarens faktor = (utvisningar i hans tidigare matcher + 20 · ligasnittet) / (antal matcher + 20) / ligasnittet; utvisningar = summan av lagens `penaltiesFor` i MoneyPucks lagfil; bara matcher före matchdagen. x = log av snittet av matchens två domares faktor. Familjer: lagets skott på mål och matchens skott på mål (skottmodellen, version 10, godkända linjer), spelarens poäng och assist (spelarmodellen, version 4, alla linjer). Träning före 2025-10-01, prov därefter. 4 prov. Live kräver att NHL visar domarna före nedsläpp; finns de bara efter start går variabeln inte att använda även om den godkänns.
+- **135, istid i powerplay:** spelarmodellen har redan väntad istid (tidsviktat snitt av de fem senaste matcherna). Nytt: x = spelarens andel av istiden i powerplay (5 mot 4 i MoneyPucks loggar) de fem senaste matcherna med samma vikter, minus andelen i takt-underlaget (säsongsfönstret). Familjer: skott, poäng, assist. Träning före 2025-10-01, prov därefter. 3 prov.
+- **136, domaren i La Liga, Ligue 1 och Bundesliga:** domaren ur apifootballs sparade historik (`data/fotboll_lineups` på grenen data, från 2021/22), kopplad till football-datas matcher på datum och lag. x = log av domarens faktor räknad som i 131/133 (k = 20, kort per match, bara tidigare matcher). Familjer: matchens kort och lagens kort, de tre ligorna tillsammans. Historiken börjar 2021/22, så träning 2021/22–2023/24 och prov 2024/25–2026/27 (kortmodellens parametrar skattades på 2015/16–2020/21 och berörs inte). 2 prov. Live kräver kvällens domare, som för de ligorna bara finns hos apifootball mot betalning; godkänns varianten kopplas den inte in förrän användaren beslutat om det.
+
+### Resultat (2026-12-19, version 22 i `docs/backtest-resultat.md`)
+
+`scripts/kalibrering_v3.py`, resultat i `data/kalibrering_v3.json`. Domarna i NHL hämtade för 4 502 matcher (2023/24–2026/27, 47 domare); domaren i fotboll kopplad till 89 % av matcherna i La Liga, Ligue 1 och Bundesliga. BH över avsnittets 9 prov.
+
+| Variant | Familj | Mot live [95 % KI] | Mot kalibrering utan variabeln [95 % KI] | Kalibrering | Utfall |
+|---|---|---|---|---|---|
+| 134 | NHL-domaren, lagets skott | +0,00003 [−0,00105; +0,00109] | +0,00009 [−0,00005; +0,00023] | 0–10 % utanför | inte godkänd |
+| 134 | NHL-domaren, matchens skott | +0,00029 [−0,00186; +0,00255] | +0,00010 [−0,00085; +0,00103] | 30–60 % utanför | inte godkänd |
+| 134 | NHL-domaren, spelarens poäng | +0,00005 [−0,00005; +0,00015] | ±0,00000 | inom 2 pe | inte godkänd |
+| 134 | NHL-domaren, spelarens assist | +0,00008 [−0,00001; +0,00017] | ±0,00000 | inom 2 pe | inte godkänd |
+| 135 | Istid i powerplay, spelarens skott | +0,00003 [+0,00000; +0,00005] | +0,00003 [+0,00000; +0,00005] | inom 2 pe | **godkänd** (p 0,009) |
+| 135 | Istid i powerplay, poäng | +0,00004 [−0,00005; +0,00015] | sämre | inom 2 pe | inte godkänd |
+| 135 | Istid i powerplay, assist | −0,00002 | sämre | inom 2 pe | inte godkänd |
+| 136 | Domaren (SP1, F1, D1), matchens kort | +0,00088 [−0,00181; +0,00356] | +0,00189 [−0,00066; +0,00441] | 20–40 % och 70–80 % utanför | inte godkänd |
+| 136 | Domaren (SP1, F1, D1), lagens kort | +0,00192 [−0,00009; +0,00379] | +0,00154 [−0,00007; +0,00313] | inom 2 pe | inte godkänd (intervallen når noll) |
+
+Domaren i NHL säger inget om skotten eller poängen. Domaren i de tre fotbollsligorna pekar åt samma håll som i England men är inte säkerställd på tre provsäsonger; det finns alltså inget mätt skäl att betala apifootball för domarnas skull. Istiden i powerplay klarade kraven för skott, men förbättringen är mycket liten (ungefär en tredjedel av 132): en spelare som flyttats upp i powerplay får cirka 0,2–0,5 procentenheter högre chans för över.
+
+**Införande (modellversion 3, `felodds/kalibrering.py`):** `PP_SKOTT` på spelarens skott, x ur MoneyPucks istid i 5 mot 4 (`spelarlogg.pp_andel_x`, `med_pp` i `matchdag.load_player_logs`; matcher som bara finns i NHL:s loggar saknar powerplay-istid och räknas inte in i x). Bara för NHL-filer som inte var uppladdade när versionen infördes (`GAMLA_V3`); spelen märks `modellversion` "v3". Övriga marknader är oförändrade (version 2). Testperioden räknar v3-spelen som förut.

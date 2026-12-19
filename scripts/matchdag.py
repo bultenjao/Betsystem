@@ -67,7 +67,9 @@ def load_player_logs(today: str):
     sk = pd.concat([pd.read_csv(f, usecols=SK_COLS) for f in files])
     tm = pd.read_csv(mp / "all_teams.csv", usecols=TM_COLS)
     from felodds import nhl_loggar      # matcher som MoneyPucks fil saknar (efter 2026-12-03), ur NHL
-    return nhl_loggar.komplettera(skater_logs(sk), ROOT / "data" / "raw"), latest_opp_factors(tm[tm["gameId"] >= 2024_000_000], today)
+    from felodds.spelarlogg import med_pp      # istid i powerplay (variant 135, modellversion 3)
+    logs = med_pp(nhl_loggar.komplettera(skater_logs(sk), ROOT / "data" / "raw"), sk)
+    return logs, latest_opp_factors(tm[tm["gameId"] >= 2024_000_000], today)
 
 
 def main(argv=None):

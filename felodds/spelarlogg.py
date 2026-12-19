@@ -169,7 +169,34 @@ def to_player_input(history: pd.DataFrame, opp_factor: float = 1.0, stat: str = 
     return PlayerInput(namn=str(h["namn"].iloc[-1]), position=str(h["position"].iloc[-1]),
                        season_count=float(h[stat].sum()), season_toi_min=float(h["toi"].sum()),
                        recent_counts=r[stat].tolist(), recent_toi_min=r["toi"].tolist(), opp_factor=opp_factor,
-                       recent_opp=_motst(r))
+                       recent_opp=_motst(r), pp_x=pp_andel_x(history))
+
+
+def pp_istid(skaters: pd.DataFrame) -> pd.DataFrame:
+    """Istid i powerplay (5 mot 4) per spelare och match ur MoneyPucks loggar (plan avsnitt 62, variant 135)."""
+    s = skaters[skaters["situation"] == "5on4"]
+    return pd.DataFrame({"playerId": s["playerId"].to_numpy(), "gameId": s["gameId"].to_numpy(),
+                         "pp_toi": s["icetime"].to_numpy(float) / 60.0}).drop_duplicates(["playerId", "gameId"])
+
+
+def med_pp(logs: pd.DataFrame, skaters: pd.DataFrame) -> pd.DataFrame:
+    """Lägger till kolumnen pp_toi (saknas = NaN, t.ex. matcher som bara finns i NHL:s loggar)."""
+    return logs.merge(pp_istid(skaters), on=["playerId", "gameId"], how="left")
+
+
+def pp_andel_x(history: pd.DataFrame) -> float:
+    """x i variant 135: andel istid i powerplay de fem senaste matcherna (tidsviktat som väntad istid) minus andelen i
+    säsongsfönstret. Bara matcher där powerplay-istiden är känd (MoneyPuck); saknas den helt blir x 0."""
+    if "pp_toi" not in history:
+        return 0.0
+    h = history[history["pp_toi"].notna()].tail(SEASON_WINDOW)
+    if h.empty:
+        return 0.0
+    toi, pp = h["toi"].to_numpy(float), h["pp_toi"].to_numpy(float)
+    tw = 0.5 ** (np.arange(min(TOI_N, len(h))) / TOI_HALF_LIFE)
+    t_r, p_r = toi[len(h) - len(tw):][::-1], pp[len(h) - len(tw):][::-1]
+    sen = (tw * p_r).sum() / max((tw * t_r).sum(), 1e-9)
+    return float(sen - pp.sum() / max(toi.sum(), 1e-9))
 
 
 def _motst(r: pd.DataFrame) -> list:
