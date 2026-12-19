@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provperioden 30 nov–19 dec</title>
+<meta name="claude:search" content="Redovisning av en provperiod med papperspengar för speltips i ishockey och fotboll. Mörk sida med stora nyckeltal, staplar för träff mot modell och odds, resultat per marknad, liga och vecka, och en lista med förbehåll och nästa steg. Liknar en resultatrapport eller ett utvärderingsprotokoll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0e13;--kort:#111821;--kant:#1d2733;--ink:#e8edf2;--svag:#8a99a8;--gron:#22c55e;--gul:#facc15;--rod:#f43f5e;--ljus:#cfd8e1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+h1,h2,.tal{font-family:"Inter Tight",Inter,system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:.2em 0 .35em;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 .4em;font-weight:700}
+p{margin:.4em 0;max-width:68ch}
+.svag{color:var(--svag)}
+.liten{font-size:14px}
+.datum{color:var(--svag);font-size:15px}
+.nyckel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:24px 0 8px}
+.nk{background:var(--kort);border:1px solid var(--kant);border-radius:14px;padding:16px 18px}
+.nk .tal{font-size:clamp(30px,4vw,40px);font-weight:800;line-height:1.05}
+.nk .et{color:var(--svag);font-size:14px;margin-top:4px}
+.g{color:var(--gron)}.y{color:var(--gul)}.r{color:var(--rod)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.sport{background:var(--kort);border:1px solid var(--kant);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.sport h3{margin:0 0 10px;font-size:17px;font-weight:600}
+.rad{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{position:relative;height:14px;background:#0c131b;border-radius:7px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.bar b{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.13)}
+.rad .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.not{font-size:14px;color:var(--svag);margin-top:8px}
+.dom{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.dom li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:start;background:var(--kort);border:1px solid var(--kant);border-radius:12px;padding:12px 16px}
+.dom li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:8px;background:var(--c,var(--svag))}
+.dom b{font-weight:600}
+.tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.kortb{background:var(--kort);border:1px solid var(--kant);border-radius:16px;padding:18px 20px}
+.kortb h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.mrad{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,38%) 4.4em;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.mrad .n{color:var(--svag);font-size:13px}
+.mbar{position:relative;height:12px}
+.mbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--kant)}
+.mbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.mrad .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--kant);font-variant-numeric:tabular-nums}
+th{color:var(--svag);font-weight:500;font-size:14px}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.lista{margin:0;padding-left:1.2em}
+.lista li{margin:.45em 0;max-width:72ch}
+.steg{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steg li{background:var(--kort);border:1px solid var(--kant);border-radius:12px;padding:12px 16px}
+.steg li b{font-weight:600}
+nav.scroll{display:flex;gap:8px;padding:10px max(5vw,16px);border-bottom:1px solid var(--kant);white-space:nowrap}
+nav a{flex:none;color:var(--ljus);text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--kant);border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav a:focus-visible{outline:2px solid var(--ljus);outline-offset:2px}
+.sidfot{color:var(--svag);font-size:14px;border-top:1px solid var(--kant)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--kant)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--svag)}.stack td:empty{display:none}.rad{grid-template-columns:5.2em minmax(0,1fr) 3.8em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="in hero">
+ <div>
+  <div class="datum">Provperioden 30 nov 12:00 – 19 dec 13:29 · 100 kr papperspengar per spel · preliminär</div>
+  <h1>Plus i båda sporterna, men ännu inte bevisat</h1>
+  <p>Modellen träffade nästan så ofta som den trodde och klart oftare än oddsen sa. Men 19 dagar räcker inte: osäkerheten rymmer både vinst och förlust.</p>
+  <div class="nyckel">
+   <div class="nk"><div class="tal g">+709 kr</div><div class="et">Tipsen du såg: 77 avgjorda, +9,2 %</div></div>
+   <div class="nk"><div class="tal g">+2 101 kr</div><div class="et">Hela pappersboken: 226 avgjorda, +9,3 %</div></div>
+   <div class="nk"><div class="tal">0</div><div class="et">Systemets strikta spel på 19 dagar</div></div>
+  </div>
+ </div>
+ <div>
+  <div class="sport">
+   <h3>Hockey · 82 avgjorda singlar</h3>
+   <div class="rad"><span>Gick in</span><div class="bar"><b style="left:48.9%;width:20.8%"></b><i style="width:59.8%;background:var(--ink)"></i></div><span class="v">59,8 %</span></div>
+   <div class="rad"><span class="svag">Modellen</span><div class="bar"><i style="width:63.9%;background:var(--gron)"></i></div><span class="v">63,9 %</span></div>
+   <div class="rad"><span class="svag">Oddset</span><div class="bar"><i style="width:54.5%;background:#5b6b7c"></i></div><span class="v">54,5 %</span></div>
+  </div>
+  <div class="sport">
+   <h3>Fotboll · 130 avgjorda singlar</h3>
+   <div class="rad"><span>Gick in</span><div class="bar"><b style="left:56.9%;width:16.1%"></b><i style="width:65.4%;background:var(--ink)"></i></div><span class="v">65,4 %</span></div>
+   <div class="rad"><span class="svag">Modellen</span><div class="bar"><i style="width:69.3%;background:var(--gron)"></i></div><span class="v">69,3 %</span></div>
+   <div class="rad"><span class="svag">Oddset</span><div class="bar"><i style="width:60.2%;background:#5b6b7c"></i></div><span class="v">60,2 %</span></div>
+  </div>
+  <div class="not">Ljusa fältet bakom "Gick in" = 95 % intervall. Oddset räknat med bolagets marginal kvar.</div>
+ </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Avsnitt">
+ <a href="#dom">Domen</a><a href="#tips">Tipsen du såg</a><a href="#marknad">Marknader</a><a href="#sida">Över och under</a><a href="#liga">Ligor och veckor</a><a href="#marknaden">Mot marknaden</a><a href="#forbehall">Förbehåll</a><a href="#nasta">Nästa steg</a>
+</nav>
+
+<section class="band" id="dom">
+<div class="in">
+<h2>Domen i fem punkter</h2>
+<ul class="dom">
+ <li style="--c:var(--gul)"><div><b>Plus, men intervallet går under noll.</b> Hockeyns singlar +9,4 % (95 % intervall −12 till +31 %), fotbollens +9,2 % (−16 till +23 %). En första dom kräver cirka 300 avgjorda tips; nu finns 63 visade singlar.</div></li>
+ <li style="--c:var(--gron)"><div><b>Modellen ser värde som oddsen missar.</b> I båda sporterna gick 5 pe fler in än oddsen förutsade. Det är vad ett värdespel ska göra, men skillnaden är bara ungefär en gång slumpens spridning.</div></li>
+ <li style="--c:var(--gul)"><div><b>Modellen är något för säker, mest på under.</b> Den väntade 4 pe fler träffar än som kom. Hela glappet sitter på under-spelen: fotbollens under gick in 64 % mot väntade 73 %, hockeyns 59 % mot 65 %. Över-spelen träffade som väntat.</div></li>
+ <li style="--c:var(--svag)"><div><b>Systemets strikta spel gav 0 spel på 19 dagar.</b> Kravet med Benjamini–Hochberg stoppade allt. Som det är byggt ger det nästan aldrig spel.</div></li>
+ <li style="--c:var(--gul)"><div><b>Skrällarna hos svenska bolag höll mot slutpriset.</b> 40 möjliga fynd mot Pinnacle slog slutpriset med +5,4 % (intervall +3,8 till +6,8 %), men alla var "vinner i ordinarie tid" på odds 2,55–6,10, utanför dina odds, och mätta mot vår egen härledning.</div></li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="tips">
+<div class="in">
+<h2>Tipsen du såg: fotbollen bar, hockeyns kombos föll</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Typ</th><th class="n">Avgjorda</th><th class="n">Gick in</th><th class="n">Kronor</th><th class="n">Avkastning</th><th class="n">Väntar</th></tr></thead>
+<tbody>
+<tr><td>Hockey, singlar</td><td class="n">35</td><td class="n">20</td><td class="n g">+75</td><td class="n">+2 %</td><td class="n">0</td></tr>
+<tr><td>Hockey, kombos</td><td class="n">3</td><td class="n">0</td><td class="n r">−300</td><td class="n">−100 %</td><td class="n">0</td></tr>
+<tr><td>Fotboll, singlar</td><td class="n">28</td><td class="n">20</td><td class="n g">+495</td><td class="n">+18 %</td><td class="n">3</td></tr>
+<tr><td>Fotboll, kombos</td><td class="n">11</td><td class="n">6</td><td class="n g">+439</td><td class="n">+40 %</td><td class="n">2</td></tr>
+</tbody>
+</table>
+</div>
+<p class="liten svag">Väntar = kvällens Bristol–Cardiff och Roma–Juventus under 4,5 kort, Real Sociedad över 2,5 hörnor och två kombos. De tre hockeykombona föll på Colorado över 27,5, Seattle under 25,5 och matchens skott i Mastro-kombon.</p>
+<div class="tva" style="margin-top:16px">
+ <div class="kortb">
+  <h3>Kravet "8 av 10 senaste" hjälpte inte i hockeyn</h3>
+  <p class="liten svag">Singlar som visades som tips mot övriga med värde i boken.</p>
+  <div class="mrad"><span>Hockey, visade <span class="n">35</span></span><div class="mbar"><i style="left:50%;width:1%;background:var(--gron)"></i></div><span class="v g">+2 %</span></div>
+  <div class="mrad"><span>Hockey, övriga <span class="n">47</span></span><div class="mbar"><i style="left:50%;width:7.4%;background:var(--gron)"></i></div><span class="v g">+15 %</span></div>
+  <div class="mrad"><span>Fotboll, visade <span class="n">28</span></span><div class="mbar"><i style="left:50%;width:8.8%;background:var(--gron)"></i></div><span class="v g">+18 %</span></div>
+  <div class="mrad"><span>Fotboll, övriga <span class="n">102</span></span><div class="mbar"><i style="left:50%;width:3.4%;background:var(--gron)"></i></div><span class="v g">+7 %</span></div>
+ </div>
+ <div class="kortb">
+  <h3>Stort gap mot oddset: för få för att säga något</h3>
+  <p class="liten svag">Visade singlar där modellen låg minst 15 pe över oddsets chans.</p>
+  <div class="mrad"><span>Hockey, stort gap <span class="n">3</span></span><div class="mbar"><i style="left:50%;width:6.2%;background:var(--gron)"></i></div><span class="v g">+12 %</span></div>
+  <div class="mrad"><span>Hockey, övriga <span class="n">32</span></span><div class="mbar"><i style="left:50%;width:.6%;background:var(--gron)"></i></div><span class="v g">+1 %</span></div>
+  <div class="mrad"><span>Fotboll, stort gap <span class="n">2</span></span><div class="mbar"><i style="right:50%;width:4.2%;background:var(--rod)"></i></div><span class="v r">−9 %</span></div>
+  <div class="mrad"><span>Fotboll, övriga <span class="n">26</span></span><div class="mbar"><i style="left:50%;width:9.8%;background:var(--gron)"></i></div><span class="v g">+20 %</span></div>
+ </div>
+</div>
+</div>
+</section>
+
+<section class="band" id="marknad">
+<div class="in">
+<h2>Skott bar resultatet, hörnor gick runt noll</h2>
+<div class="tva">
+ <div class="kortb">
+  <h3>Hockey, alla singlar i boken</h3>
+  <div class="mrad"><span>Lagets skott på mål <span class="n">58</span></span><div class="mbar"><i style="left:50%;width:2.8%;background:var(--gron)"></i></div><span class="v g">+6 %</span></div>
+  <div class="mrad"><span>Matchens skott på mål <span class="n">19</span></span><div class="mbar"><i style="left:50%;width:13.7%;background:var(--gron)"></i></div><span class="v g">+27 %</span></div>
+  <div class="mrad"><span>Spelarens poäng <span class="n">3</span></span><div class="mbar"><i style="right:50%;width:5.2%;background:var(--rod)"></i></div><span class="v r">−10 %</span></div>
+  <div class="mrad"><span>Spelarens skott <span class="n">1</span></span><div class="mbar"><i style="left:50%;width:24.5%;background:var(--gron)"></i></div><span class="v g">+49 %</span></div>
+  <div class="mrad"><span>1X2 <span class="n">1</span></span><div class="mbar"><i style="right:50%;width:50%;background:var(--rod)"></i></div><span class="v r">−100 %</span></div>
+ </div>
+ <div class="kortb">
+  <h3>Fotboll, alla singlar i boken</h3>
+  <div class="mrad"><span>Hörnor för laget <span class="n">42</span></span><div class="mbar"><i style="right:50%;width:1.4%;background:var(--rod)"></i></div><span class="v r">−3 %</span></div>
+  <div class="mrad"><span>Kort i matchen <span class="n">33</span></span><div class="mbar"><i style="right:50%;width:.4%;background:var(--rod)"></i></div><span class="v r">−1 %</span></div>
+  <div class="mrad"><span>Kort för laget <span class="n">23</span></span><div class="mbar"><i style="left:50%;width:5.5%;background:var(--gron)"></i></div><span class="v g">+11 %</span></div>
+  <div class="mrad"><span>Skott för laget <span class="n">16</span></span><div class="mbar"><i style="left:50%;width:11.9%;background:var(--gron)"></i></div><span class="v g">+24 %</span></div>
+  <div class="mrad"><span>Skott på mål för laget <span class="n">9</span></span><div class="mbar"><i style="left:50%;width:8.4%;background:var(--gron)"></i></div><span class="v g">+17 %</span></div>
+  <div class="mrad"><span>Hörnor i matchen <span class="n">3</span></span><div class="mbar"><i style="left:50%;width:32.3%;background:var(--gron)"></i></div><span class="v g">+65 %</span></div>
+  <div class="mrad"><span>Skott i matchen <span class="n">2</span></span><div class="mbar"><i style="left:50%;width:50%;background:var(--gron)"></i></div><span class="v g">+101 %</span></div>
+  <div class="mrad"><span>Skott på mål i matchen <span class="n">2</span></span><div class="mbar"><i style="left:50%;width:37.3%;background:var(--gron)"></i></div><span class="v g">+75 %</span></div>
+ </div>
+</div>
+<p class="liten svag">Siffran efter marknaden är antal avgjorda. Under 15 spel är avkastningen nästan bara slump. Fotbollens modellversion: före matchbilden (v1) 12 spel −46 %, med matchbilden 118 spel +15 %.</p>
+</div>
+</section>
+
+<section class="band" id="sida">
+<div class="in">
+<h2>Under-spelen gick sämre än modellen trodde</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Sida</th><th class="n">Avgjorda</th><th class="n">Gick in</th><th class="n">Modellen väntade</th><th class="n">Avkastning</th></tr></thead>
+<tbody>
+<tr><td>Fotboll, under</td><td class="n">75</td><td class="n r">64 %</td><td class="n">73 %</td><td class="n">+2 %</td></tr>
+<tr><td>Fotboll, över</td><td class="n">55</td><td class="n g">67 %</td><td class="n">64 %</td><td class="n">+19 %</td></tr>
+<tr><td>Hockey, under</td><td class="n">41</td><td class="n r">59 %</td><td class="n">65 %</td><td class="n">+7 %</td></tr>
+<tr><td>Hockey, över</td><td class="n">37</td><td class="n">62 %</td><td class="n">62 %</td><td class="n">+17 %</td></tr>
+</tbody>
+</table>
+</div>
+<p class="liten svag">Samma lutning syntes redan i kontrollen 1 december: modellen ger under högre chans än Unibet, särskilt på kort. Trolig orsak i fotbollen är domaren, som modellen saknar. Avvikelsen är knappt två gånger slumpens spridning för fotbollen och ungefär en för hockeyn.</p>
+</div>
+</section>
+
+<section class="band" id="liga">
+<div class="in">
+<h2>Bundesliga och La Liga i topp, Serie A i botten</h2>
+<div class="tva">
+ <div class="kortb">
+  <h3>Fotboll per liga, alla singlar</h3>
+  <div class="mrad"><span>Bundesliga <span class="n">19</span></span><div class="mbar"><i style="left:50%;width:21.1%;background:var(--gron)"></i></div><span class="v g">+42 %</span></div>
+  <div class="mrad"><span>La Liga <span class="n">26</span></span><div class="mbar"><i style="left:50%;width:16.3%;background:var(--gron)"></i></div><span class="v g">+33 %</span></div>
+  <div class="mrad"><span>Premier League <span class="n">29</span></span><div class="mbar"><i style="left:50%;width:3.8%;background:var(--gron)"></i></div><span class="v g">+8 %</span></div>
+  <div class="mrad"><span>Ligue 1 <span class="n">28</span></span><div class="mbar"><i style="left:50%;width:3.8%;background:var(--gron)"></i></div><span class="v g">+8 %</span></div>
+  <div class="mrad"><span>Championship <span class="n">8</span></span><div class="mbar"><i style="right:50%;width:7.9%;background:var(--rod)"></i></div><span class="v r">−16 %</span></div>
+  <div class="mrad"><span>Serie A <span class="n">20</span></span><div class="mbar"><i style="right:50%;width:19%;background:var(--rod)"></i></div><span class="v r">−38 %</span></div>
+  <p class="liten svag">Championship saknas före 8 december (cupfiltret avvisade filerna).</p>
+ </div>
+ <div class="kortb">
+  <h3>Per vecka, kronor i hela boken</h3>
+  <div class="scroll">
+  <table>
+  <thead><tr><th>Vecka</th><th class="n">Hockey</th><th class="n">Fotboll</th></tr></thead>
+  <tbody>
+  <tr><td>v. 49 (30 nov–6 dec)</td><td class="n g">+361</td><td class="n g">+1 639</td></tr>
+  <tr><td>v. 50 (7–13 dec)</td><td class="n r">−13</td><td class="n r">−377</td></tr>
+  <tr><td>v. 51 (14–19 dec)</td><td class="n g">+120</td><td class="n g">+371</td></tr>
+  </tbody>
+  </table>
+  </div>
+  <p class="liten svag">Kombos ingår. Fotbollens vecka 51 har bara 7 avgjorda; 45 spel väntar på football-data.</p>
+ </div>
+</div>
+</div>
+</section>
+
+<section class="band" id="marknaden">
+<div class="in">
+<h2>Mot marknaden: linjerna rörde sig oftare åt vårt håll</h2>
+<div class="nyckel">
+ <div class="nk"><div class="tal">10 av 13</div><div class="et">Tips där Unibet senare flyttade linjen åt vårt håll (övriga 53 mättes inte)</div></div>
+ <div class="nk"><div class="tal g">+5,4 %</div><div class="et">Möjliga fynd mot Pinnacles slutpris, 40 st, alla skrällar i NHL</div></div>
+ <div class="nk"><div class="tal">0</div><div class="et">Fynd som klarade alla krav, i 225 hämtningar</div></div>
+</div>
+<p class="liten svag">Fyndboken är tom: inget möjligt fynd låg inom dina odds 1,20–2,29. "Stoppade av modellen" blev 0. Ingen tät skanning gick under perioden (den går dag 28–31). Skrällarnas plus mäts mot vår egen härledning av 1X2 ur Pinnacles vinnarmarknad; är härledningen sned åt underdogs syns det som plus varje gång.</p>
+</div>
+</section>
+
+<section class="band" id="forbehall">
+<div class="in">
+<h2>Förbehåll som påverkar siffrorna</h2>
+<ul class="lista">
+ <li><b>Preliminär.</b> 45 fotbollsspel (10 från 18 dec, 35 från i dag) väntar på football-data, ett till tre dygn. Hockeyn är helt rättad.</li>
+ <li><b>Linjer i samma match hänger ihop.</b> Flera spel på samma match vinner eller förlorar tillsammans, så den verkliga osäkerheten är större än intervallen visar. Intervallen ovan är räknade per matchdag, vilket tar hänsyn till en del av det.</li>
+ <li><b>Gammal data 5–17 dec.</b> Spelar- och skottdata stod på 3 december och målvaktsdata på 5 december (rättat 17 dec).</li>
+ <li><b>Prövat mot basnivå, inte mot spelbolaget.</b> Hörnor, kort och skott saknar historiska odds. Målen, som har det, föll i det provet.</li>
+ <li><b>Rättning.</b> 121 fotbollsspel rättades direkt via apifootball och kontrollerades sedan mot football-data: 1 rättades om. 4 rättades för hand den 19 dec; Frosinones kort (1) var osäkert och kontrolleras när football-data kommer. 0 ogiltiga.</li>
+ <li><b>Ingen mätning mot slutpris för tipsen.</b> Unibets filer laddas upp en gång, så det finns inget stängningspris att jämföra med.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="nasta">
+<div class="in">
+<h2>Nästa steg, förregistreras innan något ändras</h2>
+<ol class="steg">
+ <li><b>Under-lutningen.</b> Pröva en kalibrering per sida (över/under) på historiken, och domaren som faktor i kortmodellen (apifootball har domaren i historiken).</li>
+ <li><b>Fotbollens källa.</b> Livedata, startelvor och snabbrättning är borta för alla ligor. Beslut: apifootball European (21 dollar i månaden), football-data.org eller utan.</li>
+ <li><b>Fortsätt böckerna med ny modellversion.</b> Allt efter 19 dec 13:29 redovisas för sig. Ett svar på om avkastningen håller kräver cirka 300 avgjorda tips, ungefär tre månader i dagens takt.</li>
+ <li><b>NHL:s spelarspel mot Pinnacle</b> och fler fotbollsligor står först i tur för nya marknader.</li>
+</ol>
+</div>
+</section>
+
+<footer class="band sidfot">
+<div class="in">Papperspengar, inga riktiga spel. 18+ · Spelpaus.se · Stödlinjen 020-81 91 00</div>
+</footer>
+
+</body>
+</html>
