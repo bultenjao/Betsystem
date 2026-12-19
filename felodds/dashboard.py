@@ -3882,7 +3882,9 @@ def _gapstapel(x: dict) -> str:
     if not (0 < o < 1 and 0 < m < 1):
         return ""
     lag, hog = min(o, m), max(o, m)
-    return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{_p(o, 0)}</b></span><span>Modellen <b>{_p(m, 0)}</b></span></div>"
+    pin = (x.get("pinnacle") or {}).get("p")
+    pin_txt = f"<span>Pinnacle <b>{_p(float(pin), 0)}</b></span>" if pin is not None else ""
+    return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{_p(o, 0)}</b></span>{pin_txt}<span>Modellen <b>{_p(m, 0)}</b></span></div>"
             f"<div class='gaps' role='img' aria-label='Oddset {_p(o, 0)}, modellen {_p(m, 0)}'><i class='o' style='width:{lag:.1%}'></i>"
             f"<i class='m{'' if m >= o else ' under'}' style='left:{lag:.1%};width:{hog - lag:.1%}'></i></div></div>")
 
@@ -4417,6 +4419,8 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
     if inne:
         fel = last.get("felodds") or []
         tipsen, tkombos = _visade(last.get("tips") or [], last.get("tipskombos") or [])
+        from . import pinnacle_spelare as PS      # Pinnacles chans på spelartipsen (bara visning, 2026-12-19)
+        tipsen = [dict(x, pinnacle=PS.for_tips(udata, x)) if x.get("familj") in PS.FAMILJ else x for x in tipsen]
         # en sammanfattning i raden i stället för sex brickor (användaren 2026-12-07: samma siffror stod tre gånger)
         res = ""
         rader_fel = ""

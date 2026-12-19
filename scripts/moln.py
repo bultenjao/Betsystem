@@ -515,6 +515,16 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         ny_ratt += n_kedjor
     except Exception as e:
         print(f"Kedjorna kunde inte uppdateras ({type(e).__name__}).")
+    try:      # Pinnacles pris på NHL-spelartipsen (2026-12-19; visa och mäta, 3 anrop per hämtning, högst två per match)
+        from felodds import pinnacle_spelare
+        r_pin = pinnacle_spelare.hamta(lage, root)
+        if r_pin.get("hamtade"):
+            print(f"Pinnacle spelarspel: {r_pin['hamtade']} matcher hämtade.")
+            ny_ratt += r_pin["hamtade"]
+        elif r_pin.get("skal") not in ("inget att hämta", "ingen analys"):
+            print(f"Pinnacle spelarspel: {r_pin.get('skal')}.")
+    except Exception as e:
+        print(f"Pinnacles spelarspel kunde inte hämtas ({type(e).__name__}).")
     try:      # läget i pågående matcher med tips, till sidans "Pågår och avgjort" (2026-12-06; bara visning)
         from felodds import livelage
         if livelage.hamta(lage):
