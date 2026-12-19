@@ -9,7 +9,7 @@ import pandas as pd
 
 INSATS = 100.0
 PROVPERIOD_START = "2026-11-30T11:00:00+00:00"   # 2026-11-30 kl. 12:00 svensk tid (användarens beslut 2026-11-29, plan avsnitt 38 G)
-PROVPERIOD_DAGAR = 21.5                          # tillfälligt tak 2026-12-21 kl. 24:00; slutet sätts när användaren skriver "kolla datan för provperioden"
+PROVPERIOD_DAGAR = 19.5                          # slut 2026-12-19 kl. 24:00 svensk tid (användarens beslut 2026-12-19: allt inskickat före dess hör till provperiodens modell)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pappersfynd (
     id INTEGER PRIMARY KEY, hittad TEXT, niva TEXT, event_id TEXT, match TEXT, home TEXT, away TEXT, start TEXT,
