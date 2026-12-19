@@ -78,7 +78,7 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
     # hockeyn: samma uppdelning
     idag = "2026-12-01"
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(
-        datum=idag, antal_filer=6, antal_granskade=1163, felodds=[],
+        datum=idag, antal_filer=6, antal_granskade=1163, felodds=[], granskad=nu.isoformat(),
         tips=[dict(match="A - B", marknad="Skott", val="Pastrnak över 2.5 skott", odds=1.65, p=0.68, ev=0.12, traff=8, matcher=10,
                    oddschans=1 / 1.65)])), encoding="utf-8")
     h = dashboard._hockeyfiler(tmp_path, idag)

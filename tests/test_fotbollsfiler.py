@@ -272,7 +272,7 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
         dict(match="A - B", val="Nästan", odds=2.12, rattvist=2.08, ev=0.017, godkand=False, skal="EV under 3%"),
         dict(match="C - D", val="Minus", odds=1.42, rattvist=1.47, ev=-0.031, godkand=False, skal="EV under 3%")])),
         encoding="utf-8")
-    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[],
+    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[], granskad=datetime.now(timezone.utc).isoformat(),
         tips=[dict(match="A - B", marknad="Skott", val="Pastrnak över 2.5 skott", odds=1.65, p=0.68, ev=0.12, traff=8,
                    matcher=10, oddschans=1 / 1.65)])), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
