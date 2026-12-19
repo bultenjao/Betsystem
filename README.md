@@ -1,4 +1,8 @@
-# felodds – privat analysverktyg för ishockeyodds
+# felodds
+
+Privat övningsprojekt för en enda person. Ofärdigt, odokumenterat för andra och ändras utan förvarning. Det fungerar inte utan privata nycklar, filer och inställningar som inte finns här, och det har inte visat någon fördel mot spelbolagen. Ingen licens ges: all rätt förbehållen. Frågor, ärenden och bidrag tas inte emot.
+
+## För ägaren
 
 Verktyget räknar fram sannolikheter för NHL-matcher (SHL senare), jämför dem med odds som du själv laddat ner och flaggar spel bara när de klarar förregistrerade trösklar. Det lägger **aldrig** spel och har ingen koppling till spelkonton.
 
