@@ -3780,6 +3780,9 @@ def _spelarrubrik(val: str, deltagare=None) -> str:
         if ja:
             return f"{namn} minst {n} {enhet}"
         return f"{namn} 0 {enhet}" if n == 1 else f"{namn} högst {n - 1} {enhet}"
+    m = re.fullmatch(r"(.+?) minst 1 PP-poäng (Ja|Nej)", val)
+    if m:
+        return f"{_kortnamn(deltagare or m.group(1))} {'minst 1' if m.group(2) == 'Ja' else '0'} PP-poäng"
     return ""
 
 

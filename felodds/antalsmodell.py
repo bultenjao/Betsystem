@@ -17,9 +17,14 @@ from .skottmodell import p_over, p_over_total  # noqa: F401  (samma fördelninga
 
 # statistik -> (kolumn hemma, kolumn borta) efter las_statistik
 STATISTIK = {"hornor": ("hc", "ac"), "kort": ("kort_h", "kort_a"), "skott": ("hs", "as_"), "sot": ("hst", "ast"),
-             "mal": ("hg", "ag")}
-NAMN = {"hornor": "hörnor", "kort": "kort", "skott": "skott", "sot": "skott på mål", "mal": "mål"}
-START = {"hornor": (5.5, 4.5), "kort": (1.9, 2.2), "skott": (13.0, 10.5), "sot": (4.6, 3.7), "mal": (1.45, 1.15)}
+             "mal": ("hg", "ag"), "fouls": ("hf", "af"), "raddn": ("rd_h", "rd_a")}
+NAMN = {"hornor": "hörnor", "kort": "kort", "skott": "skott", "sot": "skott på mål", "mal": "mål", "fouls": "fouls",
+        "raddn": "räddningar"}
+START = {"hornor": (5.5, 4.5), "kort": (1.9, 2.2), "skott": (13.0, 10.5), "sot": (4.6, 3.7), "mal": (1.45, 1.15),
+         "fouls": (11.5, 12.0), "raddn": (2.6, 3.2)}
+# Modellversion 4 (plan avsnitt 64): fouls och målvaktsräddningar, med egen resultatfil
+V4 = ("fouls", "raddn")
+RESULTATFIL_V4 = "fotboll_antal_v4.json"
 HALVERINGAR, PRIORER = (8.0, 15.0, 30.0), (5.0, 10.0)       # väljs på träningssäsongerna (scripts/fotboll_antal.py)
 LIGA_HALVERING = 400.0      # ligans snitt följer med långsamt (ungefär en säsong)
 MIN_MATCHER = 300           # så många matcher i ligan krävs innan spridningen skattas
@@ -33,6 +38,9 @@ def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
     """Lägger till kort per lag (gula plus röda) på historiken från fotbollsmodell.las_historik."""
     d = d.copy()
     d["kort_h"], d["kort_a"] = d["hy"] + d["hr"], d["ay"] + d["ar"]
+    # målvaktens räddningar ≈ motståndarens skott på mål minus motståndarens mål (football-data saknar räddningar)
+    if {"ast", "ag", "hst", "hg"} <= set(d.columns):
+        d["rd_h"], d["rd_a"] = (d["ast"] - d["ag"]).clip(lower=0), (d["hst"] - d["hg"]).clip(lower=0)
     return d
 
 
@@ -141,6 +149,15 @@ def las_resultat(root: str | Path, extra: bool = False) -> dict:
         return {}
 
 
+def las_resultat_v4(root: str | Path) -> dict:
+    """Avsnitt 64 (fouls och räddningar): parametrar och godkända linjer per grupp ("bas", "extra"). Tom dict om filen saknas."""
+    try:
+        return json.loads((Path(root) / "data" / RESULTATFIL_V4).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def godkanda_linjer(root: str | Path, extra: bool = False) -> set[tuple[str, float]]:
     """{(familj, linje)}: familj är t.ex. "fb_hornor_total", "fb_kort_lag" eller "fb_mal_btts" (linje 0,5)."""
-    return {(str(f), float(x)) for f, x in las_resultat(root, extra).get("godkanda", [])}
+    v4 = (las_resultat_v4(root).get("godkanda") or {}).get("extra" if extra else "bas") or []
+    return {(str(f), float(x)) for f, x in [*las_resultat(root, extra).get("godkanda", []), *v4]}

@@ -122,6 +122,14 @@ def main(argv=None):
             d = skott_m[(skott_m["home"] == lag) | (skott_m["away"] == lag)].head(10)
             return [[r.away if r.home == lag else r.home, "h" if r.home == lag else "b",
                      pd.Timestamp(r.date).strftime("%Y-%m-%d")] for r in d.itertuples()]
+    pp_lage = None      # spelarens PP-poäng (plan avsnitt 64, variant 149): läget ur NHL:s play-by-play
+    if logs is not None and not logs.empty:
+        from felodds import ppmodell
+        y0 = int(today[:4]) - (1 if int(today[5:7]) < 9 else 0)
+        try:
+            pp_lage = ppmodell.ladda_lage(ROOT, ROOT / "data" / "raw", [f"{y0 - 1}{y0}", f"{y0}{y0 + 1}"], fore=today)
+        except Exception as e:      # utan läget granskas inte marknaden; inget annat påverkas
+            print(f"PP-poäng: läget kunde inte byggas ({type(e).__name__}).")
     dfo = read_files(a.dailyfaceoff) if a.dailyfaceoff else None
     goalie_rows = load_goalie_rows() if dfo else []
     uppst = dict(filer=len(a.dailyfaceoff), malvakter={}, uteslutna=[], rollregel=[])
@@ -177,6 +185,14 @@ def main(argv=None):
                         continue
                     roll = f"{dfo.roll(team, df_name)}; {roll}" if dfo.roll(team, df_name) else roll
                     offensiv[o] = offensiv_roll(dfo, team, df_name)
+                if pp_lage is not None:
+                    rad = logs[(logs["team"] == team) & (logs["namn"] == mp)]
+                    pid = int(rad["playerId"].iloc[-1]) if not rad.empty else None
+                    if pid is not None and pp_lage.p(pid) is not None:
+                        sen = pp_lage.senaste.get(pid, [])[:10]
+                        pins = dict(pins, pppoang=dict(p=pp_lage.p(pid), lam=pp_lage.lam(pid), version=ppmodell.VERSION,
+                                                       senaste=[v for _, v, _ in sen],
+                                                       motst=[[m, "", d] for d, _, m in sen]))
                 players[o] = (pins, roll)
         g = GameInput(home, away, m["lh"], m["la"], rho=m["rho"], tie_boost=m["tie_boost"], provisorisk=False,
                       players=players, player_params=player_params)

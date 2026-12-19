@@ -157,6 +157,25 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             bets.append(Bet(match, r.kriterium, f"{r.val_sv} {line}", r.odds, p, SM.SE,
                             [f"väntade skott på mål {mu:.1f} (modellen för skott, avsnitt 33)"], meta=meta))
             continue
+        elif key == "player_pppoints":       # spelarens PP-poäng (plan avsnitt 64, variant 149), bara nya matcher
+            pl = g.players.get(r.deltagare)
+            pin = (pl[0].get("pppoang") if pl and isinstance(pl[0], dict) else None)
+            if pin is None or not KAL.ny_modell3(r.event_id):
+                continue
+            pk = float(pin["p"])
+            yes = r.utfallstyp == "OT_YES" or r.val == "Yes"
+            p = pk if yes else 1 - pk
+            if not 0.01 < p < 0.99:
+                continue
+            sen = [int(v) for v in pin["senaste"]][:10]
+            h10 = sum(1 for v in sen if v >= 1)
+            meta.update(marknadslinje=0.5, modellversion=pin.get("version", "v4"), grans=0.5,
+                        traff=[h10 if yes else len(sen) - h10, len(sen)], vantat=float(pin["lam"]),
+                        senaste=[float(v) for v in sen], motst=list(pin.get("motst") or [])[:10])
+            se = float(np.clip(0.25 * np.sqrt(p * (1 - p)), 0.02, 0.12))
+            bets.append(Bet(match, r.kriterium, f"{r.deltagare} minst 1 PP-poäng {'Ja' if yes else 'Nej'}", r.odds, p, se,
+                            [f"väntat {pin['lam']:.2f} PP-poäng", f"roll: {pl[1]}", "spelarmarknad: obevisad"], meta=meta))
+            continue
         elif key in ("player_shots", "player_points", "player_assists", "player_goal"):
             pl = g.players.get(r.deltagare)
             if pl is None:

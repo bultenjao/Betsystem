@@ -82,6 +82,7 @@ _RULES = [
     (r"^Player to score at least (\d) points - Including Overtime$", "player_points"),
     (r"^Player to record at least (\d) assists - Including Overtime$", "player_assists"),
     (r"^To score - Including Overtime$", "player_goal"),
+    (r"^Player To score at least 1 Power Play Points\s+-\s+Including Overtime$", "player_pppoints"),   # avsnitt 64
 ]
 
 

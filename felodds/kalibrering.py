@@ -93,6 +93,7 @@ def ny_modell(event_id) -> bool:
 # logit(p') = a + b · logit(p) + c · x, x = andel istid i powerplay senaste fem minus andelen i fönstret (spelarlogg.pp_andel_x).
 # Gäller matcher vars filer inte var uppladdade när versionen infördes (GAMLA_V3 = alla NHL-filer på grenen data då).
 VERSION3 = "v3"
+VERSION4 = "v4"         # nya marknader (plan avsnitt 64): fouls, räddningar, PP-mål och PP-poäng
 INFORD3 = "2026-12-19"
 PP_SKOTT = (-0.03605, 0.99314, 0.23907)
 GAMLA_V3 = GAMLA | frozenset((

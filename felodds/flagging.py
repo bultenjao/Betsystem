@@ -33,6 +33,15 @@ VALIDATED_PLAYER = {("player_shots", 1.5), ("player_shots", 2.5), ("player_shots
                     ("player_assists", 1.0), ("player_assists", 2.0), ("player_goal", 1.0)}
 
 
+# Spelarens PP-poäng (minst 1, plan avsnitt 64, variant 149): godkänd mot basnivån, läses ur data/nhl_pp_v4.json.
+def _pplinjer() -> set:
+    from pathlib import Path
+    from . import ppmodell
+    return {(ppmodell.FAMILJ, ppmodell.LINJE)} if ppmodell.godkand(Path(__file__).resolve().parents[1]) else set()
+
+
+VALIDATED_PP = _pplinjer()
+
 # Skott på mål per lag och i matchen: linjer som klarat valideringen (plan avsnitt 33, data/skott_nhl.json).
 VALIDATED_SKOTT = ({("shots_team", x + 0.5) for x in range(22, 33)}
                    | {("shots_total", x + 0.5) for x in (50, 52, 53, 55, 56, 57, 58, 59, 60)})
@@ -61,7 +70,7 @@ def is_validated(meta: dict) -> bool:
     if str(fam).startswith("fb_"):
         from .antalsmodell import EXTRA_LIGOR
         return nyckel in (VALIDATED_FOTBOLL_EXTRA if meta.get("liga") in EXTRA_LIGOR else VALIDATED_FOTBOLL)
-    return nyckel in VALIDATED_PLAYER or nyckel in VALIDATED_SKOTT
+    return nyckel in VALIDATED_PLAYER or nyckel in VALIDATED_SKOTT or nyckel in VALIDATED_PP
 
 
 @dataclass

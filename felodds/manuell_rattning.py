@@ -9,7 +9,7 @@ football-data är facit: när dess statistik kommer kontrolleras varje manuellt 
 skiljer sig utfallet rättas spelet om och märks `omrattad`. Ändrar aldrig vilka spel som väljs eller reglerna.
 
 Filens form: en lista med {"match": "West Bromwich - Sheffield United", "datum": "2026-12-18",
-"sida": "home"|"away"|"total", "stat": "skott"|"sot"|"kort"|"hornor"|"mal", "varde": 17}.
+"sida": "home"|"away"|"total", "stat": "skott"|"sot"|"kort"|"hornor"|"mal"|"raddn", "varde": 17}.
 """
 from __future__ import annotations
 

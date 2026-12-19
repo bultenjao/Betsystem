@@ -28,7 +28,7 @@ from .spelbok import Spelbok
 
 BOCKER = ("spelbok.json", "spelbok_mojliga.json")
 LAG_FAMILJER = {"ml", "total_ot", "reg_1x2", "dnb_reg", "shots_team", "shots_total"}
-SPELAR_FAMILJER = {"player_shots", "player_points", "player_assists", "player_goal"}
+SPELAR_FAMILJER = {"player_shots", "player_points", "player_assists", "player_goal", "player_pppoints"}
 FAMILJER = LAG_FAMILJER | SPELAR_FAMILJER
 FONSTER_H = 48              # äldre spel rättas vid morgonanalysen som förut
 MIN_EFTER_START = timedelta(hours=2, minutes=15)   # ingen NHL-match är slut tidigare; OFF (officiell) avgör resten
@@ -184,6 +184,9 @@ def spelarloggar(results: pd.DataFrame, ben: list[dict], box, hamta) -> pd.DataF
             continue
         namn = {r.get("playerId"): f"{(r.get('firstName') or {}).get('default', '')} {(r.get('lastName') or {}).get('default', '')}".strip()
                 for r in pbp.get("rosterSpots") or []}
+        from .ppmodell import kompakt, ppp_per_spelare
+        k = kompakt(pbp)
+        ppp = ppp_per_spelare(k) if k else {}
         per = d.get("playerByGameStats") or {}
         for sida, lag in (("homeTeam", d["homeTeam"].get("abbrev")), ("awayTeam", d["awayTeam"].get("abbrev"))):
             for grupp in ("forwards", "defense"):
@@ -193,5 +196,7 @@ def spelarloggar(results: pd.DataFrame, ben: list[dict], box, hamta) -> pd.DataF
                         continue
                     rader.append(dict(gameId=gid, namn=fullt, team=lag, skott=float(x.get("sog") or 0),
                                       mal=float(x.get("goals") or 0), assist=float(x.get("assists") or 0),
-                                      poang=float(x.get("points") or 0)))
-    return pd.DataFrame(rader, columns=["gameId", "namn", "team", "skott", "mal", "assist", "poang"])
+                                      poang=float(x.get("points") or 0),
+                                      ppp=float(ppp.get(x.get("playerId"), 0)) if k else float("nan")))
+    d = pd.DataFrame(rader, columns=["gameId", "namn", "team", "skott", "mal", "assist", "poang", "ppp"])
+    return d

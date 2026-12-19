@@ -18,7 +18,7 @@ from .livemodel import FULLNAME_TO_ABBR
 
 VANN, FORLORADE, OGILTIGT = "vann", "forlorade", "ogiltigt"
 AUTO_FAMILJER = {"ml", "reg_1x2", "dnb_reg", "total_ot", "player_shots", "player_points", "player_assists",
-                 "player_goal", "shots_team", "shots_total"}
+                 "player_goal", "shots_team", "shots_total", "player_pppoints"}
 
 
 def load_results(raw_dir: str | Path) -> pd.DataFrame:
@@ -134,6 +134,8 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
     if player_logs is None or player_logs.empty:
         return None, "spelarloggar saknas (kör scripts/hamta_nhl.py)"
     from .spelarlogg import match_names
+    if fam == "player_pppoints" and "ppp" not in player_logs.columns:     # avsnitt 64: bara NHL:s play-by-play har det
+        return None, "PP-poäng rättas mot NHL:s play-by-play (nhl_snabb)"
     gl = player_logs[player_logs["gameId"] == g["game_id"]]
     if gl.empty:
         return None, "MoneyPuck har inte matchen än"
@@ -142,8 +144,11 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
     if name not in m:
         return OGILTIGT, f"{name} spelade inte (eller kunde inte identifieras entydigt); insatsen tillbaka"
     row = gl[gl["namn"] == m[name]].iloc[0]
-    stat = {"player_shots": "skott", "player_points": "poang", "player_assists": "assist", "player_goal": "mal"}[fam]
+    stat = {"player_shots": "skott", "player_points": "poang", "player_assists": "assist", "player_goal": "mal",
+            "player_pppoints": "ppp"}[fam]
     val = float(row[stat])
+    if val != val:                                         # PP-poängen saknas i källan: vänta
+        return None, "PP-poäng saknas för matchen än"
     line = float(spel.get("marknadslinje") if spel.get("marknadslinje") is not None else spel.get("linje"))
     typ = spel.get("utfallstyp")
     if fam == "player_shots":
@@ -151,7 +156,8 @@ def settle(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None =
     else:
         yes = typ in ("OT_YES", None) and str(spel.get("val", "")).lower() not in ("no", "nej")
         won = (val >= line) if yes else (val < line)
-    return (VANN if won else FORLORADE), f"{m[name]}: {val:.0f} {stat} ({score})"
+    enhet = "PP-poäng" if stat == "ppp" else stat
+    return (VANN if won else FORLORADE), f"{m[name]}: {val:.0f} {enhet} ({score})"
 
 
 def settle_combo(spel: dict, results: pd.DataFrame, player_logs: pd.DataFrame | None = None

@@ -4197,5 +4197,173 @@
    "godkand": false,
    "anm": "Unibet har bara över för skott och skott på mål: inga tvåsidiga linjer, inte prövbar"
   }
+ },
+ {
+  "namn": "ny_marknad_fb_fouls_lag_143",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 143,
+   "familj": "fb_fouls_lag"
+  },
+  "matt": {
+   "linjer": 16,
+   "klarar_krav": 16,
+   "stoppad": "Opta räknar fler fouls än football-data: facit mäter inte det Unibet avgör efter",
+   "godkanda": [],
+   "godkand": false
+  }
+ },
+ {
+  "namn": "ny_marknad_fb_fouls_total_144",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 144,
+   "familj": "fb_fouls_total"
+  },
+  "matt": {
+   "linjer": 25,
+   "klarar_krav": 25,
+   "stoppad": "Opta räknar fler fouls än football-data: facit mäter inte det Unibet avgör efter",
+   "godkanda": [],
+   "godkand": false
+  }
+ },
+ {
+  "namn": "ny_marknad_fb_raddn_lag_145",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 145,
+   "familj": "fb_raddn_lag"
+  },
+  "matt": {
+   "linjer": 8,
+   "klarar_krav": 8,
+   "stoppad": null,
+   "godkanda": [
+    [
+     "bas",
+     1.5
+    ],
+    [
+     "bas",
+     2.5
+    ],
+    [
+     "bas",
+     3.5
+    ],
+    [
+     "bas",
+     4.5
+    ],
+    [
+     "extra",
+     1.5
+    ],
+    [
+     "extra",
+     2.5
+    ],
+    [
+     "extra",
+     3.5
+    ],
+    [
+     "extra",
+     4.5
+    ]
+   ],
+   "godkand": true
+  }
+ },
+ {
+  "namn": "ny_marknad_fb_raddn_total_146",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 146,
+   "familj": "fb_raddn_total"
+  },
+  "matt": {
+   "linjer": 11,
+   "klarar_krav": 6,
+   "stoppad": null,
+   "godkanda": [
+    [
+     "bas",
+     3.5
+    ],
+    [
+     "bas",
+     5.5
+    ],
+    [
+     "bas",
+     6.5
+    ],
+    [
+     "bas",
+     7.5
+    ],
+    [
+     "extra",
+     7.5
+    ],
+    [
+     "extra",
+     8.5
+    ]
+   ],
+   "godkand": true
+  }
+ },
+ {
+  "namn": "ny_marknad_nhl_ppmal_lag_147",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 147,
+   "familj": "nhl_ppmal_lag"
+  },
+  "matt": {
+   "linjer": 1,
+   "klarar_krav": 0,
+   "stoppad": null,
+   "godkanda": [],
+   "godkand": false
+  }
+ },
+ {
+  "namn": "ny_marknad_nhl_ppmal_total_148",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 148,
+   "familj": "nhl_ppmal_total"
+  },
+  "matt": {
+   "linjer": 2,
+   "klarar_krav": 0,
+   "stoppad": null,
+   "godkanda": [],
+   "godkand": false
+  }
+ },
+ {
+  "namn": "ny_marknad_nhl_pppoang_149",
+  "parametrar": {
+   "avsnitt": "64",
+   "nr": 149,
+   "familj": "nhl_pppoang"
+  },
+  "matt": {
+   "linjer": 1,
+   "klarar_krav": 1,
+   "stoppad": null,
+   "godkanda": [
+    [
+     "nhl",
+     0.5
+    ]
+   ],
+   "godkand": true
+  }
  }
 ]

@@ -259,7 +259,8 @@ def flytta_nhl_loggar(fran: Path, till: Path):
     Den större filen vinner, så att en äldre kopia aldrig skriver över en nyare."""
     import shutil
     till.mkdir(parents=True, exist_ok=True)
-    for f in [*Path(fran).glob("nhl_loggar_*.json"), *Path(fran).glob("nhl_lagmatcher_*.json")]:
+    for f in [*Path(fran).glob("nhl_loggar_*.json"), *Path(fran).glob("nhl_lagmatcher_*.json"),
+              *Path(fran).glob("nhl_ppmal_*.jsonl.gz")]:
         mal = till / f.name
         if not mal.exists() or f.stat().st_size >= mal.stat().st_size:
             shutil.copyfile(f, mal)

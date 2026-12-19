@@ -288,6 +288,9 @@ def main(argv: list[str] | None = None) -> None:
     # lagstatistik och målvakter per match ur api-web när statistik-API:t inte ger dem (felodds.nhl_lagmatcher)
     from felodds import nhl_lagmatcher
     _steg("nhl_lagmatcher", nhl_lagmatcher.hamta, OUT, max(a.seasons), datetime.now().strftime("%Y-%m-%d"))
+    # målen ur play-by-play för spelarens PP-poäng (plan avsnitt 64, felodds.ppmodell)
+    from felodds import ppmodell
+    _steg("nhl_ppmal", ppmodell.hamta, OUT, max(a.seasons), datetime.now().strftime("%Y-%m-%d"))
     if not matcher_ok:      # utan matchlistan går ingen analys att göra: molnkörningen använder då sparad data
         raise RuntimeError("NHL:s matchlista kunde inte hämtas")
 

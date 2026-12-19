@@ -26,7 +26,7 @@ from startelva_vakt import _api, hamta_fil, starta  # noqa: E402
 
 BOCKER = ("spelbok.json", "spelbok_mojliga.json")
 FAMILJER = {"ml", "total_ot", "reg_1x2", "dnb_reg", "shots_team", "shots_total",
-            "player_shots", "player_points", "player_assists", "player_goal"}
+            "player_shots", "player_points", "player_assists", "player_goal", "player_pppoints"}
 FRAN = timedelta(hours=2, minutes=15)     # ingen NHL-match är slut tidigare
 TILL = timedelta(hours=7)                 # GitHubs schema kan gå 1–2 timmar sent (natten till 2026-12-15)
 MAX_FORSOK = 2                            # så många startade rättningar efter matchen; sedan tar morgonanalysen över

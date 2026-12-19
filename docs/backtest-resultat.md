@@ -486,3 +486,13 @@ Införs som modellversion 3 (bara spelarens skott, bara nya filer). Inget av det
 ## Version 23 – modellen mot Unibets eget pris på provperiodens filer (2026-12-19, plan avsnitt 63, varianterna 137–142)
 
 Alla tvåsidiga linjer i Unibet-filerna 2–19 december (senaste filen per match), Unibets pris utan marginal, modellens chans walk-forward. Blandningen logit(p') = a + b · logit(p_modell) + c · logit(p_Unibet) prövades en dag i taget utanför skattningen. **Ingen grupp klarade kraven**; modellerna är oförändrade. Modellen slår Unibets pris i log loss för lagens och matchens skott i NHL (0,6810 mot 0,6896), spelarens poäng och assist (0,5427 mot 0,5459) och fotbollens kort (0,5523 mot 0,5582), är lika för hörnor och sämre för spelarens skott (0,6875 mot 0,6825). På linjer med minst +5 % värde överskattar modellen under för spelarens skott (61,7 % mot 51,8 % utfall, 276 linjer, avkastning −6,7 %, KI −18,6 till +5,7 %) och spelarens poäng (65,2 % mot 58,0 %). Detaljer i plan avsnitt 63 och `data/marknadsprov.json`.
+
+## Version 24 – nya marknader med gratis historik: fouls, räddningar, PP-mål och PP-poäng (2026-12-19, plan avsnitt 64, varianterna 143–149)
+
+Förregistrerat i plan avsnitt 64; tabellen och förbehållen står där. Kort:
+- **Fotbollens målvaktsräddningar** (lag 1,5–4,5; matchen 3,5–8,5 beroende på liga) **godkända** mot basnivån; underlaget är football-datas skott på mål minus mål, Unibet avgör med Opta.
+- **Fotbollens fouls** klarade kraven mot basnivån men **stoppades**: Opta (Unibet) räknar 1–7 fouls fler per match än football-data, så modellen mäter fel sak.
+- **NHL:s PP-mål** (lag och match) **inte godkända**: modellen slår inte ligans andel.
+- **Spelarens PP-poäng (minst 1)** **godkänd**: +0,0028 i log loss (KI +0,0024 till +0,0033) på 111 645 spelarmatcher 2024/25–2026/27, välkalibrerad.
+- Ingen av marknaderna är prövad mot spelbolagets pris. Godkända linjer gäller nya filer och märks modellversion 4.
+

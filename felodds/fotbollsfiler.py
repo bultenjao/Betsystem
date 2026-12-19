@@ -32,8 +32,11 @@ ALLA_LIGOR = (*M.LIGOR, *A.EXTRA_LIGOR)
 # Ligor som inte granskas och inte visas (användarens beslut 2026-12-19: Serie A skrotas helt). Historiken och
 # modellerna läser fortfarande ALLA_LIGOR, så att lag och resultat känns igen och gamla spel kan rättas.
 BORTTAGNA = ("I1",)
-_STAT = {"goals": "mal", "corners": "hornor", "cards": "kort", "shots on target": "sot", "shots": "skott"}
+_STAT = {"goals": "mal", "corners": "hornor", "cards": "kort", "shots on target": "sot", "shots": "skott",
+         "goalkeeper saves": "raddn"}   # fouls läses inte: stoppade i avsnitt 64 (Opta räknar fler än football-data)
 _RX = re.compile(r"^total (goals|corners|cards|shots on target|shots)(?:\s+(?:by|for|-)\s+(.+?))?(?:\s*\(.*\))?$", re.I)
+# målvaktsräddningar (plan avsnitt 64): "Goalkeeper Saves (Settled using Opta data)" och "Goalkeeper Saves - Osasuna (...)"
+_RX_RADDN = re.compile(r"^(goalkeeper saves)(?:\s+-\s+(.+?))?(?:\s*\(.*\))?$", re.I)
 _RX_BTTS = re.compile(r"^both teams to score(?:\s*\(.*\))?$", re.I)
 _DELTID = re.compile(r"half|minute|period|interval|extra time|1st|2nd|first|second", re.I)
 
@@ -67,7 +70,7 @@ def tolka_marknad(kriterium: dict, home: str, away: str) -> tuple[str, str, str 
         return None
     if _RX_BTTS.match(namn):
         return "fb_mal_btts", "mal", None
-    m = _RX.match(namn)
+    m = _RX.match(namn) or _RX_RADDN.match(namn)
     if not m:
         return None
     stat, lag = _STAT[m.group(1).lower()], m.group(2)
@@ -103,10 +106,13 @@ class Modeller:
 
     def __init__(self, root: Path, historik: pd.DataFrame):
         res = A.las_resultat(root)
+        v4 = A.las_resultat_v4(root).get("statistik") or {}
         d = A.las_statistik(historik)
         self.T = {}
         for stat in A.STATISTIK:
-            par = (res.get("statistik") or {}).get(stat) or {}
+            if stat in A.V4 and f"{stat}_bas" not in v4:
+                continue                     # fouls och räddningar bara när avsnitt 64 är räknat
+            par = (res.get("statistik") or {}).get(stat) or v4.get(f"{stat}_bas") or {}
             self.T[stat] = A.tillstand_efter(d.dropna(subset=list(A.STATISTIK[stat])), stat,
                                              float(par.get("halvering", 15.0)), float(par.get("prior", 10.0)))
         nu = d[d["sasong"] == d["sasong"].max()]       # bara lag som spelar i ligan den pågående säsongen
@@ -140,6 +146,8 @@ class Modeller:
         return None
 
     def vantat(self, stat: str, liga: str, home: str, away: str) -> tuple[float, float, float, float] | None:
+        if stat not in self.T:
+            return None
         L = self.T[stat].get(liga)
         if L is None or min(L.matcher(home), L.matcher(away)) < MIN_LAGMATCHER:
             return None
@@ -211,6 +219,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     okanda[namn] = okanda.get(namn, 0) + 1
                 continue
             familj, stat, sida = t
+            if stat in A.V4 and not KAL.ny_modell(fil["id"]):
+                continue            # fouls och räddningar (modellversion 4) bara för nya filer
             v = mod.vantat(stat, liga, h, a)
             if v is None:
                 continue
@@ -264,7 +274,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     val = val[0].upper() + val[1:]
                 meta = dict(familj=familj, marknadslinje=float(linje), stat=stat, sida=sida, liga=liga, home=h, away=a,
                             event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"), modell=modell,
-                            modellversion=KAL.VERSION if v2 else "v1", domare=domare[1] if domare else None,
+                            modellversion=(KAL.VERSION4 if stat in A.V4 else KAL.VERSION if v2 else "v1"), domare=domare[1] if domare else None,
                             matchbild=None if modell != "matchbild" else {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")})
                 if familj != "fb_mal_btts":
                     if sida is None:      # matchens total: båda lagens senaste matcher räknas ihop
@@ -330,7 +340,7 @@ def _matchvarden(rad: dict, historik: pd.DataFrame) -> tuple[float, float] | Non
     r = d.iloc[-1]
     kh, ka = A.STATISTIK[rad["stat"]]
     yh, ya = r.get(kh), r.get(ka)
-    if not (yh == yh and ya == ya):
+    if yh is None or ya is None or not (yh == yh and ya == ya):
         return None
     return float(yh), float(ya)
 

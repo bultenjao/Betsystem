@@ -301,7 +301,7 @@ def test_nya_ligor_har_egna_godkanda_linjer_och_egen_historik(tmp_path):
     res = A.las_resultat(ROOT, extra=True)
     assert res["ligor"] == ["E0", "I1", "D1"] and extra == flagging.VALIDATED_FOTBOLL_EXTRA and extra != forsta
     assert not any(f.startswith("fb_mal") for f, _ in extra)                               # mål ger aldrig spel
-    for stat in A.STATISTIK:                                                               # inget nytt parameterval
+    for stat in (x for x in A.STATISTIK if x not in A.V4):                                # inget nytt parameterval
         assert res["statistik"][stat]["halvering"] == A.las_resultat(ROOT)["statistik"][stat]["halvering"]
     bara_extra = sorted(extra - forsta)[0]                                                 # t.ex. matchens hörnor
     meta = dict(familj=bara_extra[0], marknadslinje=bara_extra[1])
