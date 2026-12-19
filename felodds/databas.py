@@ -167,15 +167,52 @@ def spara_jamforelser(con, datum: str, comp: pd.DataFrame, alla_bolag: dict):
     con.commit()
 
 
-def match_analys_for(con, datum: str) -> list[dict]:
-    _detaljer(con)
-    return [json.loads(r[0]) for r in con.execute("SELECT detaljer FROM match_analys WHERE datum = ? ORDER BY start",
-                                                  (datum,))]
+STARTADE_H = 9   # startade matcher från en tidigare analys står kvar så länge (som Kvällens matcher)
 
 
-def jamforelser_for(con, datum: str) -> pd.DataFrame:
+def _startade(con, datum: str, nu=None) -> list[tuple[str, str]]:
+    """(datum, event_id) för matcher som startat de senaste STARTADE_H timmarna men saknas i dagens analys.
+
+    En analys efter nedsläpp får inte matchen från The Odds API (den listar bara matcher som inte börjat), så
+    Boston–New Jersey 2026-12-19 försvann ur matchrapporterna när uppdateringen 18:23 kördes (fel som rättats).
+    """
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu.tz_convert("UTC")
+    har = {r[0] for r in con.execute("SELECT event_id FROM match_analys WHERE datum = ?", (datum,))}
+    lag = {(r[0], r[1]) for r in con.execute("SELECT home, away FROM match_analys WHERE datum = ?", (datum,))}
+    ut, sedda = [], set()
+    for d, eid, h, a, st in con.execute("SELECT datum, event_id, home, away, start FROM match_analys WHERE datum < ? "
+                                        "ORDER BY datum DESC", (datum,)):
+        try:
+            t = pd.Timestamp(st)
+            t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+        except (ValueError, TypeError):
+            continue
+        if eid in har or (h, a) in lag or eid in sedda or not (nu - pd.Timedelta(hours=STARTADE_H) <= t <= nu):
+            continue
+        sedda.add(eid)
+        ut.append((d, eid))
+    return ut
+
+
+def match_analys_for(con, datum: str, nu=None) -> list[dict]:
     _detaljer(con)
-    return pd.read_sql_query("SELECT * FROM jamforelser WHERE datum = ?", con, params=(datum,))
+    ut = [json.loads(r[0]) for r in con.execute("SELECT detaljer FROM match_analys WHERE datum = ? ORDER BY start",
+                                                (datum,))]
+    for d, eid in _startade(con, datum, nu):
+        r = con.execute("SELECT detaljer FROM match_analys WHERE datum = ? AND event_id = ?", (d, eid)).fetchone()
+        if r:
+            ut.append(json.loads(r[0]))
+    return sorted(ut, key=lambda m: str(m.get("start", "")))
+
+
+def jamforelser_for(con, datum: str, nu=None) -> pd.DataFrame:
+    _detaljer(con)
+    df = pd.read_sql_query("SELECT * FROM jamforelser WHERE datum = ?", con, params=(datum,))
+    extra = [pd.read_sql_query("SELECT * FROM jamforelser WHERE datum = ? AND event_id = ?", con, params=(d, eid))
+             for d, eid in _startade(con, datum, nu)]
+    extra = [x for x in extra if not x.empty]
+    return pd.concat([df, *extra], ignore_index=True) if extra else df
 
 
 def godkanda_ben(con, fran_datum: str) -> pd.DataFrame:
