@@ -224,9 +224,13 @@ def main(argv=None):
     if settled:
         print(f"Övningsspelbok: {len(settled)} öppna spel avgjorda.")
     from felodds import tips as TIPS      # speltips: värde, hög chans och stöd i statistiken (plan avsnitt 39)
-    valda = TIPS.valj(cl["felodds"] + cl.get("mojliga", []))
+    from felodds import kalibrering as KAL
+    from felodds import pappersbok as PB
+    kand = [b for b in cl["felodds"] + cl.get("mojliga", [])          # matcher uppladdade före testperioden blir inte tips
+            if PB.fore_test(pd.Timestamp.now(tz="UTC")) or str(b.meta.get("event_id")) not in KAL.GAMLA_V3]
+    valda = TIPS.valj(kand)
     tips_id = {id(b) for b in valda}
-    tipskombos = TIPS.kombos(cl["felodds"] + cl.get("mojliga", []))      # dagens kombos (plan avsnitt 40 B)
+    tipskombos = TIPS.kombos(kand)      # dagens kombos (plan avsnitt 40 B)
     if a.ovningsinsats:   # filboken (plan avsnitt 30): felodds och möjliga felodds inom användarens odds, en gång per utfall
         from felodds.fynd import inom_odds
         fb = Spelbok.load(udata / FILBOK)

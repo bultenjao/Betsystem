@@ -3713,6 +3713,14 @@ def _kommande(x) -> bool:
         return True
 
 
+def _utan_gamla_tips(d: dict, falt: str, nu=None) -> dict:
+    """Analysen utan tips och kombos om den gjordes före testperiodens start (de ligger bara i historiken)."""
+    from . import pappersbok
+    if not d or not pappersbok.fore_test(d.get(falt)) or pappersbok.fore_test(nu if nu is not None else pd.Timestamp.now(tz="UTC")):
+        return d
+    return dict(d, tips=[], kombos=[], tipskombos=[])
+
+
 def _visade(tips: list, kombos: list) -> tuple[list, list]:
     """De singlar (högst 3) och kombos (högst 2) per speldag som visas: bara matcher som inte har startat.
 
@@ -4266,7 +4274,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
             f"<div id='ulokalf'></div>"
             f"<div class='usteg'><b>3</b><span>Spara de matcher du vill och ladda upp alla filer på en gång</span>{ladda}</div>"
             + ULADDA_FOTBOLL_JS.replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_FOTBOLL_H)))
-    last, res, spel, tips, fkombos = _read_json(udata / FF.RESULTAT) or {}, "", "", [], []
+    last, res, spel, tips, fkombos = _utan_gamla_tips(_read_json(udata / FF.RESULTAT) or {}, "tid"), "", "", [], []
     try:
         farsk = bool(last) and nu - pd.Timestamp(last.get("tid")) <= pd.Timedelta(hours=36)
     except (ValueError, TypeError):
@@ -4398,7 +4406,7 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
             f"<div class='usteg'><b>3</b><span>Spara varje match och ladda upp alla filer på en gång</span>{ladda}</div>"
             + ULADDA_JS.replace("__LAG__", json.dumps(sorted(FULLNAME_TO_ABBR), ensure_ascii=False))
                        .replace("__LANK__", json.dumps(MATCHLANK)).replace("__TIMMAR__", str(VISA_MATCHER_H)))
-    last = _read_json(udata / "senaste_matchdag.json") or {}
+    last = _utan_gamla_tips(_read_json(udata / "senaste_matchdag.json") or {}, "granskad")
     res, spel, tipsen, tkombos = "", "", [], []
     inne = str(last.get("datum") or "") >= idag and bool(last.get("antal_filer"))
     # när oddsfilerna senast granskades (fältet granskad, annars inkorgens senaste körning), i svensk tid
@@ -5774,7 +5782,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     variants = _read_json(data / "varianter.json") or []
     db = _db_data(udata)
     if antal_granskade is None:   # fristående körning: visa senaste matchdagen från fil
-        last = _read_json(udata / "senaste_matchdag.json") or {}
+        last = _utan_gamla_tips(_read_json(udata / "senaste_matchdag.json") or {}, "granskad")
         if last:
             antal_granskade, antal_bevakning = last.get("antal_granskade"), last.get("antal_bevakning")
             combo_stats = last.get("combo_stats")

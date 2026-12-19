@@ -11,10 +11,11 @@ INSATS = 100.0
 PROVPERIOD_START = "2026-11-30T11:00:00+00:00"   # 2026-11-30 kl. 12:00 svensk tid (användarens beslut 2026-11-29, plan avsnitt 38 G)
 PROVPERIOD_SLUT = "2026-12-19T12:29:00+00:00"    # 2026-12-19 kl. 13:29 svensk tid: användaren skrev "kolla datan" (beslut samma dag)
 PROVPERIOD_DAGAR = (pd.Timestamp(PROVPERIOD_SLUT) - pd.Timestamp(PROVPERIOD_START)) / pd.Timedelta(days=1)
-# Testperioden (användarens beslut 2026-12-19): modellversion 2 i tre veckor, från införandet. Spel på matcher som var
-# uppladdade före införandet (kalibrering.GAMLA) räknas med den gamla modellen och hör inte till testperioden.
-TESTPERIOD_START = "2026-12-19T13:30:00+00:00"   # 2026-12-19 kl. 14:30 svensk tid (införandet)
-TESTPERIOD_SLUT = "2027-01-09T13:30:00+00:00"    # tre veckor
+# Testperioden (användarens beslut 2026-12-19): tre veckor från uppladdningarna efter kalibreringen. Spel på matcher som
+# var uppladdade före modellversion 2 (kalibrering.GAMLA) och kvällens NHL-matcher (kalibrering.GAMLA_V3) hör inte dit.
+# Startade 2026-12-19 kl. 16:30 svensk tid ("f.o.m. när nästa filer laddas upp", användarens svar samma dag).
+TESTPERIOD_START = "2026-12-19T15:30:00+00:00"
+TESTPERIOD_SLUT = "2027-01-09T15:30:00+00:00"    # tre veckor
 PERIODER = {"prov": ("Provperioden", PROVPERIOD_START, PROVPERIOD_SLUT),
             "test": ("Testperioden", TESTPERIOD_START, TESTPERIOD_SLUT)}
 AKTIV = "test"
@@ -26,8 +27,10 @@ def granser(namn: str | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
 
 
 def gammal_match(x: dict) -> bool:
-    """Spelet gäller en match som var uppladdad före modellversion 2 (räknas inte i testperioden)."""
-    from .kalibrering import GAMLA
+    """Spelet gäller en match som var uppladdad före modellversion 2, eller en NHL-match som var uppladdad före
+    modellversion 3 (räknas inte i testperioden)."""
+    from . import kalibrering as K
+    GAMLA = K.GAMLA | K.GAMLA_V3
     ben = x.get("ben") or [x]
     for b in ben:
         eid = b.get("event_id")
@@ -56,6 +59,27 @@ CREATE TABLE IF NOT EXISTS pappersfynd (
     status TEXT DEFAULT 'oppen', vinst REAL, avgjord TEXT, p_slut REAL,
     UNIQUE (event_id, market, outcome));
 """
+
+
+def fore_test(tid) -> bool:
+    """Sant om en analys gjord vid tid är från före testperiodens start: dess tips visas inte längre på Dagens spel
+    (användarens beslut 2026-12-19: dagens tips ligger bara i historiken, de nya singlarna kommer med nästa uppladdning)."""
+    try:
+        t = pd.Timestamp(tid)
+    except (ValueError, TypeError):
+        return True
+    if t is pd.NaT or t != t:
+        return True
+    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    return bool(t < pd.Timestamp(TESTPERIOD_START))
+
+
+def test_id(rad: dict, bok_reg: str | None, nu) -> str:
+    """Id i boken för ett spel som hittas igen i en uppladdning efter testperiodens start men registrerades före den.
+    Det gamla spelet ligger kvar i provperioden; det nya registreras med samma odds som filen har nu och suffixet #t."""
+    if bok_reg is None or not fore_test(bok_reg) or fore_test(nu) or str(rad["id"]).endswith("#t"):
+        return rad["id"]
+    return f"{rad['id']}#t"
 
 
 def provperiod(nu=None, namn: str = "prov") -> dict:

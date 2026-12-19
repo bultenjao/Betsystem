@@ -413,8 +413,9 @@ def behall_tidigare(gammal: dict | None, ny: dict, nu=None) -> dict:
     if ny.get("datum"):
         analyserade[ny["datum"]] = sorted(set(ny.get("filer") or []))
     ny = dict(ny, analyserade={k: analyserade[k] for k in sorted(analyserade)[-4:]})   # analyserade filer per speldag
-    if not gammal:
-        return ny
+    from . import pappersbok as PB
+    if not gammal or (PB.fore_test(gammal.get("granskad")) and not PB.fore_test(nu)):
+        return ny                  # tips från före testperiodens start ligger bara i historiken (2026-12-19)
     tips, kombos = behall_visade(gammal.get("tips"), ny.get("tips"), gammal.get("tipskombos"), ny.get("tipskombos"), nu)
     return dict(ny, tips=tips, tipskombos=kombos)
 

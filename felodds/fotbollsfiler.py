@@ -510,6 +510,15 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
                                match=" + ".join(x["match"] for x in ben), val=" + ".join(x["val"] for x in ben),
                                start=min(x["start"] for x in ben), odds=float(c.odds), p=float(c.p), ev=float(c.ev), ben=ben))
     spel = las_bok(udata)
+    from . import pappersbok as PB
+    reg = {s["id"]: s.get("registrerad") for s in spel}
+    if lagg_i_bok:       # registrerat före testperiodens start: registreras på nytt i testperioden (#t)
+        for r in nya_rader + komborader:
+            r["id"] = PB.test_id(r, reg.get(r["id"]), now)
+            for b in r.get("ben") or []:
+                b["id"] = PB.test_id(b, reg.get(b["id"]), now)
+        for c in komborader:
+            c["id"] = "kombo|" + "|".join(sorted(x["id"] for x in c["ben"]))
     finns = {s["id"] for s in spel}
     # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B)
     i_kombo = {b["id"].split("|")[0] for s in spel if s.get("niva") == "kombo" and s.get("status", "oppen") == "oppen"
@@ -547,6 +556,8 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     def i_dag(x) -> bool:          # tidigare visade tips för senare dagar ligger inte kvar (användaren 2026-12-12)
         t = _tid(x.get("start")) if x.get("start") else None
         return t is None or svensk_dag(t) <= idag
+    if PB.fore_test(gammal.get("tid")) and not PB.fore_test(now):
+        gammal = {}                # tips från före testperiodens start ligger bara i historiken
     g_tips = [x for x in gammal.get("tips") or [] if i_dag(x)]
     g_kombos = [c for c in gammal.get("kombos") or [] if all(i_dag(b) for b in c.get("ben") or [c])]
     ut["tips"], ut["kombos"] = behall_visade(g_tips, ut["tips"], g_kombos, ut["kombos"], now)
