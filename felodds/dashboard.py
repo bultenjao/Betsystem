@@ -2145,6 +2145,13 @@ function pc(a){const v=Math.round(a*100);return v===0?'0 %':(v>0?'+':'')+v+' %';
 document.addEventListener('click',e=>{const b=e.target.closest('.hfilter button');if(!b)return;const w=b.closest('.hlada');
  w.dataset.filter=b.dataset.hf;w.querySelectorAll('.hfilter button').forEach(x=>x.classList.toggle('vald',x===b));ritaHist(w);});
 document.querySelectorAll('.hlada').forEach(ritaHist);
+// Provperioden | Testperioden (2026-12-19): en del i taget, valet sparas per flik
+{const PV='betsystem-period';const visa=(w,v)=>{w.querySelectorAll(':scope>.pseg button').forEach(b=>b.classList.toggle('vald',b.dataset.pv===v));
+  w.querySelectorAll(':scope>.pdel').forEach(d=>{d.hidden=d.dataset.pv!==v;if(!d.hidden)d.querySelectorAll('.hlada').forEach(ritaHist);});};
+ let spar={};try{spar=JSON.parse(sessionStorage.getItem(PV)||'{}')||{};}catch(e){}
+ document.querySelectorAll('.pvaxel').forEach((w,i)=>{w.dataset.pi=i;if(spar[i])visa(w,spar[i]);});
+ document.addEventListener('click',e=>{const b=e.target.closest('.pseg button');if(!b)return;const w=b.closest('.pvaxel');visa(w,b.dataset.pv);
+  spar[w.dataset.pi]=b.dataset.pv;try{sessionStorage.setItem(PV,JSON.stringify(spar));}catch(e){}});}
 // kurvorna ritas om när rutan får en ny bredd (dold flik som visas, vriden telefon)
 if('ResizeObserver' in window){const RO=new ResizeObserver(es=>{for(const e of es){const w=Math.round(e.contentRect.width);
  if(!w||e.target._w===w)continue;const forsta=e.target._w===undefined;e.target._w=w;if(forsta&&e.target.querySelector('svg')&&w===e.target.querySelector('svg').viewBox.baseVal.width)continue;
@@ -5028,10 +5035,17 @@ def _hber(x: dict, sport: str) -> str:
                         status=str(x.get("status") or "")), True) + ut
 
 
+def _hperiod(x: dict, registrerad) -> str:
+    """Vilken period ett spel hör till i Historik och Sammanfattning: "test" om det registrerades i testperioden (och inte
+    gäller en match från före modellversion 2), annars "prov" (användarens önskemål 2026-12-19: två flikar)."""
+    from . import pappersbok
+    return "test" if pappersbok.i_period(x, registrerad, "test") else "prov"
+
+
 def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "",
-                 dubbel: bool = False) -> dict:
+                 dubbel: bool = False, period: str = "prov") -> dict:
     return dict(typ=typ, titel=titel, under=under, odds=float(odds or 0), kr=kr, tid=_ts(tid), detalj=detalj, ev=ev, ber=ber,
-                dubbel=dubbel,
+                dubbel=dubbel, period=period,
                 status={"vann": "vann", "forlorade": "forlorade", "ogiltigt": "ogiltigt"}.get(str(status or ""), "oppen"))
 
 
@@ -5051,12 +5065,12 @@ def _historik_hockey(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("utfall"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("tid")),
-                                      str(x.get("forklaring") or ""), x.get("ev")))
+                                      str(x.get("forklaring") or ""), x.get("ev"), period=_hperiod(x, x.get("tid"))))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")),
                                       x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
                                       str(x.get("forklaring") or ""), x.get("ev"), _hber(x, "hockey"),
-                                      dubbel=raknas_ej(x, singlar)))
+                                      dubbel=raknas_ej(x, singlar), period=_hperiod(x, x.get("tid"))))
     return rader + _historik_system(picks)
 
 
@@ -5067,7 +5081,8 @@ def _historik_system(picks: list) -> list[dict]:
         kr = {"vann": 100 * (float(p.get("odds_eff") or p["odds"]) - 1), "forlorade": -100.0, "ogiltigt": 0.0}.get(p.get("status"))
         rader.append(_historikrad("system", " + ".join(str(b["val"]) for b in p["ben"]),
                                   " · ".join(dict.fromkeys(str(b["match"]) for b in p["ben"])), p["odds"], p.get("status"), kr,
-                                  p.get("start") or p.get("datum"), ev=p.get("ev")))
+                                  p.get("start") or p.get("datum"), ev=p.get("ev"),
+                                  period=_hperiod(p, p.get("skapad") or p.get("datum") or p.get("start"))))
     return rader
 
 
@@ -5092,11 +5107,13 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("vinst"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
-                                      " · ".join(t for t in (slut(b) for b in ben) if t), x.get("ev")))
+                                      " · ".join(t for t in (slut(b) for b in ben) if t), x.get("ev"),
+                                      period=_hperiod(x, x.get("registrerad"))))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
                                       x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x), x.get("ev"),
-                                      _hber(x, "fotboll"), dubbel=raknas_ej(x, singlar)))
+                                      _hber(x, "fotboll"), dubbel=raknas_ej(x, singlar),
+                                      period=_hperiod(x, x.get("registrerad"))))
     return rader + _historik_system(picks)
 
 
@@ -5134,6 +5151,26 @@ def _hvarde(ev) -> str:
     except (TypeError, ValueError):
         return ""
     return "" if v != v else f"<span class='hvarde'>{_pct(v)} värde</span>"
+
+
+def _periodvaxel(test: str, prov: str) -> str:
+    """Provperioden | Testperioden som en växel överst, som Lag | Spelare (användarens önskemål 2026-12-19). Testperioden
+    är vald från början; valet sparas per flik i webbläsaren (sessionStorage betsystem-period)."""
+    return ("<div class='pvaxel'><div class='lgseg pseg' role='tablist'>"
+            "<button type='button' role='tab' data-pv='prov'>Provperioden</button>"
+            "<button type='button' role='tab' class='vald' data-pv='test'>Testperioden</button></div>"
+            f"<div class='pdel' data-pv='prov' hidden>{prov}</div><div class='pdel' data-pv='test'>{test}</div></div>")
+
+
+def _historik_perioder(rader: list[dict]) -> str:
+    """Historik i två delar: testperioden och provperioden (med allt äldre)."""
+    from . import pappersbok
+    test = [r for r in rader if r.get("period") == "test"]
+    prov = [r for r in rader if r.get("period") != "test"]
+    pt = pappersbok.provperiod(namn="test")
+    tom = ("<div class='tomt stort'><b>Inga tips i testperioden än</b>"
+           f"Testperioden {E(_kort_datum(pt['start']))}–{E(_kort_datum(pt['slut']))}.</div>")
+    return _periodvaxel(_historik_html(test) if test else tom, _historik_html(prov))
 
 
 def _historik_html(rader: list[dict]) -> str:
@@ -5257,14 +5294,17 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
             + ("<div class='sflista'>" + "".join(r[1] for r in rader) + "</div>" if rader
                else "<p class='lugnrad'><i></i>Inga spel just nu</p>"))
     alla = sorted(h_poster + LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H), key=lambda p: p["forst"], reverse=True)
-    vecka = VK.veckoval(ST.hockeyrader(udata, "alla") + ST.fotbollsrader(udata, "alla"), "båda sporterna")
+    def del_(hr, fr, titel):
+        vecka = VK.veckoval(hr + fr, "båda sporterna")
+        return ("<section class='blk'>" + _blockrub(titel) + "<div class='skgrid'>"
+                + ST.kompakt_html(hr, "Hockey", "", "hockey") + ST.kompakt_html(fr, "Fotboll", "", "fotboll")
+                + "</div></section>" + (f"<section class='blk'>{_blockrub('Veckan')}{vecka}</section>" if vecka else ""))
+    perioder = _periodvaxel(del_(hrader, frader, "Sedan testperiodens start"),
+                            del_(ST.hockeyrader(udata, "prov"), ST.fotbollsrader(udata, "prov"), "Provperioden"))
     return ("<div id='sammanfattning' hidden><div class='hero'><h1>Sammanfattning</h1></div>"
             + f"<section class='blk'>{idag}</section>"
             + _pagar_html(alla, kompakt=True)
-            + "<section class='blk'>" + _blockrub("Sedan testperiodens start") + "<div class='skgrid'>"
-            + ST.kompakt_html(hrader, "Hockey", "", "hockey") + ST.kompakt_html(frader, "Fotboll", "", "fotboll")
-            + "</div></section>"
-            + (f"<section class='blk'>{_blockrub('Veckan')}{vecka}</section>" if vecka else "")
+            + perioder
             + "</div>")
 
 
@@ -5608,7 +5648,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         return (huvud + "<div class='hero'><h1>Fotboll</h1><div class='status-rad'><span class='pill gul'><i></i>"
                 "<b>Inte igång än</b></span></div></div>" + FOTBOLL_TOM + f"<div class='ligor'>{ligachips}</div></div>"
                 "<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
-                f"{_historik_html(_historik_fotboll(udata, []))}</div>" + _fotboll_matcher(udata, None, {})
+                f"{_historik_perioder(_historik_fotboll(udata, []))}</div>" + _fotboll_matcher(udata, None, {})
                 + _fotboll_statistik(udata)), []
     con = DB.connect(dbp)
     try:
@@ -5698,7 +5738,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         ut.append(f"<details class='mer'><summary>Mätningar mot marknaden</summary>{''.join(mer)}</details>")
     ut.append("</div>")
     ut.append("<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
-              f"{_historik_html(_historik_fotboll(udata, kassaspel))}</div>")
+              f"{_historik_perioder(_historik_fotboll(udata, kassaspel))}</div>")
     ut.append(_fotboll_matcher(udata, jf, liga_for, fler_1x2))
     ut.append(_fotboll_statistik(udata))
     return "".join(ut), kassaspel
@@ -5949,7 +5989,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     data_js = json.dumps({"picks": _picks_data(db, sb) + fotbollsspel}, ensure_ascii=False).replace("</", "<\\/")
     p.append(f"<div class='flik' id='idag'>{''.join(idag)}</div>")
     p.append(f"<div class='flik' id='historik'><div class='hero'><h1>Historik</h1></div>"
-             f"{_historik_html(_historik_hockey(udata, _picks_data(db, sb)))}</div>")
+             f"{_historik_perioder(_historik_hockey(udata, _picks_data(db, sb)))}</div>")
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
     p.append("<div class='flik' id='lag'><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='nhllag'></div></div>"
              "<div id='fotbolllag' hidden><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='fblag'></div></div>")
