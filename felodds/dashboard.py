@@ -4262,7 +4262,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
     ladda = _uppladdare(repo)
     mapp = udata / "odds_fotboll"
     from . import kommande as K
-    klara = {(f.stem, f.parent.name) for f in mapp.glob("20*/*.json")} if mapp.exists() else set()   # uppladdad på matchdagen (svensk tid)
+    klara = {f.stem for f in mapp.glob("20*/*.json")} if mapp.exists() else set()   # uppladdad (oavsett dag, 2026-12-19)
     nu, rader, forsta = pd.Timestamp.now(tz="UTC"), [], None
     for m in sorted((_read_json(udata / "unibet_fotboll_matcher.json") or {}).get("matcher", []), key=lambda x: str(x.get("start", ""))):
         try:
@@ -4273,7 +4273,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
             continue
         if start <= nu:
             continue
-        if (str(mid), K.svensk_dag(start)) not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
+        if str(mid) not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
             forsta = start                 # första matchen det närmaste dygnet som inte är uppladdad (för tidslinjen)
         # Den sparade listan visas inte längre här (användaren 2026-12-12): länkarna står i Att ladda upp.
     listor = "".join(f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(u)}'>{E(n)}</a> " for n, u in FOTBOLLSLISTOR)
@@ -4357,8 +4357,7 @@ def _fotboll_saknas(udata: Path) -> int:
                 t = t.tz_localize("UTC") if t.tzinfo is None else t
             except (KeyError, ValueError, TypeError):
                 continue
-            # bara dagens matcher: senare dagars matcher laddas upp på sin matchdag (användaren 2026-12-12)
-            if not m.get("inne") and nu < t <= nu + pd.Timedelta(hours=24) and _svensk(t, "%Y-%m-%d") == _svensk(nu, "%Y-%m-%d"):
+            if not m.get("inne") and nu < t <= nu + pd.Timedelta(hours=24):
                 n += 1
     return n
 

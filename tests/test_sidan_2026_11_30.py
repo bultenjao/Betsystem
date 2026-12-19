@@ -284,7 +284,6 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     fil("odds", "1", "NY Rangers", "Carolina Hurricanes", kvall)          # Unibet skriver kortare namn
     fil("odds_fotboll", "2", "Cagliari", "Milan", nu + F1)
     fil("odds_fotboll", "3", "Bologna", "Lazio", nu + F2)                   # fel motståndare: inte samma match
-    fil("odds_fotboll", "4", "Bologna", "AS Roma", nu + F2, dag="2020-01-01")  # uppladdad en annan dag: inte inne
     x = K.las(data)
     assert [m["inne"] for m in x["nhl"]] == [True, False] and [m["inne"] for m in x["fotboll"]["SP1"]] == [True, False]
     assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")

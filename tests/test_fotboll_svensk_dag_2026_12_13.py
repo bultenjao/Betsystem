@@ -51,7 +51,7 @@ def test_uppladdad_efter_midnatt_ar_inne(tmp_path):
                                                                                 start="2026-12-13T14:00:00Z")]))), encoding="utf-8")
     d = K.las(data)
     assert [x["inne"] for x in d["fotboll"]["E0"]] == [True, False]
-    # granskad dagen före (lördag 15:00 svensk tid): inte inne på söndagen
+    # granskad dagen före: inne ändå, alla filer granskas direkt (användaren 2026-12-19)
     (data / "fotboll_marknad.json").write_text(json.dumps(dict(tid="2026-12-12T14:00+00:00", matcher=[
         dict(match="Arsenal - Bournemouth", start="2026-12-13T14:00:00Z")])), encoding="utf-8")
-    assert [x["inne"] for x in K.las(data)["fotboll"]["E0"]] == [False, False]
+    assert [x["inne"] for x in K.las(data)["fotboll"]["E0"]] == [True, False]

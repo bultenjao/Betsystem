@@ -203,6 +203,7 @@ def las(udata: Path) -> dict:
     for del_ in ("fotboll", "fotboll_startade"):     # en äldre lista kan ha ligor som inte längre används
         if isinstance(d.get(del_), dict):
             d[del_] = {k: v for k, v in d[del_].items() if k in FOTBOLL}
-    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True) or ar_inne(m, granskade, matchdag=True))
+    # en fil räknas som inne oavsett när den laddades upp (alla filer granskas direkt, användaren 2026-12-19)
+    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer) or ar_inne(m, granskade))
                         for m in v] for k, v in (d.get("fotboll") or {}).items()}
     return d

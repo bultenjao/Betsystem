@@ -179,10 +179,23 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
     return res
 
 
+FOTBOLL_DAGAR = 3     # filer från de senaste dagarna granskas (matcher som startat hoppas över i analysen)
+
+
 def fotbollsfiler(lage: Path, now: datetime | None = None) -> list[Path]:
-    """Fotbollsfiler uppladdade idag (svensk tid). Äldre filer har gamla odds och granskas inte på nytt."""
-    idag = svensk_dag(now or datetime.now(timezone.utc))
-    return sorted((lage / "data" / FOTBOLLSMAPP / idag).glob("*.json"))
+    """Fotbollsfiler uppladdade de senaste FOTBOLL_DAGAR dagarna (svensk tid), den nyaste filen per match.
+
+    Alla filer granskas direkt, även för matcher senare dagar (användaren 2026-12-19: hinner inte ladda upp på
+    matchdagen). Startade matcher hoppas över i analysen, så gamla filer ger aldrig liveodds.
+    """
+    from datetime import timedelta
+    now = now or datetime.now(timezone.utc)
+    dagar = [svensk_dag(now - timedelta(days=i)) for i in range(FOTBOLL_DAGAR)]
+    ut = {}
+    for d in reversed(dagar):          # äldst först, så att en nyare fil för samma match ersätter den äldre
+        for f in sorted((lage / "data" / FOTBOLLSMAPP / d).glob("*.json")):
+            ut[f.stem] = f
+    return sorted(ut.values())
 
 
 BEHALL_SNAPSHOTS_DAGAR = 10
