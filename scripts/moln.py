@@ -483,6 +483,14 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print(f"Fotboll: {ny_ratt} spel rättade direkt efter matchen.")
     except Exception as e:
         print(f"Den snabba rättningen misslyckades ({type(e).__name__}).")
+    try:      # fotbollsvärden som användaren läst av och Claude skrivit in (2026-12-19); football-data är facit
+        from felodds import manuell_rattning
+        n_man = manuell_rattning.uppdatera_med(root, lage)
+        if n_man:
+            print(f"Fotboll: {n_man} spel rättade med manuella värden.")
+        ny_ratt += n_man
+    except Exception as e:
+        print(f"Den manuella rättningen misslyckades ({type(e).__name__}).")
     try:      # hockeyns lagspel rättas cirka en halvtimme efter matchen direkt mot NHL (2026-12-05)
         from felodds import nhl_snabb
         n_nhl = nhl_snabb.uppdatera(lage)

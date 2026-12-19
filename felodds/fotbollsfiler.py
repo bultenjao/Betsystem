@@ -382,7 +382,7 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
     ogiltiga, facit = las_ogiltiga(udata), kalla == "football-data"
     tid = nu.isoformat(timespec="seconds")
     for s in spel:
-        kontroll = (s.get("status", "oppen") != "oppen" and facit and s.get("kalla") == "apifootball"
+        kontroll = (s.get("status", "oppen") != "oppen" and facit and s.get("kalla") in ("apifootball", "manuell")
                     and not s.get("kontrollerad"))
         if s.get("status", "oppen") != "oppen" and not kontroll:
             continue
