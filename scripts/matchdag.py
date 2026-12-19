@@ -95,6 +95,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     out_root = Path(a.utdata) if a.utdata else ROOT
     udata = out_root / "data"
+    from felodds import kalibrering as _KAL
+    _KAL.las_omladdade(udata)          # matcher som laddats upp på nytt efter testperiodens start (2026-12-19)
     goalies = json.loads(Path(a.malvakter).read_text()) if a.malvakter else {}
     inj = json.loads(Path(a.skador).read_text()) if a.skador else {}
     today = datetime.now().strftime("%Y-%m-%d")
@@ -227,7 +229,7 @@ def main(argv=None):
     from felodds import kalibrering as KAL
     from felodds import pappersbok as PB
     kand = [b for b in cl["felodds"] + cl.get("mojliga", [])          # matcher uppladdade före testperioden blir inte tips
-            if PB.fore_test(pd.Timestamp.now(tz="UTC")) or str(b.meta.get("event_id")) not in KAL.GAMLA_V3]
+            if PB.fore_test(pd.Timestamp.now(tz="UTC")) or KAL.ny_modell3(b.meta.get("event_id"))]
     valda = TIPS.valj(kand)
     tips_id = {id(b) for b in valda}
     tipskombos = TIPS.kombos(kand)      # dagens kombos (plan avsnitt 40 B)
@@ -238,9 +240,16 @@ def main(argv=None):
                       tips=id(b) in tips_id, **b.meta)
                  for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl.get("mojliga", []))) for b in lista
                  if inom_odds(float(b.odds))]
-        nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats) if frows else []
-        # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B)
+        nu_t = pd.Timestamp.now(tz="UTC")
+        # en match som laddats upp på nytt efter testperiodens start registreras på nytt (räknas i testperioden)
+        fran = PB.TESTPERIOD_START if not PB.fore_test(nu_t) else None
+        nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats, fran=fran,
+                                        omladdade=KAL.OMLADDADE) if frows else []
+        # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B); kombos från före
+        # testperioden spärrar inte matcher som laddats upp på nytt
         i_kombo = {b.get("match") for x in fb.spel if x.get("niva") == "kombo" and x.get("utfall") is None
+                   and not (fran and PB.fore_test(x.get("tid")) and any(str(c.get("event_id")) in KAL.OMLADDADE
+                                                                     for c in x.get("ben", [])))
                    for b in x.get("ben", [])}
         for c in tipskombos:      # varje listad kombo läggs en gång med papperspengar och rättas när benen är avgjorda
             namn = "Kombo: " + " + ".join(f"{b.match}: {b.val}" for b in c.ben)

@@ -9,7 +9,8 @@ Inte godkänt (används inte): hörnor, skott på mål och matchens skott i fotb
 kalibrering (131), hockeyns lag- och matchskott (130), spelarens poäng och assist.
 
 Användarens beslut 2026-12-19: den nya modellen gäller bara filer för matcher som inte redan laddats upp. Matcher vars
-filer fanns när versionen infördes (GAMLA) räknas alltid med den gamla modellen, även vid ombyggnad och ny uppladdning.
+filer fanns när versionen infördes (GAMLA) räknas med den gamla modellen, även vid ombyggnad, tills filen laddas upp på nytt efter testperiodens start
+(användarens beslut samma kväll, OMLADDADE).
 """
 from __future__ import annotations
 
@@ -42,9 +43,50 @@ GAMLA = frozenset((
 ))
 
 
+# Användarens beslut 2026-12-19 kväll: en match som laddas upp på nytt efter testperiodens start räknas med den nya
+# modellen och i testperioden, som en ny match. Kambis matchid sparas i data/omladdade.json av inkorgen (OMLADDADE_FIL).
+OMLADDADE_FIL = "omladdade.json"
+OMLADDADE: set[str] = set()
+
+
+def las_omladdade(udata) -> set[str]:
+    """Läser in matcherna som laddats upp på nytt efter testperiodens start (anropas av analyserna och sidan)."""
+    import json
+    try:
+        d = json.loads((Path(udata) / OMLADDADE_FIL).read_text(encoding="utf-8"))
+        OMLADDADE.clear()
+        OMLADDADE.update(str(x) for x in (d.get("matcher") or {}))
+    except (OSError, ValueError, AttributeError):
+        pass
+    return OMLADDADE
+
+
+def spara_omladdade(udata, event_ids, nu: datetime) -> int:
+    """Bokför gamla matcher (GAMLA, GAMLA_V3) vars filer laddats upp på nytt efter testperiodens start."""
+    import json
+    from .pappersbok import fore_test
+    if fore_test(nu):
+        return 0
+    nya = [str(e) for e in event_ids if str(e) in GAMLA_V3]
+    if not nya:
+        return 0
+    f = Path(udata) / OMLADDADE_FIL
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    m = d.get("matcher") or {}
+    for e in nya:
+        m.setdefault(e, nu.isoformat(timespec="minutes"))
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(dict(matcher=m), ensure_ascii=False, indent=1), encoding="utf-8")
+    OMLADDADE.update(nya)
+    return len(nya)
+
+
 def ny_modell(event_id) -> bool:
-    """Sant om matchen ska räknas med version 2 (den laddades inte upp före införandet)."""
-    return str(event_id) not in GAMLA
+    """Sant om matchen ska räknas med version 2 (den laddades inte upp före införandet, eller laddades upp på nytt)."""
+    return str(event_id) not in GAMLA or str(event_id) in OMLADDADE
 
 
 # Modellversion 3 (plan avsnitt 62, variant 135, godkänd 2026-12-19): spelarens skott på mål med istiden i powerplay,
@@ -61,7 +103,7 @@ GAMLA_V3 = GAMLA | frozenset((
 
 def ny_modell3(event_id) -> bool:
     """Sant om spelarens skott ska räknas med version 3 (filen laddades inte upp före införandet)."""
-    return str(event_id) not in GAMLA_V3
+    return str(event_id) not in GAMLA_V3 or str(event_id) in OMLADDADE
 
 
 def kalibrera3(p: float, x: float, abc: tuple[float, float, float]) -> float:

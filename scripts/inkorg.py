@@ -139,6 +139,9 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
         except Exception as e:
             res["avvisade"].append(f"{p.name}: {type(e).__name__}")
         res["behandlade"].append(p)
+    if res["matchfiler"] or res["fotbollsfiler"]:     # gamla matcher som laddas upp på nytt räknas i testperioden
+        from felodds import kalibrering as KAL
+        KAL.spara_omladdade(data, [f.stem for f in res["matchfiler"] + res["fotbollsfiler"]], now)
     if res["matchfiler"]:     # NHL-filerna analyseras på sin egen speldag (före kl. 10 UTC är det kvällen som kommer)
         res["datum"] = min(f.parent.name for f in res["matchfiler"])
     if fotbollslista:   # behåll tidigare sparade kommande matcher: ligornas översikter kan komma en i taget

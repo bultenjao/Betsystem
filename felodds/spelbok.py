@@ -158,14 +158,28 @@ class Spelbok:
             self.save()
         return fore - len(self.spel)
 
-    def lagg_till_fran_flaggor(self, ledger: pd.DataFrame, insats: float, datum: str | None = None) -> list[dict]:
-        """Lägger till registrerade flaggor (felodds) som övningsspel med fast insats. Dubbletter hoppas över."""
+    def lagg_till_fran_flaggor(self, ledger: pd.DataFrame, insats: float, datum: str | None = None,
+                               fran: str | None = None, omladdade=()) -> list[dict]:
+        """Lägger till registrerade flaggor (felodds) som övningsspel med fast insats. Dubbletter hoppas över.
+
+        fran/omladdade: för matcher som laddats upp på nytt efter testperiodens start (fran) räknas bara spel
+        registrerade därefter som dubbletter, så att spelet registreras på nytt i testperioden (2026-12-19)."""
         if ledger is None or ledger.empty:
             return []
         L = ledger.copy()
         if datum:
             L = L[L["registrerad"].astype(str).str[:10] == datum]
-        have = {_key(s) for s in self.spel}
+        om = {str(x) for x in omladdade}
+
+        def fore(s) -> bool:
+            try:
+                t = pd.Timestamp(s.get("tid"))
+                t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+                return bool(t < pd.Timestamp(fran))
+            except (ValueError, TypeError):
+                return False
+        have = {_key(s) for s in self.spel
+                if not (fran and om and str(s.get("event_id")) in om and fore(s))}
         added = []
         for r in L.to_dict("records"):
             r = {k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in r.items()}

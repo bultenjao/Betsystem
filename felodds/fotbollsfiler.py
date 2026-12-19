@@ -471,6 +471,7 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     lagg_i_bok=False: sidan byggs om utan ny uppladdning. Då läggs inget i boken, eftersom oddsen i filerna kan vara gamla.
     """
     now = now or datetime.now(timezone.utc)
+    KAL.las_omladdade(udata)       # matcher som laddats upp på nytt efter testperiodens start (2026-12-19)
     mod = Modeller(root, historik)
     try:     # domaren i Premier League och Championship (variant 133); saknas den räknas korten utan domare
         mod.domare = KAL.Domare(Path(udata) / "fotboll_historik")

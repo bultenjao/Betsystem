@@ -36,7 +36,7 @@ def gammal_match(x: dict) -> bool:
         eid = b.get("event_id")
         if eid is None:
             eid = str(b.get("id") or "").split("|")[0]
-        if str(eid) in GAMLA:
+        if str(eid) in GAMLA and str(eid) not in K.OMLADDADE:     # uppladdad på nytt efter start: räknas
             return True
     return False
 

@@ -5768,6 +5768,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     data = root / "data"
     udata = Path(user_dir) / "data" if user_dir else data
     LM.ladda(udata)
+    from . import kalibrering as _KAL
+    _KAL.las_omladdade(udata)       # matcher som laddats upp på nytt räknas i testperioden (2026-12-19)
     from . import nhl_tider as NT
     NT.ladda(data / "raw")          # NHL:s officiella nedsläppstider för visningen (2026-12-14)
     from zoneinfo import ZoneInfo
