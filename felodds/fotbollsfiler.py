@@ -572,7 +572,8 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         return True
     if PB.fore_test(gammal.get("tid")) and not PB.fore_test(now):
         gammal = {}                # tips från före testperiodens start ligger bara i historiken
-    g_tips = [x for x in gammal.get("tips") or [] if i_dag(x)]
+    from .tips import fyll_rang
+    g_tips = fyll_rang([x for x in gammal.get("tips") or [] if i_dag(x)], bets)
     g_kombos = [c for c in gammal.get("kombos") or [] if all(i_dag(b) for b in c.get("ben") or [c])]
     ut["tips"], ut["kombos"] = behall_visade(g_tips, ut["tips"], g_kombos, ut["kombos"], now)
     ut["kombos"] = [c for c in ut["kombos"] if c.get("id") in finns]    # en visad kombo finns alltid i boken

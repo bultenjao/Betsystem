@@ -301,6 +301,8 @@ def main(argv=None):
         gammal = json.loads((udata / "senaste_matchdag.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         gammal = None
+    if gammal:      # äldre tips rangordnas efter samma mått som de nya (2026-12-20)
+        gammal["tips"] = TIPS.fyll_rang(gammal.get("tips"), all_bets)
     last = TIPS.behall_tidigare(gammal, last)
     last["tips"] = TIPS.uppdatera_underlag(last["tips"], all_bets)   # kvarliggande tips får de senaste matcherna
     last["tips"] = TIPS.linjelage(last["tips"], all_bets)     # Unibets pris nu på samma marknad (bara visning)

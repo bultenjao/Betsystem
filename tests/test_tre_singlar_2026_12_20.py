@@ -30,3 +30,12 @@ def test_undanträngt_tips_markeras_inte_som_tips_i_boken():
             dict(_t("E", 0.1, "2026-12-19T16:00:00Z"), tips=True, status="oppen")]   # startad: rörs inte
     assert T.synka_bokflagga(spel, [_t("B", 0.14)], NU) is True
     assert [x["tips"] for x in spel] == [False, True, True]
+    assert T.synka_bokflagga(spel, [_t("C", 0.11)], NU) is True     # tillbaka bland de tre: märks igen
+    assert [x["tips"] for x in spel] == [True, False, True]
+
+
+def test_aldre_tips_far_nedre_grans_ur_dagens_analys():
+    class B:
+        match, marknad, val, ev_lag = "C", "hornor", "C under", 0.01
+    gammal = dict(match="C", marknad="hornor", val="C under", ev=0.3)
+    assert T.fyll_rang([gammal], [B()])[0]["ev_lag"] == 0.01

@@ -82,6 +82,17 @@ def rang(x: dict) -> float:
         return float("-inf")
 
 
+def fyll_rang(rader: list, bets) -> list:
+    """Kvarliggande tips från äldre analyser saknar ev_lag: hämta den ur dagens analys (samma match, marknad och val),
+    så att alla rangordnas efter samma mått. Kombons ev_lag räknas inte om (den kommer med nästa kombo)."""
+    per = {(b.match, b.marknad, b.val): b for b in bets or []}
+    ut = []
+    for x in rader or []:
+        b = per.get(_spel(x))
+        ut.append(dict(x, ev_lag=float(b.ev_lag)) if b is not None and "ev_lag" not in x else x)
+    return ut
+
+
 def basta(tips: list, kombos: list) -> tuple[list, list]:
     """Högst MAX_TOTALT singlar och MAX_KOMBOS kombos totalt, de bästa först (användarens beslut 2026-12-20: aldrig fler
     än tre singlar, inte heller när tips från två uppladdningar eller två dagar ligger kvar samtidigt)."""
@@ -90,16 +101,16 @@ def basta(tips: list, kombos: list) -> tuple[list, list]:
 
 
 def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
-    """Ett öppet spel i boken som är märkt som tips men inte längre visas (det trängdes undan av tre bättre singlar)
-    märks inte som tips, så att historiken och statistiken bara räknar det som visades. Bara spel vars match inte har
-    startat. True om något ändrades."""
+    """Boken följer det som visas: ett öppet spel som trängts undan av tre bättre singlar märks inte som tips, och ett
+    spel som visas (åter) märks som tips, så att historiken och statistiken räknar det som visades. Bara spel vars match
+    inte har startat. True om något ändrades."""
     import pandas as pd
     nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
     nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
     vis = {_spel(x) for x in visade or []}
     andrat = False
     for x in spel or []:
-        if not x.get("tips") or x.get("niva") == "kombo" or _spel(x) in vis:
+        if x.get("niva") == "kombo" or bool(x.get("tips")) == (_spel(x) in vis):
             continue
         if x.get("status", "oppen") != "oppen" or x.get("utfall") is not None:
             continue
@@ -109,7 +120,7 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
         except (TypeError, ValueError):
             continue
         if t > nu:
-            x["tips"] = False
+            x["tips"] = _spel(x) in vis
             andrat = True
     return andrat
 
