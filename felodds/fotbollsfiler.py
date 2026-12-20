@@ -307,7 +307,7 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 tips=bool(tips), match=b.match, liga=m["liga"],
                 home=m["home"], away=m["away"], start=m["start"], familj=m["familj"], stat=m["stat"], sida=m["sida"],
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
-                p=float(b.p), ev=float(b.ev), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
+                p=float(b.p), ev=float(b.ev), ev_lag=float(b.ev_lag), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
                 senaste=m.get("senaste") or [], motst=m.get("motst") or [],
                 senaste_lag=m.get("senaste_lag") or {}, motst_lag=m.get("motst_lag") or {}, vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
                 grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"), modell=m.get("modell", "v1"),
@@ -522,7 +522,8 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         ben = [_rad(b, "ben") for b in c.ben]
         komborader.append(dict(id="kombo|" + "|".join(sorted(x["id"] for x in ben)), niva="kombo", tips=False,
                                match=" + ".join(x["match"] for x in ben), val=" + ".join(x["val"] for x in ben),
-                               start=min(x["start"] for x in ben), odds=float(c.odds), p=float(c.p), ev=float(c.ev), ben=ben))
+                               start=min(x["start"] for x in ben), odds=float(c.odds), p=float(c.p), ev=float(c.ev),
+                               ev_lag=float(c.ev_lag), ben=ben))
     spel = las_bok(udata)
     from . import pappersbok as PB
     reg = {s["id"]: s.get("registrerad") for s in spel}
@@ -575,6 +576,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     g_kombos = [c for c in gammal.get("kombos") or [] if all(i_dag(b) for b in c.get("ben") or [c])]
     ut["tips"], ut["kombos"] = behall_visade(g_tips, ut["tips"], g_kombos, ut["kombos"], now)
     ut["kombos"] = [c for c in ut["kombos"] if c.get("id") in finns]    # en visad kombo finns alltid i boken
+    from .tips import synka_bokflagga
+    if synka_bokflagga(spel, ut["tips"], now):     # bara de tre visade singlarna räknas som tips (2026-12-20)
+        spara_bok(udata, spel)
     from .tips import linjelage, spegla_linjer
     ut["tips"] = linjelage(ut["tips"], bets, now)          # Unibets pris nu på samma marknad (bara visning)
     if lagg_i_bok and spegla_linjer(spel, ut["tips"]):

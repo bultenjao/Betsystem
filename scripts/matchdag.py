@@ -306,7 +306,9 @@ def main(argv=None):
     last["tips"] = TIPS.linjelage(last["tips"], all_bets)     # Unibets pris nu på samma marknad (bara visning)
     if (udata / FILBOK).exists():
         fbl = Spelbok.load(udata / FILBOK)
-        if TIPS.spegla_linjer(fbl.spel, last["tips"]):
+        andrat = TIPS.spegla_linjer(fbl.spel, last["tips"])
+        andrat = TIPS.synka_bokflagga(fbl.spel, last["tips"]) or andrat   # bara de tre visade singlarna (2026-12-20)
+        if andrat:
             fbl.save()
     last["granskad"] = pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")   # visas som klockslag på sidan
     (udata / "senaste_matchdag.json").write_text(json.dumps(last, ensure_ascii=False, indent=1, default=float))

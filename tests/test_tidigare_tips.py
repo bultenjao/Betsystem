@@ -42,7 +42,7 @@ def test_ingen_omanalys_fram_och_tillbaka(tmp_path):
     assert inkorg.ej_analyserade(tmp_path, NU) == {}
 
 
-def test_sidan_visar_upp_till_tre_singlar_per_speldag():
+def test_sidan_visar_hogst_tre_singlar_totalt_aven_over_tva_speldagar():   # 2026-12-20: inte längre per speldag
     # datum framåt i tiden (matcher som startat visas aldrig), så att testet inte blir inaktuellt
     from datetime import datetime, timedelta, timezone
     d1 = (datetime.now(timezone.utc) + timedelta(days=2)).strftime("%Y-%m-%dT01:00:00Z")
@@ -50,7 +50,7 @@ def test_sidan_visar_upp_till_tre_singlar_per_speldag():
     tips = [dict(PIT, match=f"M{i} - X", start=d1) for i in range(4)] + \
            [dict(PIT, match=f"N{i} - X", start=d2) for i in range(2)]
     ts, _ = dashboard._visade(tips, [])
-    assert [x["match"] for x in ts] == ["M0 - X", "M1 - X", "M2 - X", "N0 - X", "N1 - X"]
+    assert [x["match"] for x in ts] == ["M0 - X", "M1 - X", "M2 - X"]
 
 
 def test_visat_tips_ligger_kvar_nar_linjen_flyttas():

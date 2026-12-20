@@ -69,7 +69,49 @@ def kombos(bets: list[Bet]) -> list[Combo]:
 
 
 def komborad(c: Combo) -> dict:
-    return dict(odds=float(c.odds), p=float(c.p), ev=float(c.ev), ben=[rad(b) for b in c.ben])
+    return dict(odds=float(c.odds), p=float(c.p), ev=float(c.ev), ev_lag=float(c.ev_lag), ben=[rad(b) for b in c.ben])
+
+
+def rang(x: dict) -> float:
+    """Rangordningen bland visade tips: nedre gränsen för värdet som i urvalet (valj, kombos); äldre rader utan den
+    rangordnas efter värdet."""
+    v = x.get("ev_lag", x.get("ev"))
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return float("-inf")
+
+
+def basta(tips: list, kombos: list) -> tuple[list, list]:
+    """Högst MAX_TOTALT singlar och MAX_KOMBOS kombos totalt, de bästa först (användarens beslut 2026-12-20: aldrig fler
+    än tre singlar, inte heller när tips från två uppladdningar eller två dagar ligger kvar samtidigt)."""
+    return (sorted(tips or [], key=lambda x: -rang(x))[:MAX_TOTALT],
+            sorted(kombos or [], key=lambda x: -rang(x))[:MAX_KOMBOS])
+
+
+def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
+    """Ett öppet spel i boken som är märkt som tips men inte längre visas (det trängdes undan av tre bättre singlar)
+    märks inte som tips, så att historiken och statistiken bara räknar det som visades. Bara spel vars match inte har
+    startat. True om något ändrades."""
+    import pandas as pd
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
+    vis = {_spel(x) for x in visade or []}
+    andrat = False
+    for x in spel or []:
+        if not x.get("tips") or x.get("niva") == "kombo" or _spel(x) in vis:
+            continue
+        if x.get("status", "oppen") != "oppen" or x.get("utfall") is not None:
+            continue
+        try:
+            t = pd.Timestamp(x.get("start"))
+            t = t.tz_localize("UTC") if t.tzinfo is None else t
+        except (TypeError, ValueError):
+            continue
+        if t > nu:
+            x["tips"] = False
+            andrat = True
+    return andrat
 
 
 STORT_GAP = 0.15        # modellen minst så långt över oddsets chans: visa en varning (bara visning)
@@ -90,7 +132,8 @@ def rad(b: Bet) -> dict:
                 senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
                 deltagare=b.meta.get("deltagare") or "", familj=b.meta.get("familj") or "",
                 grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),
-                lagsta_odds=(1 + FELODDS_EV) / float(b.p))       # under det oddset finns inget värde kvar enligt modellen
+                lagsta_odds=(1 + FELODDS_EV) / float(b.p),       # under det oddset finns inget värde kvar enligt modellen
+                ev_lag=float(b.ev_lag))                           # nedre gränsen: rangordningen (rang)
 
 
 def motivering(x: dict) -> str:
@@ -333,6 +376,7 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
     oddset och värdet när tipset gavs ligger kvar och dagens pris står under "nu").
     Nya tips på en match som redan har ett tips tas inte med (ett per match, det först visade gäller), och inte heller
     nya kombos med en match som redan finns i en kvarvarande kombo. Används för hockeyn och fotbollen (2026-12-09).
+    Därefter visas bara de tre bästa singlarna och två bästa kombos totalt (basta, 2026-12-20).
     """
     import pandas as pd
     nu = pd.Timestamp(nu)
@@ -373,7 +417,7 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
               if c.get("ben") and all(kommande(b) for b in c["ben"])]
     i_kombo, sedda = {b.get("match") for c in kombos for b in c["ben"]}, {_benen(c) for c in kombos}
     kombos += [c for c in nya_kombos if _benen(c) not in sedda and not any(b.get("match") in i_kombo for b in c.get("ben") or [])]
-    return tips, kombos
+    return basta(tips, kombos)
 
 
 UNDERLAG = ("senaste", "motst", "senaste_lag", "motst_lag", "traff", "matcher", "vantat")
