@@ -1,0 +1,2198 @@
+{
+ "datum": "2026-12-19",
+ "tid": "2026-12-19T21:56+00:00",
+ "matcher": [
+  {
+   "match": "Brighton - Ipswich Town",
+   "start": "2026-12-20T14:00:00Z",
+   "marknader": 135,
+   "odds": {
+    "ph": 0.7382,
+    "pa": 0.0982,
+    "po": 0.6311
+   }
+  },
+  {
+   "match": "Sunderland - Crystal Palace",
+   "start": "2026-12-20T14:00:00Z",
+   "marknader": 133,
+   "odds": {
+    "ph": 0.4173,
+    "pa": 0.3065,
+    "po": 0.4856
+   }
+  },
+  {
+   "match": "Nottingham - Everton",
+   "start": "2026-12-20T14:00:00Z",
+   "marknader": 131,
+   "odds": {
+    "ph": 0.4397,
+    "pa": 0.2802,
+    "po": 0.4661
+   }
+  },
+  {
+   "match": "Arsenal - Manchester United",
+   "start": "2026-12-20T16:30:00Z",
+   "marknader": 138,
+   "odds": {
+    "ph": 0.708,
+    "pa": 0.1221,
+    "po": 0.6459
+   }
+  },
+  {
+   "match": "Rayo Vallecano - Málaga",
+   "start": "2026-12-20T13:00:00Z",
+   "marknader": 137,
+   "odds": {
+    "ph": 0.6118,
+    "pa": 0.1632,
+    "po": 0.567
+   }
+  },
+  {
+   "match": "Getafe - Levante",
+   "start": "2026-12-20T17:30:00Z",
+   "marknader": 131,
+   "odds": {
+    "ph": 0.4026,
+    "pa": 0.2964,
+    "po": 0.4169
+   }
+  },
+  {
+   "match": "Celta Vigo - Atlético Madrid",
+   "start": "2026-12-20T15:15:00Z",
+   "marknader": 134,
+   "odds": {
+    "ph": 0.2518,
+    "pa": 0.4752,
+    "po": 0.4803
+   }
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "marknader": 74,
+   "odds": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "match": "Alaves - Elche",
+   "start": "2026-12-20T17:30:00Z",
+   "marknader": 135,
+   "odds": {
+    "ph": 0.5313,
+    "pa": 0.208,
+    "po": 0.4921
+   }
+  },
+  {
+   "match": "Freiburg - Stuttgart",
+   "start": "2026-12-20T14:30:00Z",
+   "marknader": 98,
+   "odds": {
+    "ph": 0.4843,
+    "pa": 0.268,
+    "po": 0.6125
+   }
+  },
+  {
+   "match": "1. FC Union Berlin - TSG Hoffenheim",
+   "start": "2026-12-20T16:30:00Z",
+   "marknader": 100,
+   "odds": {
+    "ph": 0.2328,
+    "pa": 0.5372,
+    "po": 0.6698
+   }
+  },
+  {
+   "match": "FC Schalke 04 - Borussia M'gladbach",
+   "start": "2026-12-20T18:30:00Z",
+   "marknader": 98,
+   "odds": {
+    "ph": 0.447,
+    "pa": 0.2999,
+    "po": 0.5831
+   }
+  },
+  {
+   "match": "Chelsea - Aston Villa",
+   "start": "2026-12-21T20:00:00Z",
+   "marknader": 143,
+   "odds": {
+    "ph": 0.4843,
+    "pa": 0.268,
+    "po": 0.6173
+   }
+  }
+ ],
+ "granskade": 1587,
+ "per_statistik": {
+  "sot": 170,
+  "hornor": 536,
+  "mal": 393,
+  "kort": 208,
+  "raddn": 141,
+  "skott": 139
+ },
+ "felodds": [],
+ "mojliga": [
+  {
+   "id": "1028209156|fb_hornor_lag|7.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 7.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 7.5 hörnor",
+   "odds": 3.1,
+   "p": 0.414192920468278,
+   "ev": 0.28399805345166174,
+   "traff": 4,
+   "matcher": 10,
+   "oddschans": 0.3225806451612903,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 2.535050572117195,
+   "grans": 7.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_hornor_lag|6.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 6.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 6.5 hörnor",
+   "odds": 2.35,
+   "p": 0.5318036639850728,
+   "ev": 0.2497386103649213,
+   "traff": 5,
+   "matcher": 10,
+   "oddschans": 0.425531914893617,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.974412872848263,
+   "grans": 6.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028230601|fb_raddn_lag|3.5|away|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "FC Schalke 04 - Borussia M'gladbach",
+   "liga": "D1",
+   "home": "Schalke 04",
+   "away": "M'gladbach",
+   "start": "2026-12-20T18:30:00Z",
+   "familj": "fb_raddn_lag",
+   "stat": "raddn",
+   "sida": "away",
+   "linje": 3.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal målvaktsräddningar - Borussia M'gladbach (Avgörs genom användning av Opta-data)",
+   "val": "Borussia M'gladbach över 3.5 räddningar",
+   "odds": 2.12,
+   "p": 0.5621748329276983,
+   "ev": 0.19181064580672058,
+   "traff": 9,
+   "matcher": 10,
+   "oddschans": 0.4716981132075471,
+   "skal": [
+    "väntat 4.1 räddningar för M'gladbach"
+   ],
+   "senaste": [
+    5.0,
+    7.0,
+    5.0,
+    4.0,
+    6.0,
+    4.0,
+    3.0,
+    6.0,
+    5.0,
+    4.0
+   ],
+   "motst": [
+    [
+     "Ein Frankfurt",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Leverkusen",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Werder Bremen",
+     "b",
+     "2026-11-27"
+    ],
+    [
+     "Dortmund",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Hamburg",
+     "b",
+     "2026-11-06"
+    ],
+    [
+     "Paderborn",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Stuttgart",
+     "b",
+     "2026-10-23"
+    ],
+    [
+     "Hoffenheim",
+     "h",
+     "2026-10-18"
+    ],
+    [
+     "FC Koln",
+     "b",
+     "2026-10-11"
+    ],
+    [
+     "Mainz",
+     "h",
+     "2026-09-19"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 4.120711779103084,
+   "lagsta_odds": 1.8677463637633904,
+   "grans": 3.5,
+   "over": true,
+   "modell": "v1",
+   "modellversion": "v4",
+   "domare": null,
+   "matchbild": null
+  },
+  {
+   "id": "1028209156|fb_hornor_lag|5.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 5.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 5.5 hörnor",
+   "odds": 1.82,
+   "p": 0.6545734231599607,
+   "ev": 0.19132363015112852,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.5494505494505494,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.6040981238301932,
+   "grans": 5.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028072845|fb_hornor_lag|5.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Arsenal - Manchester United",
+   "liga": "E0",
+   "home": "Arsenal",
+   "away": "Man United",
+   "start": "2026-12-20T16:30:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 5.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor för Arsenal",
+   "val": "Arsenal under 5.5 hörnor",
+   "odds": 2.35,
+   "p": 0.4999876784693321,
+   "ev": 0.17497104440293043,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.425531914893617,
+   "skal": [
+    "väntat 5.8 hörnor för Arsenal"
+   ],
+   "senaste": [
+    5.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0,
+    7.0,
+    4.0,
+    12.0,
+    6.0,
+    2.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Brentford",
+     "b",
+     "2026-12-02"
+    ],
+    [
+     "Man City",
+     "h",
+     "2026-11-29"
+    ],
+    [
+     "Newcastle",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Hull",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Liverpool",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Everton",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Nott'm Forest",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Leeds",
+     "h",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 5.826291097632306,
+   "lagsta_odds": 2.1000517517041257,
+   "grans": 5.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.708,
+    "pa": 0.1221,
+    "po": 0.6459
+   }
+  },
+  {
+   "id": "1028209156|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Real Betis",
+   "val": "Real Betis under 2.5 kort",
+   "odds": 1.65,
+   "p": 0.6986007897140443,
+   "ev": 0.1526913030281729,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.6060606060606061,
+   "skal": [
+    "väntat 1.9 kort för Betis"
+   ],
+   "senaste": [
+    0.0,
+    2.0,
+    4.0,
+    4.0,
+    0.0,
+    2.0,
+    1.0,
+    5.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Santander",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Ath Madrid",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Vallecano",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Sevilla",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Elche",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Malaga",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Celta",
+     "b",
+     "2026-10-25"
+    ],
+    [
+     "Barcelona",
+     "h",
+     "2026-10-17"
+    ],
+    [
+     "Osasuna",
+     "h",
+     "2026-10-11"
+    ],
+    [
+     "La Coruna",
+     "b",
+     "2026-09-20"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.9159736333761406,
+   "lagsta_odds": 1.5030043129922495,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028072750|fb_skott_lag|16.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Nottingham - Everton",
+   "liga": "E0",
+   "home": "Nott'm Forest",
+   "away": "Everton",
+   "start": "2026-12-20T14:00:00Z",
+   "familj": "fb_skott_lag",
+   "stat": "skott",
+   "sida": "home",
+   "linje": 16.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott av Nottingham (avgörs genom Opta Data)",
+   "val": "Nottingham över 16.5 skott",
+   "odds": 2.12,
+   "p": 0.5380150266562387,
+   "ev": 0.14059185651122608,
+   "traff": 3,
+   "matcher": 10,
+   "oddschans": 0.4716981132075471,
+   "skal": [
+    "väntat 17.4 skott för Nott'm Forest"
+   ],
+   "senaste": [
+    13.0,
+    14.0,
+    12.0,
+    10.0,
+    18.0,
+    11.0,
+    15.0,
+    17.0,
+    14.0,
+    24.0
+   ],
+   "motst": [
+    [
+     "Sunderland",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Brighton",
+     "h",
+     "2026-12-05"
+    ],
+    [
+     "Hull",
+     "b",
+     "2026-12-02"
+    ],
+    [
+     "Chelsea",
+     "h",
+     "2026-11-27"
+    ],
+    [
+     "Bournemouth",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Man City",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Brentford",
+     "b",
+     "2026-10-31"
+    ],
+    [
+     "Ipswich",
+     "b",
+     "2026-10-23"
+    ],
+    [
+     "Arsenal",
+     "h",
+     "2026-10-18"
+    ],
+    [
+     "Crystal Palace",
+     "b",
+     "2026-10-11"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 17.44096830200525,
+   "lagsta_odds": 1.9516183526057738,
+   "grans": 16.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4397,
+    "pa": 0.2802,
+    "po": 0.4661
+   }
+  },
+  {
+   "id": "1028072845|fb_hornor_lag|6.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Arsenal - Manchester United",
+   "liga": "E0",
+   "home": "Arsenal",
+   "away": "Man United",
+   "start": "2026-12-20T16:30:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 6.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor för Arsenal",
+   "val": "Arsenal under 6.5 hörnor",
+   "odds": 1.8,
+   "p": 0.6313443355151476,
+   "ev": 0.13641980392726571,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.5555555555555556,
+   "skal": [
+    "väntat 5.8 hörnor för Arsenal"
+   ],
+   "senaste": [
+    5.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0,
+    7.0,
+    4.0,
+    12.0,
+    6.0,
+    2.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Brentford",
+     "b",
+     "2026-12-02"
+    ],
+    [
+     "Man City",
+     "h",
+     "2026-11-29"
+    ],
+    [
+     "Newcastle",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Hull",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Liverpool",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Everton",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Nott'm Forest",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Leeds",
+     "h",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 5.826291097632306,
+   "lagsta_odds": 1.6631177963183101,
+   "grans": 6.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.708,
+    "pa": 0.1221,
+    "po": 0.6459
+   }
+  },
+  {
+   "id": "1028209156|fb_kort_total|4.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.83,
+   "p": 0.6114948546173213,
+   "ev": 0.11903558394969815,
+   "traff": 11,
+   "matcher": 20,
+   "oddschans": 0.5464480874316939,
+   "skal": [
+    "väntat 4.0 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     3.0,
+     10.0,
+     4.0,
+     4.0,
+     4.0,
+     6.0,
+     6.0,
+     5.0,
+     6.0,
+     3.0
+    ],
+    "a": [
+     1.0,
+     2.0,
+     6.0,
+     9.0,
+     4.0,
+     4.0,
+     3.0,
+     7.0,
+     7.0,
+     2.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "La Coruna",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Real Madrid",
+      "h",
+      "2026-12-06"
+     ],
+     [
+      "Malaga",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "Espanol",
+      "h",
+      "2026-11-20"
+     ],
+     [
+      "Osasuna",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Sociedad",
+      "h",
+      "2026-11-01"
+     ],
+     [
+      "Getafe",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Levante",
+      "b",
+      "2026-10-21"
+     ],
+     [
+      "Valencia",
+      "b",
+      "2026-10-17"
+     ],
+     [
+      "Vallecano",
+      "b",
+      "2026-10-10"
+     ]
+    ],
+    "a": [
+     [
+      "Santander",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Ath Madrid",
+      "b",
+      "2026-12-06"
+     ],
+     [
+      "Vallecano",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Sevilla",
+      "b",
+      "2026-11-21"
+     ],
+     [
+      "Elche",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Malaga",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Celta",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Barcelona",
+      "h",
+      "2026-10-17"
+     ],
+     [
+      "Osasuna",
+      "h",
+      "2026-10-11"
+     ],
+     [
+      "La Coruna",
+      "b",
+      "2026-09-20"
+     ]
+    ]
+   },
+   "vantat": 4.0017645365956485,
+   "lagsta_odds": 1.7171035734341524,
+   "grans": 4.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_hornor_lag|4.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 4.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 4.5 hörnor",
+   "odds": 1.45,
+   "p": 0.7709662989878912,
+   "ev": 0.11790113353244203,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.6896551724137931,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.3619272351831964,
+   "grans": 4.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028230587|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Freiburg - Stuttgart",
+   "liga": "D1",
+   "home": "Freiburg",
+   "away": "Stuttgart",
+   "start": "2026-12-20T14:30:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Stuttgart",
+   "val": "Stuttgart under 2.5 kort",
+   "odds": 1.52,
+   "p": 0.7314156831861316,
+   "ev": 0.11175183844292014,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.6578947368421053,
+   "skal": [
+    "väntat 1.8 kort för Stuttgart"
+   ],
+   "senaste": [
+    1.0,
+    2.0,
+    4.0,
+    1.0,
+    1.0,
+    4.0,
+    2.0,
+    0.0,
+    0.0,
+    2.0
+   ],
+   "motst": [
+    [
+     "Union Berlin",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Elversberg",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Ein Frankfurt",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Schalke 04",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Werder Bremen",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Leverkusen",
+     "b",
+     "2026-10-31"
+    ],
+    [
+     "M'gladbach",
+     "h",
+     "2026-10-23"
+    ],
+    [
+     "Hamburg",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Paderborn",
+     "b",
+     "2026-10-10"
+    ],
+    [
+     "Dortmund",
+     "h",
+     "2026-09-19"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.7897329671092719,
+   "lagsta_odds": 1.4355721707061,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4843,
+    "pa": 0.268,
+    "po": 0.6125
+   }
+  },
+  {
+   "id": "1028072845|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Arsenal - Manchester United",
+   "liga": "E0",
+   "home": "Arsenal",
+   "away": "Man United",
+   "start": "2026-12-20T16:30:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Arsenal",
+   "val": "Arsenal under 2.5 kort",
+   "odds": 1.32,
+   "p": 0.8335495474262267,
+   "ev": 0.1002854026026192,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.7575757575757576,
+   "skal": [
+    "väntat 1.4 kort för Arsenal"
+   ],
+   "senaste": [
+    0.0,
+    1.0,
+    2.0,
+    4.0,
+    3.0,
+    2.0,
+    4.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Brentford",
+     "b",
+     "2026-12-02"
+    ],
+    [
+     "Man City",
+     "h",
+     "2026-11-29"
+    ],
+    [
+     "Newcastle",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Hull",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Liverpool",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Everton",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Nott'm Forest",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Leeds",
+     "h",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.3997851852364884,
+   "lagsta_odds": 1.2596731690900838,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.708,
+    "pa": 0.1221,
+    "po": 0.6459
+   }
+  },
+  {
+   "id": "1028072845|fb_hornor_lag|7.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Arsenal - Manchester United",
+   "liga": "E0",
+   "home": "Arsenal",
+   "away": "Man United",
+   "start": "2026-12-20T16:30:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 7.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor för Arsenal",
+   "val": "Arsenal under 7.5 hörnor",
+   "odds": 1.48,
+   "p": 0.7417175953121397,
+   "ev": 0.09774204106196671,
+   "traff": 9,
+   "matcher": 10,
+   "oddschans": 0.6756756756756757,
+   "skal": [
+    "väntat 5.8 hörnor för Arsenal"
+   ],
+   "senaste": [
+    5.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0,
+    7.0,
+    4.0,
+    12.0,
+    6.0,
+    2.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Brentford",
+     "b",
+     "2026-12-02"
+    ],
+    [
+     "Man City",
+     "h",
+     "2026-11-29"
+    ],
+    [
+     "Newcastle",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Hull",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Liverpool",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Everton",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Nott'm Forest",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Leeds",
+     "h",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 5.826291097632306,
+   "lagsta_odds": 1.4156331286143007,
+   "grans": 7.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.708,
+    "pa": 0.1221,
+    "po": 0.6459
+   }
+  }
+ ],
+ "nya_i_boken": 11,
+ "tips": [
+  {
+   "id": "1028209156|fb_hornor_lag|5.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 5.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 5.5 hörnor",
+   "odds": 1.82,
+   "p": 0.6545734231599607,
+   "ev": 0.19132363015112852,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.5494505494505494,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.6040981238301932,
+   "grans": 5.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028072845|fb_hornor_lag|6.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Arsenal - Manchester United",
+   "liga": "E0",
+   "home": "Arsenal",
+   "away": "Man United",
+   "start": "2026-12-20T16:30:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 6.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor för Arsenal",
+   "val": "Arsenal under 6.5 hörnor",
+   "odds": 1.8,
+   "p": 0.6313443355151476,
+   "ev": 0.13641980392726571,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.5555555555555556,
+   "skal": [
+    "väntat 5.8 hörnor för Arsenal"
+   ],
+   "senaste": [
+    5.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0,
+    7.0,
+    4.0,
+    12.0,
+    6.0,
+    2.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Brentford",
+     "b",
+     "2026-12-02"
+    ],
+    [
+     "Man City",
+     "h",
+     "2026-11-29"
+    ],
+    [
+     "Newcastle",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Hull",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Liverpool",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Everton",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Nott'm Forest",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Leeds",
+     "h",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 5.826291097632306,
+   "lagsta_odds": 1.6631177963183101,
+   "grans": 6.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.708,
+    "pa": 0.1221,
+    "po": 0.6459
+   }
+  },
+  {
+   "id": "1028230587|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Freiburg - Stuttgart",
+   "liga": "D1",
+   "home": "Freiburg",
+   "away": "Stuttgart",
+   "start": "2026-12-20T14:30:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Stuttgart",
+   "val": "Stuttgart under 2.5 kort",
+   "odds": 1.52,
+   "p": 0.7314156831861316,
+   "ev": 0.11175183844292014,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.6578947368421053,
+   "skal": [
+    "väntat 1.8 kort för Stuttgart"
+   ],
+   "senaste": [
+    1.0,
+    2.0,
+    4.0,
+    1.0,
+    1.0,
+    4.0,
+    2.0,
+    0.0,
+    0.0,
+    2.0
+   ],
+   "motst": [
+    [
+     "Union Berlin",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Elversberg",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Ein Frankfurt",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Schalke 04",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Werder Bremen",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Leverkusen",
+     "b",
+     "2026-10-31"
+    ],
+    [
+     "M'gladbach",
+     "h",
+     "2026-10-23"
+    ],
+    [
+     "Hamburg",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Paderborn",
+     "b",
+     "2026-10-10"
+    ],
+    [
+     "Dortmund",
+     "h",
+     "2026-09-19"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.7897329671092719,
+   "lagsta_odds": 1.4355721707061,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4843,
+    "pa": 0.268,
+    "po": 0.6125
+   }
+  }
+ ],
+ "kombos": [
+  {
+   "id": "kombo|1028072845|fb_hornor_lag|6.5|home|OT_UNDER|1028230587|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "kombo",
+   "tips": false,
+   "match": "Arsenal - Manchester United + Freiburg - Stuttgart",
+   "val": "Arsenal under 6.5 hörnor + Stuttgart under 2.5 kort",
+   "start": "2026-12-20T14:30:00Z",
+   "odds": 2.736,
+   "p": 0.46177514848650597,
+   "ev": 0.2634168062590805,
+   "ben": [
+    {
+     "id": "1028072845|fb_hornor_lag|6.5|home|OT_UNDER",
+     "niva": "ben",
+     "tips": false,
+     "match": "Arsenal - Manchester United",
+     "liga": "E0",
+     "home": "Arsenal",
+     "away": "Man United",
+     "start": "2026-12-20T16:30:00Z",
+     "familj": "fb_hornor_lag",
+     "stat": "hornor",
+     "sida": "home",
+     "linje": 6.5,
+     "utfallstyp": "OT_UNDER",
+     "marknad": "Antal hörnor för Arsenal",
+     "val": "Arsenal under 6.5 hörnor",
+     "odds": 1.8,
+     "p": 0.6313443355151476,
+     "ev": 0.13641980392726571,
+     "traff": 8,
+     "matcher": 10,
+     "oddschans": 0.5555555555555556,
+     "skal": [
+      "väntat 5.8 hörnor för Arsenal"
+     ],
+     "senaste": [
+      5.0,
+      3.0,
+      3.0,
+      6.0,
+      3.0,
+      7.0,
+      4.0,
+      12.0,
+      6.0,
+      2.0
+     ],
+     "motst": [
+      [
+       "Bournemouth",
+       "h",
+       "2026-12-13"
+      ],
+      [
+       "Tottenham",
+       "b",
+       "2026-12-06"
+      ],
+      [
+       "Brentford",
+       "b",
+       "2026-12-02"
+      ],
+      [
+       "Man City",
+       "h",
+       "2026-11-29"
+      ],
+      [
+       "Newcastle",
+       "b",
+       "2026-11-21"
+      ],
+      [
+       "Hull",
+       "h",
+       "2026-11-07"
+      ],
+      [
+       "Liverpool",
+       "b",
+       "2026-11-01"
+      ],
+      [
+       "Everton",
+       "h",
+       "2026-10-24"
+      ],
+      [
+       "Nott'm Forest",
+       "b",
+       "2026-10-18"
+      ],
+      [
+       "Leeds",
+       "h",
+       "2026-10-10"
+      ]
+     ],
+     "senaste_lag": {},
+     "motst_lag": {},
+     "vantat": 5.826291097632306,
+     "lagsta_odds": 1.6631177963183101,
+     "grans": 6.5,
+     "over": false,
+     "modell": "matchbild",
+     "modellversion": "v2",
+     "domare": null,
+     "matchbild": {
+      "ph": 0.708,
+      "pa": 0.1221,
+      "po": 0.6459
+     }
+    },
+    {
+     "id": "1028230587|fb_kort_lag|2.5|away|OT_UNDER",
+     "niva": "ben",
+     "tips": false,
+     "match": "Freiburg - Stuttgart",
+     "liga": "D1",
+     "home": "Freiburg",
+     "away": "Stuttgart",
+     "start": "2026-12-20T14:30:00Z",
+     "familj": "fb_kort_lag",
+     "stat": "kort",
+     "sida": "away",
+     "linje": 2.5,
+     "utfallstyp": "OT_UNDER",
+     "marknad": "Antal kort - Stuttgart",
+     "val": "Stuttgart under 2.5 kort",
+     "odds": 1.52,
+     "p": 0.7314156831861316,
+     "ev": 0.11175183844292014,
+     "traff": 8,
+     "matcher": 10,
+     "oddschans": 0.6578947368421053,
+     "skal": [
+      "väntat 1.8 kort för Stuttgart"
+     ],
+     "senaste": [
+      1.0,
+      2.0,
+      4.0,
+      1.0,
+      1.0,
+      4.0,
+      2.0,
+      0.0,
+      0.0,
+      2.0
+     ],
+     "motst": [
+      [
+       "Union Berlin",
+       "h",
+       "2026-12-12"
+      ],
+      [
+       "Elversberg",
+       "b",
+       "2026-12-06"
+      ],
+      [
+       "Ein Frankfurt",
+       "h",
+       "2026-11-28"
+      ],
+      [
+       "Schalke 04",
+       "b",
+       "2026-11-21"
+      ],
+      [
+       "Werder Bremen",
+       "h",
+       "2026-11-07"
+      ],
+      [
+       "Leverkusen",
+       "b",
+       "2026-10-31"
+      ],
+      [
+       "M'gladbach",
+       "h",
+       "2026-10-23"
+      ],
+      [
+       "Hamburg",
+       "b",
+       "2026-10-17"
+      ],
+      [
+       "Paderborn",
+       "b",
+       "2026-10-10"
+      ],
+      [
+       "Dortmund",
+       "h",
+       "2026-09-19"
+      ]
+     ],
+     "senaste_lag": {},
+     "motst_lag": {},
+     "vantat": 1.7897329671092719,
+     "lagsta_odds": 1.4355721707061,
+     "grans": 2.5,
+     "over": false,
+     "modell": "matchbild",
+     "modellversion": "v2",
+     "domare": null,
+     "matchbild": {
+      "ph": 0.4843,
+      "pa": 0.268,
+      "po": 0.6125
+     }
+    }
+   ]
+  }
+ ],
+ "bevakning": [
+  {
+   "match": "Celta Vigo - Atlético Madrid",
+   "marknad": "Antal mål",
+   "val": "Över 4.5 mål i matchen",
+   "odds": 7.0,
+   "p": 0.1909520746915426,
+   "ev": 0.3366645228407983
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 7.5 hörnor",
+   "odds": 3.1,
+   "p": 0.414192920468278,
+   "ev": 0.28399805345166174
+  },
+  {
+   "match": "Arsenal - Manchester United",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 5.8,
+   "p": 0.21886102238397953,
+   "ev": 0.2693939298270813
+  },
+  {
+   "match": "Rayo Vallecano - Málaga",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 4.4,
+   "p": 0.2871878861527881,
+   "ev": 0.26362669907226777
+  },
+  {
+   "match": "Celta Vigo - Atlético Madrid",
+   "marknad": "Antal mål",
+   "val": "Över 3.5 mål i matchen",
+   "odds": 3.55,
+   "p": 0.35489062485383194,
+   "ev": 0.2598617182311034
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 6.5 hörnor",
+   "odds": 2.35,
+   "p": 0.5318036639850728,
+   "ev": 0.2497386103649213
+  },
+  {
+   "match": "Celta Vigo - Atlético Madrid",
+   "marknad": "Antal mål för Celta Vigo",
+   "val": "Celta Vigo över 1.5 mål",
+   "odds": 3.1,
+   "p": 0.40103327174663406,
+   "ev": 0.24320314241456553
+  },
+  {
+   "match": "Arsenal - Manchester United",
+   "marknad": "Antal mål",
+   "val": "Under 2.5 mål i matchen",
+   "odds": 2.7,
+   "p": 0.45211530222267604,
+   "ev": 0.2207113160012253
+  }
+ ],
+ "avvisade": [
+  "Dep. La Coruña - Real Madrid: lagen hittas inte i någon av de sex ligorna"
+ ],
+ "okanda": [
+  "Player's shots (Settled using Opta data)",
+  "Player's fouls conceded (Settled using Opta data)",
+  "Player's shots on target (Settled using Opta data)",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Asian Total",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Corners - 1st Half",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Offsides (Settled using Opta data)",
+  "Total Corners - 2nd Half",
+  "Total Goals - 0:00-14:59",
+  "Total Goals - 0:00-4:59",
+  "Total Penalties Scored",
+  "Total Penalties Awarded",
+  "Total Corners Interval - 0:00-14:59",
+  "Total Corners Interval - 0:00-4:59",
+  "Player's Shots on Target Outside the Box",
+  "Player's Headed Shots on Target",
+  "Total Goals by Brighton - 1st Half",
+  "Total Goals by Brighton - 2nd Half",
+  "Total Corners By Brighton - 1st Half",
+  "Total Fouls conceded by Ipswich Town (Settled using Opta data)",
+  "Total Corners By Sunderland - 1st Half"
+ ]
+}

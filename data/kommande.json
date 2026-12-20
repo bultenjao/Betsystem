@@ -1,0 +1,182 @@
+{
+ "tid": "2026-12-20T00:00+00:00",
+ "nhl": [
+  {
+   "home": "Minnesota Wild",
+   "away": "Montréal Canadiens",
+   "start": "2026-12-20T00:06:00Z"
+  },
+  {
+   "home": "Columbus Blue Jackets",
+   "away": "Los Angeles Kings",
+   "start": "2026-12-20T00:10:00Z"
+  },
+  {
+   "home": "Winnipeg Jets",
+   "away": "Dallas Stars",
+   "start": "2026-12-20T00:10:00Z"
+  },
+  {
+   "home": "Washington Capitals",
+   "away": "St Louis Blues",
+   "start": "2026-12-20T00:10:00Z"
+  },
+  {
+   "home": "Toronto Maple Leafs",
+   "away": "Tampa Bay Lightning",
+   "start": "2026-12-20T00:10:00Z"
+  },
+  {
+   "home": "Vancouver Canucks",
+   "away": "San Jose Sharks",
+   "start": "2026-12-20T03:10:00Z"
+  },
+  {
+   "home": "Chicago Blackhawks",
+   "away": "Ottawa Senators",
+   "start": "2026-12-20T13:10:00Z"
+  },
+  {
+   "home": "Boston Bruins",
+   "away": "Philadelphia Flyers",
+   "start": "2026-12-20T18:10:00Z"
+  },
+  {
+   "home": "Winnipeg Jets",
+   "away": "Dallas Stars",
+   "start": "2026-12-20T22:10:00Z"
+  },
+  {
+   "home": "Detroit Red Wings",
+   "away": "Tampa Bay Lightning",
+   "start": "2026-12-20T22:10:00Z"
+  },
+  {
+   "home": "Buffalo Sabres",
+   "away": "Los Angeles Kings",
+   "start": "2026-12-20T23:10:00Z"
+  },
+  {
+   "home": "Edmonton Oilers",
+   "away": "Anaheim Ducks",
+   "start": "2026-12-21T00:10:00Z"
+  },
+  {
+   "home": "New Jersey Devils",
+   "away": "Nashville Predators",
+   "start": "2026-12-21T00:10:00Z"
+  },
+  {
+   "home": "New York Islanders",
+   "away": "New York Rangers",
+   "start": "2026-12-21T00:10:00Z"
+  },
+  {
+   "home": "Colorado Avalanche",
+   "away": "Seattle Kraken",
+   "start": "2026-12-21T01:10:00Z"
+  }
+ ],
+ "fotboll": {
+  "E0": [
+   {
+    "home": "Brighton and Hove Albion",
+    "away": "Ipswich Town",
+    "start": "2026-12-20T14:00:00Z"
+   },
+   {
+    "home": "Sunderland",
+    "away": "Crystal Palace",
+    "start": "2026-12-20T14:00:00Z"
+   },
+   {
+    "home": "Nottingham Forest",
+    "away": "Everton",
+    "start": "2026-12-20T14:00:00Z"
+   },
+   {
+    "home": "Arsenal",
+    "away": "Manchester United",
+    "start": "2026-12-20T16:30:00Z"
+   }
+  ],
+  "SP1": [
+   {
+    "home": "Rayo Vallecano",
+    "away": "Málaga",
+    "start": "2026-12-20T13:00:00Z"
+   },
+   {
+    "home": "Celta Vigo",
+    "away": "Atlético Madrid",
+    "start": "2026-12-20T15:15:00Z"
+   },
+   {
+    "home": "Alavés",
+    "away": "Elche CF",
+    "start": "2026-12-20T17:30:00Z"
+   },
+   {
+    "home": "Getafe",
+    "away": "Levante",
+    "start": "2026-12-20T17:30:00Z"
+   },
+   {
+    "home": "Deportivo La Coruña",
+    "away": "Real Madrid",
+    "start": "2026-12-20T20:00:00Z"
+   }
+  ],
+  "D1": [
+   {
+    "home": "SC Freiburg",
+    "away": "VfB Stuttgart",
+    "start": "2026-12-20T14:30:00Z"
+   },
+   {
+    "home": "Union Berlin",
+    "away": "TSG Hoffenheim",
+    "start": "2026-12-20T16:30:00Z"
+   },
+   {
+    "home": "FC Schalke 04",
+    "away": "Borussia Monchengladbach",
+    "start": "2026-12-20T18:30:00Z"
+   }
+  ]
+ },
+ "fotboll_nasta": "2026-12-20T13:00:00Z",
+ "fotboll_startade": {
+  "SP1": [
+   {
+    "home": "Barcelona",
+    "away": "Real Sociedad",
+    "start": "2026-12-19T20:00:00Z"
+   },
+   {
+    "home": "CA Osasuna",
+    "away": "Villarreal",
+    "start": "2026-12-19T17:30:00Z"
+   },
+   {
+    "home": "Valencia",
+    "away": "Espanyol",
+    "start": "2026-12-19T15:15:00Z"
+   }
+  ],
+  "E0": [
+   {
+    "home": "Liverpool",
+    "away": "Tottenham Hotspur",
+    "start": "2026-12-19T17:30:00Z"
+   }
+  ],
+  "D1": [
+   {
+    "home": "RB Leipzig",
+    "away": "Borussia Dortmund",
+    "start": "2026-12-19T17:30:00Z"
+   }
+  ]
+ }
+}
