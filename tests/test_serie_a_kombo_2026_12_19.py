@@ -56,3 +56,18 @@ def test_kombo_av_visade_singlar_raknas_inte_i_totalen(tmp_path):
     hist = dashboard._historik_fotboll(tmp_path, [])
     html = dashboard._historik_html(hist)
     assert html.count("data-dubbel=1") == 2 and "Kombos" in html     # singlarna står kvar i listan och redovisas för sig
+
+
+def test_kombo_i_provperioden_tacker_inte_singel_i_testperioden():
+    """Real Sociedad över 2,5 hörnor (2026-12-19): testperiodens singel (#t) räknades bort för att provperiodens
+    kombo hade samma ben."""
+    from felodds import tips
+    ben = dict(match="A - B", val="A över 2.5 hörnor")
+    ben2 = dict(match="C - D", val="Under 4.5 kort i matchen")
+    gammal = dict(ben, niva="mojligt", tips=True, registrerad="2026-12-18T23:54:11+00:00", id="1|x")
+    gammal2 = dict(ben2, niva="mojligt", tips=True, registrerad="2026-12-18T23:54:11+00:00", id="2|x")
+    kombo = dict(niva="kombo", ben=[ben, ben2], registrerad="2026-12-18T23:54:11+00:00", id="kombo|1|2")
+    ny = dict(ben, niva="mojligt", tips=True, registrerad="2026-12-19T15:59:49+00:00", id="1|x#t")
+    bok = [gammal, gammal2, kombo, ny]
+    t = tips.tackta_singlar(bok)
+    assert tips.raknas_ej(gammal, t) and not tips.raknas_ej(ny, t)

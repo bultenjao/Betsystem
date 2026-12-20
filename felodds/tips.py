@@ -480,24 +480,33 @@ def _spelnyckel(x: dict) -> tuple[str, str]:
     return str(x.get("match") or "").strip(), str(x.get("val") or "").strip()
 
 
-def visade_singlar(bok: list[dict]) -> set[tuple[str, str]]:
-    """(match, val) för singlar som visats som tips i boken."""
-    return {_spelnyckel(x) for x in bok or [] if x.get("niva") != "kombo" and x.get("tips")}
+def _per(x: dict) -> str:
+    """Perioden spelet registrerades i. En singel och en kombo hör bara ihop inom samma period: annars räknades
+    testperiodens Real Sociedad över 2,5 hörnor (#t, 2026-12-19) inte, för att provperiodens kombo med samma ben fanns."""
+    from . import pappersbok as PB
+    return "test" if PB.i_period(x, x.get("registrerad") or x.get("tid"), "test") else "prov"
 
 
-def ar_dubbel(kombo: dict, singlar: set[tuple[str, str]]) -> bool:
-    """En kombo vars alla ben också visades som singlar."""
+def visade_singlar(bok: list[dict]) -> set[tuple[str, str, str]]:
+    """(match, val, period) för singlar som visats som tips i boken."""
+    return {_spelnyckel(x) + (_per(x),) for x in bok or [] if x.get("niva") != "kombo" and x.get("tips")}
+
+
+def ar_dubbel(kombo: dict, singlar: set[tuple[str, str, str]]) -> bool:
+    """En kombo vars alla ben också visades som singlar i samma period."""
     ben = kombo.get("ben") or []
-    return kombo.get("niva") == "kombo" and bool(ben) and all(_spelnyckel(b) in singlar for b in ben)
+    per = _per(kombo)
+    return kombo.get("niva") == "kombo" and bool(ben) and all(_spelnyckel(b) + (per,) in singlar for b in ben)
 
 
-def tackta_singlar(bok: list[dict]) -> set[tuple[str, str]]:
-    """(match, val) för visade singlar som ingår i en kombo där alla ben visades som singlar."""
+def tackta_singlar(bok: list[dict]) -> set[tuple[str, str, str]]:
+    """(match, val, period) för visade singlar som ingår i en kombo där alla ben visades som singlar."""
     singlar = visade_singlar(bok)
-    ut: set[tuple[str, str]] = set()
+    ut: set[tuple[str, str, str]] = set()
     for x in bok or []:
         if ar_dubbel(x, singlar):
-            ut |= {_spelnyckel(b) for b in x.get("ben") or []}
+            per = _per(x)
+            ut |= {_spelnyckel(b) + (per,) for b in x.get("ben") or []}
     return ut
 
 
@@ -505,4 +514,4 @@ def raknas_ej(x: dict, tackta: set[tuple[str, str]]) -> bool:
     """Användarens beslut 2026-12-19 (andra svaret): man spelar kombon, inte två singlar. Visas två singlar som också
     bildar en visad kombo räknas kombon i totalerna och singlarna inte. Är bara ett ben en visad singel räknas både
     singeln och kombon. Singlarna står kvar i listan och i singelraden."""
-    return x.get("niva") != "kombo" and bool(x.get("tips")) and _spelnyckel(x) in tackta
+    return x.get("niva") != "kombo" and bool(x.get("tips")) and _spelnyckel(x) + (_per(x),) in tackta
