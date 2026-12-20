@@ -2524,12 +2524,13 @@ function kvNorm(d){return ((d&&d.games)||[]).map(g=>{const pd=g.periodDescriptor
   mal:(g.goals||[]).map(m=>({per:(m.periodDescriptor||{}).number||m.period||0,ptyp:(m.periodDescriptor||{}).periodType||'',tid:String(m.timeInPeriod||''),
    namn:nm(m.name),lag:ab(m.teamAbbrev),ass:(m.assists||[]).map(x=>nm(x.name)).filter(Boolean),
    styrka:String(m.strength||''),mod:String(m.goalModifier||''),hs:m.homeScore,as_:m.awayScore}))};}).filter(g=>g.id&&g.ha&&g.aa);}
-// Numerärt läge ur NHL:s situation: powerplay och tom kasse med nedräkning (2026-12-07, användarens önskemål)
+// Numerärt läge ur NHL:s situation: powerplay (tiden som NHL anger, följer matchklockan) och tom kasse (2026-12-07, 2026-12-20)
 function kvSitNorm(s){if(!s||typeof s!=='object')return null;const lag=x=>({d:((x||{}).situationDescriptions||[]).map(String),n:Number((x||{}).strength)||0});
  const h=lag(s.homeTeam),a=lag(s.awayTeam);if(!h.d.length&&!a.d.length)return null;return {h,a,sek:Number(s.secondsRemaining)||0,t0:Date.now()};}
 function kvSitText(g,sida){const s=g&&g.sit;if(!s||kvLage(g).kl!=='live')return null;const m=sida==='h'?s.h:s.a,o=sida==='h'?s.a:s.h;const delar=[];let kl='';
  if(m.d.includes('PP')){kl='pp';const std=(m.n===5&&o.n===4)||(m.n===4&&o.n===3)||!m.n||!o.n;
-  const kvar=Math.max(0,s.sek-(g.gar&&!g.paus?(Date.now()-s.t0)/1e3:0));delar.push('PP'+(std?'':' '+m.n+' mot '+o.n)+(kvar>0?(std?' ':' · ')+mmss(kvar):''));}
+  const kvar=Math.max(0,s.sek);   // följer matchklockan (uppdateras med NHL:s läge), räknas inte ned varje sekund (2026-12-20)
+ delar.push('PP'+(std?'':' '+m.n+' mot '+o.n)+(kvar>0?(std?' ':' · ')+mmss(kvar):''));}
  if(m.d.includes('EN')){if(!kl)kl='en';delar.push('Tom kasse');}
  return delar.length?{txt:delar.join(' · '),kl}:null;}
 function kvSattSit(e,g){e.querySelectorAll('.kvsit').forEach(x=>{const r=kvSitText(g,x.dataset.sida),t=r?r.txt:'';
@@ -2553,8 +2554,8 @@ const TVPAUS=120,TVMINNE='betsystem-tv';
 function kvTvStart(id,so){const nu=Date.now();let m={};try{m=JSON.parse(localStorage.getItem(TVMINNE)||'{}')||{};}catch(e){}
  const f=m[id];if(f&&f.s===so&&nu-f.t>=0&&nu-f.t<6e5)return f.t;
  for(const k in m)if(!(nu-m[k].t<6e5))delete m[k];m[id]={s:so,t:nu};try{localStorage.setItem(TVMINNE,JSON.stringify(m));}catch(e){}return nu;}
-function kvTv(g){const t=KV.tv&&KV.tv[g.id];if(!t||g.gar||g.paus)return '';const kvar=TVPAUS-(Date.now()-t)/1e3;
- return ' · TV-timeout'+(kvar>0?' '+mmss(kvar):'');}
+// Bara "TV-timeout", ingen nedräkning (användarens önskemål 2026-12-20)
+function kvTv(g){const t=KV.tv&&KV.tv[g.id];if(!t||g.gar||g.paus)return '';return ' · TV-timeout';}
 function kvSynlig(g,l){const nu=Date.now(),t=Date.parse(g.start);if(l.kl==='slut')return nu-t<BORTA_EFTER;
  if(l.kl==='live')return true;return t-nu<=24*36e5;}
 // ---- rutnätet: lika stora kort, bara tid, ställning och skott på mål

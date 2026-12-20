@@ -184,3 +184,11 @@ def test_momentum_v2_visar_powerplay_farliga_chanser_och_minut():
     assert "Tryck på en minut" in js
     # etiketter som skulle krocka hoppas över, Tom kasse går före PP
     assert "lagd[b.s].some(" in js
+
+
+def test_tv_timeout_utan_nedrakning_och_pp_foljer_matchklockan():
+    """Användarens önskemål 2026-12-20: bara "TV-timeout", och PP-tiden räknas inte ned varje sekund."""
+    from felodds import dashboard
+    js = dashboard.KASSA_JS
+    assert "return ' · TV-timeout';}" in js and "TVPAUS-(Date.now()-t)" not in js
+    assert "Date.now()-s.t0" not in js and "const kvar=Math.max(0,s.sek);" in js
