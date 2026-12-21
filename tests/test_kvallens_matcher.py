@@ -192,3 +192,13 @@ def test_tv_timeout_utan_nedrakning_och_pp_foljer_matchklockan():
     js = dashboard.KASSA_JS
     assert "return ' · TV-timeout';}" in js and "TVPAUS-(Date.now()-t)" not in js
     assert "Date.now()-s.t0" not in js and "const kvar=Math.max(0,s.sek);" in js
+
+
+def test_mal_och_assist_pa_isen_ar_sma_morka_marken():
+    """Startuppställningar under matchen: inga vita rutor, små mörka märken (2026-12-21)."""
+    from felodds import dashboard as D
+    css = D.CSS.split(".lnev{", 1)[1].split(".lnejsl{", 1)[0]
+    assert "#f2f5f8" not in css
+    assert "border-radius:999px" in css and "#141a21" in css
+    assert "lnMarke(LNPUCK,x.g,x.g===1?'1 mål':x.g+' mål','m')" in D.KASSA_JS
+    assert "classList.add('ny')" in D.KASSA_JS
