@@ -22,7 +22,8 @@ KLASSER = ((0.0, 0.65, "under 65 %"), (0.65, 0.70, "65–70 %"), (0.70, 0.75, "7
 HOCKEYMARKNAD = {"shots_total": "Skott på mål i matchen", "shots_team": "Lagets skott på mål",
                  "player_shots": "Spelarens skott", "player_points": "Spelarens poäng", "player_assists": "Spelarens assist",
                  "player_goal": "Spelarmål", "player_pppoints": "Spelarens PP-poäng", "ml": "Vinnare", "reg_1x2": "1X2", "dnb_reg": "Insatsen tillbaka vid oavgjort"}
-FOTBOLLSTAT = {"hornor": "Hörnor", "kort": "Kort", "skott": "Skott", "sot": "Skott på mål", "mal": "Mål"}
+FOTBOLLSTAT = {"hornor": "Hörnor", "kort": "Kort", "skott": "Skott", "sot": "Skott på mål", "mal": "Mål",
+               "raddn": "Räddningar"}
 
 
 def _period(period: str | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:

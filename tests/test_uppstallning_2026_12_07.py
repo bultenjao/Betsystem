@@ -77,7 +77,9 @@ def test_gamla_kedjor_visas_som_inte_slappta_och_knappen_tonas():
     th = _lag("H", gammal, start)
     assert not _slappt(th, start) and not _slappt(dict(th, linjer={}), start)
     html, slappt = _uppstallning(th, th, "Edmonton Oilers", "Seattle Kraken", start)
-    assert not slappt and "Inte släppta än" in html and "lnvy" not in html
+    assert not slappt and "Inte släppta än" in html
+    # de senast kända kedjorna ligger dolda tills matchen har börjat (2026-12-21)
+    assert "lnvy" not in html.split("<div class='lnforra' hidden>")[0] and "lnhalva gammal" in html
     m = dict(event_id="e1", home="Edmonton Oilers", away="Seattle Kraken", start=start, lh=3.1, la=2.8, p_goal=.6, p_elo=.6,
              p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, p_marknad=.56, malvakter={},
              rapport=dict(hemma=th, borta=th))

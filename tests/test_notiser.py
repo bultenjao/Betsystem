@@ -125,7 +125,7 @@ def test_fotbollssidan_sager_inte_att_modellen_saknas_nar_inget_jamforts(tmp_pat
     con.commit()
     con.close()
     html, _ = dashboard._fotboll_html(tmp_path)
-    assert "Modellen saknas" not in html and "<h1>Inget fotbollsspel idag</h1>" in html
+    assert "Modellen saknas" not in html and "<h1>Inget spel idag</h1>" in html
 
 
 def test_testnotisen_skickas_utan_att_amnet_skrivs_ut(capsys):

@@ -69,7 +69,7 @@ def _bygg(tmp_path, minuter_sedan=50, status="52"):
     (d / "spelbok_fotboll.json").write_text(json.dumps(dict(spel=bok)), encoding="utf-8")
     FD.spara(d, [_event(match_status=status, match_date=nu.strftime("%Y-%m-%d"))], nu)
     (d / "fotboll_marknad.json").write_text(json.dumps(dict(datum=nu.strftime("%Y-%m-%d"), tid=nu.isoformat(timespec="minutes"),
-                                                            matcher=[], granskade=12, tips=[], kombos=[])), encoding="utf-8")
+                                                            matcher=[dict(match="A - B", start=nu.isoformat())], granskade=12, tips=[], kombos=[])), encoding="utf-8")
     return dashboard.build(ROOT, user_dir=tmp_path)
 
 

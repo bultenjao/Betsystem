@@ -4,7 +4,7 @@ from felodds import dashboard as D
 
 def test_procent_med_tecken():
     assert D._pct(0.123) == "+12 %"
-    assert D._pct(-0.04) == "-4 %"
+    assert D._pct(-0.04) == "−4 %"
     assert D._pct(0.001) == "0 %"
 
 
@@ -27,5 +27,5 @@ def test_historiken_visar_avkastning_och_varde():
              D._historikrad("singel", "Y under 2,5", "C - D", 1.7, "forlorade", -100.0, "2026-12-02T18:00:00Z", ev=0.09),
              D._historikrad("singel", "Z under 5,5", "E - F", 1.6, "oppen", None, "2026-12-03T18:00:00Z", ev=0.2)]
     html = D._historik_html(rader)
-    assert "-20 kr (-10 %)" in html          # −20 kr på två avgjorda spel à 100 kr
+    assert "−20 kr (−10 %)" in html          # −20 kr på två avgjorda spel à 100 kr
     assert "+12 % värde" in html and "+20 % värde" in html

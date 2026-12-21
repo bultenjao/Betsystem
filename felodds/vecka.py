@@ -43,6 +43,7 @@ def sammanfatta(rader: list[dict], fran: pd.Timestamp, till: pd.Timestamp) -> di
     for r in singlar:
         if r.get("faktiskt") is not None and r.get("linje") is not None:
             nara.append((abs(r["faktiskt"] - r["linje"]), r))
+    nara = [x for x in nara if x[0] <= max(1.5, 0.1 * x[1]["linje"])]      # "närmast" bara när det var nära (2026-12-21)
     missar = sorted((x for x in nara if x[1]["status"] == "forlorade"), key=lambda x: x[0])
     traffar = sorted((x for x in nara if x[1]["status"] == "vann"), key=lambda x: x[0])
     return dict(fran=fran, till=till, spel=len(d), avgjorda=len(klara), oppna=sum(r["status"] == "oppen" for r in d),

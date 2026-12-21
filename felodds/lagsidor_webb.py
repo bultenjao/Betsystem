@@ -70,6 +70,9 @@ LAG_CSS = r"""
 .lgr{display:grid;place-items:center;height:24px;border-radius:6px;font:700 .74rem 'Inter',sans-serif;background:#3a414b;color:#e7ecf2}
 .lgr.V{background:var(--good);color:#04140a}.lgr.F{background:var(--neg);color:#1a0505}
 .lgmx{grid-column:2/-1;margin:-8px 0 8px;font-size:.76rem;color:var(--text-secondary)}
+.lgm.fb{row-gap:0;padding:8px 0 9px;min-height:0}.lgm.fb .lgmx{margin:2px 0 0;line-height:1.4}.lgm.fb .lgmot em{width:4em;flex:none}
+.lgsp .lgpn>span:last-child{min-width:0}
+@media (max-width:640px){.lgsp .lgpn b{white-space:normal;line-height:1.2}}
 .lgspel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--grid)}
 .lgspel:last-child{border-bottom:0}
 .lgst{font:700 .72rem 'Inter',sans-serif;padding:4px 8px;border-radius:6px;background:#3a414b;color:#e7ecf2;white-space:nowrap}
@@ -102,7 +105,7 @@ LAG_CSS = r"""
 .lglogga img{width:78%;height:78%;object-fit:contain}
 .lglogga.tom{background:#26303b;color:#e7ecf2;font:800 1rem 'Inter Tight','Inter',sans-serif}
 .lgledare{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:10px;font-size:.82rem;color:var(--text-secondary);min-width:0}
-.lgledare .lm{--s:20px;margin:0;flex:none}.lgledare em{font-style:normal;color:var(--text-primary);font-weight:600}
+.lgledare .lm{--s:20px;margin:0;flex:none}.lgledare>span:not(.lm){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgledare em{flex:none;white-space:nowrap;font-style:normal;color:var(--text-primary);font-weight:600}
 .lghero.liga .lglogga{width:72px;height:72px;border-radius:16px}
 .lgstor .lm{--s:76px;margin:0}
 .lagvy .lgin{animation:lgin .24s cubic-bezier(.2,.7,.2,1)}
@@ -379,7 +382,9 @@ function spHamta(){if(SPD)return Promise.resolve(SPD);
 function spFoto(id,lag,klass){const s=(SPD&&SPD.sasong)||LAGD.nhl.sasong||lgSasong();
  return `<img class='${klass||'spf'}' src='https://assets.nhle.com/mugs/nhl/${lgE(s)}/${lgE(lag)}/${+id}.png' alt='' loading='lazy' decoding='async' referrerpolicy='no-referrer' onerror='this.style.visibility="hidden"'>`;}
 function spMobil(){return window.matchMedia('(max-width:640px)').matches;}
-function spKol(){const mv=SPS.lista==='mv';let k=mv?SPMV:SPUT;if(SPS.lista==='back')k=k.filter(c=>!c.fwd);return k;}
+function spKol(){const mv=SPS.lista==='mv';let k=mv?SPMV:SPUT;if(SPS.lista==='back')k=k.filter(c=>!c.fwd);
+ // kolumner som källan saknar helt (tacklingar och block när NHL:s statistik-API är nere) döljs (2026-12-21)
+ if(!mv&&SPD)k=k.filter(c=>!['tackl','block'].includes(c.k)||SPD.ut.some(x=>x[c.k]!=null));return k;}
 function spVarde(c,x){return c.v?c.v(x):x[c.k];}
 function spKval(){if(!SPD)return 0;const mv=SPS.lista==='mv',m=Math.max(1,...(mv?SPD.mv:SPD.ut).map(x=>x.m));return mv?Math.max(3,Math.round(m*.25)):Math.max(5,Math.round(m*.3));}
 function spRader(){if(!SPD)return [];const mv=SPS.lista==='mv';let r=mv?SPD.mv:SPD.ut;
@@ -431,7 +436,7 @@ function spSida(id,typ){if(!SPD){spHamta().then(()=>{if(SPS.pid===id)lgNhlRita(f
  if(x&&!mv){const alla=SPD.ut,pl=spPlats(alla,y=>y.p,x),plb=x.pos==='D'?spPlats(alla.filter(y=>y.pos==='D'),y=>y.p,x):0;
   h+=`<div class='lgsiffror'>${lgSf(x.p,'poäng',`${x.mal} mål · ${x.ass} assist`)}${lgSf(spDec(x.p/x.m,2),'poäng per match',`${x.m} matcher`)}`+
    `${lgSf(lgPm(x.pm),'plus/minus',`${x.utv} utvisningsminuter`)}${lgSf(spTid(x.istid),'istid per match',x.ppp?`${x.ppp} poäng i powerplay`:'')}</div>`+
-   `<div class='lgsiffror'>${lgSf(x.skott,'skott på mål',`${spDec(x.skott/x.m,1)} per match · ${spPct(x.skpct)} %`)}${lgSf(x.tackl==null?'–':x.tackl,'tacklingar',x.block==null?'':`${x.block} blockerade skott`)}`+
+   `<div class='lgsiffror'>${lgSf(x.skott,'skott på mål',`${spDec(x.skott/x.m,1)} per match · ${spPct(x.skpct)} %`)}${x.tackl==null?'':lgSf(x.tackl,'tacklingar',x.block==null?'':`${x.block} blockerade skott`)}`+
    `${x.tekn!=null&&x.pos==='C'?lgSf(spPct(x.tekn)+' %','vunna tekningar',''):lgSf(x.gwg,'matchvinnande mål','')}${lgSf(lgOrd(pl),'i poängligan',[plb?`${lgOrd(plb)} bland backarna`:'',x.rookie?`${lgOrd(spPlats(alla.filter(y=>y.rookie),y=>y.p,x))} bland rookies`:''].filter(Boolean).join(' · '))}</div>`;}
  if(x&&mv){const alla=SPD.mv,kv=Math.max(3,Math.round(Math.max(...alla.map(y=>y.m))*.25)),q=alla.filter(y=>y.m>=kv);
   h+=`<div class='lgsiffror'>${lgSf(`${x.v}–${x.f}–${x.fl}`,'V–F–FL',`${x.m} matcher · ${x.start} starter`)}${lgSf(spPct(x.rpct),'räddningsprocent',x.m>=kv?`${lgOrd(spPlats(q,y=>y.rpct,x))} i NHL`:'')}`+
@@ -521,7 +526,7 @@ function lgFbLag(l,k){const t=l.lag[k];if(!t){LS.flag=null;lsSpara();return lgFb
    return `<div class='lgsn'><b>${lgD(a)}</b><span>${rub}</span><b>${lgD(b)}</b></div><div class='lgsnb'><div><i style='width:${Math.round(100*a/mx)}%'></i></div><div><i style='width:${Math.round(100*b/mx)}%'></i></div></div>`;}).join('')+`</div></section>`;
  if((t.senaste||[]).length)h+=`<section class='lgdel'><h3>Senaste 10</h3><div class='lglista'>`+t.senaste.map(x=>{const [d,mot,hm,gm,im,s,sm,so,som,c,cm,kk,km]=x,r=gm>im?'V':gm<im?'F':'O';
    const fakta=[c!=null?`hörnor ${c}–${cm}`:'',s!=null?`skott ${s}–${sm}`:'',so!=null?`på mål ${so}–${som}`:'',kk!=null?`kort ${kk}–${km}`:''].filter(Boolean).join(' · ');
-   return `<div class='lgm'><span class='lgd'>${lgDag(d)}</span><span class='lgmot'><em>${hm?'mot':'@'}</em>${m(mot)}<b>${lgE(mot)}</b></span><span class='lgres'>${gm}–${im}</span><span class='lgr ${r}'>${r}</span>${fakta?`<span class='lgmx'>${fakta}</span>`:''}</div>`;}).join('')+`</div></section>`;
+   return `<div class='lgm fb'><span class='lgd'>${lgDag(d)}</span><span class='lgmot'><em>${hm?'hemma':'borta'}</em>${m(mot)}<b>${lgE(mot)}</b></span><span class='lgres'>${gm}–${im}</span><span class='lgr ${r}'>${r}</span>${fakta?`<span class='lgmx'>${fakta}</span>`:''}</div>`;}).join('')+`</div></section>`;
  if((t.spelare||[]).length)h+=`<section class='lgdel'><h3>Bästa spelarna</h3><div class='lglista'><div class='lgsph'><span></span><span>M</span><span>Mål</span><span>Ass</span><span>P</span></div>`+t.spelare.map(p=>{
    const ini=lgE(p.namn.split(' ').map(w=>w[0]).join('').slice(0,2));const foto=p.bild?`<img class='lgfoto' src='${lgE(p.bild)}' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.style.visibility="hidden"'>`:`<span class='lgfoto tom'>${ini}</span>`;
    return `<div class='lgsp'><span class='lgpn'>${foto}<span><b>${lgE(p.namn)}</b><small>${LGTYP[p.typ]||lgE(p.typ)}${p.nr?' · '+lgE(p.nr):''}</small></span></span><span>${p.m}</span><span>${p.mal}</span><span>${p.ass}</span><span class='lgp'>${p.mal+p.ass}</span></div>`;}).join('')+`</div></section>`;

@@ -393,6 +393,15 @@ def _spelarbricka(p: dict | None, x: float, y: float, extra: str = "", tat: bool
             f"{extra}</span>")
 
 
+def _kort_dag(datum) -> str:
+    """2026-11-14 blir 14 nov."""
+    try:
+        t = pd.Timestamp(datum)
+        return f"{t.day} {MAN[t.month - 1]}"
+    except (TypeError, ValueError):
+        return E(str(datum))
+
+
 def _malvakt_i_linje(t: dict, start) -> tuple[dict | None, str]:
     """Startmålvakten om DailyFaceoffs besked gäller matchen, annars lagets förstemålvakt utan besked."""
     from .dailyfaceoff import galler_match
@@ -401,7 +410,7 @@ def _malvakt_i_linje(t: dict, start) -> tuple[dict | None, str]:
     if sm and galler_match(sm, start):
         nr = next((x.get("nr") for x in g if x["namn"] == sm["namn"]), None)
         status = MALVAKT_STATUS.get(str(sm.get("status", "")).lower(), (str(sm.get("status", "")).lower(), ""))
-        return dict(namn=sm["namn"], nr=nr), status[0]
+        return dict(namn=sm["namn"], nr=nr), "" if status[0] in ("okänd", "unknown") else status[0]
     return (g[0] if g else None), ""
 
 
@@ -501,19 +510,26 @@ def _uppstallning_inre(th: dict, ta: dict, home: str, away: str, start) -> tuple
     överst, sedan en ritad isyta med hemmalaget överst och bortalaget nederst. Bilder, mål och assist fylls i av
     webbläsaren (NHL:s trupplista och matchens boxscore). Källa för kedjorna: DailyFaceoff. Returnerar (html, släppt)."""
     sh, sa = _slappt(th, start), _slappt(ta, start)
-    if not (sh or sa):
-        return ("<div class='lnej'><b>Inte släppta än</b><span>Kedjorna kommer oftast efter morgonträningen, "
-                "runt 17–19 svensk tid.</span></div>"), False
+    ej = ("<div class='lnej'><b>Inte släppta än</b><span>Kedjorna kommer oftast efter morgonträningen, "
+          "runt 17–19 svensk tid.</span></div>")
+    if not (sh or sa) and not (th.get("linjer") or ta.get("linjer")):
+        return ej, False
     val = [(str(i), f"Femma {i}") for i in range(1, 5)] + [("pp1", "PP1"), ("pp2", "PP2")]
     knappar = "".join(f"<button type='button' class='{'vald' if i == 0 else ''}' data-l='{k}' "
                       f"aria-pressed='{'true' if i == 0 else 'false'}'>{n}</button>" for i, (k, n) in enumerate(val))
     ab_h, ab_a = LM.FULLNAME_TO_ABBR.get(home, home), LM.FULLNAME_TO_ABBR.get(away, away)
+
+    def halva(t: dict, ab: str, slappt: bool, k: str, borta: bool) -> str:
+        if slappt:
+            return f"<div class='lnhalva' data-lag='{E(ab)}'>{_lagsida(t, start, k, borta)}</div>"
+        text = f"<span class='lnejsl' style='top:{78 if borta else 22}%'>Inte släppt än</span>"
+        if not t.get("linjer"):
+            return f"<div class='lnhalva'>{text}</div>"
+        # de senast kända kedjorna ligger dolda och visas först när matchen har börjat (lnSpelas, 2026-12-21)
+        return f"<div class='lnhalva gammal' data-lag='{E(ab)}'>{text}{_lagsida(t, start, k, borta)}</div>"
     vyer = []
     for i, (k, n) in enumerate(val):
-        hem = (f"<div class='lnhalva' data-lag='{E(ab_h)}'>{_lagsida(th, start, k, False)}</div>" if sh
-               else "<div class='lnhalva'><span class='lnejsl' style='top:22%'>Inte släppt än</span></div>")
-        bort = (f"<div class='lnhalva' data-lag='{E(ab_a)}'>{_lagsida(ta, start, k, True)}</div>" if sa
-                else "<div class='lnhalva'><span class='lnejsl' style='top:78%'>Inte släppt än</span></div>")
+        hem, bort = halva(th, ab_h, sh, k, False), halva(ta, ab_a, sa, k, True)
         vyer.append(f"<div class='lnvy' data-l='{k}'{'' if i == 0 else ' hidden'}>{hem}{bort}</div>")
     upp = max((t.get("linjer_uppdaterad") or "" for t in (th, ta)), default="")
     kalla = ""
@@ -522,10 +538,11 @@ def _uppstallning_inre(th: dict, ta: dict, home: str, away: str, start) -> tuple
             kalla = f"DailyFaceoff · uppdaterad {_tid(upp)[0]}"
         except (TypeError, ValueError):
             kalla = "DailyFaceoff"
-    return (f"<div class='lnval' role='group' aria-label='Välj femma'>{knappar}</div>"
+    isen = (f"<div class='lnval' role='group' aria-label='Välj femma'>{knappar}</div>"
             f"<div class='lnis'>{RINK_SVG}<span class='lnlogga h' title='{E(home)}'>{LM.marke(home)}</span>"
             f"<span class='lnlogga a' title='{E(away)}'>{LM.marke(away)}</span>{''.join(vyer)}</div>"
-            + (f"<p class='lnkalla'>{E(kalla)}</p>" if kalla else "")), True
+            + (f"<p class='lnkalla'>{E(kalla)}</p>" if kalla else ""))
+    return (isen, True) if sh or sa else (f"{ej}<div class='lnforra' hidden>{isen}</div>", False)
 
 
 def matchkort(m: dict, jf: pd.DataFrame) -> str:
@@ -562,7 +579,7 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
     status = f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else ""
     # oddstabellen och "Så räknade vi" är borttagna ur matchrapporten (användarens önskemål 2026-12-07)
     inb = r.get("inbordes") or []
-    inb_txt = " · ".join(f"{x['datum']}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
+    inb_txt = " · ".join(f"{_kort_dag(x['datum'])}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
     # matchrapporten: en meny med en del i taget i stället för allt under varandra (användarens önskemål, plan avsnitt 48)
     # ordningen och namnen Lag, Line up, Spelare, Målvakt, Notera, samma på dator och mobil (användarens önskemål 2026-12-07)
     upst, slappt = _uppstallning(th, ta, m["home"], m["away"], m.get("start"))
