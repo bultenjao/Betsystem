@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-20",
+ "tid": "2026-12-20T09:17:22+00:00",
+ "jamforda": 40,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "New York Islanders - New York Rangers",
+   "val": "New York Islanders vinner (inkl. förlängning)",
+   "odds": 1.84,
+   "rattvist": 1.84,
+   "ev": 0.0012203445762286602,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Edmonton Oilers - Anaheim Ducks",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.98,
+   "rattvist": 1.99,
+   "ev": -0.00602009441269169,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Chicago Blackhawks - Ottawa Senators",
+   "val": "Ottawa Senators vinner (inkl. förlängning)",
+   "odds": 1.36,
+   "rattvist": 1.38,
+   "ev": -0.013981919675326249,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (65.1%)"
+  },
+  {
+   "match": "Boston Bruins - Philadelphia Flyers",
+   "val": "Philadelphia Flyers vinner (inkl. förlängning)",
+   "odds": 1.94,
+   "rattvist": 1.97,
+   "ev": -0.016165446706320696,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (42.8%)"
+  },
+  {
+   "match": "Colorado Avalanche - Seattle Kraken",
+   "val": "Colorado Avalanche vinner (inkl. förlängning)",
+   "odds": 1.32,
+   "rattvist": 1.34,
+   "ev": -0.016542772024400576,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (70.2%)"
+  },
+  {
+   "match": "Buffalo Sabres - Los Angeles Kings",
+   "val": "Buffalo Sabres vinner (inkl. förlängning)",
+   "odds": 1.66,
+   "rattvist": 1.69,
+   "ev": -0.01731839016598391,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Detroit Red Wings - Tampa Bay Lightning",
+   "val": "Detroit Red Wings +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.42,
+   "rattvist": 1.45,
+   "ev": -0.01950712436914659,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Colorado Avalanche - Seattle Kraken",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.83,
+   "rattvist": 1.87,
+   "ev": -0.021172773788507238,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New Jersey Devils - Nashville Predators",
+   "val": "New Jersey Devils vinner (inkl. förlängning)",
+   "odds": 1.65,
+   "rattvist": 1.69,
+   "ev": -0.023188339707140515,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Detroit Red Wings - Tampa Bay Lightning",
+   "val": "Detroit Red Wings vinner (inkl. förlängning)",
+   "odds": 2.08,
+   "rattvist": 2.13,
+   "ev": -0.02416022521767569,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (42.3%)"
+  },
+  {
+   "match": "New York Islanders - New York Rangers",
+   "val": "New York Islanders -1.5 (handikapp inkl. förlängning)",
+   "odds": 3.05,
+   "rattvist": 3.13,
+   "ev": -0.026841466476168918,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Buffalo Sabres - Los Angeles Kings",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.04,
+   "rattvist": 2.1,
+   "ev": -0.028402948402948214,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}

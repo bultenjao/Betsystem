@@ -1,0 +1,534 @@
+{
+ "tid": "2026-12-20T19:55+00:00",
+ "spel": {
+  "match|SP1|2026-12-20T20:00:00Z|Deportivo La Coruña|Real Madrid": {
+   "fel": "matchen hittades inte hos källan",
+   "start": "2026-12-20T20:00:00Z"
+  },
+  "match|D1|2026-12-20T18:30:00Z|FC Schalke 04|Borussia Monchengladbach": {
+   "lag": [
+    {
+     "lag": "Schalke",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Adil Aouchiche",
+      "Robin Gosens",
+      "Vitalie Becker"
+     ]
+    },
+    {
+     "lag": "B. Monchengladbach",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 7,
+     "saknas": [
+      "Philipp Sander",
+      "Shuto Machino"
+     ]
+    }
+   ],
+   "start": "2026-12-20T18:30:00Z",
+   "hemma": "FC Schalke 04",
+   "borta": "Borussia Monchengladbach"
+  },
+  "match|SP1|2026-12-20T17:30:00Z|Alavés|Elche CF": {
+   "lag": [
+    {
+     "lag": "Alaves",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 10,
+     "saknas": [
+      "Antonio Sivera"
+     ]
+    },
+    {
+     "lag": "Elche",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Federico Redondo",
+      "Gonzalo Villar",
+      "Lucas Cepeda"
+     ]
+    }
+   ],
+   "start": "2026-12-20T17:30:00Z",
+   "hemma": "Alavés",
+   "borta": "Elche CF"
+  },
+  "match|SP1|2026-12-20T17:30:00Z|Getafe|Levante": {
+   "lag": [
+    {
+     "lag": "Getafe",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "Enes Ünal",
+      "Ramón Terrats"
+     ]
+    },
+    {
+     "lag": "Levante",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "Daniel Requena",
+      "Thiago Fernández"
+     ]
+    }
+   ],
+   "start": "2026-12-20T17:30:00Z",
+   "hemma": "Getafe",
+   "borta": "Levante"
+  },
+  "1028072845|fb_hornor_lag|6.5|home|OT_UNDER": {
+   "lag": [
+    {
+     "lag": "Arsenal",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Jurriën Timber",
+      "Riccardo Calafiori"
+     ]
+    }
+   ],
+   "start": "2026-12-20T16:30:00Z",
+   "hemma": "Arsenal",
+   "borta": "Manchester United"
+  },
+  "match|E0|2026-12-20T16:30:00Z|Arsenal|Manchester United": {
+   "lag": [
+    {
+     "lag": "Arsenal",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Jurriën Timber",
+      "Riccardo Calafiori"
+     ]
+    },
+    {
+     "lag": "Manchester Utd",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 5,
+     "saknas": [
+      "Amad Diallo",
+      "Leny Yoro",
+      "Youri Tielemans"
+     ]
+    }
+   ],
+   "start": "2026-12-20T16:30:00Z",
+   "hemma": "Arsenal",
+   "borta": "Manchester United"
+  },
+  "match|D1|2026-12-20T16:30:00Z|Union Berlin|TSG Hoffenheim": {
+   "lag": [
+    {
+     "lag": "Union Berlin",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 5,
+     "saknas": [
+      "András Schäfer",
+      "Derrick Köhn",
+      "Janik Haberer",
+      "Kastriot Imeri",
+      "Rani Khedira"
+     ]
+    },
+    {
+     "lag": "Hoffenheim",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Alexander Prass",
+      "Andrej Kramarić"
+     ]
+    }
+   ],
+   "start": "2026-12-20T16:30:00Z",
+   "hemma": "Union Berlin",
+   "borta": "TSG Hoffenheim"
+  },
+  "1028209140|fb_sot_lag|3.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Celta Vigo",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Javi Galán",
+      "Marcos Alonso",
+      "Sebastián Cáceres"
+     ]
+    }
+   ],
+   "start": "2026-12-20T15:15:00Z",
+   "hemma": "Celta Vigo",
+   "borta": "Atlético Madrid"
+  },
+  "match|SP1|2026-12-20T15:15:00Z|Celta Vigo|Atlético Madrid": {
+   "lag": [
+    {
+     "lag": "Celta Vigo",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Javi Galán",
+      "Marcos Alonso",
+      "Sebastián Cáceres"
+     ]
+    },
+    {
+     "lag": "Atl. Madrid",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Alex Baena",
+      "Julián Alvarez",
+      "Marc Pubill"
+     ]
+    }
+   ],
+   "start": "2026-12-20T15:15:00Z",
+   "hemma": "Celta Vigo",
+   "borta": "Atlético Madrid"
+  },
+  "match|E0|2026-12-21T20:00:00Z|Chelsea|Aston Villa": {
+   "lag": [
+    {
+     "lag": "Chelsea",
+     "ute": false,
+     "brukar": [
+      "Cole Palmer",
+      "Emiliano Martínez",
+      "Josh Acheampong",
+      "Levi Colwill",
+      "Moisés Caicedo",
+      "Morgan Rogers",
+      "Pedro Neto",
+      "Pep Chavarría",
+      "Roméo Lavia"
+     ]
+    },
+    {
+     "lag": "Aston Villa",
+     "ute": false,
+     "brukar": [
+      "Alysson",
+      "Boubacar Kamara",
+      "Ian Maatsen",
+      "Johan Manzambi",
+      "John McGinn",
+      "Nicolas Jackson",
+      "Pau Torres",
+      "Taylor Harwood-Bellis",
+      "Victor Lindelöf",
+      "Zion Suzuki"
+     ]
+    }
+   ],
+   "start": "2026-12-21T20:00:00Z",
+   "hemma": "Chelsea",
+   "borta": "Aston Villa"
+  },
+  "match|SP1|2026-12-21T20:00:00Z|Athletic Bilbao|Real Betis": {
+   "lag": [
+    {
+     "lag": "Ath Bilbao",
+     "ute": false,
+     "brukar": [
+      "Aitor Paredes",
+      "Aymeric Laporte",
+      "Beñat Gerenabarrena",
+      "Hugo Rincón",
+      "Iñaki Williams",
+      "Nico Williams",
+      "Peio Canales",
+      "Unai Simón",
+      "Yuri Berchiche",
+      "Álex Berenguer"
+     ]
+    },
+    {
+     "lag": "Betis",
+     "ute": false,
+     "brukar": [
+      "Abdessamad Ezzalzouli",
+      "Fran García",
+      "Héctor Bellerín",
+      "Isco",
+      "Marc Bartra",
+      "Marc Roca",
+      "Natan",
+      "Pablo Fornals",
+      "Álvaro Valles"
+     ]
+    }
+   ],
+   "start": "2026-12-21T20:00:00Z",
+   "hemma": "Athletic Bilbao",
+   "borta": "Real Betis"
+  },
+  "1028209156|fb_hornor_lag|5.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Ath Bilbao",
+     "ute": false,
+     "brukar": [
+      "Aitor Paredes",
+      "Aymeric Laporte",
+      "Beñat Gerenabarrena",
+      "Hugo Rincón",
+      "Iñaki Williams",
+      "Nico Williams",
+      "Peio Canales",
+      "Unai Simón",
+      "Yuri Berchiche",
+      "Álex Berenguer"
+     ]
+    }
+   ],
+   "start": "2026-12-21T20:00:00Z",
+   "hemma": "Athletic Bilbao",
+   "borta": "Real Betis"
+  },
+  "1028230587|fb_kort_lag|2.5|away|OT_UNDER": {
+   "lag": [
+    {
+     "lag": "Stuttgart",
+     "ute": false,
+     "brukar": [
+      "Atakan Karazor",
+      "Bilal El Khannouss",
+      "Chris Führich",
+      "Deniz Undav",
+      "Dennis Seimen",
+      "Ermedin Demirović",
+      "Grischa Prömel",
+      "Jamie Leweling",
+      "Jeff Chabot",
+      "Ramon Hendriks"
+     ]
+    }
+   ],
+   "start": "2026-12-20T14:30:00Z",
+   "hemma": "Freiburg",
+   "borta": "Stuttgart"
+  },
+  "match|E0|2026-12-20T14:00:00Z|Brighton and Hove Albion|Ipswich Town": {
+   "lag": [
+    {
+     "lag": "Brighton",
+     "ute": false,
+     "brukar": [
+      "Bart Verbruggen",
+      "Charalampos Kostoulas",
+      "Chema Andrés",
+      "Costinha",
+      "Diego Gómez",
+      "Ferdi Kadıoğlu",
+      "Luka Vušković",
+      "Maxim De Cuyper",
+      "Olivier Boscagli",
+      "Pascal Groß",
+      "Yasin Ayari"
+     ]
+    },
+    {
+     "lag": "Ipswich",
+     "ute": false,
+     "brukar": [
+      "Abdoul Ouattara",
+      "Abdul Fatawu Issahaku",
+      "Christian Walton",
+      "Dara O'Shea",
+      "Emersonn",
+      "Exequiel Palacios",
+      "Florentino Luís",
+      "Issa Diop",
+      "Julio Enciso",
+      "Leif Davis",
+      "Saša Lukić"
+     ]
+    }
+   ],
+   "start": "2026-12-20T14:00:00Z",
+   "hemma": "Brighton and Hove Albion",
+   "borta": "Ipswich Town"
+  },
+  "match|E0|2026-12-20T14:00:00Z|Sunderland|Crystal Palace": {
+   "lag": [
+    {
+     "lag": "Sunderland",
+     "ute": false,
+     "brukar": [
+      "Chemsdine Talbi",
+      "Chris Rigg",
+      "Enzo Le Fée",
+      "Jules Ahoka",
+      "Luke O'Nien",
+      "Noah Sadiki",
+      "Nordi Mukiele",
+      "Reinildo Mandava",
+      "Robin Roefs",
+      "Trai Hume",
+      "Wilson Isidor"
+     ]
+    },
+    {
+     "lag": "Crystal Palace",
+     "ute": false,
+     "brukar": [
+      "Adam Wharton",
+      "Axel Disasi",
+      "Chris Richards",
+      "Daichi Kamada",
+      "Dean Henderson",
+      "Dwight McNeil",
+      "Jaydee Canvot",
+      "Jean-Philippe Mateta",
+      "Tyrick Mitchell",
+      "Yéremy Pino",
+      "Óscar Mingueza"
+     ]
+    }
+   ],
+   "start": "2026-12-20T14:00:00Z",
+   "hemma": "Sunderland",
+   "borta": "Crystal Palace"
+  },
+  "match|E0|2026-12-20T14:00:00Z|Nottingham Forest|Everton": {
+   "lag": [
+    {
+     "lag": "Nottingham",
+     "ute": false,
+     "brukar": [
+      "Dan Ndoye",
+      "Daniel Muñoz",
+      "Jair",
+      "James McAtee",
+      "Liam Delap",
+      "Matz Sels",
+      "Morgan Gibbs-White",
+      "Murillo",
+      "Neco Williams",
+      "Nikola Milenković",
+      "Ryan Yates",
+      "Xaver Schlager"
+     ]
+    },
+    {
+     "lag": "Everton",
+     "ute": false,
+     "brukar": [
+      "Jake O'Brien",
+      "James Garner",
+      "James Tarkowski",
+      "Jarrad Branthwaite",
+      "Jordan Pickford",
+      "Kiernan Dewsbury-Hall",
+      "Merlin Röhl",
+      "Thierno Barry",
+      "Vitaliy Mykolenko"
+     ]
+    }
+   ],
+   "start": "2026-12-20T14:00:00Z",
+   "hemma": "Nottingham Forest",
+   "borta": "Everton"
+  },
+  "match|SP1|2026-12-20T13:00:00Z|Rayo Vallecano|Málaga": {
+   "lag": [
+    {
+     "lag": "Rayo Vallecano",
+     "ute": false,
+     "brukar": [
+      "Adrià Pedrosa",
+      "Andrei Rațiu",
+      "Emil Audero",
+      "Florian Lejeune",
+      "Jorge de Frutos",
+      "Mujaid Sadick",
+      "Pathé Ismaël Ciss",
+      "Pedro Díaz",
+      "Sergio Camello",
+      "Unai López",
+      "Álvaro García"
+     ]
+    },
+    {
+     "lag": "Malaga",
+     "ute": false,
+     "brukar": [
+      "Adrián Niño",
+      "Alfonso Herrero",
+      "Carlos Dotor",
+      "Carlos Puga",
+      "Dani Lorenzo",
+      "David Larrubia",
+      "Ángel Recio"
+     ]
+    }
+   ],
+   "start": "2026-12-20T13:00:00Z",
+   "hemma": "Rayo Vallecano",
+   "borta": "Málaga"
+  },
+  "match|D1|2026-12-20T14:30:00Z|SC Freiburg|VfB Stuttgart": {
+   "lag": [
+    {
+     "lag": "Freiburg",
+     "ute": false,
+     "brukar": [
+      "Derry Scherhant",
+      "Igor Matanović",
+      "Jan-Niklas Beste",
+      "Jordy Makengo",
+      "Matthias Ginter",
+      "Maximilian Eggestein",
+      "Mio Backhaus",
+      "Philipp Lienhart",
+      "Philipp Treu",
+      "Yannick Engelhardt",
+      "Yuito Suzuki"
+     ]
+    },
+    {
+     "lag": "Stuttgart",
+     "ute": false,
+     "brukar": [
+      "Atakan Karazor",
+      "Bilal El Khannouss",
+      "Chris Führich",
+      "Deniz Undav",
+      "Dennis Seimen",
+      "Ermedin Demirović",
+      "Grischa Prömel",
+      "Jamie Leweling",
+      "Jeff Chabot",
+      "Ramon Hendriks"
+     ]
+    }
+   ],
+   "start": "2026-12-20T14:30:00Z",
+   "hemma": "SC Freiburg",
+   "borta": "VfB Stuttgart"
+  }
+ }
+}

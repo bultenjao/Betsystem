@@ -1,0 +1,90 @@
+{
+ "tid": "2026-12-21T00:17+00:00",
+ "nhl": [
+  {
+   "home": "Colorado Avalanche",
+   "away": "Seattle Kraken",
+   "start": "2026-12-21T01:10:00Z"
+  },
+  {
+   "home": "Toronto Maple Leafs",
+   "away": "Washington Capitals",
+   "start": "2026-12-21T19:10:00Z"
+  },
+  {
+   "home": "Philadelphia Flyers",
+   "away": "Columbus Blue Jackets",
+   "start": "2026-12-22T00:10:00Z"
+  },
+  {
+   "home": "Florida Panthers",
+   "away": "St Louis Blues",
+   "start": "2026-12-22T00:10:00Z"
+  },
+  {
+   "home": "Vancouver Canucks",
+   "away": "Utah Mammoth",
+   "start": "2026-12-22T02:10:00Z"
+  },
+  {
+   "home": "Vegas Golden Knights",
+   "away": "Carolina Hurricanes",
+   "start": "2026-12-22T03:10:00Z"
+  }
+ ],
+ "fotboll": {
+  "E0": [
+   {
+    "home": "Chelsea",
+    "away": "Aston Villa",
+    "start": "2026-12-21T20:00:00Z"
+   }
+  ],
+  "SP1": [
+   {
+    "home": "Athletic Bilbao",
+    "away": "Real Betis",
+    "start": "2026-12-21T20:00:00Z"
+   }
+  ]
+ },
+ "fotboll_nasta": "2026-12-21T20:00:00Z",
+ "fotboll_startade": {
+  "SP1": [
+   {
+    "home": "Deportivo La Coruña",
+    "away": "Real Madrid",
+    "start": "2026-12-20T20:00:00Z"
+   },
+   {
+    "home": "Alavés",
+    "away": "Elche CF",
+    "start": "2026-12-20T17:30:00Z"
+   },
+   {
+    "home": "Getafe",
+    "away": "Levante",
+    "start": "2026-12-20T17:30:00Z"
+   }
+  ],
+  "D1": [
+   {
+    "home": "FC Schalke 04",
+    "away": "Borussia Monchengladbach",
+    "start": "2026-12-20T18:30:00Z"
+   },
+   {
+    "home": "Union Berlin",
+    "away": "TSG Hoffenheim",
+    "start": "2026-12-20T16:30:00Z"
+   }
+  ],
+  "E0": [
+   {
+    "home": "Arsenal",
+    "away": "Manchester United",
+    "start": "2026-12-20T16:30:00Z"
+   }
+  ]
+ }
+}

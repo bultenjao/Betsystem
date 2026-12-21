@@ -1,0 +1,939 @@
+{
+ "datum": "2026-12-20",
+ "tid": "2026-12-20T22:43+00:00",
+ "matcher": [
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "marknader": 74,
+   "odds": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "match": "Chelsea - Aston Villa",
+   "start": "2026-12-21T20:00:00Z",
+   "marknader": 143,
+   "odds": {
+    "ph": 0.4843,
+    "pa": 0.268,
+    "po": 0.6173
+   }
+  }
+ ],
+ "granskade": 217,
+ "per_statistik": {
+  "mal": 63,
+  "sot": 26,
+  "hornor": 70,
+  "raddn": 15,
+  "kort": 30,
+  "skott": 13
+ },
+ "felodds": [],
+ "mojliga": [
+  {
+   "id": "1028209156|fb_hornor_lag|7.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 7.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 7.5 hörnor",
+   "odds": 3.1,
+   "p": 0.414192920468278,
+   "ev": 0.28399805345166174,
+   "ev_lag": 0.0853500534516618,
+   "traff": 4,
+   "matcher": 10,
+   "oddschans": 0.3225806451612903,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 2.535050572117195,
+   "grans": 7.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_hornor_lag|6.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 6.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 6.5 hörnor",
+   "odds": 2.35,
+   "p": 0.5318036639850728,
+   "ev": 0.2497386103649213,
+   "ev_lag": 0.09915061036492112,
+   "traff": 5,
+   "matcher": 10,
+   "oddschans": 0.425531914893617,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.974412872848263,
+   "grans": 6.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_hornor_lag|5.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 5.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 5.5 hörnor",
+   "odds": 1.82,
+   "p": 0.6545734231599607,
+   "ev": 0.19132363015112852,
+   "ev_lag": 0.07469803015112841,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.5494505494505494,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.6040981238301932,
+   "grans": 5.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Real Betis",
+   "val": "Real Betis under 2.5 kort",
+   "odds": 1.65,
+   "p": 0.6986007897140443,
+   "ev": 0.1526913030281729,
+   "ev_lag": 0.04695930302817297,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.6060606060606061,
+   "skal": [
+    "väntat 1.9 kort för Betis"
+   ],
+   "senaste": [
+    0.0,
+    2.0,
+    4.0,
+    4.0,
+    0.0,
+    2.0,
+    1.0,
+    5.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Santander",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Ath Madrid",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Vallecano",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Sevilla",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Elche",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Malaga",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Celta",
+     "b",
+     "2026-10-25"
+    ],
+    [
+     "Barcelona",
+     "h",
+     "2026-10-17"
+    ],
+    [
+     "Osasuna",
+     "h",
+     "2026-10-11"
+    ],
+    [
+     "La Coruna",
+     "b",
+     "2026-09-20"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.9159736333761406,
+   "lagsta_odds": 1.5030043129922495,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_kort_total|4.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.83,
+   "p": 0.6114948546173213,
+   "ev": 0.11903558394969815,
+   "ev_lag": 0.00176918394969805,
+   "traff": 11,
+   "matcher": 20,
+   "oddschans": 0.5464480874316939,
+   "skal": [
+    "väntat 4.0 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     3.0,
+     10.0,
+     4.0,
+     4.0,
+     4.0,
+     6.0,
+     6.0,
+     5.0,
+     6.0,
+     3.0
+    ],
+    "a": [
+     1.0,
+     2.0,
+     6.0,
+     9.0,
+     4.0,
+     4.0,
+     3.0,
+     7.0,
+     7.0,
+     2.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "La Coruna",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Real Madrid",
+      "h",
+      "2026-12-06"
+     ],
+     [
+      "Malaga",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "Espanol",
+      "h",
+      "2026-11-20"
+     ],
+     [
+      "Osasuna",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Sociedad",
+      "h",
+      "2026-11-01"
+     ],
+     [
+      "Getafe",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Levante",
+      "b",
+      "2026-10-21"
+     ],
+     [
+      "Valencia",
+      "b",
+      "2026-10-17"
+     ],
+     [
+      "Vallecano",
+      "b",
+      "2026-10-10"
+     ]
+    ],
+    "a": [
+     [
+      "Santander",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Ath Madrid",
+      "b",
+      "2026-12-06"
+     ],
+     [
+      "Vallecano",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Sevilla",
+      "b",
+      "2026-11-21"
+     ],
+     [
+      "Elche",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Malaga",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Celta",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Barcelona",
+      "h",
+      "2026-10-17"
+     ],
+     [
+      "Osasuna",
+      "h",
+      "2026-10-11"
+     ],
+     [
+      "La Coruna",
+      "b",
+      "2026-09-20"
+     ]
+    ]
+   },
+   "vantat": 4.0017645365956485,
+   "lagsta_odds": 1.7171035734341524,
+   "grans": 4.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  },
+  {
+   "id": "1028209156|fb_hornor_lag|4.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 4.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 4.5 hörnor",
+   "odds": 1.45,
+   "p": 0.7709662989878912,
+   "ev": 0.11790113353244203,
+   "ev_lag": 0.024985133532442028,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.6896551724137931,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.3619272351831964,
+   "grans": 4.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  }
+ ],
+ "nya_i_boken": 0,
+ "tips": [
+  {
+   "id": "1028209156|fb_hornor_lag|5.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Athletic Bilbao - Real Betis",
+   "liga": "SP1",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "start": "2026-12-21T20:00:00Z",
+   "familj": "fb_hornor_lag",
+   "stat": "hornor",
+   "sida": "home",
+   "linje": 5.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 5.5 hörnor",
+   "odds": 1.82,
+   "p": 0.6545734231599607,
+   "ev": 0.19132363015112852,
+   "ev_lag": 0.07469803015112841,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.5494505494505494,
+   "skal": [
+    "väntat 7.1 hörnor för Ath Bilbao"
+   ],
+   "senaste": [
+    8.0,
+    8.0,
+    5.0,
+    9.0,
+    4.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    7.0
+   ],
+   "motst": [
+    [
+     "La Coruna",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-12-06"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Espanol",
+     "h",
+     "2026-11-20"
+    ],
+    [
+     "Osasuna",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Sociedad",
+     "h",
+     "2026-11-01"
+    ],
+    [
+     "Getafe",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Levante",
+     "b",
+     "2026-10-21"
+    ],
+    [
+     "Valencia",
+     "b",
+     "2026-10-17"
+    ],
+    [
+     "Vallecano",
+     "b",
+     "2026-10-10"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 7.1332013731525965,
+   "lagsta_odds": 1.6040981238301932,
+   "grans": 5.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.488,
+    "pa": 0.2577,
+    "po": 0.5651
+   }
+  }
+ ],
+ "kombos": [],
+ "bevakning": [
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 7.5 hörnor",
+   "odds": 3.1,
+   "p": 0.414192920468278,
+   "ev": 0.28399805345166174
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 6.5 hörnor",
+   "odds": 2.35,
+   "p": 0.5318036639850728,
+   "ev": 0.2497386103649213
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 5.5 hörnor",
+   "odds": 1.82,
+   "p": 0.6545734231599607,
+   "ev": 0.19132363015112852
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal kort - Real Betis",
+   "val": "Real Betis under 2.5 kort",
+   "odds": 1.65,
+   "p": 0.6986007897140443,
+   "ev": 0.1526913030281729
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.83,
+   "p": 0.6114948546173213,
+   "ev": 0.11903558394969815
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Athletic Bilbao",
+   "val": "Athletic Bilbao över 4.5 hörnor",
+   "odds": 1.45,
+   "p": 0.7709662989878912,
+   "ev": 0.11790113353244203
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Real Betis",
+   "val": "Real Betis under 3.5 hörnor",
+   "odds": 2.25,
+   "p": 0.48636276082326313,
+   "ev": 0.09431621185234196
+  },
+  {
+   "match": "Athletic Bilbao - Real Betis",
+   "marknad": "Antal hörnor för Real Betis",
+   "val": "Real Betis under 4.5 hörnor",
+   "odds": 1.66,
+   "p": 0.6545285073813176,
+   "ev": 0.08651732225298714
+  }
+ ],
+ "avvisade": [],
+ "okanda": [
+  "Player's shots on target (Settled using Opta data)",
+  "Player's fouls conceded (Settled using Opta data)",
+  "Player's shots (Settled using Opta data)",
+  "Asian Total",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Corners - 1st Half",
+  "Player's Shots on Target Outside the Box",
+  "Player's Headed Shots on Target",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Corners By Chelsea - 1st Half",
+  "Total Goals by Chelsea - 2nd Half",
+  "Total Fouls conceded by Chelsea (Settled using Opta data)",
+  "Total Offsides (Settled using Opta data)",
+  "Total Fouls conceded by Aston Villa (Settled using Opta data)",
+  "Total Corners By Real Betis - 1st Half",
+  "Total Penalties Awarded",
+  "Total Goals by Athletic Bilbao - 1st Half",
+  "Total Goals by Athletic Bilbao - 2nd Half",
+  "Total Corners By Athletic Bilbao - 1st Half",
+  "Total Goals by Real Betis - 1st Half",
+  "Total Goals - 0:00-4:59",
+  "Total Penalties Scored"
+ ]
+}
