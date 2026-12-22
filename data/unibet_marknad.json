@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-21",
+ "tid": "2026-12-21T12:26:26+00:00",
+ "jamforda": 28,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Toronto Maple Leafs - Washington Capitals",
+   "val": "Washington Capitals vinner (inkl. förlängning)",
+   "odds": 1.71,
+   "rattvist": 1.72,
+   "ev": -0.004424804404520533,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Florida Panthers - St Louis Blues",
+   "val": "St Louis Blues +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.68,
+   "rattvist": 1.7,
+   "ev": -0.012155173869150215,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vancouver Canucks - Utah Mammoth",
+   "val": "Utah Mammoth vinner (inkl. förlängning)",
+   "odds": 1.36,
+   "rattvist": 1.38,
+   "ev": -0.017804883963405294,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (67.6%)"
+  },
+  {
+   "match": "Florida Panthers - St Louis Blues",
+   "val": "St Louis Blues vinner (inkl. förlängning)",
+   "odds": 2.75,
+   "rattvist": 2.81,
+   "ev": -0.021627245425533403,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Philadelphia Flyers - Columbus Blue Jackets",
+   "val": "Philadelphia Flyers +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.37,
+   "rattvist": 1.4,
+   "ev": -0.023527939949958276,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - Carolina Hurricanes",
+   "val": "Vegas Golden Knights +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.53,
+   "rattvist": 1.58,
+   "ev": -0.03142215892215883,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Philadelphia Flyers - Columbus Blue Jackets",
+   "val": "Philadelphia Flyers vinner (inkl. förlängning)",
+   "odds": 1.97,
+   "rattvist": 2.03,
+   "ev": -0.031716889445066565,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - Carolina Hurricanes",
+   "val": "Carolina Hurricanes vinner (inkl. förlängning)",
+   "odds": 1.61,
+   "rattvist": 1.66,
+   "ev": -0.03197693082304687,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Toronto Maple Leafs - Washington Capitals",
+   "val": "Washington Capitals -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.7,
+   "rattvist": 2.8,
+   "ev": -0.034464994854322195,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - Carolina Hurricanes",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.0,
+   "rattvist": 2.07,
+   "ev": -0.03458090704742278,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Florida Panthers - St Louis Blues",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.02,
+   "rattvist": 2.1,
+   "ev": -0.037928409693115395,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Toronto Maple Leafs - Washington Capitals",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.85,
+   "rattvist": 1.93,
+   "ev": -0.043340265520299126,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}

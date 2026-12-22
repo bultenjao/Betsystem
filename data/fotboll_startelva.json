@@ -1,0 +1,76 @@
+{
+ "tid": "2026-12-21T19:24+00:00",
+ "spel": {
+  "1028209156|fb_hornor_lag|5.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Ath Bilbao",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Aitor Paredes",
+      "Peio Canales",
+      "Álex Berenguer"
+     ]
+    }
+   ],
+   "start": "2026-12-21T20:00:00Z",
+   "hemma": "Athletic Bilbao",
+   "borta": "Real Betis"
+  },
+  "match|E0|2026-12-21T20:00:00Z|Chelsea|Aston Villa": {
+   "lag": [
+    {
+     "lag": "Chelsea",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 8,
+     "saknas": [
+      "Cole Palmer"
+     ]
+    },
+    {
+     "lag": "Aston Villa",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 9,
+     "saknas": [
+      "Victor Lindelöf"
+     ]
+    }
+   ],
+   "start": "2026-12-21T20:00:00Z",
+   "hemma": "Chelsea",
+   "borta": "Aston Villa"
+  },
+  "match|SP1|2026-12-21T20:00:00Z|Athletic Bilbao|Real Betis": {
+   "lag": [
+    {
+     "lag": "Ath Bilbao",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Aitor Paredes",
+      "Peio Canales",
+      "Álex Berenguer"
+     ]
+    },
+    {
+     "lag": "Betis",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 7,
+     "saknas": [
+      "Fran García",
+      "Pablo Fornals"
+     ]
+    }
+   ],
+   "start": "2026-12-21T20:00:00Z",
+   "hemma": "Athletic Bilbao",
+   "borta": "Real Betis"
+  }
+ }
+}
