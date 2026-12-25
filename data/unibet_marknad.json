@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-22",
+ "tid": "2026-12-22T11:39:34+00:00",
+ "jamforda": 54,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Seattle Kraken - San Jose Sharks",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.8,
+   "rattvist": 1.82,
+   "ev": -0.011628873148167518,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Nashville Predators - Winnipeg Jets",
+   "val": "Nashville Predators vinner (inkl. förlängning)",
+   "odds": 1.67,
+   "rattvist": 1.69,
+   "ev": -0.01376613184513431,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (55.3%)"
+  },
+  {
+   "match": "New York Rangers - New Jersey Devils",
+   "val": "New Jersey Devils vinner (inkl. förlängning)",
+   "odds": 1.63,
+   "rattvist": 1.65,
+   "ev": -0.014989377088670763,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New York Islanders - Boston Bruins",
+   "val": "Boston Bruins vinner (inkl. förlängning)",
+   "odds": 1.9,
+   "rattvist": 1.93,
+   "ev": -0.018082524271844758,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Dallas Stars - Calgary Flames",
+   "val": "Calgary Flames +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.76,
+   "rattvist": 1.79,
+   "ev": -0.019484670580561136,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Vegas Golden Knights",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.79,
+   "rattvist": 1.83,
+   "ev": -0.019976693107240928,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Tampa Bay Lightning - St Louis Blues",
+   "val": "St Louis Blues vinner (inkl. förlängning)",
+   "odds": 3.0,
+   "rattvist": 3.07,
+   "ev": -0.022899031609132203,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Minnesota Wild - Los Angeles Kings",
+   "val": "Los Angeles Kings +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.63,
+   "rattvist": 1.67,
+   "ev": -0.023180096418732976,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New York Rangers - New Jersey Devils",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.94,
+   "rattvist": 1.99,
+   "ev": -0.02358872673434842,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Seattle Kraken - San Jose Sharks",
+   "val": "San Jose Sharks vinner (inkl. förlängning)",
+   "odds": 1.8,
+   "rattvist": 1.85,
+   "ev": -0.02472595249359566,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (41.0%)"
+  },
+  {
+   "match": "Columbus Blue Jackets - Montréal Canadiens",
+   "val": "Montréal Canadiens vinner (inkl. förlängning)",
+   "odds": 1.61,
+   "rattvist": 1.65,
+   "ev": -0.024896408824834237,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (51.9%)"
+  },
+  {
+   "match": "Anaheim Ducks - Vegas Golden Knights",
+   "val": "Vegas Golden Knights vinner (inkl. förlängning)",
+   "odds": 1.85,
+   "rattvist": 1.9,
+   "ev": -0.025859694039692793,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}
