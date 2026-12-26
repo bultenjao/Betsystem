@@ -1,0 +1,2355 @@
+{
+ "datum": "2026-12-25",
+ "tid": "2026-12-25T17:10+00:00",
+ "matcher": [
+  {
+   "match": "Coventry City - Chelsea",
+   "start": "2026-12-27T14:00:00Z",
+   "marknader": 138,
+   "odds": {
+    "ph": 0.1961,
+    "pa": 0.5907,
+    "po": 0.6368
+   }
+  },
+  {
+   "match": "Aston Villa - Leeds",
+   "start": "2026-12-26T12:30:00Z",
+   "marknader": 132,
+   "odds": {
+    "ph": 0.4484,
+    "pa": 0.2875,
+    "po": 0.5144
+   }
+  },
+  {
+   "match": "Everton - Sunderland",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 132,
+   "odds": {
+    "ph": 0.5238,
+    "pa": 0.2041,
+    "po": 0.4508
+   }
+  },
+  {
+   "match": "Hull - Liverpool",
+   "start": "2026-12-26T17:30:00Z",
+   "marknader": 137,
+   "odds": {
+    "ph": 0.1565,
+    "pa": 0.6309,
+    "po": 0.5934
+   }
+  },
+  {
+   "match": "Fulham - Brighton",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 132,
+   "odds": {
+    "ph": 0.2297,
+    "pa": 0.5166,
+    "po": 0.5377
+   }
+  },
+  {
+   "match": "Ipswich Town - Brentford",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 135,
+   "odds": {
+    "ph": 0.1991,
+    "pa": 0.574,
+    "po": 0.5802
+   }
+  },
+  {
+   "match": "Newcastle United - Manchester City",
+   "start": "2026-12-26T20:00:00Z",
+   "marknader": 140,
+   "odds": {
+    "ph": 0.2451,
+    "pa": 0.5215,
+    "po": 0.6154
+   }
+  },
+  {
+   "match": "Manchester United - Nottingham",
+   "start": "2026-12-27T16:30:00Z",
+   "marknader": 139,
+   "odds": {
+    "ph": 0.4614,
+    "pa": 0.2877,
+    "po": 0.5802
+   }
+  },
+  {
+   "match": "Tottenham - Bournemouth",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 136,
+   "odds": {
+    "ph": 0.4299,
+    "pa": 0.3016,
+    "po": 0.5312
+   }
+  },
+  {
+   "match": "Blackburn Rovers - Birmingham",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 70,
+   "odds": {
+    "ph": 0.2823,
+    "pa": 0.4437,
+    "po": 0.5108
+   }
+  },
+  {
+   "match": "Preston - Derby County",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 67,
+   "odds": {
+    "ph": 0.3892,
+    "pa": 0.3277,
+    "po": 0.4866
+   }
+  },
+  {
+   "match": "Portsmouth - Watford",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 70,
+   "odds": {
+    "ph": 0.4879,
+    "pa": 0.242,
+    "po": 0.4839
+   }
+  },
+  {
+   "match": "Cardiff City - Millwall",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 77,
+   "odds": {
+    "ph": 0.4642,
+    "pa": 0.2947,
+    "po": 0.6627
+   }
+  },
+  {
+   "match": "Bolton - Burnley",
+   "start": "2026-12-26T12:30:00Z",
+   "marknader": 64,
+   "odds": {
+    "ph": 0.4014,
+    "pa": 0.3326,
+    "po": 0.5737
+   }
+  },
+  {
+   "match": "Lincoln City - West Bromwich",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 65,
+   "odds": {
+    "ph": 0.2486,
+    "pa": 0.4732,
+    "po": 0.4638
+   }
+  },
+  {
+   "match": "Charlton Athletic - Southampton",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 74,
+   "odds": {
+    "ph": 0.2455,
+    "pa": 0.4989,
+    "po": 0.5646
+   }
+  },
+  {
+   "match": "Wolves - Swansea",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 71,
+   "odds": {
+    "ph": 0.6239,
+    "pa": 0.156,
+    "po": 0.5774
+   }
+  },
+  {
+   "match": "West Ham - Norwich City",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 78,
+   "odds": {
+    "ph": 0.556,
+    "pa": 0.2076,
+    "po": 0.6057
+   }
+  },
+  {
+   "match": "Sheffield United - Middlesbrough",
+   "start": "2026-12-26T12:30:00Z",
+   "marknader": 68,
+   "odds": {
+    "ph": 0.2907,
+    "pa": 0.4472,
+    "po": 0.5401
+   }
+  },
+  {
+   "match": "QPR - Bristol City",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 70,
+   "odds": {
+    "ph": 0.567,
+    "pa": 0.1991,
+    "po": 0.5661
+   }
+  },
+  {
+   "match": "Stoke - Wrexham",
+   "start": "2026-12-26T15:00:00Z",
+   "marknader": 62,
+   "odds": {
+    "ph": 0.4226,
+    "pa": 0.2775,
+    "po": 0.4041
+   }
+  }
+ ],
+ "granskade": 2057,
+ "per_statistik": {
+  "hornor": 730,
+  "mal": 620,
+  "sot": 244,
+  "raddn": 141,
+  "kort": 208,
+  "skott": 114
+ },
+ "felodds": [],
+ "mojliga": [
+  {
+   "id": "1028072769|fb_kort_lag|2.5|away|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Tottenham - Bournemouth",
+   "liga": "E0",
+   "home": "Tottenham",
+   "away": "Bournemouth",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal kort - Bournemouth",
+   "val": "Bournemouth över 2.5 kort",
+   "odds": 2.3,
+   "p": 0.5533900874943406,
+   "ev": 0.27279720123698326,
+   "ev_lag": 0.1254132012369833,
+   "traff": 3,
+   "matcher": 10,
+   "oddschans": 0.4347826086956522,
+   "skal": [
+    "väntat 2.9 kort för Bournemouth"
+   ],
+   "senaste": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    7.0,
+    1.0,
+    3.0,
+    2.0,
+    1.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Coventry",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Arsenal",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Hull",
+     "h",
+     "2026-12-05"
+    ],
+    [
+     "Brighton",
+     "h",
+     "2026-12-02"
+    ],
+    [
+     "Fulham",
+     "b",
+     "2026-11-29"
+    ],
+    [
+     "Nott'm Forest",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Ipswich",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Leeds",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Man United",
+     "b",
+     "2026-10-25"
+    ],
+    [
+     "Sunderland",
+     "h",
+     "2026-10-18"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 2.8972073918811114,
+   "lagsta_odds": 1.8973957498122662,
+   "grans": 2.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4299,
+    "pa": 0.3016,
+    "po": 0.5312
+   }
+  },
+  {
+   "id": "1028142889|fb_kort_total|4.5||OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Lincoln City - West Bromwich",
+   "liga": "E1",
+   "home": "Lincoln",
+   "away": "West Brom",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal kort",
+   "val": "Över 4.5 kort i matchen",
+   "odds": 2.4,
+   "p": 0.5252151639628898,
+   "ev": 0.2605163935109356,
+   "ev_lag": 0.10672439351093543,
+   "traff": 9,
+   "matcher": 20,
+   "oddschans": 0.4166666666666667,
+   "skal": [
+    "väntat 4.8 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     5.0,
+     2.0,
+     4.0,
+     7.0,
+     4.0,
+     3.0,
+     1.0,
+     5.0,
+     7.0,
+     5.0
+    ],
+    "a": [
+     9.0,
+     3.0,
+     2.0,
+     7.0,
+     6.0,
+     4.0,
+     8.0,
+     4.0,
+     3.0,
+     4.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Derby",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Norwich",
+      "h",
+      "2026-12-13"
+     ],
+     [
+      "Stoke",
+      "h",
+      "2026-12-09"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Wolves",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Charlton",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Wrexham",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "QPR",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Watford",
+      "b",
+      "2026-11-03"
+     ],
+     [
+      "Birmingham",
+      "h",
+      "2026-10-31"
+     ]
+    ],
+    "a": [
+     [
+      "Sheffield United",
+      "h",
+      "2026-12-18"
+     ],
+     [
+      "Stoke",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Cardiff",
+      "h",
+      "2026-12-08"
+     ],
+     [
+      "Portsmouth",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Bristol City",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Bolton",
+      "b",
+      "2026-11-25"
+     ],
+     [
+      "Swansea",
+      "b",
+      "2026-11-21"
+     ],
+     [
+      "Millwall",
+      "h",
+      "2026-11-07"
+     ],
+     [
+      "Southampton",
+      "h",
+      "2026-11-03"
+     ],
+     [
+      "West Ham",
+      "b",
+      "2026-10-31"
+     ]
+    ]
+   },
+   "vantat": 4.770942451908885,
+   "lagsta_odds": 1.9991806635540896,
+   "grans": 4.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.2486,
+    "pa": 0.4732,
+    "po": 0.4638
+   }
+  },
+  {
+   "id": "1028072769|fb_kort_total|5.5||OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Tottenham - Bournemouth",
+   "liga": "E0",
+   "home": "Tottenham",
+   "away": "Bournemouth",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 5.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal kort",
+   "val": "Över 5.5 kort i matchen",
+   "odds": 3.15,
+   "p": 0.3854538660374319,
+   "ev": 0.2141796780179106,
+   "ev_lag": 0.01232767801791046,
+   "traff": 6,
+   "matcher": 20,
+   "oddschans": 0.31746031746031744,
+   "skal": [
+    "väntat 4.9 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     7.0,
+     7.0,
+     3.0,
+     3.0,
+     6.0,
+     5.0,
+     3.0,
+     4.0,
+     9.0,
+     4.0
+    ],
+    "a": [
+     2.0,
+     1.0,
+     3.0,
+     3.0,
+     9.0,
+     4.0,
+     5.0,
+     4.0,
+     5.0,
+     7.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Liverpool",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-12-14"
+     ],
+     [
+      "Arsenal",
+      "h",
+      "2026-12-06"
+     ],
+     [
+      "Fulham",
+      "h",
+      "2026-12-03"
+     ],
+     [
+      "Sunderland",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Ipswich",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Leeds",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Crystal Palace",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Chelsea",
+      "b",
+      "2026-10-24"
+     ],
+     [
+      "Coventry",
+      "h",
+      "2026-10-19"
+     ]
+    ],
+    "a": [
+     [
+      "Coventry",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Arsenal",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Hull",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Brighton",
+      "h",
+      "2026-12-02"
+     ],
+     [
+      "Fulham",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Ipswich",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Leeds",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Man United",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Sunderland",
+      "h",
+      "2026-10-18"
+     ]
+    ]
+   },
+   "vantat": 4.898381603016132,
+   "lagsta_odds": 2.7240614053097425,
+   "grans": 5.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4299,
+    "pa": 0.3016,
+    "po": 0.5312
+   }
+  },
+  {
+   "id": "1028072762|fb_skott_lag|12.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Ipswich Town - Brentford",
+   "liga": "E0",
+   "home": "Ipswich",
+   "away": "Brentford",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_skott_lag",
+   "stat": "skott",
+   "sida": "home",
+   "linje": 12.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott av Ipswich Town (avgörs genom Opta Data)",
+   "val": "Ipswich Town över 12.5 skott",
+   "odds": 2.0,
+   "p": 0.597789326027003,
+   "ev": 0.19557865205400593,
+   "ev_lag": 0.06741865205400588,
+   "traff": 4,
+   "matcher": 10,
+   "oddschans": 0.5,
+   "skal": [
+    "väntat 14.0 skott för Ipswich"
+   ],
+   "senaste": [
+    6.0,
+    13.0,
+    6.0,
+    13.0,
+    14.0,
+    11.0,
+    10.0,
+    15.0,
+    7.0,
+    8.0
+   ],
+   "motst": [
+    [
+     "Brighton",
+     "b",
+     "2026-12-20"
+    ],
+    [
+     "Newcastle",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Leeds",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Coventry",
+     "b",
+     "2026-12-01"
+    ],
+    [
+     "Aston Villa",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Bournemouth",
+     "h",
+     "2026-11-08"
+    ],
+    [
+     "Hull",
+     "b",
+     "2026-10-31"
+    ],
+    [
+     "Nott'm Forest",
+     "h",
+     "2026-10-23"
+    ],
+    [
+     "Man City",
+     "b",
+     "2026-10-17"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 14.048547153538474,
+   "lagsta_odds": 1.756471643577942,
+   "grans": 12.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1991,
+    "pa": 0.574,
+    "po": 0.5802
+   }
+  },
+  {
+   "id": "1028072769|fb_kort_total|4.5||OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Tottenham - Bournemouth",
+   "liga": "E0",
+   "home": "Tottenham",
+   "away": "Bournemouth",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal kort",
+   "val": "Över 4.5 kort i matchen",
+   "odds": 2.18,
+   "p": 0.545942912556877,
+   "ev": 0.19015554937399193,
+   "ev_lag": 0.05046114937399193,
+   "traff": 9,
+   "matcher": 20,
+   "oddschans": 0.4587155963302752,
+   "skal": [
+    "väntat 4.9 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     7.0,
+     7.0,
+     3.0,
+     3.0,
+     6.0,
+     5.0,
+     3.0,
+     4.0,
+     9.0,
+     4.0
+    ],
+    "a": [
+     2.0,
+     1.0,
+     3.0,
+     3.0,
+     9.0,
+     4.0,
+     5.0,
+     4.0,
+     5.0,
+     7.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Liverpool",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-12-14"
+     ],
+     [
+      "Arsenal",
+      "h",
+      "2026-12-06"
+     ],
+     [
+      "Fulham",
+      "h",
+      "2026-12-03"
+     ],
+     [
+      "Sunderland",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Ipswich",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Leeds",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Crystal Palace",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Chelsea",
+      "b",
+      "2026-10-24"
+     ],
+     [
+      "Coventry",
+      "h",
+      "2026-10-19"
+     ]
+    ],
+    "a": [
+     [
+      "Coventry",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Arsenal",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Hull",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Brighton",
+      "h",
+      "2026-12-02"
+     ],
+     [
+      "Fulham",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Ipswich",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Leeds",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Man United",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Sunderland",
+      "h",
+      "2026-10-18"
+     ]
+    ]
+   },
+   "vantat": 4.898381603016132,
+   "lagsta_odds": 1.9232780128647788,
+   "grans": 4.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4299,
+    "pa": 0.3016,
+    "po": 0.5312
+   }
+  },
+  {
+   "id": "1028072762|fb_hornor_total|9.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Ipswich Town - Brentford",
+   "liga": "E0",
+   "home": "Ipswich",
+   "away": "Brentford",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_hornor_total",
+   "stat": "hornor",
+   "sida": null,
+   "linje": 9.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor",
+   "val": "Under 9.5 hörnor i matchen",
+   "odds": 2.02,
+   "p": 0.564595573814081,
+   "ev": 0.1404830591044437,
+   "ev_lag": 0.011041459104443652,
+   "traff": 9,
+   "matcher": 20,
+   "oddschans": 0.49504950495049505,
+   "skal": [
+    "väntat 9.2 hörnor"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     13.0,
+     9.0,
+     5.0,
+     11.0,
+     11.0,
+     14.0,
+     9.0,
+     9.0,
+     5.0,
+     5.0
+    ],
+    "a": [
+     11.0,
+     10.0,
+     11.0,
+     6.0,
+     10.0,
+     9.0,
+     10.0,
+     7.0,
+     11.0,
+     12.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Brighton",
+      "b",
+      "2026-12-20"
+     ],
+     [
+      "Newcastle",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Leeds",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Coventry",
+      "b",
+      "2026-12-01"
+     ],
+     [
+      "Aston Villa",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Tottenham",
+      "b",
+      "2026-11-21"
+     ],
+     [
+      "Bournemouth",
+      "h",
+      "2026-11-08"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-10-31"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-10-23"
+     ],
+     [
+      "Man City",
+      "b",
+      "2026-10-17"
+     ]
+    ],
+    "a": [
+     [
+      "Newcastle",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Fulham",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Man City",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Arsenal",
+      "h",
+      "2026-12-02"
+     ],
+     [
+      "Man United",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "Everton",
+      "h",
+      "2026-11-23"
+     ],
+     [
+      "Brighton",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Liverpool",
+      "h",
+      "2026-10-17"
+     ]
+    ]
+   },
+   "vantat": 9.18056059346441,
+   "lagsta_odds": 1.8597382776255358,
+   "grans": 9.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1991,
+    "pa": 0.574,
+    "po": 0.5802
+   }
+  },
+  {
+   "id": "1028072762|fb_skott_lag|11.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Ipswich Town - Brentford",
+   "liga": "E0",
+   "home": "Ipswich",
+   "away": "Brentford",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_skott_lag",
+   "stat": "skott",
+   "sida": "home",
+   "linje": 11.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott av Ipswich Town (avgörs genom Opta Data)",
+   "val": "Ipswich Town över 11.5 skott",
+   "odds": 1.66,
+   "p": 0.6781474709756075,
+   "ev": 0.1257248018195083,
+   "ev_lag": 0.019352001819508358,
+   "traff": 4,
+   "matcher": 10,
+   "oddschans": 0.6024096385542169,
+   "skal": [
+    "väntat 14.0 skott för Ipswich"
+   ],
+   "senaste": [
+    6.0,
+    13.0,
+    6.0,
+    13.0,
+    14.0,
+    11.0,
+    10.0,
+    15.0,
+    7.0,
+    8.0
+   ],
+   "motst": [
+    [
+     "Brighton",
+     "b",
+     "2026-12-20"
+    ],
+    [
+     "Newcastle",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Leeds",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Coventry",
+     "b",
+     "2026-12-01"
+    ],
+    [
+     "Aston Villa",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Bournemouth",
+     "h",
+     "2026-11-08"
+    ],
+    [
+     "Hull",
+     "b",
+     "2026-10-31"
+    ],
+    [
+     "Nott'm Forest",
+     "h",
+     "2026-10-23"
+    ],
+    [
+     "Man City",
+     "b",
+     "2026-10-17"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 14.048547153538474,
+   "lagsta_odds": 1.548335789691042,
+   "grans": 11.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1991,
+    "pa": 0.574,
+    "po": 0.5802
+   }
+  },
+  {
+   "id": "1028142900|fb_kort_total|4.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "West Ham - Norwich City",
+   "liga": "E1",
+   "home": "West Ham",
+   "away": "Norwich",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.68,
+   "p": 0.6610875580402947,
+   "ev": 0.11062709750769506,
+   "ev_lag": 0.0029726975076951323,
+   "traff": 14,
+   "matcher": 20,
+   "oddschans": 0.5952380952380952,
+   "skal": [
+    "väntat 3.7 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     1.0,
+     1.0,
+     2.0,
+     8.0,
+     3.0,
+     2.0,
+     5.0,
+     6.0,
+     3.0,
+     4.0
+    ],
+    "a": [
+     10.0,
+     2.0,
+     6.0,
+     2.0,
+     9.0,
+     2.0,
+     2.0,
+     4.0,
+     1.0,
+     2.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Birmingham",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Bristol City",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-12-08"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-12-04"
+     ],
+     [
+      "Stoke",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Portsmouth",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Preston",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Blackburn",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-11-04"
+     ],
+     [
+      "West Brom",
+      "h",
+      "2026-10-31"
+     ]
+    ],
+    "a": [
+     [
+      "Wolves",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Lincoln",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Blackburn",
+      "b",
+      "2026-12-08"
+     ],
+     [
+      "Wrexham",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Preston",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "QPR",
+      "h",
+      "2026-11-24"
+     ],
+     [
+      "Cardiff",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Bristol City",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Derby",
+      "b",
+      "2026-11-03"
+     ],
+     [
+      "Watford",
+      "h",
+      "2026-10-31"
+     ]
+    ]
+   },
+   "vantat": 3.7256727073792244,
+   "lagsta_odds": 1.5882918793882372,
+   "grans": 4.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.556,
+    "pa": 0.2076,
+    "po": 0.6057
+   }
+  },
+  {
+   "id": "1028072762|fb_hornor_total|10.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Ipswich Town - Brentford",
+   "liga": "E0",
+   "home": "Ipswich",
+   "away": "Brentford",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_hornor_total",
+   "stat": "hornor",
+   "sida": null,
+   "linje": 10.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor",
+   "val": "Under 10.5 hörnor i matchen",
+   "odds": 1.63,
+   "p": 0.6806930623374214,
+   "ev": 0.10952969160999682,
+   "ev_lag": 0.005079291609996872,
+   "traff": 12,
+   "matcher": 20,
+   "oddschans": 0.6134969325153374,
+   "skal": [
+    "väntat 9.2 hörnor"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     13.0,
+     9.0,
+     5.0,
+     11.0,
+     11.0,
+     14.0,
+     9.0,
+     9.0,
+     5.0,
+     5.0
+    ],
+    "a": [
+     11.0,
+     10.0,
+     11.0,
+     6.0,
+     10.0,
+     9.0,
+     10.0,
+     7.0,
+     11.0,
+     12.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Brighton",
+      "b",
+      "2026-12-20"
+     ],
+     [
+      "Newcastle",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Leeds",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Coventry",
+      "b",
+      "2026-12-01"
+     ],
+     [
+      "Aston Villa",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Tottenham",
+      "b",
+      "2026-11-21"
+     ],
+     [
+      "Bournemouth",
+      "h",
+      "2026-11-08"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-10-31"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-10-23"
+     ],
+     [
+      "Man City",
+      "b",
+      "2026-10-17"
+     ]
+    ],
+    "a": [
+     [
+      "Newcastle",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Fulham",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Man City",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Arsenal",
+      "h",
+      "2026-12-02"
+     ],
+     [
+      "Man United",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "Everton",
+      "h",
+      "2026-11-23"
+     ],
+     [
+      "Brighton",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Liverpool",
+      "h",
+      "2026-10-17"
+     ]
+    ]
+   },
+   "vantat": 9.18056059346441,
+   "lagsta_odds": 1.542545470339335,
+   "grans": 10.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1991,
+    "pa": 0.574,
+    "po": 0.5802
+   }
+  },
+  {
+   "id": "1028142900|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "West Ham - Norwich City",
+   "liga": "E1",
+   "home": "West Ham",
+   "away": "Norwich",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - West Ham",
+   "val": "West Ham under 2.5 kort",
+   "odds": 1.45,
+   "p": 0.7587097391112096,
+   "ev": 0.10012912171125388,
+   "ev_lag": 0.007213121711253878,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.6896551724137931,
+   "skal": [
+    "väntat 1.7 kort för West Ham"
+   ],
+   "senaste": [
+    1.0,
+    1.0,
+    0.0,
+    4.0,
+    1.0,
+    0.0,
+    2.0,
+    4.0,
+    3.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Birmingham",
+     "b",
+     "2026-12-19"
+    ],
+    [
+     "Bristol City",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Middlesbrough",
+     "h",
+     "2026-12-08"
+    ],
+    [
+     "Sheffield United",
+     "b",
+     "2026-12-04"
+    ],
+    [
+     "Stoke",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Portsmouth",
+     "b",
+     "2026-11-24"
+    ],
+    [
+     "Preston",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Blackburn",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Cardiff",
+     "b",
+     "2026-11-04"
+    ],
+    [
+     "West Brom",
+     "h",
+     "2026-10-31"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.6943656418754358,
+   "lagsta_odds": 1.3839284588992127,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.556,
+    "pa": 0.2076,
+    "po": 0.6057
+   }
+  }
+ ],
+ "nya_i_boken": 8,
+ "tips": [
+  {
+   "id": "1028142900|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "West Ham - Norwich City",
+   "liga": "E1",
+   "home": "West Ham",
+   "away": "Norwich",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - West Ham",
+   "val": "West Ham under 2.5 kort",
+   "odds": 1.45,
+   "p": 0.7587097391112096,
+   "ev": 0.10012912171125388,
+   "ev_lag": 0.007213121711253878,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.6896551724137931,
+   "skal": [
+    "väntat 1.7 kort för West Ham"
+   ],
+   "senaste": [
+    1.0,
+    1.0,
+    0.0,
+    4.0,
+    1.0,
+    0.0,
+    2.0,
+    4.0,
+    3.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Birmingham",
+     "b",
+     "2026-12-19"
+    ],
+    [
+     "Bristol City",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Middlesbrough",
+     "h",
+     "2026-12-08"
+    ],
+    [
+     "Sheffield United",
+     "b",
+     "2026-12-04"
+    ],
+    [
+     "Stoke",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Portsmouth",
+     "b",
+     "2026-11-24"
+    ],
+    [
+     "Preston",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Blackburn",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Cardiff",
+     "b",
+     "2026-11-04"
+    ],
+    [
+     "West Brom",
+     "h",
+     "2026-10-31"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.6943656418754358,
+   "lagsta_odds": 1.3839284588992127,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.556,
+    "pa": 0.2076,
+    "po": 0.6057
+   }
+  },
+  {
+   "id": "1028072762|fb_hornor_total|10.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Ipswich Town - Brentford",
+   "liga": "E0",
+   "home": "Ipswich",
+   "away": "Brentford",
+   "start": "2026-12-26T15:00:00Z",
+   "familj": "fb_hornor_total",
+   "stat": "hornor",
+   "sida": null,
+   "linje": 10.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal hörnor",
+   "val": "Under 10.5 hörnor i matchen",
+   "odds": 1.63,
+   "p": 0.6806930623374214,
+   "ev": 0.10952969160999682,
+   "ev_lag": 0.005079291609996872,
+   "traff": 12,
+   "matcher": 20,
+   "oddschans": 0.6134969325153374,
+   "skal": [
+    "väntat 9.2 hörnor"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     13.0,
+     9.0,
+     5.0,
+     11.0,
+     11.0,
+     14.0,
+     9.0,
+     9.0,
+     5.0,
+     5.0
+    ],
+    "a": [
+     11.0,
+     10.0,
+     11.0,
+     6.0,
+     10.0,
+     9.0,
+     10.0,
+     7.0,
+     11.0,
+     12.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Brighton",
+      "b",
+      "2026-12-20"
+     ],
+     [
+      "Newcastle",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Leeds",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Coventry",
+      "b",
+      "2026-12-01"
+     ],
+     [
+      "Aston Villa",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Tottenham",
+      "b",
+      "2026-11-21"
+     ],
+     [
+      "Bournemouth",
+      "h",
+      "2026-11-08"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-10-31"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-10-23"
+     ],
+     [
+      "Man City",
+      "b",
+      "2026-10-17"
+     ]
+    ],
+    "a": [
+     [
+      "Newcastle",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Fulham",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Man City",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Arsenal",
+      "h",
+      "2026-12-02"
+     ],
+     [
+      "Man United",
+      "b",
+      "2026-11-28"
+     ],
+     [
+      "Everton",
+      "h",
+      "2026-11-23"
+     ],
+     [
+      "Brighton",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Nott'm Forest",
+      "h",
+      "2026-10-31"
+     ],
+     [
+      "Hull",
+      "b",
+      "2026-10-25"
+     ],
+     [
+      "Liverpool",
+      "h",
+      "2026-10-17"
+     ]
+    ]
+   },
+   "vantat": 9.18056059346441,
+   "lagsta_odds": 1.542545470339335,
+   "grans": 10.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1991,
+    "pa": 0.574,
+    "po": 0.5802
+   }
+  }
+ ],
+ "kombos": [
+  {
+   "id": "kombo|1028072762|fb_hornor_total|10.5||OT_UNDER|1028142900|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "kombo",
+   "tips": false,
+   "match": "West Ham - Norwich City + Ipswich Town - Brentford",
+   "val": "West Ham under 2.5 kort + Under 10.5 hörnor i matchen",
+   "start": "2026-12-26T15:00:00Z",
+   "odds": 2.3634999999999997,
+   "p": 0.5164484557408354,
+   "ev": 0.22062592514346435,
+   "ev_lag": 0.06624898174830363,
+   "ben": [
+    {
+     "id": "1028142900|fb_kort_lag|2.5|home|OT_UNDER",
+     "niva": "ben",
+     "tips": false,
+     "match": "West Ham - Norwich City",
+     "liga": "E1",
+     "home": "West Ham",
+     "away": "Norwich",
+     "start": "2026-12-26T15:00:00Z",
+     "familj": "fb_kort_lag",
+     "stat": "kort",
+     "sida": "home",
+     "linje": 2.5,
+     "utfallstyp": "OT_UNDER",
+     "marknad": "Antal kort - West Ham",
+     "val": "West Ham under 2.5 kort",
+     "odds": 1.45,
+     "p": 0.7587097391112096,
+     "ev": 0.10012912171125388,
+     "ev_lag": 0.007213121711253878,
+     "traff": 6,
+     "matcher": 10,
+     "oddschans": 0.6896551724137931,
+     "skal": [
+      "väntat 1.7 kort för West Ham"
+     ],
+     "senaste": [
+      1.0,
+      1.0,
+      0.0,
+      4.0,
+      1.0,
+      0.0,
+      2.0,
+      4.0,
+      3.0,
+      3.0
+     ],
+     "motst": [
+      [
+       "Birmingham",
+       "b",
+       "2026-12-19"
+      ],
+      [
+       "Bristol City",
+       "h",
+       "2026-12-12"
+      ],
+      [
+       "Middlesbrough",
+       "h",
+       "2026-12-08"
+      ],
+      [
+       "Sheffield United",
+       "b",
+       "2026-12-04"
+      ],
+      [
+       "Stoke",
+       "h",
+       "2026-11-28"
+      ],
+      [
+       "Portsmouth",
+       "b",
+       "2026-11-24"
+      ],
+      [
+       "Preston",
+       "h",
+       "2026-11-21"
+      ],
+      [
+       "Blackburn",
+       "b",
+       "2026-11-07"
+      ],
+      [
+       "Cardiff",
+       "b",
+       "2026-11-04"
+      ],
+      [
+       "West Brom",
+       "h",
+       "2026-10-31"
+      ]
+     ],
+     "senaste_lag": {},
+     "motst_lag": {},
+     "vantat": 1.6943656418754358,
+     "lagsta_odds": 1.3839284588992127,
+     "grans": 2.5,
+     "over": false,
+     "modell": "matchbild",
+     "modellversion": "v2",
+     "domare": null,
+     "matchbild": {
+      "ph": 0.556,
+      "pa": 0.2076,
+      "po": 0.6057
+     }
+    },
+    {
+     "id": "1028072762|fb_hornor_total|10.5||OT_UNDER",
+     "niva": "ben",
+     "tips": false,
+     "match": "Ipswich Town - Brentford",
+     "liga": "E0",
+     "home": "Ipswich",
+     "away": "Brentford",
+     "start": "2026-12-26T15:00:00Z",
+     "familj": "fb_hornor_total",
+     "stat": "hornor",
+     "sida": null,
+     "linje": 10.5,
+     "utfallstyp": "OT_UNDER",
+     "marknad": "Antal hörnor",
+     "val": "Under 10.5 hörnor i matchen",
+     "odds": 1.63,
+     "p": 0.6806930623374214,
+     "ev": 0.10952969160999682,
+     "ev_lag": 0.005079291609996872,
+     "traff": 12,
+     "matcher": 20,
+     "oddschans": 0.6134969325153374,
+     "skal": [
+      "väntat 9.2 hörnor"
+     ],
+     "senaste": [],
+     "motst": [],
+     "senaste_lag": {
+      "h": [
+       13.0,
+       9.0,
+       5.0,
+       11.0,
+       11.0,
+       14.0,
+       9.0,
+       9.0,
+       5.0,
+       5.0
+      ],
+      "a": [
+       11.0,
+       10.0,
+       11.0,
+       6.0,
+       10.0,
+       9.0,
+       10.0,
+       7.0,
+       11.0,
+       12.0
+      ]
+     },
+     "motst_lag": {
+      "h": [
+       [
+        "Brighton",
+        "b",
+        "2026-12-20"
+       ],
+       [
+        "Newcastle",
+        "h",
+        "2026-12-12"
+       ],
+       [
+        "Leeds",
+        "b",
+        "2026-12-05"
+       ],
+       [
+        "Coventry",
+        "b",
+        "2026-12-01"
+       ],
+       [
+        "Aston Villa",
+        "h",
+        "2026-11-28"
+       ],
+       [
+        "Tottenham",
+        "b",
+        "2026-11-21"
+       ],
+       [
+        "Bournemouth",
+        "h",
+        "2026-11-08"
+       ],
+       [
+        "Hull",
+        "b",
+        "2026-10-31"
+       ],
+       [
+        "Nott'm Forest",
+        "h",
+        "2026-10-23"
+       ],
+       [
+        "Man City",
+        "b",
+        "2026-10-17"
+       ]
+      ],
+      "a": [
+       [
+        "Newcastle",
+        "h",
+        "2026-12-19"
+       ],
+       [
+        "Fulham",
+        "b",
+        "2026-12-12"
+       ],
+       [
+        "Man City",
+        "h",
+        "2026-12-05"
+       ],
+       [
+        "Arsenal",
+        "h",
+        "2026-12-02"
+       ],
+       [
+        "Man United",
+        "b",
+        "2026-11-28"
+       ],
+       [
+        "Everton",
+        "h",
+        "2026-11-23"
+       ],
+       [
+        "Brighton",
+        "b",
+        "2026-11-08"
+       ],
+       [
+        "Nott'm Forest",
+        "h",
+        "2026-10-31"
+       ],
+       [
+        "Hull",
+        "b",
+        "2026-10-25"
+       ],
+       [
+        "Liverpool",
+        "h",
+        "2026-10-17"
+       ]
+      ]
+     },
+     "vantat": 9.18056059346441,
+     "lagsta_odds": 1.542545470339335,
+     "grans": 10.5,
+     "over": false,
+     "modell": "matchbild",
+     "modellversion": "v2",
+     "domare": null,
+     "matchbild": {
+      "ph": 0.1991,
+      "pa": 0.574,
+      "po": 0.5802
+     }
+    }
+   ]
+  }
+ ],
+ "bevakning": [
+  {
+   "match": "Bolton - Burnley",
+   "marknad": "Antal mål för Bolton",
+   "val": "Bolton under 0.5 mål",
+   "odds": 4.2,
+   "p": 0.3358385205536667,
+   "ev": 0.41052178632540026
+  },
+  {
+   "match": "Bolton - Burnley",
+   "marknad": "Antal mål för Burnley",
+   "val": "Burnley över 2.5 mål",
+   "odds": 4.8,
+   "p": 0.2758278872436387,
+   "ev": 0.32397385876946583
+  },
+  {
+   "match": "Tottenham - Bournemouth",
+   "marknad": "Antal kort - Bournemouth",
+   "val": "Bournemouth över 3.5 kort",
+   "odds": 4.0,
+   "p": 0.32975205078262365,
+   "ev": 0.3190082031304946
+  },
+  {
+   "match": "Bolton - Burnley",
+   "marknad": "Antal mål för Burnley",
+   "val": "Burnley över 3.5 mål",
+   "odds": 11.5,
+   "p": 0.11260378999953187,
+   "ev": 0.2949435849946165
+  },
+  {
+   "match": "Tottenham - Bournemouth",
+   "marknad": "Antal kort - Bournemouth",
+   "val": "Bournemouth över 2.5 kort",
+   "odds": 2.3,
+   "p": 0.5533900874943406,
+   "ev": 0.27279720123698326
+  },
+  {
+   "match": "Lincoln City - West Bromwich",
+   "marknad": "Antal kort",
+   "val": "Över 4.5 kort i matchen",
+   "odds": 2.4,
+   "p": 0.5252151639628898,
+   "ev": 0.2605163935109356
+  },
+  {
+   "match": "Fulham - Brighton",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 4.1,
+   "p": 0.3052791640893371,
+   "ev": 0.25164457276628194
+  },
+  {
+   "match": "Bolton - Burnley",
+   "marknad": "Antal mål för Bolton",
+   "val": "Bolton under 1.5 mål",
+   "odds": 1.76,
+   "p": 0.7022800686558925,
+   "ev": 0.23601292083437087
+  }
+ ],
+ "avvisade": [],
+ "okanda": [
+  "Player's shots on target (Settled using Opta data)",
+  "Player's fouls conceded (Settled using Opta data)",
+  "Player's shots (Settled using Opta data)",
+  "Asian Total",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Corners - 1st Half",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Penalties Scored",
+  "Total Goals - 0:00-4:59",
+  "Total Goals - 0:00-14:59",
+  "Total Offsides (Settled using Opta data)",
+  "Total Corners - 2nd Half",
+  "Total Penalties Awarded",
+  "Total Corners Interval - 0:00-4:59",
+  "Total Corners Interval - 0:00-14:59",
+  "Player's Shots on Target Outside the Box",
+  "Player's Headed Shots on Target",
+  "Total Goals by Chelsea - 2nd Half",
+  "Total Goals by Chelsea - 1st Half",
+  "Total Corners By Chelsea - 1st Half",
+  "Total Fouls conceded by Coventry City (Settled using Opta data)",
+  "Total Fouls conceded by Chelsea (Settled using Opta data)"
+ ]
+}
