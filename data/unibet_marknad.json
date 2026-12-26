@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-26",
+ "tid": "2026-12-26T12:56:16+00:00",
+ "jamforda": 52,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Montréal Canadiens - Toronto Maple Leafs",
+   "val": "Toronto Maple Leafs +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.64,
+   "rattvist": 1.65,
+   "ev": -0.008320768924237831,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Nashville Predators - Detroit Red Wings",
+   "val": "Detroit Red Wings vinner (inkl. förlängning)",
+   "odds": 2.28,
+   "rattvist": 2.3,
+   "ev": -0.009869024488396438,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Montréal Canadiens - Toronto Maple Leafs",
+   "val": "Toronto Maple Leafs vinner (inkl. förlängning)",
+   "odds": 2.63,
+   "rattvist": 2.66,
+   "ev": -0.010521047147044937,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Boston Bruins - New York Islanders",
+   "val": "New York Islanders +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.44,
+   "rattvist": 1.46,
+   "ev": -0.01493762118138442,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Calgary Flames - Vancouver Canucks",
+   "val": "Vancouver Canucks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.61,
+   "rattvist": 1.64,
+   "ev": -0.017128852683818585,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Carolina Hurricanes - Pittsburgh Penguins",
+   "val": "Carolina Hurricanes vinner (inkl. förlängning)",
+   "odds": 1.29,
+   "rattvist": 1.31,
+   "ev": -0.017434405386615115,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (71.1%)"
+  },
+  {
+   "match": "Buffalo Sabres - New Jersey Devils",
+   "val": "New Jersey Devils vinner (inkl. förlängning)",
+   "odds": 1.71,
+   "rattvist": 1.74,
+   "ev": -0.019758576471892053,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (51.1%)"
+  },
+  {
+   "match": "Calgary Flames - Vancouver Canucks",
+   "val": "Vancouver Canucks vinner (inkl. förlängning)",
+   "odds": 2.55,
+   "rattvist": 2.6,
+   "ev": -0.019781976744186025,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Minnesota Wild - Winnipeg Jets",
+   "val": "Minnesota Wild vinner (inkl. förlängning)",
+   "odds": 1.49,
+   "rattvist": 1.52,
+   "ev": -0.02000792808449936,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (60.3%)"
+  },
+  {
+   "match": "Florida Panthers - Tampa Bay Lightning",
+   "val": "Tampa Bay Lightning +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.4,
+   "rattvist": 1.43,
+   "ev": -0.021196086261980884,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Washington Capitals - Columbus Blue Jackets",
+   "val": "Columbus Blue Jackets +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.66,
+   "rattvist": 1.7,
+   "ev": -0.021676769727109857,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Los Angeles Kings - Utah Mammoth",
+   "val": "Utah Mammoth vinner (inkl. förlängning)",
+   "odds": 1.84,
+   "rattvist": 1.88,
+   "ev": -0.02309634154511442,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (49.5%)"
+  }
+ ]
+}
