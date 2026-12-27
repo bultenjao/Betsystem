@@ -37,6 +37,12 @@ def _namn(x: str) -> set[str]:
 
 
 def samma_lag(a: str, b: str) -> bool:
+    """Samma fotbollslag? Kända lag jämförs på lagmärkets nyckel, så att Unibets "Nottingham" är "Nottingham Forest" men
+    "Manchester City" inte är "Manchester United" (2026-12-27: Manchester United–Nottingham stod som saknad)."""
+    from .lagmarken import _nyckel
+    ka, kb = _nyckel(str(a or "")), _nyckel(str(b or ""))
+    if "|" in ka and "|" in kb:
+        return ka == kb
     na, nb = _namn(a), _namn(b)
     return bool(na and nb) and (na == nb or na <= nb or nb <= na)
 

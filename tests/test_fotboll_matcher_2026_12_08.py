@@ -100,7 +100,7 @@ def test_1x2_for_kommande_matcher_ur_senaste_hamtningen(tmp_path):
 
 
 def test_matcher_fliken_visar_1x2_och_bara_samma_matchs_startelva(tmp_path):
-    fler = D._fotboll_1x2_kommande(_db(tmp_path), pd.Timestamp.now(tz="UTC").floor("D") - pd.Timedelta(days=1), h=10 ** 6)
+    fler = D._fotboll_1x2_kommande(_db(tmp_path), pd.Timestamp(NU), h=10 ** 6)
     start = (datetime.now(timezone.utc) + timedelta(hours=5)).replace(microsecond=0)
     for m in fler:
         m["start"] = pd.Timestamp(start)
