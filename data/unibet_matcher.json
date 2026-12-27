@@ -1,0 +1,83 @@
+{
+ "datum": "2026-11-28",
+ "matcher": [
+  {
+   "id": 1028410115,
+   "home": "Vegas Golden Knights",
+   "away": "Montreal Canadiens",
+   "start": "2026-11-28T21:00:00Z"
+  },
+  {
+   "id": 1028410124,
+   "home": "Florida Panthers",
+   "away": "Tampa Bay Lightning",
+   "start": "2026-11-28T23:00:00Z"
+  },
+  {
+   "id": 1028410154,
+   "home": "New Jersey Devils",
+   "away": "Winnipeg Jets",
+   "start": "2026-11-29T00:00:00Z"
+  },
+  {
+   "id": 1028450690,
+   "home": "NY Rangers",
+   "away": "Calgary Flames",
+   "start": "2026-11-29T00:00:00Z"
+  },
+  {
+   "id": 1028410140,
+   "home": "Pittsburgh Penguins",
+   "away": "Toronto Maple Leafs",
+   "start": "2026-11-29T00:00:00Z"
+  },
+  {
+   "id": 1028410106,
+   "home": "Carolina Hurricanes",
+   "away": "Ottawa Senators",
+   "start": "2026-11-29T00:00:00Z"
+  },
+  {
+   "id": 1028410098,
+   "home": "St Louis Blues",
+   "away": "Washington Capitals",
+   "start": "2026-11-29T00:00:00Z"
+  },
+  {
+   "id": 1028450674,
+   "home": "Detroit Red Wings",
+   "away": "Nashville Predators",
+   "start": "2026-11-29T00:00:00Z"
+  },
+  {
+   "id": 1028410096,
+   "home": "Philadelphia Flyers",
+   "away": "NY Islanders",
+   "start": "2026-11-29T00:30:00Z"
+  },
+  {
+   "id": 1028410104,
+   "home": "Dallas Stars",
+   "away": "Utah Mammoth",
+   "start": "2026-11-29T01:00:00Z"
+  },
+  {
+   "id": 1028410126,
+   "home": "Los Angeles Kings",
+   "away": "Anaheim Ducks",
+   "start": "2026-11-29T02:00:00Z"
+  },
+  {
+   "id": 1028410100,
+   "home": "Colorado Avalanche",
+   "away": "San José Sharks",
+   "start": "2026-11-29T02:00:00Z"
+  },
+  {
+   "id": 1028410117,
+   "home": "Seattle Kraken",
+   "away": "Edmonton Oilers",
+   "start": "2026-11-29T03:00:00Z"
+  }
+ ]
+}

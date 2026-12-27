@@ -1,0 +1,119 @@
+{
+ "datum": "2026-12-03",
+ "matcher": [
+  {
+   "id": 1028209160,
+   "home": "Alaves",
+   "away": "Espanyol ",
+   "start": "2026-12-04T20:00:00Z"
+  },
+  {
+   "id": 1028209171,
+   "home": "Racing Santander",
+   "away": "Dep. La Coruña",
+   "start": "2026-12-05T13:00:00Z"
+  },
+  {
+   "id": 1028209155,
+   "home": "Rayo Vallecano",
+   "away": "Levante",
+   "start": "2026-12-05T15:15:00Z"
+  },
+  {
+   "id": 1028209169,
+   "home": "Villarreal",
+   "away": "Real Sociedad",
+   "start": "2026-12-05T17:30:00Z"
+  },
+  {
+   "id": 1028209151,
+   "home": "FC Barcelona",
+   "away": "Celta Vigo",
+   "start": "2026-12-05T20:00:00Z"
+  },
+  {
+   "id": 1028209147,
+   "home": "Osasuna ",
+   "away": "Elche",
+   "start": "2026-12-06T13:00:00Z"
+  },
+  {
+   "id": 1028209152,
+   "home": "Athletic Bilbao",
+   "away": "Real Madrid",
+   "start": "2026-12-06T15:15:00Z"
+  },
+  {
+   "id": 1028209144,
+   "home": "Getafe",
+   "away": "Valencia ",
+   "start": "2026-12-06T17:30:00Z"
+  },
+  {
+   "id": 1028209149,
+   "home": "Atlético Madrid",
+   "away": "Real Betis",
+   "start": "2026-12-06T20:00:00Z"
+  },
+  {
+   "id": 1028209166,
+   "home": "Sevilla",
+   "away": "Málaga",
+   "start": "2026-12-07T20:00:00Z"
+  },
+  {
+   "id": 1028209148,
+   "home": "Elche",
+   "away": "Sevilla",
+   "start": "2026-12-11T20:00:00Z"
+  },
+  {
+   "id": 1028209143,
+   "home": "Levante",
+   "away": "Alaves",
+   "start": "2026-12-12T13:00:00Z"
+  },
+  {
+   "id": 1028209161,
+   "home": "Villarreal",
+   "away": "Rayo Vallecano",
+   "start": "2026-12-12T15:15:00Z"
+  },
+  {
+   "id": 1028209145,
+   "home": "Málaga",
+   "away": "FC Barcelona",
+   "start": "2026-12-12T17:30:00Z"
+  },
+  {
+   "id": 1028209159,
+   "home": "Real Betis",
+   "away": "Racing Santander",
+   "start": "2026-12-12T20:00:00Z"
+  },
+  {
+   "id": 1028209157,
+   "home": "Atlético Madrid",
+   "away": "Valencia ",
+   "start": "2026-12-13T13:00:00Z"
+  },
+  {
+   "id": 1028209142,
+   "home": "Dep. La Coruña",
+   "away": "Athletic Bilbao",
+   "start": "2026-12-13T15:15:00Z"
+  },
+  {
+   "id": 1028209154,
+   "home": "Real Sociedad",
+   "away": "Getafe",
+   "start": "2026-12-13T17:30:00Z"
+  },
+  {
+   "id": 1028209153,
+   "home": "Real Madrid",
+   "away": "Osasuna ",
+   "start": "2026-12-13T20:00:00Z"
+  }
+ ]
+}

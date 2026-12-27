@@ -1,0 +1,355 @@
+{
+ "datum": "2026-12-26",
+ "tid": "2026-12-26T21:41+00:00",
+ "matcher": [
+  {
+   "match": "Coventry City - Chelsea",
+   "start": "2026-12-27T14:00:00Z",
+   "marknader": 138,
+   "odds": {
+    "ph": 0.1884,
+    "pa": 0.5938,
+    "po": 0.6075
+   }
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "start": "2026-12-27T19:00:00Z",
+   "marknader": 139,
+   "odds": {
+    "ph": 0.1032,
+    "pa": 0.7102,
+    "po": 0.611
+   }
+  },
+  {
+   "match": "Manchester United - Nottingham",
+   "start": "2026-12-27T16:30:00Z",
+   "marknader": 142,
+   "odds": {
+    "ph": 0.4703,
+    "pa": 0.2756,
+    "po": 0.5899
+   }
+  }
+ ],
+ "granskade": 419,
+ "per_statistik": {
+  "hornor": 140,
+  "mal": 94,
+  "sot": 46,
+  "raddn": 42,
+  "kort": 58,
+  "skott": 39
+ },
+ "felodds": [],
+ "mojliga": [
+  {
+   "id": "1028072751|fb_sot_lag|4.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Coventry City - Chelsea",
+   "liga": "E0",
+   "home": "Coventry",
+   "away": "Chelsea",
+   "start": "2026-12-27T14:00:00Z",
+   "familj": "fb_sot_lag",
+   "stat": "sot",
+   "sida": "home",
+   "linje": 4.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott på mål av Coventry City (avgörs genom Opta Data)",
+   "val": "Coventry City över 4.5 skott på mål",
+   "odds": 2.88,
+   "p": 0.4161112593711962,
+   "ev": 0.19840042698904492,
+   "ev_lag": 0.013850026989044917,
+   "traff": 3,
+   "matcher": 10,
+   "oddschans": 0.3472222222222222,
+   "skal": [
+    "väntat 4.2 skott på mål för Coventry"
+   ],
+   "senaste": [
+    3.0,
+    0.0,
+    6.0,
+    8.0,
+    3.0,
+    7.0,
+    4.0,
+    4.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "b",
+     "2026-12-19"
+    ],
+    [
+     "Aston Villa",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Man United",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Ipswich",
+     "h",
+     "2026-12-01"
+    ],
+    [
+     "Leeds",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Crystal Palace",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Everton",
+     "b",
+     "2026-11-06"
+    ],
+    [
+     "Sunderland",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Fulham",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-10-19"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 4.246424981750858,
+   "lagsta_odds": 2.523363586908705,
+   "grans": 4.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1884,
+    "pa": 0.5938,
+    "po": 0.6075
+   }
+  },
+  {
+   "id": "1028072751|fb_sot_lag|3.5|home|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Coventry City - Chelsea",
+   "liga": "E0",
+   "home": "Coventry",
+   "away": "Chelsea",
+   "start": "2026-12-27T14:00:00Z",
+   "familj": "fb_sot_lag",
+   "stat": "sot",
+   "sida": "home",
+   "linje": 3.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott på mål av Coventry City (avgörs genom Opta Data)",
+   "val": "Coventry City över 3.5 skott på mål",
+   "odds": 1.9,
+   "p": 0.5992313150716015,
+   "ev": 0.13853949863604287,
+   "ev_lag": 0.016787498636042786,
+   "traff": 5,
+   "matcher": 10,
+   "oddschans": 0.5263157894736842,
+   "skal": [
+    "väntat 4.2 skott på mål för Coventry"
+   ],
+   "senaste": [
+    3.0,
+    0.0,
+    6.0,
+    8.0,
+    3.0,
+    7.0,
+    4.0,
+    4.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Bournemouth",
+     "b",
+     "2026-12-19"
+    ],
+    [
+     "Aston Villa",
+     "h",
+     "2026-12-13"
+    ],
+    [
+     "Man United",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Ipswich",
+     "h",
+     "2026-12-01"
+    ],
+    [
+     "Leeds",
+     "b",
+     "2026-11-28"
+    ],
+    [
+     "Crystal Palace",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Everton",
+     "b",
+     "2026-11-06"
+    ],
+    [
+     "Sunderland",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Fulham",
+     "h",
+     "2026-10-24"
+    ],
+    [
+     "Tottenham",
+     "b",
+     "2026-10-19"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 4.246424981750858,
+   "lagsta_odds": 1.7522448737088057,
+   "grans": 3.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.1884,
+    "pa": 0.5938,
+    "po": 0.6075
+   }
+  }
+ ],
+ "nya_i_boken": 0,
+ "tips": [],
+ "kombos": [],
+ "bevakning": [
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 1.5 mål",
+   "odds": 2.85,
+   "p": 0.4601211955552563,
+   "ev": 0.3113454073324806
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 5.2,
+   "p": 0.24184756159179466,
+   "ev": 0.25760732027733235
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 0.5 mål",
+   "odds": 7.5,
+   "p": 0.16379413627999861,
+   "ev": 0.2284560220999896
+  },
+  {
+   "match": "Coventry City - Chelsea",
+   "marknad": "Antal skott på mål av Coventry City (avgörs genom Opta Data)",
+   "val": "Coventry City över 4.5 skott på mål",
+   "odds": 2.88,
+   "p": 0.4161112593711962,
+   "ev": 0.19840042698904492
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål",
+   "val": "Under 2.5 mål i matchen",
+   "odds": 2.45,
+   "p": 0.4843505792671712,
+   "ev": 0.18665891920456956
+  },
+  {
+   "match": "Coventry City - Chelsea",
+   "marknad": "Antal skott på mål av Coventry City (avgörs genom Opta Data)",
+   "val": "Coventry City över 5.5 skott på mål",
+   "odds": 4.5,
+   "p": 0.2616323282541189,
+   "ev": 0.1773454771435352
+  },
+  {
+   "match": "Coventry City - Chelsea",
+   "marknad": "Antal mål för Coventry City",
+   "val": "Coventry City över 1.5 mål",
+   "odds": 2.95,
+   "p": 0.39877253007578234,
+   "ev": 0.176378963723558
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 2.5 mål",
+   "odds": 1.61,
+   "p": 0.7281705160704341,
+   "ev": 0.17235453087339914
+  }
+ ],
+ "avvisade": [],
+ "okanda": [
+  "Player's fouls conceded (Settled using Opta data)",
+  "Player's shots (Settled using Opta data)",
+  "Player's shots on target (Settled using Opta data)",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Asian Total",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Corners - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Offsides (Settled using Opta data)",
+  "Total Corners - 2nd Half",
+  "Total Goals by Chelsea - 2nd Half",
+  "Total Goals by Chelsea - 1st Half",
+  "Total Penalties Scored",
+  "Total Goals - 0:00-4:59",
+  "Total Goals - 0:00-14:59",
+  "Total Corners By Chelsea - 1st Half",
+  "Total Fouls conceded by Coventry City (Settled using Opta data)",
+  "Total Fouls conceded by Chelsea (Settled using Opta data)",
+  "Total Corners Interval - 0:00-4:59",
+  "Total Corners Interval - 0:00-14:59",
+  "Total Corners By Arsenal - 1st Half",
+  "Total Goals by Arsenal - 1st Half",
+  "Total Goals by Arsenal - 2nd Half"
+ ]
+}
