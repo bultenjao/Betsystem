@@ -274,6 +274,7 @@ def unibet_omgang(lage: Path, res: dict, tvinga: bool = False, now: datetime | N
     import tempfile
     import inkorg
     import unibet_hamta
+    o = None
     try:
         with tempfile.TemporaryDirectory() as td:
             o = unibet_hamta.omgang(Path(td), lage / "data", now, tvinga, **({"hamta": hamta, "sov": lambda s: None} if hamta else {}))
@@ -289,6 +290,8 @@ def unibet_omgang(lage: Path, res: dict, tvinga: bool = False, now: datetime | N
         return True
     except Exception as e:
         print(f"Unibets matchfiler kunde inte hämtas ({type(e).__name__}: {str(e)[:120]}).")
+        if o and o.get("status") == "ok":
+            unibet_hamta.markera_fel(lage / "data", o["tid"])
         return False
 
 

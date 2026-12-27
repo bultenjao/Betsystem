@@ -2,7 +2,8 @@
 
 Händelser: nya singlar och kombos efter en uppladdning, linjen eller oddset har flyttat för ett visat tips (en ny
 uppladdning visar Unibets pris nu), startelvan är ute för en fotbollssingel, ett tips är avgjort (med utfallet och hur
-det avgjordes), påminnelse att ladda upp NHL-filer kl. 19 svensk tid och en morgonsammanfattning efter kl. 10. Varje
+det avgjordes), påminnelse att ladda upp NHL-filer kl. 19 svensk tid, den
+automatiska Unibet-hämtningen nekades, misslyckades eller blev inte av, och en morgonsammanfattning efter kl. 10. Varje
 notis har en kort rubrik, en rad text och en ikon (ntfy-taggar, 2026-12-10). Allt skickas bara under
 användarens tider (`fynd.notistid`); det som uppstår utanför väntar till nästa körning inom tiderna. Ämnet ligger i
 hemligheten NTFY_TOPIC och skrivs aldrig ut. Utan ämne bokförs händelserna som skickade, så att en senare inkoppling
@@ -133,7 +134,10 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
     nu = pd.Timestamp(now)
     lokal = nu.tz_convert(STHLM)
     dag = lokal.strftime("%Y-%m-%d")
-    ut = []
+    # den automatiska hämtningen från Unibet nekades, misslyckades eller blev inte av (plan avsnitt 65); står först
+    from scripts import unibet_hamta
+    pa = os.environ.get("UNIBET_HAMTNING", "").strip().lower() != "nej"
+    ut = [dict(x, taggar="warning") for x in unibet_hamta.problem(unibet_hamta.las_logg(udata), now, pa)]
     # nya singlar och kombos ur de uppladdade filerna (bara matcher som inte har startat)
     for sport, fil, kombonyckel in (("Hockey", "senaste_matchdag.json", "tipskombos"), ("Fotboll", "fotboll_marknad.json", "kombos")):
         d = _json(udata / fil) or {}

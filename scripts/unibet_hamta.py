@@ -84,6 +84,52 @@ def nyss(logg: dict, now: datetime) -> bool:
     return bool(o.get("tid")) and now - _tid(o["tid"]) < MIN_PAUS
 
 
+def problem(logg: dict, now: datetime, pa: bool = True) -> list[dict]:
+    """Det senaste dygnets problem, för notiserna: [{nyckel, titel, text}]. Nekad = källan sade nej, misslyckad = alla
+    försök gick fel, utebliven = ingen omgång inom fönstret (bara när hämtningen är på), delvis = någon översikt saknas."""
+    omg = [o for o in logg.get("omgangar") or [] if o.get("tid")]
+    if not omg:
+        return []
+    ut, sjalv = [], "Ladda upp filerna själv om du vill ha med matcherna."
+    for o in omg:
+        if now - _tid(o["tid"]) > timedelta(hours=24):
+            continue
+        kl = f"{_tid(o['tid']).astimezone(SVERIGE):%H:%M}"
+        if o.get("status") == "nej":
+            ut.append(dict(nyckel=f"unibet|nej|{o['tid']}", titel="Unibet nekade hämtningen",
+                           text=f"Kl. {kl}, felkod {o.get('kod') or 'okänd'}. Omgången avbröts direkt, nästa försök är vid nästa klockslag. {sjalv}"))
+        elif o.get("status") == "ok" and int(o.get("listor") or 0) < len(LISTOR):
+            dag = f"{_tid(o['tid']).astimezone(SVERIGE):%Y-%m-%d}"
+            ut.append(dict(nyckel=f"unibet|delvis|{dag}", titel="Unibet: allt kom inte med",
+                           text=f"Kl. {kl} hämtades {int(o.get('listor') or 0)} av {len(LISTOR)} ligor. {sjalv}"))
+    s = now.astimezone(SVERIGE)
+    for dagar in (1, 0):
+        for h in KLOCKSLAG:
+            t = (s - timedelta(days=dagar)).replace(hour=h, minute=0, second=0, microsecond=0)
+            if t > s or now - t > timedelta(hours=24) or t + FONSTER <= _tid(omg[0]["tid"]):
+                continue
+            k = f"{t:%Y-%m-%d} {h}"
+            gjorda = [o for o in omg if o.get("klockslag") == k]
+            if any(o.get("status") in ("ok", "nej") for o in gjorda) or (len(gjorda) < FORSOK and s - t <= FONSTER):
+                continue            # klart, redan rapporterat eller fortfarande tid för ett försök
+            if gjorda:
+                ut.append(dict(nyckel=f"unibet|fel|{k}", titel=f"Hämtningen kl. {h} misslyckades",
+                               text=f"Unibets filer gick inte att hämta. {sjalv}"))
+            elif pa:
+                ut.append(dict(nyckel=f"unibet|utebliven|{k}", titel=f"Hämtningen kl. {h} blev inte av",
+                               text=f"Körningen startade inte i tid hos GitHub. {sjalv}"))
+    return ut
+
+
+def markera_fel(data: Path, tid: str) -> None:
+    """Filerna hämtades men gick inte att ta emot: omgången räknas som misslyckad, så att den provas igen."""
+    logg = las_logg(data)
+    for o in logg.get("omgangar") or []:
+        if o.get("tid") == tid:
+            o["status"] = "fel"
+    (Path(data) / FIL).write_text(json.dumps(logg, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def _hamta(url: str) -> bytes:
     if not url.startswith(BAS):
         raise ValueError("okänd adress")
