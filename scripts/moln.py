@@ -266,8 +266,34 @@ def flytta_nhl_loggar(fran: Path, till: Path):
             shutil.copyfile(f, mal)
 
 
+def unibet_omgang(lage: Path, res: dict, tvinga: bool = False, now: datetime | None = None, hamta=None) -> bool:
+    """Hämtar Unibets matchfiler om ett klockslag är dags (plan avsnitt 65) och lägger dem till inkorgens resultat.
+    True om en omgång kördes. Ett fel stoppar aldrig körningen."""
+    if hamta is None and os.environ.get("UNIBET_HAMTNING", "").strip().lower() != "ja":
+        return False            # bara i molnet (dagens.yml); aldrig i tester eller vid lokal körning
+    import tempfile
+    import inkorg
+    import unibet_hamta
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            o = unibet_hamta.omgang(Path(td), lage / "data", now, tvinga, **({"hamta": hamta, "sov": lambda s: None} if hamta else {}))
+            if o is None:
+                return False
+            r = inkorg.behandla(Path(td), lage, now, auto=True)
+        for k in ("matchfiler", "fotbollsfiler"):
+            res[k] = sorted(set(res.get(k) or []) | set(r[k]))
+        res["avvisade"] = (res.get("avvisade") or []) + r["avvisade"]
+        res["listor"] = res.get("listor", 0) + r["listor"]
+        if res["matchfiler"]:
+            res["datum"] = min(f.parent.name for f in res["matchfiler"])
+        return True
+    except Exception as e:
+        print(f"Unibets matchfiler kunde inte hämtas ({type(e).__name__}: {str(e)[:120]}).")
+        return False
+
+
 LAGEN = ("analys", "uppdatering", "skanning", "spelartest", "inkorg", "eftersyn", "fotboll", "fotbollsskanning", "tat",
-         "apitest", "lineuptest", "lineuphistorik", "notistest", "notisexempel", "nyanalys")
+         "apitest", "lineuptest", "lineuphistorik", "notistest", "notisexempel", "nyanalys", "unibet")
 
 
 ORDINARIE = {   # läge -> (databas, schemalagda tider i UTC) för körningar som kan trängas undan av en tät körning
@@ -442,13 +468,16 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             push(root, "data")
         return kod
     har_nyckel = bool(os.environ.get("ODDS_API_KEY"))
-    if lage_namn not in ("inkorg", "nyanalys") and not har_nyckel:
+    if lage_namn not in ("inkorg", "nyanalys", "unibet") and not har_nyckel:
         print("ODDS_API_KEY saknas. Lägg nyckeln som hemlighet i GitHub: Settings → Secrets and variables → Actions.")
         return 1
     print("Läge från grenen data:", "återställt" if aterstall(lage, root=root) else "första körningen, börjar tomt")
     if lage_namn == "nyanalys":   # användarens begäran: kvällens NHL-filer analyseras om från början, inga kvarliggande tips
         n = glom_visade_nhl(lage)
         print(f"Ny analys av kvällens NHL-filer: {n} visade tips och kombos för ej startade matcher släppta.")
+        lage_namn = "inkorg"
+    tvinga_unibet = lage_namn == "unibet"      # startat för hand eller av bevakningen (plan avsnitt 65)
+    if tvinga_unibet:
         lage_namn = "inkorg"
     spara_repo(lage)
     ny_elva = False
@@ -584,6 +613,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     if res["behandlade"]:
         print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
               f"{len(res.get('fotbollsfiler', []))} fotbollsfiler, {len(res['avvisade'])} avvisade.")
+    auto = unibet_omgang(lage, res, tvinga_unibet)
     ny_notis = 0
     try:      # notiser till telefonen (plan avsnitt 53): morgonsammanfattning, påminnelse, startelva, avgjorda tips
         from felodds import notiser
@@ -608,7 +638,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis and not ny_ratt:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis and not ny_ratt and not auto:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         nhl_ok = nhl_filer_ok = True

@@ -30,3 +30,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/rattning_vakt.py
+      - name: Är det dags för Unibets matchfiler (plan avsnitt 65)?
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/unibet_hamta.py

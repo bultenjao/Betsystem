@@ -662,6 +662,7 @@ body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden
 @keyframes sveph{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .attladda{margin-top:22px}.attladda[hidden]{display:none}
 .al{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.alauto{margin:2px 0 8px;font-size:.85rem;color:#9ca3af}.alauto.fel{color:var(--warning)}
 .alh{display:flex;align-items:center;gap:10px}.alh b{font-size:1.1rem}
 .alsum{padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(250,204,21,.16);color:var(--warning);white-space:nowrap}
 .alsum:empty{display:none}.alsum.klar{background:rgba(34,197,94,.14);color:var(--good-text)}
@@ -3648,6 +3649,16 @@ def _morgonrad(rader: list[dict], udata: Path, sport: str) -> str:
     return f"<div class='morgon'>{' · '.join(delar)}</div>" if delar else ""
 
 
+def _auto_rad(udata: Path) -> str:
+    """Raden om den automatiska hämtningen kl. 10, 12 och 19 (plan avsnitt 65). Tom innan den körts första gången."""
+    o = ((_read_json(udata / "unibet_hamtning.json") or {}).get("omgangar") or [{}])[-1]
+    if not o.get("tid"):
+        return ""
+    if o.get("status") == "ok":
+        return f"<p class='alauto'>Hämtas automatiskt kl. 10, 12 och 19 · senast {E(_svensk(o['tid'], '%-d/%-m %H:%M'))}, {int(o.get('matcher') or 0)} matcher</p>"
+    return f"<p class='alauto fel'>Hämtningen {E(_svensk(o['tid'], '%-d/%-m %H:%M'))} gick inte: ladda upp filerna själv</p>"
+
+
 def _att_ladda_upp(udata: Path, sport: str) -> str:
     """Vilka matcher som finns att ladda upp det närmaste dygnet och vilka som redan är inne (plan avsnitt 50).
 
@@ -3726,7 +3737,7 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
     return (f"<section class='sektion attladda'><div class='al' data-sport='{sport}'><div class='alh'><b>Att ladda upp</b>"
             f"<span class='alsum'></span>"
             f"<button type='button' class='alknapp' data-tillmal='{mal}'>Ladda upp →</button></div>"
-            f"{''.join(rader)}</div></section>")
+            f"{_auto_rad(udata)}{''.join(rader)}</div></section>")
 
 
 def _kommande(x) -> bool:

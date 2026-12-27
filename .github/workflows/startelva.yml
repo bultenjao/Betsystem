@@ -29,6 +29,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/startelva_vakt.py kolla >> "$GITHUB_OUTPUT"
+      - name: Är det dags för Unibets matchfiler (plan avsnitt 65)?
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/unibet_hamta.py
       - uses: actions/setup-python@v5
         if: steps.kolla.outputs.bevaka == 'ja'
         with:

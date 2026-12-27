@@ -91,7 +91,7 @@ Startmålvakter med status Confirmed eller Likely används, och deras räddnings
 - DailyFaceoff.com: läses bara från sidor du själv sparat (användarvillkoren har inte gått att hitta).
 - Flashscore: används inte som datakälla; villkoren förbjuder skrapning och utdrag ur deras databas.
 - MoneyPuck.com: fritt för icke-kommersiellt bruk, MoneyPuck ska krediteras. Bara filerna på moneypuck.com/data.htm hämtas (all_teams.csv samt målvakter/utespelare per match 2024–2026).
-- Odds: bara filer du själv laddat ner. Verktyget skrapar aldrig spelbolagens sidor, loggar aldrig in och automatiserar inget mot spelkonton.
+- Odds: bara filer du själv laddat ner. Undantag sedan 2026-12-27: Unibets matchfiler hämtas automatiskt kl. 10, 12 och 19, efter att användaren uppgett att Unibet tillåter det. Verktyget loggar aldrig in och automatiserar inget mot spelkonton.
 - API-nycklar läses från miljövariabler och skrivs aldrig i kod, loggar eller dokument. Inga affiliatelänkar.
 
 ## Fotboll: hörnor, kort och skott från Unibet-filer

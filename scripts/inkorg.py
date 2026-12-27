@@ -1,6 +1,6 @@
 """Inkorgen: Unibet-filer som DU har öppnat, sparat och laddat upp i mappen inkorg/ (plan avsnitt 18).
 
-Verktyget hämtar aldrig något från Unibet. Två sorters filer känns igen:
+Sedan 2026-12-27 hämtas samma filer även automatiskt (scripts/unibet_hamta.py) och går samma väg. Två sorters filer känns igen:
 - översikten (alla kvällens matcher): ger match-id, så att dashboarden kan visa en länk per match
 - en matchfil (hela marknaden för en match): analyseras av scripts/matchdag.py
 
@@ -103,8 +103,11 @@ def matcher_fran_lista(d: dict, now: datetime | None = None, fotboll: bool = Fal
     return sorted(ut, key=lambda m: m["start"])
 
 
-def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
-    """Sorterar in filerna i lage/data. Returnerar vad som hittades. Kastar aldrig fel för en enskild fil."""
+def behandla(inkorg: Path, lage: Path, now: datetime | None = None, auto: bool = False) -> dict:
+    """Sorterar in filerna i lage/data. Returnerar vad som hittades. Kastar aldrig fel för en enskild fil.
+
+    auto=True: filerna är hämtade av scripts/unibet_hamta.py. Då töms inte Avgjort på sidan (det görs bara när
+    användaren själv laddar upp)."""
     now = now or datetime.now(timezone.utc)
     dag = speldag(now)
     data = lage / "data"
@@ -161,9 +164,9 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None) -> dict:
         except (OSError, ValueError):
             gammal = {}
         senast = {k: gammal.get(k) for k in ("hockey_tid", "fotboll_tid") if gammal.get(k)}
-        if res["matchfiler"]:      # när matchfiler senast kom per sport: Avgjort töms då på sidan (2026-12-12)
+        if res["matchfiler"] and not auto:      # när matchfiler senast kom per sport: Avgjort töms då på sidan (2026-12-12)
             senast["hockey_tid"] = now.isoformat(timespec="minutes")
-        if res["fotbollsfiler"]:
+        if res["fotbollsfiler"] and not auto:
             senast["fotboll_tid"] = now.isoformat(timespec="minutes")
         (data / "inkorg_status.json").write_text(json.dumps(
             dict(datum=dag, tid=now.isoformat(timespec="minutes"), listor=res["listor"],

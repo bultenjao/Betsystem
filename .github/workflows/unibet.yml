@@ -1,0 +1,31 @@
+# Unibets matchfiler kl. 10, 12 och 19 svensk tid (plan avsnitt 65). GitHub kan starta sent, därför två försök per
+# klockslag; även rättningens och startelvans bevakningar och alla vanliga körningar tar en omgång som är dags.
+# Avslutas på några sekunder om omgången redan är körd. Startar annars den vanliga körningen (läget unibet).
+# Tiderna gäller svensk vintertid (UTC+1): vid sommartid ska timmarna minskas med ett.
+name: Unibet
+
+on:
+  schedule:
+    - cron: "2,32 9,11,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: unibet
+  cancel-in-progress: false
+
+jobs:
+  vakt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Är ett klockslag dags?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/unibet_hamta.py

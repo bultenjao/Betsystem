@@ -1292,3 +1292,13 @@ Alla fyra finns i Unibets filer (kontrollerat i provperiodens filer): fotbollens
 - **PP-mål:** regeln för powerplay stämmer med NHL:s officiella `powerPlayGoals` i 99,7 % av lagmatcherna, men modellen slår inte ligans andel. Lagens PP-mål är i praktiken slump från match till match med den här informationen.
 - **PP-poäng:** välkalibrerad (prognos 24,6 % mot utfall 25,7 % i klassen 20–30 %, 33,0 % mot 32,2 % i 30–40 %); halveringstid 40 matcher, krympning 5 matcher. I drift (`felodds/ppmodell.py`): läget byggs ur föregående och pågående säsongs play-by-play (avslutade säsonger i `data/nhl_ppmal/`, pågående hämtas i varje molnkörning till `data/raw/nhl_ppmal_<säsong>.jsonl.gz` och sparas på grenen data); rollregeln gäller (ja bara för spelare i PP/kedja 1–2/backpar 1). Rättas mot NHL:s play-by-play (`nhl_snabb`), inte mot MoneyPuck.
 - **Båda godkända marknaderna gäller bara nya filer** (`KAL.ny_modell`/`ny_modell3`) och märks "v4". Ja-oddset på PP-poäng ligger nästan alltid över 2,29, så tips blir i praktiken nej-spel.
+
+## 65. Unibets matchfiler hämtas automatiskt kl. 10, 12 och 19 (2026-12-27; användarens beslut under testperioden)
+
+Ersätter regeln att Unibet aldrig hämtas automatiskt (den gäller fortfarande ATG och andra spelbolag). Användaren uppger att Unibet på fråga har svarat att det är tillåtet att göra det automatiskt. Utan det svaret hade punkt 9.3 i Unibets villkor (version 5, 15 december 2026) hindrat det. Drar Unibet tillbaka beskedet stängs hämtningen av med repovariabeln `UNIBET_HAMTNING` = `nej` (Settings → Secrets and variables → Actions → Variables).
+
+**Så hämtas det:** samma öppna adresser som länkarna på sidan, ingen inloggning, en fil i taget med två sekunders paus, högst en omgång per klockslag, bara matcher som börjar inom 20 timmar (NHL) eller 24 timmar (fotboll). Svarar källan 401, 403, 429 eller 451 avbryts omgången och nästa försök görs först vid nästa klockslag.
+
+**Oförändrat:** modellerna, kraven för tips, högst tre singlar och två kombos, böckerna. Ett spel registreras första gången det klarar kraven.
+
+**Vid uppföljningen:** spel före och efter 2026-12-27 för sig, och nya spel per klockslag (10, 12, 19) med träff, avkastning och hur oddset rörde sig efteråt. Fler granskningar ger fler tillfällen att hitta spel, så antalet går inte att jämföra rakt av med provperioden.

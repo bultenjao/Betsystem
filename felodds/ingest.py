@@ -1,7 +1,7 @@
 """Datainläsning.
 
-- Kambi-JSON (t.ex. Unibets oddsfiler) som DU har laddat ner manuellt. Verktyget hämtar aldrig
-  något från spelbolagens sidor och automatiserar inget mot spelkonton.
+- Kambi-JSON (t.ex. Unibets oddsfiler) som du laddat ner, eller som scripts/unibet_hamta.py hämtat (plan avsnitt 65).
+  Verktyget automatiserar inget mot spelkonton.
 - Ögonblicksbilder av odds sparas med tidsstämpel, så att CLV kan mätas framåt.
 - MoneyPuck (lag per match) och NHL:s öppna API-JSON (schema/resultat) för historik.
 """
