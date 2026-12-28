@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-27",
+ "tid": "2026-12-27T10:29:20+00:00",
+ "jamforda": 16,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Anaheim Ducks - Colorado Avalanche",
+   "val": "Anaheim Ducks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.65,
+   "rattvist": 1.67,
+   "ev": -0.010339711433934862,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "St Louis Blues - New York Rangers",
+   "val": "St Louis Blues vinner (inkl. förlängning)",
+   "odds": 1.83,
+   "rattvist": 1.86,
+   "ev": -0.014492362982928886,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Chicago Blackhawks - Philadelphia Flyers",
+   "val": "Philadelphia Flyers vinner (inkl. förlängning)",
+   "odds": 1.66,
+   "rattvist": 1.7,
+   "ev": -0.02246249856803484,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "St Louis Blues - New York Rangers",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 2.02,
+   "rattvist": 2.07,
+   "ev": -0.02512239762068147,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Colorado Avalanche",
+   "val": "Anaheim Ducks vinner (inkl. förlängning)",
+   "odds": 2.55,
+   "rattvist": 2.63,
+   "ev": -0.02898583484026518,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Chicago Blackhawks - Philadelphia Flyers",
+   "val": "Chicago Blackhawks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.49,
+   "rattvist": 1.55,
+   "ev": -0.03664088466311266,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "St Louis Blues - New York Rangers",
+   "val": "New York Rangers +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.4,
+   "rattvist": 1.46,
+   "ev": -0.039799050133416336,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Colorado Avalanche",
+   "val": "Colorado Avalanche vinner (inkl. förlängning)",
+   "odds": 1.54,
+   "rattvist": 1.61,
+   "ev": -0.04641639778274187,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Colorado Avalanche",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 2.08,
+   "rattvist": 2.19,
+   "ev": -0.049735558269791036,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - Colorado Avalanche",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.74,
+   "rattvist": 1.84,
+   "ev": -0.05493275413969412,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "St Louis Blues - New York Rangers",
+   "val": "St Louis Blues -1.5 (handikapp inkl. förlängning)",
+   "odds": 3.0,
+   "rattvist": 3.18,
+   "ev": -0.05757346399982233,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Chicago Blackhawks - Philadelphia Flyers",
+   "val": "Chicago Blackhawks vinner (inkl. förlängning)",
+   "odds": 2.28,
+   "rattvist": 2.43,
+   "ev": -0.06264186943667549,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}

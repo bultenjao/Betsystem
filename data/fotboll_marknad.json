@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-27",
+ "tid": "2026-12-27T18:04+00:00",
+ "matcher": [
+  {
+   "match": "Crystal Palace - Arsenal",
+   "start": "2026-12-27T19:00:00Z",
+   "marknader": 137,
+   "odds": {
+    "ph": 0.1151,
+    "pa": 0.6892,
+    "po": 0.5899
+   }
+  }
+ ],
+ "granskade": 137,
+ "per_statistik": {
+  "mal": 31,
+  "sot": 16,
+  "hornor": 44,
+  "raddn": 14,
+  "kort": 20,
+  "skott": 12
+ },
+ "felodds": [],
+ "mojliga": [],
+ "nya_i_boken": 0,
+ "tips": [],
+ "kombos": [],
+ "bevakning": [
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 1.5 mål",
+   "odds": 2.63,
+   "p": 0.4601211955552563,
+   "ev": 0.21011874431032407
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 4.8,
+   "p": 0.24184756159179466,
+   "ev": 0.16086829564061422
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 0.5 mål",
+   "odds": 7.0,
+   "p": 0.16379413627999861,
+   "ev": 0.1465589539599903
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål",
+   "val": "Under 2.5 mål i matchen",
+   "odds": 2.33,
+   "p": 0.4843505792671712,
+   "ev": 0.12853684969250878
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 2.5 mål",
+   "odds": 1.53,
+   "p": 0.7281705160704341,
+   "ev": 0.11410088958776421
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål",
+   "val": "Under 3.5 mål i matchen",
+   "odds": 1.52,
+   "p": 0.7056758790248814,
+   "ev": 0.0726273361178198
+  },
+  {
+   "match": "Crystal Palace - Arsenal",
+   "marknad": "Antal mål för Arsenal",
+   "val": "Arsenal under 3.5 mål",
+   "odds": 1.17,
+   "p": 0.8898173807537642,
+   "ev": 0.04108633548190399
+  }
+ ],
+ "avvisade": [],
+ "okanda": [
+  "Player's shots (Settled using Opta data)",
+  "Player's fouls conceded (Settled using Opta data)",
+  "Player's shots on target (Settled using Opta data)",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Asian Total",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Player's Headed Shots on Target",
+  "Total Corners - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Corners By Arsenal - 1st Half",
+  "Total Goals by Arsenal - 1st Half",
+  "Total Goals by Arsenal - 2nd Half",
+  "Total Fouls conceded by Arsenal (Settled using Opta data)",
+  "Total Fouls conceded by Crystal Palace (Settled using Opta data)",
+  "Player's Shots on Target Outside the Box",
+  "Total Corners By Crystal Palace - 1st Half",
+  "Total Goals by Crystal Palace - 2nd Half",
+  "Total Offsides by Arsenal (Settled using Opta data)",
+  "Total Corners - 2nd Half",
+  "Total Corners By Arsenal - 2nd Half",
+  "Total Offsides (Settled using Opta data)",
+  "Total Corners By Crystal Palace - 2nd Half",
+  "Total Goals by Crystal Palace - 1st Half"
+ ]
+}

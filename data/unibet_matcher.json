@@ -1,0 +1,47 @@
+{
+ "datum": "2026-12-27",
+ "matcher": [
+  {
+   "id": 1028410785,
+   "home": "Chicago Blackhawks",
+   "away": "Philadelphia Flyers",
+   "start": "2026-12-27T20:00:00Z"
+  },
+  {
+   "id": 1028410782,
+   "home": "St Louis Blues",
+   "away": "NY Rangers",
+   "start": "2026-12-27T22:00:00Z"
+  },
+  {
+   "id": 1030267600,
+   "home": "Columbus Blue Jackets",
+   "away": "Edmonton Oilers",
+   "start": "2026-12-27T23:00:00Z"
+  },
+  {
+   "id": 1028410776,
+   "home": "NY Islanders",
+   "away": "Ottawa Senators",
+   "start": "2026-12-28T00:00:00Z"
+  },
+  {
+   "id": 1028410679,
+   "home": "Montreal Canadiens",
+   "away": "Dallas Stars",
+   "start": "2026-12-28T00:00:00Z"
+  },
+  {
+   "id": 1028410673,
+   "home": "New Jersey Devils",
+   "away": "Boston Bruins",
+   "start": "2026-12-28T00:00:00Z"
+  },
+  {
+   "id": 1028410778,
+   "home": "Anaheim Ducks",
+   "away": "Colorado Avalanche",
+   "start": "2026-12-28T01:00:00Z"
+  }
+ ]
+}

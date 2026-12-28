@@ -1,0 +1,99 @@
+{
+ "tid": "2026-12-27T18:33+00:00",
+ "spel": {
+  "match|E0|2026-12-27T19:00:00Z|Crystal Palace|Arsenal": {
+   "lag": [
+    {
+     "lag": "Crystal Palace",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 7,
+     "saknas": [
+      "Jean-Philippe Mateta",
+      "Óscar Mingueza"
+     ]
+    },
+    {
+     "lag": "Arsenal",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 7,
+     "saknas": [
+      "Bruno Guimarães",
+      "Ezri Konsa",
+      "Jurriën Timber",
+      "Noni Madueke"
+     ]
+    }
+   ],
+   "start": "2026-12-27T19:00:00Z",
+   "hemma": "Crystal Palace",
+   "borta": "Arsenal"
+  },
+  "match|E0|2026-12-27T16:30:00Z|Manchester United|Nottingham Forest": {
+   "lag": [
+    {
+     "lag": "Manchester Utd",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "Diogo Dalot",
+      "Leny Yoro"
+     ]
+    },
+    {
+     "lag": "Nottingham",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 8,
+     "saknas": [
+      "Neco Williams",
+      "Nikola Milenković",
+      "Ryan Yates"
+     ]
+    }
+   ],
+   "start": "2026-12-27T16:30:00Z",
+   "hemma": "Manchester United",
+   "borta": "Nottingham Forest"
+  },
+  "match|E0|2026-12-27T14:00:00Z|Coventry City|Chelsea": {
+   "lag": [
+    {
+     "lag": "Coventry",
+     "ute": false,
+     "brukar": [
+      "Bobby Thomas",
+      "Carl Rushworth",
+      "Ethan Pinnock",
+      "Jack Rudoni",
+      "Milan van Ewijk",
+      "Stephen Mfuni",
+      "Tatsuhiro Sakamoto",
+      "Victor Torp",
+      "Yann Gboho"
+     ]
+    },
+    {
+     "lag": "Chelsea",
+     "ute": false,
+     "brukar": [
+      "Cole Palmer",
+      "Emiliano Martínez",
+      "Josh Acheampong",
+      "Levi Colwill",
+      "Moisés Caicedo",
+      "Morgan Rogers",
+      "Pedro Neto",
+      "Pep Chavarría",
+      "Roméo Lavia"
+     ]
+    }
+   ],
+   "start": "2026-12-27T14:00:00Z",
+   "hemma": "Coventry City",
+   "borta": "Chelsea"
+  }
+ }
+}
