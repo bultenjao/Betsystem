@@ -534,7 +534,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         print(f"Den snabba NHL-rättningen misslyckades ({type(e).__name__}).")
     try:      # historiken räknar bara de visade singlarna, även när ett tips trängts undan (2026-12-29)
         from felodds import tips as _tips
-        ny_ratt += _tips.synka_filbok(lage)
+        ny_ratt += _tips.synka_filbok(Path(lage) / "data")
     except Exception as e:
         print(f"Tipsmärkningen i filboken kunde inte jämföras ({type(e).__name__}).")
     try:      # spelets berättelse efter matchen (2026-12-10; bara visning, ett gratis NHL-anrop per avgjord match)

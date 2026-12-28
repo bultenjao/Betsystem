@@ -51,3 +51,9 @@ def test_hockeyns_oppna_spel_har_status_none_och_synkas(tmp_path):
     assert T.synka_filbok(tmp_path, NU) == 1
     assert [x["tips"] for x in json.loads((tmp_path / "spelbok_mojliga.json").read_text())["spel"]] == [False, True]
     assert T.synka_filbok(tmp_path, NU) == 0
+
+
+def test_molnkorningen_pekar_pa_datamappen():
+    from pathlib import Path
+    kod = (Path(__file__).parents[1] / "scripts" / "moln.py").read_text(encoding="utf-8")
+    assert '_tips.synka_filbok(Path(lage) / "data")' in kod      # böckerna ligger i lage/data, inte i lage
