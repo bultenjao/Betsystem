@@ -39,3 +39,15 @@ def test_aldre_tips_far_nedre_grans_ur_dagens_analys():
         match, marknad, val, ev_lag = "C", "hornor", "C under", 0.01
     gammal = dict(match="C", marknad="hornor", val="C under", ev=0.3)
     assert T.fyll_rang([gammal], [B()])[0]["ev_lag"] == 0.01
+
+
+def test_hockeyns_oppna_spel_har_status_none_och_synkas(tmp_path):
+    """2026-12-29: C. Koepke stod i Historik men visades aldrig, eftersom hockeyns öppna spel har status None."""
+    import json
+    spel = [dict(_t("C", 0.11), tips=True, status=None, utfall=None), dict(_t("B", 0.14), tips=True, status=None, utfall=None)]
+    (tmp_path / "spelbok_mojliga.json").write_text(json.dumps(dict(budget=0, forlustgrans=0, startkassa=0, spel=spel)))
+    assert T.synka_filbok(tmp_path, NU) == 0            # ingen analys: inget ändras
+    (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[_t("B", 0.14)])))
+    assert T.synka_filbok(tmp_path, NU) == 1
+    assert [x["tips"] for x in json.loads((tmp_path / "spelbok_mojliga.json").read_text())["spel"]] == [False, True]
+    assert T.synka_filbok(tmp_path, NU) == 0

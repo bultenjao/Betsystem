@@ -112,7 +112,7 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
     for x in spel or []:
         if x.get("niva") == "kombo" or bool(x.get("tips")) == (_spel(x) in vis):
             continue
-        if x.get("status", "oppen") != "oppen" or x.get("utfall") is not None:
+        if (x.get("status") or "oppen") != "oppen" or x.get("utfall") is not None:   # hockeyns öppna spel har status None
             continue
         try:
             t = pd.Timestamp(x.get("start"))
@@ -123,6 +123,24 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
             x["tips"] = _spel(x) in vis
             andrat = True
     return andrat
+
+
+def synka_filbok(user, nu=None) -> int:
+    """Hockeyns filbok mot de visade singlarna i senaste_matchdag.json (varje molnkörning). 1 om något ändrades."""
+    import json
+    from pathlib import Path
+    from .spelbok import Spelbok
+    user = Path(user)
+    if not (user / "senaste_matchdag.json").exists() or not (user / "spelbok_mojliga.json").exists():
+        return 0
+    visade = json.loads((user / "senaste_matchdag.json").read_text(encoding="utf-8")).get("tips")
+    if visade is None:
+        return 0
+    bok = Spelbok.load(user / "spelbok_mojliga.json")
+    if not synka_bokflagga(bok.spel, visade, nu):
+        return 0
+    bok.save()
+    return 1
 
 
 STORT_GAP = 0.15        # modellen minst så långt över oddsets chans: visa en varning (bara visning)
