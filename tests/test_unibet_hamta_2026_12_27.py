@@ -99,3 +99,11 @@ def test_bevakningen_startar_bara_nar_det_ar_dags(monkeypatch):
     logg["omgangar"].append(dict(klockslag="2026-12-27 10", status="ok", tid=(T(9) + timedelta(minutes=2)).isoformat()))
     assert "redan" in U.kolla("r", "t", T(9, 40)) and len(startade) == 1
     assert "inget klockslag" in U.kolla("r", "t", T(6)) and "unibet" in moln.LAGEN
+
+
+def test_fotbollen_hamtas_lika_langt_fram_som_sidan_visar():
+    from felodds import kommande as K
+    assert U.FRAMAT["fotboll"] == timedelta(hours=K.HORISONT_H)
+    d = dict(events=[dict(event=_ev(7, "2026-12-29T19:45:00Z"))])              # tisdag 20:45, hämtat måndag 10:52
+    nu = datetime(2026, 12, 28, 9, 52, tzinfo=timezone.utc)
+    assert len(U._kommande(d, "fotboll", nu)) == 1 and U._kommande(d, "nhl", nu) == []

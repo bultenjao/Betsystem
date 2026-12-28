@@ -27,7 +27,7 @@ FONSTER = timedelta(hours=3)          # GitHub kan starta sent; därefter hoppas
 MIN_PAUS = timedelta(minutes=30)      # en omgång startad för hand kommer aldrig tätare än så
 FORSOK = 2                            # vid nätfel provas samma klockslag en gång till av nästa körning
 PAUS_S = 2.0
-FRAMAT = {"nhl": timedelta(hours=20), "fotboll": timedelta(hours=24)}
+FRAMAT = {"nhl": timedelta(hours=20), "fotboll": timedelta(hours=36)}     # fotbollen = sidans lista (kommande.HORISONT_H)
 MAX_MATCHER = 70
 FIL = "unibet_hamtning.json"
 SVERIGE = ZoneInfo("Europe/Stockholm")
