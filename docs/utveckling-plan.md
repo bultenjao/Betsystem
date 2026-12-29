@@ -1339,3 +1339,25 @@ Användaren vill ha färre men bättre tips, kombos bara med hårdare krav, svag
 **Mått:** avkastning per spelad linje och träff mot modellens chans, intervall ur bootstrap per match. **Krav:** högre avkastning än basen på A **och** på B, och träffen närmare modellens chans på båda. Det visar inte en kant; med det här underlaget går det inte. En variant som bara är bättre på A används inte. Hårdare krav får införas på den här nivån eftersom de bara gör urvalet försiktigare; lättare krav (inget träffkrav, odds över 2,00) kräver dessutom att intervallet för skillnaden på A och B ihop ligger helt över noll.
 
 Pappersböckerna redovisas i alla uppdelningar men väljer inget.
+
+**Resultat, avsnitt 66 och 67 (2026-12-29 kväll; inget är inkopplat, det görs den 30:e).** Skript `scripts/sista_oppningen.py`, `scripts/januari_urval.py`; siffror i `data/sista_oppningen.json`, `data/januari_urval.json`.
+
+| Nr | Vad | Utfall |
+|---|---|---|
+| 150 | Dämpad chans för alla linjer | Klarar inte (+0,0006, KI −0,0018 till +0,0031) |
+| 151 | Stopp för spelarens skott under | **Klarar**: modellen 61,5 %, gick in 51,9 % (108 linjer), och modellens log loss är sämre än Unibets även på nya matcher (0,6902 mot 0,6885) |
+| 152 | Stopp för spelarens poäng under | Klarar inte: överskattningen finns kvar (66,5 mot 60,0 %) men modellen är bättre än Unibet på poängen (0,5023 mot 0,5065) |
+| 153 | Snabbare ligasnitt för NHL-skott | Klarar inte (−0,0006, KI −0,0016 till +0,0003) |
+| 154 | Kortkalibrering med rött = 2 | Klarar inte: matchens kort bättre (+0,0003, KI över noll) men faller på chansgrupperna; med domare ingen skillnad |
+| 155 | Högre lägsta värde | Klarar inte (10 % bättre på A, sämre på B) |
+| 156 | Tak för gapet | Klarar inte med skarpa krav (12 pe: +42 % på A, −24 % på B) |
+| 157 | Annat oddsintervall | Klarar inte. 1,20–2,00 ligger kvar |
+| 158 | Värdet på dämpad chans minst +2 % | **Klarar**: A +9,6 % mot basens +6,6 %, B −3,0 % mot −5,6 %, och träffen närmare modellens chans på båda |
+| 159 | Annat träffkrav | Klarar inte (70 % sämre på A, bättre på B) |
+| 160 | 158 på kombons ben | Klarar inte (B har bara 5 kombinationer från en dag); strängare kombokrav är användarens beslut |
+
+- **Rättelse:** första räkningen av 155–160 saknade kravet att värdets nedre gräns ska vara över noll, som alltid gäller skarpt. Då såg 156 och 157 godkända ut. Tabellen gäller skarpa krav. Rollregeln för spelare och domarfaktorn ingår inte.
+- **Chansen på valda spel är för hög:** med skarpa krav säger modellen 72,6 % (A) och 70,2 % (B), 66,7 % och 57,4 % gick in; den dämpade chansen säger 65,7 % och 63,5 %.
+- **Ingen kant är visad:** basens avkastning på A och B ihop är +2,0 % (KI −13 till +17 %), med 158 +5,0 % (−11 till +22 %).
+- **Styrkor på nya matcher:** modellen har fortfarande lägre log loss än Unibet för spelarens poäng och assist, hörnor och kort (inget intervall helt över noll). **Lagets och matchens skott i NHL har tappat försprånget** (0,7081 mot 0,6960, 58 matcher).
+- 151 och 152 påverkar få tips: bara tre av de cirka 87 visade singlarna var spelares skott eller poäng.

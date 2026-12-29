@@ -1,0 +1,355 @@
+{
+ "bas": {
+  "A": {
+   "n": 90,
+   "matcher": 61,
+   "traff": 0.6667,
+   "modell": 0.7258,
+   "dampad": 0.6574,
+   "avkastning": 0.0658,
+   "ki_lag": -0.1053,
+   "ki_hog": 0.2428
+  },
+  "B": {
+   "n": 54,
+   "matcher": 25,
+   "traff": 0.5741,
+   "modell": 0.7024,
+   "dampad": 0.6349,
+   "avkastning": -0.0565,
+   "ki_lag": -0.3026,
+   "ki_hog": 0.2033
+  }
+ },
+ "155 värde 8%": {
+  "A": {
+   "n": 90,
+   "matcher": 61,
+   "traff": 0.6667,
+   "modell": 0.7258,
+   "dampad": 0.6574,
+   "avkastning": 0.0658,
+   "ki_lag": -0.1068,
+   "ki_hog": 0.2377
+  },
+  "B": {
+   "n": 54,
+   "matcher": 25,
+   "traff": 0.5741,
+   "modell": 0.7024,
+   "dampad": 0.6349,
+   "avkastning": -0.0565,
+   "ki_lag": -0.3094,
+   "ki_hog": 0.2155
+  }
+ },
+ "155 värde 10%": {
+  "A": {
+   "n": 80,
+   "matcher": 58,
+   "traff": 0.675,
+   "modell": 0.7139,
+   "dampad": 0.6444,
+   "avkastning": 0.1006,
+   "ki_lag": -0.0871,
+   "ki_hog": 0.2845
+  },
+  "B": {
+   "n": 50,
+   "matcher": 25,
+   "traff": 0.56,
+   "modell": 0.6946,
+   "dampad": 0.6265,
+   "avkastning": -0.0652,
+   "ki_lag": -0.3149,
+   "ki_hog": 0.2256
+  }
+ },
+ "155 värde 15%": {
+  "A": {
+   "n": 42,
+   "matcher": 34,
+   "traff": 0.5952,
+   "modell": 0.7302,
+   "dampad": 0.6501,
+   "avkastning": -0.0295,
+   "ki_lag": -0.2727,
+   "ki_hog": 0.2325
+  },
+  "B": {
+   "n": 28,
+   "matcher": 13,
+   "traff": 0.5714,
+   "modell": 0.6937,
+   "dampad": 0.6186,
+   "avkastning": -0.0136,
+   "ki_lag": -0.2991,
+   "ki_hog": 0.4194
+  }
+ },
+ "156 gap 8%": {},
+ "156 gap 12%": {
+  "A": {
+   "n": 21,
+   "matcher": 20,
+   "traff": 0.8095,
+   "modell": 0.638,
+   "dampad": 0.5853,
+   "avkastning": 0.4171,
+   "ki_lag": 0.1071,
+   "ki_hog": 0.6838
+  },
+  "B": {
+   "n": 13,
+   "matcher": 12,
+   "traff": 0.4615,
+   "modell": 0.6706,
+   "dampad": 0.6152,
+   "avkastning": -0.2354,
+   "ki_lag": -0.7258,
+   "ki_hog": 0.2167
+  }
+ },
+ "156 gap 15%": {
+  "A": {
+   "n": 56,
+   "matcher": 40,
+   "traff": 0.6964,
+   "modell": 0.6977,
+   "dampad": 0.6385,
+   "avkastning": 0.1398,
+   "ki_lag": -0.0781,
+   "ki_hog": 0.3572
+  },
+  "B": {
+   "n": 39,
+   "matcher": 24,
+   "traff": 0.5897,
+   "modell": 0.6944,
+   "dampad": 0.6332,
+   "avkastning": -0.0308,
+   "ki_lag": -0.2706,
+   "ki_hog": 0.2218
+  }
+ },
+ "157 odds 1.2-1.5": {
+  "A": {
+   "n": 32,
+   "matcher": 25,
+   "traff": 0.6875,
+   "modell": 0.8184,
+   "dampad": 0.7473,
+   "avkastning": -0.0378,
+   "ki_lag": -0.2669,
+   "ki_hog": 0.1755
+  },
+  "B": {
+   "n": 14,
+   "matcher": 10,
+   "traff": 0.7857,
+   "modell": 0.7882,
+   "dampad": 0.7235,
+   "avkastning": 0.1321,
+   "ki_lag": -0.1558,
+   "ki_hog": 0.4108
+  }
+ },
+ "157 odds 1.5-2.0": {
+  "A": {
+   "n": 65,
+   "matcher": 51,
+   "traff": 0.6615,
+   "modell": 0.6876,
+   "dampad": 0.6191,
+   "avkastning": 0.1174,
+   "ki_lag": -0.0959,
+   "ki_hog": 0.3103
+  },
+  "B": {
+   "n": 42,
+   "matcher": 24,
+   "traff": 0.5238,
+   "modell": 0.6767,
+   "dampad": 0.6083,
+   "avkastning": -0.0929,
+   "ki_lag": -0.3704,
+   "ki_hog": 0.2292
+  }
+ },
+ "157 odds 1.4-2.0": {
+  "A": {
+   "n": 77,
+   "matcher": 56,
+   "traff": 0.6623,
+   "modell": 0.706,
+   "dampad": 0.6365,
+   "avkastning": 0.0938,
+   "ki_lag": -0.0905,
+   "ki_hog": 0.2768
+  },
+  "B": {
+   "n": 50,
+   "matcher": 25,
+   "traff": 0.56,
+   "modell": 0.6915,
+   "dampad": 0.6242,
+   "avkastning": -0.0626,
+   "ki_lag": -0.2932,
+   "ki_hog": 0.2331
+  }
+ },
+ "157 odds 1.5-2.29, chans 50 %": {
+  "A": {
+   "n": 77,
+   "matcher": 55,
+   "traff": 0.6753,
+   "modell": 0.6693,
+   "dampad": 0.6027,
+   "avkastning": 0.1845,
+   "ki_lag": -0.0146,
+   "ki_hog": 0.3804
+  },
+  "B": {
+   "n": 50,
+   "matcher": 28,
+   "traff": 0.54,
+   "modell": 0.6616,
+   "dampad": 0.5937,
+   "avkastning": -0.0354,
+   "ki_lag": -0.3089,
+   "ki_hog": 0.2788
+  }
+ },
+ "158 dämpat värde 0%": {
+  "A": {
+   "n": 90,
+   "matcher": 61,
+   "traff": 0.6667,
+   "modell": 0.7258,
+   "dampad": 0.6574,
+   "avkastning": 0.0658,
+   "ki_lag": -0.1142,
+   "ki_hog": 0.2469
+  },
+  "B": {
+   "n": 54,
+   "matcher": 25,
+   "traff": 0.5741,
+   "modell": 0.7024,
+   "dampad": 0.6349,
+   "avkastning": -0.0565,
+   "ki_lag": -0.2927,
+   "ki_hog": 0.2132
+  }
+ },
+ "158 dämpat värde 2%": {
+  "A": {
+   "n": 77,
+   "matcher": 56,
+   "traff": 0.6753,
+   "modell": 0.7173,
+   "dampad": 0.6472,
+   "avkastning": 0.0964,
+   "ki_lag": -0.0962,
+   "ki_hog": 0.2796
+  },
+  "B": {
+   "n": 45,
+   "matcher": 21,
+   "traff": 0.5778,
+   "modell": 0.695,
+   "dampad": 0.6258,
+   "avkastning": -0.0296,
+   "ki_lag": -0.2699,
+   "ki_hog": 0.292
+  }
+ },
+ "158 dämpat värde 5%": {
+  "A": {
+   "n": 37,
+   "matcher": 31,
+   "traff": 0.5946,
+   "modell": 0.7468,
+   "dampad": 0.6653,
+   "avkastning": -0.0659,
+   "ki_lag": -0.326,
+   "ki_hog": 0.1921
+  },
+  "B": {
+   "n": 20,
+   "matcher": 10,
+   "traff": 0.5,
+   "modell": 0.7064,
+   "dampad": 0.6278,
+   "avkastning": -0.1495,
+   "ki_lag": -0.4557,
+   "ki_hog": 0.3184
+  }
+ },
+ "159 inget träffkrav": {
+  "A": {
+   "n": 129,
+   "matcher": 76,
+   "traff": 0.6744,
+   "modell": 0.7074,
+   "dampad": 0.6403,
+   "avkastning": 0.1081,
+   "ki_lag": -0.0436,
+   "ki_hog": 0.252
+  },
+  "B": {
+   "n": 70,
+   "matcher": 33,
+   "traff": 0.5286,
+   "modell": 0.6928,
+   "dampad": 0.6268,
+   "avkastning": -0.1307,
+   "ki_lag": -0.3352,
+   "ki_hog": 0.0892
+  }
+ },
+ "159 träff 70%": {
+  "A": {
+   "n": 70,
+   "matcher": 50,
+   "traff": 0.6714,
+   "modell": 0.7447,
+   "dampad": 0.6748,
+   "avkastning": 0.05,
+   "ki_lag": -0.1415,
+   "ki_hog": 0.2417
+  },
+  "B": {
+   "n": 26,
+   "matcher": 18,
+   "traff": 0.7308,
+   "modell": 0.7218,
+   "dampad": 0.6553,
+   "avkastning": 0.1727,
+   "ki_lag": -0.1263,
+   "ki_hog": 0.4168
+  }
+ },
+ "159 träff 80%": {
+  "A": {
+   "n": 35,
+   "matcher": 29,
+   "traff": 0.6571,
+   "modell": 0.7798,
+   "dampad": 0.7046,
+   "avkastning": -0.0254,
+   "ki_lag": -0.2478,
+   "ki_hog": 0.2153
+  },
+  "B": {
+   "n": 16,
+   "matcher": 13,
+   "traff": 0.875,
+   "modell": 0.7484,
+   "dampad": 0.6812,
+   "avkastning": 0.3575,
+   "ki_lag": 0.03,
+   "ki_hog": 0.5735
+  }
+ }
+}
