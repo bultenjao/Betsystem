@@ -3674,7 +3674,7 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
         # NHL:s speldag byter kl. 10 UTC; webbläsaren skriver om rubriken till "ikväll"/"i morgon" efter sin klocka
         dag = lambda x: (pd.Timestamp(x).tz_convert("UTC") - pd.Timedelta(hours=10)).date()     # noqa: E731
         idag = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=10)).date()
-        nhl = d.get("nhl") or []
+        nhl = [m for m in d.get("nhl") or [] if K.pa_matchdagen(m["start"], "nhl")]
 
         def rubrik(dagen) -> str:
             if dagen == idag:
@@ -3686,7 +3686,7 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
                    for dagen in sorted({dag(m["start"]) for m in nhl})]
         mal = "unibet"
     else:
-        grupper = [(namn, (d.get("fotboll") or {}).get(kod) or [], "") for kod, (_, namn) in K.FOTBOLL.items()]
+        grupper = [(namn, [m for m in (d.get("fotboll") or {}).get(kod) or [] if K.pa_matchdagen(m["start"], "fotboll")], "") for kod, (_, namn) in K.FOTBOLL.items()]
         mal = "fotbollsfiler"
     grupper = [g for g in grupper if g[1]]
     if not grupper:
@@ -4292,7 +4292,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
             continue
         if start <= nu:
             continue
-        if str(mid) not in klara and start <= nu + pd.Timedelta(hours=24) and (forsta is None or start < forsta):
+        if str(mid) not in klara and K.pa_matchdagen(m["start"], "fotboll") and (forsta is None or start < forsta):
             forsta = start                 # första matchen det närmaste dygnet som inte är uppladdad (för tidslinjen)
         # Den sparade listan visas inte längre här (användaren 2026-12-12): länkarna står i Att ladda upp.
     listor = "".join(f"<a class='knapp liten' target='_blank' rel='noopener' href='{E(u)}'>{E(n)}</a> " for n, u in FOTBOLLSLISTOR)
@@ -4366,7 +4366,7 @@ def _fotbollsfiler_sektion(udata: Path) -> str:
 
 
 def _fotboll_saknas(udata: Path) -> int:
-    """Antal fotbollsmatcher det närmaste dygnet som inte har startat och saknar uppladdad fil."""
+    """Antal av dagens fotbollsmatcher (svensk tid) som inte har startat och saknar fil."""
     from . import kommande as K
     nu = pd.Timestamp.now(tz="UTC")
     n = 0
@@ -4377,7 +4377,7 @@ def _fotboll_saknas(udata: Path) -> int:
                 t = t.tz_localize("UTC") if t.tzinfo is None else t
             except (KeyError, ValueError, TypeError):
                 continue
-            if not m.get("inne") and nu < t <= nu + pd.Timedelta(hours=24):
+            if not m.get("inne") and nu < t and K.pa_matchdagen(m["start"], "fotboll"):
                 n += 1
     return n
 

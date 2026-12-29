@@ -497,11 +497,14 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         mod.domare = KAL.Domare(Path(udata) / "fotboll_historik")
     except Exception:
         pass
-    bets, avvisade, okanda, matcher = [], [], {}, []
+    bets, avvisade, okanda, matcher, annan_dag = [], [], {}, [], 0
     for f in filer:
         fil = las_fil(f)
         if fil is None or fil["state"] != "NOT_STARTED" or _tid(fil["start"]) <= now:
             continue                       # liveodds får aldrig bli spel
+        if svensk_dag(_tid(fil["start"])) != svensk_dag(now):      # bara på matchdagen (användaren 2026-12-29)
+            annan_dag += 1
+            continue
         if fil.get("cup"):                 # ligan avgörs av lagnamnen; en cupmatch mellan två ligalag kan inte rättas
             avvisade.append(f"{fil['hemma']} - {fil['borta']}: cupmatch eller annan turnering, granskas inte")
             continue
@@ -513,6 +516,8 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         matcher.append(dict(match=f"{fil['hemma']} - {fil['borta']}", start=fil["start"], marknader=len(b),
                             **({"odds": {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")}} if mb else {})))
         bets += b
+    if annan_dag:
+        avvisade.append(f"{annan_dag} {'match' if annan_dag == 1 else 'matcher'} en annan dag: granskas på matchdagen.")
     cl = classify(bets)
     valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"])}     # högst ett tips per match och fem per uppladdning
     nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))
@@ -568,8 +573,8 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         gammal = {}
     from .tips import behall_visade
 
-    def i_dag(x) -> bool:          # alla filer granskas direkt, oavsett matchdag (användaren 2026-12-19)
-        return True
+    def i_dag(x) -> bool:          # tips för en senare dag visas först på matchdagen (användaren 2026-12-29)
+        return svensk_dag(_tid(x["start"])) == svensk_dag(now)
     if PB.fore_test(gammal.get("tid")) and not PB.fore_test(now):
         gammal = {}                # tips från före testperiodens start ligger bara i historiken
     from .tips import fyll_rang

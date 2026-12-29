@@ -101,9 +101,21 @@ def test_bevakningen_startar_bara_nar_det_ar_dags(monkeypatch):
     assert "inget klockslag" in U.kolla("r", "t", T(6)) and "unibet" in moln.LAGEN
 
 
-def test_fotbollen_hamtas_lika_langt_fram_som_sidan_visar():
+def test_bara_dagens_matcher_hamtas():
+    """Användaren 2026-12-29: fotboll på matchdagen (svensk tid), NHL för kvällen och natten."""
     from felodds import kommande as K
-    assert U.FRAMAT["fotboll"] == timedelta(hours=K.HORISONT_H)
-    d = dict(events=[dict(event=_ev(7, "2026-12-29T19:45:00Z"))])              # tisdag 20:45, hämtat måndag 10:52
-    nu = datetime(2026, 12, 28, 9, 52, tzinfo=timezone.utc)
-    assert len(U._kommande(d, "fotboll", nu)) == 1 and U._kommande(d, "nhl", nu) == []
+    nu = datetime(2026, 12, 29, 9, 2, tzinfo=timezone.utc)                                     # 10:02 svensk tid
+    fall = [("fotboll", "2026-12-29T22:30:00Z", True), ("fotboll", "2026-12-29T23:30:00Z", False),
+            ("fotboll", "2026-12-30T19:30:00Z", False), ("nhl", "2026-12-29T18:00:00Z", True),
+            ("nhl", "2026-12-30T03:30:00Z", True), ("nhl", "2026-12-30T18:00:00Z", False)]
+    for sport, start, ja in fall:
+        assert bool(U._kommande(dict(events=[dict(event=_ev(7, start))]), sport, nu)) is ja, (sport, start)
+        assert K.pa_matchdagen(start, sport, nu) is ja, (sport, start)
+    natt = datetime(2026, 12, 29, 23, 30, tzinfo=timezone.utc)                                 # 00:30: resten av natten räknas med
+    assert K.pa_matchdagen("2026-12-30T03:30:00Z", "nhl", natt) and K.pa_matchdagen("2026-12-31T00:00:00Z", "nhl", natt)
+
+
+def test_nhl_filer_for_senare_speldag_vantar(tmp_path):
+    import inkorg
+    nu = datetime(2026, 12, 29, 9, 2, tzinfo=timezone.utc)
+    assert inkorg.nhl_ikvall("2026-12-28", nu) and inkorg.nhl_ikvall("2026-12-29", nu) and not inkorg.nhl_ikvall("2026-12-30", nu)

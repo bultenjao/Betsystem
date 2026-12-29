@@ -162,6 +162,15 @@ def svensk_dag(t: datetime) -> str:
     return t.astimezone(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d")
 
 
+def pa_matchdagen(start, sport: str, now: datetime | None = None) -> bool:
+    """Granskas matchen idag? Samma regel som scripts/unibet_hamta.py: fotboll samma svenska datum, NHL kvällen och
+    natten som hör till dagens svenska datum (speldagen byter kl. 10 UTC). Användaren 2026-12-29."""
+    t, idag = _tid(start), svensk_dag(now or datetime.now(timezone.utc))
+    if t is None:
+        return False
+    return (t.astimezone(timezone.utc) - timedelta(hours=10)).strftime("%Y-%m-%d") <= idag if sport == "nhl" else svensk_dag(t) == idag
+
+
 def granskade_fotboll(udata: Path) -> list[tuple[str, str, datetime, str]]:
     """Matcher i den senaste fotbollsgranskningen (fotboll_marknad.json), med granskningens svenska datum.
 
@@ -209,7 +218,7 @@ def las(udata: Path) -> dict:
     for del_ in ("fotboll", "fotboll_startade"):     # en äldre lista kan ha ligor som inte längre används
         if isinstance(d.get(del_), dict):
             d[del_] = {k: v for k, v in d[del_].items() if k in FOTBOLL}
-    # en fil räknas som inne oavsett när den laddades upp (alla filer granskas direkt, användaren 2026-12-19)
-    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer) or ar_inne(m, granskade))
+    # fotboll granskas bara på matchdagen, så filen ska vara från den dagen (användaren 2026-12-29)
+    d["fotboll"] = {k: [dict(m, inne=ar_inne(m, fot_filer, matchdag=True) or ar_inne(m, granskade, matchdag=True))
                         for m in v] for k, v in (d.get("fotboll") or {}).items()}
     return d

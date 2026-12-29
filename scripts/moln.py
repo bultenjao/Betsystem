@@ -622,6 +622,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
         print(f"Inkorg: {res['listor']} översikter, {len(res['matchfiler'])} matchfiler, "
               f"{len(res.get('fotbollsfiler', []))} fotbollsfiler, {len(res['avvisade'])} avvisade.")
     auto = unibet_omgang(lage, res, tvinga_unibet)
+    senare = [f for f in res["matchfiler"] if not inkorg.nhl_ikvall(f.parent.name)]
+    if senare:       # NHL granskas bara för kvällen och natten (användaren 2026-12-29); filerna ligger sparade till sin dag
+        res["matchfiler"] = [f for f in res["matchfiler"] if f not in senare]
+        print(f"{len(senare)} NHL-filer gäller en senare speldag och analyseras den dagen.")
+        if res["matchfiler"]:
+            res["datum"] = min(f.parent.name for f in res["matchfiler"])
     ny_notis = 0
     try:      # notiser till telefonen (plan avsnitt 53): morgonsammanfattning, påminnelse, startelva, avgjorda tips
         from felodds import notiser

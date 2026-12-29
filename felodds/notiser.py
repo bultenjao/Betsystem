@@ -112,7 +112,7 @@ def _bocker(udata: Path) -> list[dict]:
 
 
 def _att_ladda(udata: Path, now: datetime) -> tuple[int, int, dict]:
-    """(NHL-matcher ikväll som inte är inne, alla NHL-matcher ikväll, {liga: kvar} för fotbollen det närmaste dygnet)."""
+    """(NHL-matcher ikväll som inte är inne, alla NHL-matcher ikväll, {liga: kvar} för dagens fotboll)."""
     from . import kommande as K
     d = K.las(udata)
     if not d:
@@ -121,7 +121,7 @@ def _att_ladda(udata: Path, now: datetime) -> tuple[int, int, dict]:
     ikvall = [m for m in d.get("nhl") or [] if (_ts(m["start"]) - pd.Timedelta(hours=10)).date() == nu.date() and _ts(m["start"]) > nu]
     fot = {}
     for kod, matcher in (d.get("fotboll") or {}).items():
-        kvar = [m for m in matcher if not m["inne"] and nu < _ts(m["start"]) <= nu + pd.Timedelta(hours=24)]
+        kvar = [m for m in matcher if not m["inne"] and nu < _ts(m["start"]) and K.pa_matchdagen(m["start"], "fotboll", now)]
         if kvar:
             fot[K.FOTBOLL[kod][1]] = len(kvar)
     return sum(not m["inne"] for m in ikvall), len(ikvall), fot

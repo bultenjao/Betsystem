@@ -45,6 +45,11 @@ def speldag(now: datetime | None = None) -> str:
     return ((now or datetime.now(timezone.utc)) - timedelta(hours=10)).strftime("%Y-%m-%d")
 
 
+def nhl_ikvall(dag: str, now: datetime | None = None) -> bool:
+    """Hör speldagen till kvällen och natten som gäller nu? Senare speldagar analyseras först när dagen kommer."""
+    return dag <= svensk_dag(now or datetime.now(timezone.utc))
+
+
 def _tid(x) -> datetime:
     d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
@@ -182,14 +187,14 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None, auto: bool =
     return res
 
 
-FOTBOLL_DAGAR = 3     # filer från de senaste dagarna granskas (matcher som startat hoppas över i analysen)
+FOTBOLL_DAGAR = 1     # bara filer från matchdagen granskas, så att oddsen är dagens (användaren 2026-12-29)
 
 
 def fotbollsfiler(lage: Path, now: datetime | None = None) -> list[Path]:
     """Fotbollsfiler uppladdade de senaste FOTBOLL_DAGAR dagarna (svensk tid), den nyaste filen per match.
 
-    Alla filer granskas direkt, även för matcher senare dagar (användaren 2026-12-19: hinner inte ladda upp på
-    matchdagen). Startade matcher hoppas över i analysen, så gamla filer ger aldrig liveodds.
+    En match granskas bara på sin matchdag (användaren 2026-12-29; hämtningen kl. 10, 12 och 19 ger dagens filer).
+    Startade matcher hoppas över i analysen, så gamla filer ger aldrig liveodds.
     """
     from datetime import timedelta
     now = now or datetime.now(timezone.utc)
@@ -277,7 +282,7 @@ def ej_analyserade(lage: Path, now: datetime | None = None) -> dict[str, list[Pa
         last = {}
     ut = {}
     for dag in (speldag(now), speldag(now + timedelta(days=1))):
-        filer = dagens_matchfiler(lage, dag, now)
+        filer = dagens_matchfiler(lage, dag, now) if nhl_ikvall(dag, now) else []
         if not filer:
             continue
         gjorda = set((last.get("analyserade") or {}).get(dag) or [])        # per speldag (kvällens och morgondagens)

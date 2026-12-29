@@ -27,7 +27,6 @@ FONSTER = timedelta(hours=3)          # GitHub kan starta sent; därefter hoppas
 MIN_PAUS = timedelta(minutes=30)      # en omgång startad för hand kommer aldrig tätare än så
 FORSOK = 2                            # vid nätfel provas samma klockslag en gång till av nästa körning
 PAUS_S = 2.0
-FRAMAT = {"nhl": timedelta(hours=20), "fotboll": timedelta(hours=36)}     # fotbollen = sidans lista (kommande.HORISONT_H)
 MAX_MATCHER = 70
 FIL = "unibet_hamtning.json"
 SVERIGE = ZoneInfo("Europe/Stockholm")
@@ -142,6 +141,15 @@ def _hamta(url: str) -> bytes:
         raise
 
 
+def pa_matchdagen(sport: str, start: datetime, now: datetime) -> bool:
+    """Bara dagens matcher (användaren 2026-12-29): fotboll med avspark samma svenska datum, NHL den kväll och natt som
+    hör till dagens svenska datum (speldagen byter kl. 10 UTC, så nattens matcher hör till kvällen före)."""
+    idag = now.astimezone(SVERIGE).date()
+    if sport == "nhl":
+        return (start.astimezone(timezone.utc) - timedelta(hours=10)).date() <= idag
+    return start.astimezone(SVERIGE).date() == idag
+
+
 def _kommande(d: dict, sport: str, now: datetime) -> list[tuple[datetime, int]]:
     ut = []
     for x in d.get("events") or []:
@@ -150,7 +158,7 @@ def _kommande(d: dict, sport: str, now: datetime) -> list[tuple[datetime, int]]:
             t, i = _tid(e["start"]), int(e["id"])
         except (KeyError, ValueError, TypeError):
             continue
-        if e.get("homeName") and e.get("awayName") and now < t <= now + FRAMAT[sport] \
+        if e.get("homeName") and e.get("awayName") and now < t and pa_matchdagen(sport, t, now) \
                 and str(e.get("state", "NOT_STARTED")).upper() == "NOT_STARTED":
             ut.append((t, i))
     return ut

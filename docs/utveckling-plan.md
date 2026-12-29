@@ -1297,7 +1297,7 @@ Alla fyra finns i Unibets filer (kontrollerat i provperiodens filer): fotbollens
 
 Ersätter regeln att Unibet aldrig hämtas automatiskt (den gäller fortfarande ATG och andra spelbolag). Användaren uppger att Unibet på fråga har svarat att det är tillåtet att göra det automatiskt. Utan det svaret hade punkt 9.3 i Unibets villkor (version 5, 15 december 2026) hindrat det. Drar Unibet tillbaka beskedet stängs hämtningen av med repovariabeln `UNIBET_HAMTNING` = `nej` (Settings → Secrets and variables → Actions → Variables).
 
-**Så hämtas det:** samma öppna adresser som länkarna på sidan, ingen inloggning, en fil i taget med två sekunders paus, högst en omgång per klockslag, bara matcher som börjar inom 20 timmar (NHL) eller 24 timmar (fotboll). Svarar källan 401, 403, 429 eller 451 avbryts omgången och nästa försök görs först vid nästa klockslag.
+**Så hämtas det:** samma öppna adresser som länkarna på sidan, ingen inloggning, en fil i taget med två sekunders paus, högst en omgång per klockslag, bara dagens matcher (fotboll samma svenska datum, NHL kvällen och natten; ändrat 2026-12-29, användarens beslut). Svarar källan 401, 403, 429 eller 451 avbryts omgången och nästa försök görs först vid nästa klockslag.
 
 **Oförändrat:** modellerna, kraven för tips, högst tre singlar och två kombos, böckerna. Ett spel registreras första gången det klarar kraven.
 

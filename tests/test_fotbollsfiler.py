@@ -169,7 +169,7 @@ def test_inkorgen_tar_emot_fotbollsfiler_och_oversikter(tmp_path, monkeypatch):
     assert [m["id"] for m in lista] == [1, 3]                                 # båda ligornas kommande matcher, inga startade
     assert json.loads((lage / "data" / "inkorg_status.json").read_text(encoding="utf-8"))["fotbollsfiler"] == 1
     assert [f.name for f in inkorg.fotbollsfiler(lage, NU)] == ["77.json"]
-    assert [f.name for f in inkorg.fotbollsfiler(lage, NU + timedelta(days=1))] == ["77.json"]   # gårdagens filer granskas (2026-12-19)
+    assert [f.name for f in inkorg.fotbollsfiler(lage, NU + timedelta(days=1))] == []   # bara matchdagens filer (2026-12-29)
     assert inkorg.fotbollsfiler(lage, NU + timedelta(days=3)) == []
     mapp = lage / "data" / "fotboll_historik"
     mapp.mkdir(parents=True)
@@ -400,8 +400,8 @@ def test_visad_singel_ligger_kvar_nar_linjen_flyttas(tmp_path):
     assert FF.analysera(ROOT, tmp_path, [fil], h, NU + timedelta(hours=7))["tips"] == []   # efter avspark: borta
 
 
-def test_alla_filer_granskas_direkt_aven_senare_dagar(tmp_path):
-    """Användaren 2026-12-19: filerna ska alltid granskas, även för matcher i morgon eller senare."""
+def test_bara_matchdagens_matcher_granskas_och_visas(tmp_path):
+    """Användaren 2026-12-29: en match granskas bara på sin matchdag, och tips för senare dagar visas inte."""
     from felodds import dashboard  # noqa: F401
     h = historik()
     nu = datetime(2026, 12, 12, 11, 0, tzinfo=timezone.utc)
@@ -410,8 +410,12 @@ def test_alla_filer_granskas_direkt_aven_senare_dagar(tmp_path):
     d = matchfil(nu + timedelta(hours=26), home="Hull", away="Leeds")
     d["events"][0]["id"] = 78
     imorgon.write_text(json.dumps(d), encoding="utf-8")
+    (tmp_path / FF.RESULTAT).write_text(json.dumps(dict(tid=(nu - timedelta(hours=1)).isoformat(), kombos=[], tips=[
+        dict(id="x", match="Hull - Leeds", marknad="m", val="v", odds=1.5, start=(nu + timedelta(hours=26)).isoformat())])),
+        encoding="utf-8")
     ut = FF.analysera(ROOT, tmp_path, [idag, imorgon], h, nu)
-    assert sorted(m["match"] for m in ut["matcher"]) == ["Hull - Leeds", "Leeds - Hull"]
-    assert not any("i morgon eller senare" in a for a in ut["avvisade"])
+    assert [m["match"] for m in ut["matcher"]] == ["Leeds - Hull"]
+    assert not any(t["match"] == "Hull - Leeds" for t in ut["tips"])
+    assert any("granskas på matchdagen" in a for a in ut["avvisade"])
     boken = {s["id"] for s in FF.las_bok(tmp_path)}
     assert all(k["id"] in boken for k in ut["kombos"])                               # en visad kombo finns i boken
