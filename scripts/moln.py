@@ -540,6 +540,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
     try:      # historiken räknar bara de visade singlarna, även när ett tips trängts undan (2026-12-29)
         from felodds import tips as _tips
         ny_ratt += _tips.synka_filbok(Path(lage) / "data")
+        ny_ratt += _tips.aterstall_visade(Path(lage) / "data")      # visade tips som trängts undan räknas igen (en gång)
     except Exception as e:
         print(f"Tipsmärkningen i filboken kunde inte jämföras ({type(e).__name__}).")
     try:      # spelets berättelse efter matchen (2026-12-10; bara visning, ett gratis NHL-anrop per avgjord match)

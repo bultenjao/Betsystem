@@ -19,15 +19,15 @@ def _elva(startar, ute=True, lag="Lincoln"):
     return dict(lag=lag, ute=ute, ordinarie=10, startar=startar, saknas=["X"] * (10 - startar)) if ute else dict(lag=lag, ute=False)
 
 
-def test_hogst_tva_av_samma_typ(jan, monkeypatch):      # noqa: F811
+def test_hogst_en_av_samma_typ(jan, monkeypatch):      # noqa: F811
     b = [_par(f"H{i} - B{i}", 0.80 - i / 100, 1.60, 2.40) for i in range(3)]
     annan = _par("K - L", 0.70, 1.70, 2.10, fam="player_points")
-    assert [x.match for x in T.valj(b + [annan])] == ["H0 - B0", "H1 - B1", "K - L"]
+    assert [x.match for x in T.valj(b + [annan])] == ["H0 - B0", "K - L"]
     # dagens tidigare tips räknas; samma spel får ligga kvar
     bok = [dict(match=x.match, val=x.val, familj="shots_total", utfallstyp="OT_OVER", start=x.meta["start"], tips=True,
                 tid="2026-12-30T09:00:00") for x in b[1:]]
     assert [x.match for x in T.valj(b, bok)] == ["H1 - B1", "H2 - B2"]
-    assert len(T.valj(b, [dict(x, start="2026-12-29T18:00:00Z") for x in bok])) == 2          # en annan speldag
+    assert len(T.valj(b, [dict(x, start="2026-12-29T18:00:00Z") for x in bok])) == 1          # en annan speldag
     monkeypatch.setattr(JAN, "PA", False)
     assert len(T.valj(b)) == 3
 
@@ -73,6 +73,7 @@ def test_rangordnas_efter_sammanvagt_varde(jan, monkeypatch):      # noqa: F811
     hog = _par("A - B", 0.70, 1.80, 1.75)          # modellen +26 %, Unibet cirka 49 %
     stod = _par("C - D", 0.68, 1.80, 2.60)         # modellen +22 %, Unibet cirka 59 %
     hog.meta["p_vagd"], stod.meta["p_vagd"] = 0.58, 0.64
+    stod.meta["familj"] = "player_points"          # olika typ: högst en av varje typ per dag (avsnitt 70)
     assert hog.ev_lag > stod.ev_lag
     assert [b.match for b in T.valj([hog, stod])] == ["C - D", "A - B"]
     rader = [T.rad(hog), T.rad(stod)]

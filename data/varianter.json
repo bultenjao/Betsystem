@@ -4365,5 +4365,235 @@
    ],
    "godkand": true
   }
+ },
+ {
+  "namn": "dampad_chans_alla",
+  "parametrar": {
+   "avsnitt": "66",
+   "nr": 150
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "stopp_spelarskott_under",
+  "parametrar": {
+   "avsnitt": "66",
+   "nr": 151
+  },
+  "matt": {
+   "godkand": true
+  }
+ },
+ {
+  "namn": "stopp_spelarpoang_under",
+  "parametrar": {
+   "avsnitt": "66",
+   "nr": 152
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "nhl_ligasnitt",
+  "parametrar": {
+   "avsnitt": "66",
+   "nr": 153
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "kortkalibrering_rott2",
+  "parametrar": {
+   "avsnitt": "66",
+   "nr": 154
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "lagsta_varde",
+  "parametrar": {
+   "avsnitt": "67",
+   "nr": 155
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "tak_gap",
+  "parametrar": {
+   "avsnitt": "67",
+   "nr": 156
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "oddsintervall",
+  "parametrar": {
+   "avsnitt": "67",
+   "nr": 157
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "dampat_varde_2",
+  "parametrar": {
+   "avsnitt": "67",
+   "nr": 158
+  },
+  "matt": {
+   "godkand": true
+  }
+ },
+ {
+  "namn": "traffkrav",
+  "parametrar": {
+   "avsnitt": "67",
+   "nr": 159
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "kombokrav_158",
+  "parametrar": {
+   "avsnitt": "67",
+   "nr": 160
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "rangordning_vagt_varde",
+  "parametrar": {
+   "avsnitt": "69",
+   "nr": 161
+  },
+  "matt": {
+   "godkand": true
+  }
+ },
+ {
+  "namn": "ensidig_marginal",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 162
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "vikt_per_grupp",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 163
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "chanskrav_vagd",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 164
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "antal_per_dag",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 165
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "nhl_skott_vinstchans",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 166
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "nhl_skott_back2back",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 167
+  },
+  "matt": {
+   "godkand": true
+  }
+ },
+ {
+  "namn": "fotboll_vila",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 168
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "fotboll_ligasnitt",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 169
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "fotboll_ligasnitt_omkalibrerat",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 170
+  },
+  "matt": {
+   "godkand": true
+  }
+ },
+ {
+  "namn": "nhl_drift_en_gang",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 171
+  },
+  "matt": {
+   "godkand": false
+  }
+ },
+ {
+  "namn": "fotboll_drift_en_gang",
+  "parametrar": {
+   "avsnitt": "70",
+   "nr": 172
+  },
+  "matt": {
+   "godkand": false
+  }
  }
 ]

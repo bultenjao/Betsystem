@@ -1386,3 +1386,53 @@ Skrivet innan något kopplats in. Gäller från samma start som avsnitt 68. Inge
 **Resultat 161 (`scripts/januari_rang.py`, `data/januari_rang.json`):** klarar de förregistrerade kraven men bygger på nästan ingenting: bara 4 av 62 valda spel skiljer. A +3,0 % mot −0,7 %, B +14,8 % mot +5,2 %, 62,9 % gick in mot 59,7 % (sammanvägd chans 62 %). Skälet att använda den är att tipsen då rangordnas efter samma chans som kraven bygger på, inte att förbättringen är visad. Inte inkopplad; användaren avgör.
 
 **Beslut (2026-12-29 kväll):** användaren godkände variant 161. Den gäller från januaristarten för singlar, kombos och visningens ordning. Ingen automatisk paus. Därefter är modellen låst till 300 avgjorda visade tips.
+
+## 70. Översynen kvällen före januaristarten (2026-12-29 kl. 22:50 svensk tid; användarens beslut: öppna, pröva allt, sedan igång)
+
+Användaren hade en dålig fotbollskväll och såg fler spel än planerat ("4–5 singlar och 2–3 kombos"). Skrivet innan något nedan räknats. En enda kväll får inte styra modellen: kvällens resultat används inte för att välja något.
+
+**Fel som hittats först:** ett visat tips kunde trängas undan av ett senare och förlorade då sin tipsmärkning i boken. 29 december visades därför sex fotbollssinglar och tre kombos, men Historiken räknade tre singlar. Det rättas oavsett proven: ett tips som visats räknas alltid.
+
+**Urvalet** (samma linjer som avsnitt 67; period A och B är redan använda där, så resultaten är svagare än siffrorna ser ut; bara skärpningar kan införas):
+- **162, marginalen på marknader med bara över** (fotbollens skott, skott på mål, räddningar): i dag antas 5 %. Faktorn k = utfall ÷ summan av 1/odds skattas på A (odds 1,20–2,29) och prövas på B. Krav: lägre log loss för Unibets chans på B, och k lägre än 0,95 (strängare).
+- **163, vikten i den sammanvägda chansen per grupp** (0, 25 eller 50 % modell): bäst log loss på A, används om den också är bäst på B. Grupper: NHL lagets och matchens skott, spelarens skott, spelarens poäng och assist, fotbollens hörnor, kort, skott/skott på mål/räddningar. Vikt 0 betyder att gruppen inte kan ge tips.
+- **164, chanskravet på den sammanvägda chansen** (minst 55, 58 eller 60 %): krav som avsnitt 67 (högre avkastning och träff närmare chansen på både A och B).
+- **165, antal per dag** (1, 2 eller 3 singlar per sport): avkastning per plats i rangordningen. Bara redovisning; antalet är användarens val.
+
+**Sannolikheterna** (tusentals matcher utan odds, tränas på äldre matcher och prövas på nyare; krav som avsnitt 61: lägre log loss med 95 % intervall helt på rätt sida, BH med FDR 0,20 över 166–169, ingen chansgrupp med minst 500 punkter mer än 2 pe fel):
+- **166, NHL-skotten och matchbilden:** lagets väntade skott × exp(b · (vinstchans − 0,5)), vinstchansen ur vår målmodell före matchen.
+- **167, NHL-skotten och vilan:** faktor för match dagen efter match, eget lag och motståndare.
+- **168, fotbollens antal och vilan:** faktor för högst tre dygns vila (eget lag, motståndare) ovanpå matchbilden, för hörnor, kort, skott och skott på mål.
+- **169, fotbollens ligasnitt:** halveringstid 100 eller 200 matcher i stället för 400.
+
+**Tillägg (förregistrerat efter att 166–169 räknats för hörnor, kort, skott och skott på mål, innan det här räknats):** skotten per match har stigit i alla sex ligorna 2026/27 (till exempel Bundesliga 26,5 till 31,1, Premier League 25,0 till 27,7), och ligasnittet med halveringstid 400 matcher släpar efter. 169 räknas därför även för räddningar. **170:** skott, skott på mål och räddningar med halveringstiden från 169 plus omkalibrering per familj (logit(p') = a + b · logit(p), skattad på träningssäsongerna, som 129). Samma krav, BH över alla.
+
+**Rättelse av underlaget (samma kväll):** Serie A ingick i första räkningen av 168–170, fast ligan är borttagen, och dess skottstatistik bytte räknesätt både 2018/19 och 2021/22 (25,6 till 20,4 och 21,9 till 25,9 skott per match). Det drev upp förbättringen med snabbare ligasnitt. 168–170 räknas om utan Serie A, både skattning, val av halveringstid och prov, och bara de siffrorna avgör. För att användas ska varianten dessutom inte vara sämre än dagens modell på Unibets linjer i december (log loss, A och B ihop).
+
+**171–172, dubbelräknad drift (förregistrerat efter 166–170, innan det räknats).** Lagens styrkor mäts mot ligasnittet. När hela ligan ändras hamnar ändringen både i det ena lagets styrka framåt och i det andra lagets styrka bakåt, och räknas alltså två gånger. I NHL ligger modellen 0,9 ± 0,6 skott per match för lågt 2026/27. Rättelse: väntat antal = snitt × framåt × bakåt ÷ ligans genomsnittliga styrka just nu (medelvärdet av styrkorna för lagen som spelat någon av ligans senaste 60 matcher). **171:** NHL-lagens skott, ovanpå 167. **172:** fotbollens hörnor och kort (ovanpå dagens modell), skott, skott på mål och räddningar (ovanpå 170, med ny omkalibrering). Samma krav som ovan, BH över alla varianter i avsnittet, och inte sämre på Unibets linjer i december.
+
+**Resultat (2026-12-29 kl. 23 svensk tid).** Skript `scripts/oversyn_modeller.py`, siffror i `data/oversyn_modeller.json`.
+
+| Nr | Vad | Utfall |
+|---|---|---|
+| 162 | Annan marginal på marknader med bara över | Klarar inte (0,945 mot antagna 0,95; sämre på nyare matcher) |
+| 163 | Annan vikt än hälften | Klarar inte: bästa vikten byter plats mellan perioderna för NHL-lagens skott och fotbollens skott. Spelarens skott 25 % är lika bra som 50 % |
+| 164 | Högre krav på sammanvägd chans | Klarar inte (60 %: +15 % på A, −16 % på B) |
+| 165 | Plats 1, 2 och 3 | Inget mönster: plats 1 +8 och −20 %, plats 2 −28 och +82 %, plats 3 +48 och +63 % |
+| 166 | NHL-skott och vinstchans | Klarar inte (kalibreringen) |
+| 167 | NHL-skott och match dagen efter match | **Klarar** (+0,00095, KI +0,00014 till +0,00173); eget lag −2,3 %, motståndaren +2,9 %. Unibets linjer i december: +0,0037 (KI +0,0004 till +0,0069) |
+| 168 | Fotbollens vila | Klarar inte i någon statistik |
+| 169 | Snabbare ligasnitt | Bara skott på mål klarar kraven ensamt; ersatt av 170 |
+| 170 | Snabbare ligasnitt + omkalibrering | **Klarar**: skott +0,00097 (KI +0,00038 till +0,00157, halveringstid 100 matcher), skott på mål +0,00042, räddningar +0,00032 (200 matcher). Unibets linjer i december: +0,0004, +0,0043 och +0,0023 (intervallen går över noll) |
+| 171 | NHL, driften räknad en gång | Klarar inte (+0,0006, KI −0,0009 till +0,0021), men felet i årets nivå blir mindre (0,8 till −0,2 skott per match) |
+| 172 | Fotboll, driften räknad en gång | Hörnor och skott klarar provet på historiken men är sämre på Unibets linjer i december (−0,0010 och −0,0040); används inte. Kort, skott på mål och räddningar klarar inte |
+
+- 171 kan prövas igen oförändrad när säsongen har fler matcher. Tills dess: hockeymodellen ligger 0,8 skott per match för lågt i år, vilket lutar våra skottips åt "under". Den sammanvägda chansen halverar felet.
+- **Ingen kant är visad.** Januarireglerna på alla linjer 2–28 december, högst två per sport och dag: 55 spel, −1 % (KI −23 till +24 %). Med tre per dag: 65 spel, +8 % (−11 till +28 %).
+
+**Inkopplat från januaristarten 2026-12-30 kl. 08:00 (inget ändras före dess):**
+1. Modellversion 5: 167 och 170.
+2. Högst **två singlar och en kombo per sport och speldag**, räknat över dagens alla hämtningar, och de två singlarna ska vara av olika typ (skärpning av avsnitt 69). Användarens önskemål om färre spel; antalet är inte valt av datan.
+3. Ett visat tips är låst: det trängs aldrig undan av ett senare, och det räknas alltid i Historik. De fyra som trängts undan (Stuttgart under 2,5 kort 20 december; Hull, Bristol City och Burnley över skott på mål 29 december) räknas igen (`tips.aterstall_visade`, märkta `aterstalld`).
+
+Därefter är modellen låst till 300 avgjorda visade tips.

@@ -67,6 +67,7 @@ class GameInput:
     shots_a: float | None = None
     shots_k: float = 60.0
     shots_rho: float = 0.0
+    shots_version: str | None = None  # "v5" när vilan ingår (plan avsnitt 70, variant 167)
     shots_senaste: dict = field(default_factory=dict)   # {"home": [...], "away": [...]}: lagens skott, nyast först
     rho: float = 0.0
     tie_boost: float = 1.35
@@ -140,6 +141,8 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             else:
                 continue
             meta["marknadslinje"], meta["lag"] = float(line), lag
+            if g.shots_version:
+                meta["modellversion"] = g.shots_version
             p = po if r.utfallstyp == "OT_OVER" else 1 - po
             from .tips import traff as _traff                 # stöd i statistiken (plan avsnitt 39)
             sen = g.shots_senaste or {}

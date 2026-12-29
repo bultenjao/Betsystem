@@ -115,7 +115,9 @@ class Modeller:
                 continue                     # fouls och räddningar bara när avsnitt 64 är räknat
             par = (res.get("statistik") or {}).get(stat) or v4.get(f"{stat}_bas") or {}
             self.T[stat] = A.tillstand_efter(d.dropna(subset=list(A.STATISTIK[stat])), stat,
-                                             float(par.get("halvering", 15.0)), float(par.get("prior", 10.0)))
+                                             float(par.get("halvering", 15.0)), float(par.get("prior", 10.0)),
+                                             KAL.LIGA_HALV5.get(stat) if JAN.PA else None,
+                                             norm=JAN.PA and stat in KAL.NIVA5)       # varianterna 170 och 172
         nu = d[d["sasong"] == d["sasong"].max()]       # bara lag som spelar i ligan den pågående säsongen
         self.lag = {liga: set(nu.loc[nu["liga"] == liga, "home"]) | set(nu.loc[nu["liga"] == liga, "away"]) for liga in ALLA_LIGOR}
         self.d = d.sort_values("datum", ascending=False)
@@ -257,7 +259,9 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     mu = mu_h if sida == "home" else mu_a
                     po = A.p_over(mu, k, linje)
                 skal = [f"väntat {mu:.1f} {A.NAMN[stat]}" + ("" if sida is None else f" för {h if sida == 'home' else a}")]
-                if v2 and domare and familj in KAL.DOMARE:
+                if JAN.PA and familj in KAL.FOTBOLL5:       # modellversion 5 (variant 170)
+                    po = KAL.kalibrera(po, KAL.FOTBOLL5[familj])
+                elif v2 and domare and familj in KAL.DOMARE:
                     po = KAL.kalibrera(po, KAL.DOMARE[familj])
                     skal.append(f"domare {domare[1]}")
                 elif v2 and familj in KAL.FOTBOLL:
@@ -275,7 +279,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     val = val[0].upper() + val[1:]
                 meta = dict(familj=familj, marknadslinje=float(linje), stat=stat, sida=sida, liga=liga, home=h, away=a,
                             event_id=fil["id"], start=fil["start"], utfallstyp=x["type"], offer_id=o.get("id"), modell=modell,
-                            modellversion=(KAL.VERSION4 if stat in A.V4 else KAL.VERSION if v2 else "v1"), domare=domare[1] if domare else None,
+                            modellversion=(KAL.VERSION5 if JAN.PA and (familj in KAL.FOTBOLL5 or stat in KAL.NIVA5) else KAL.VERSION4 if stat in A.V4 else KAL.VERSION if v2 else "v1"), domare=domare[1] if domare else None,
                             matchbild=None if modell != "matchbild" else {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")})
                 if familj != "fb_mal_btts":
                     if sida is None:      # matchens total: båda lagens senaste matcher räknas ihop

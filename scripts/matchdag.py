@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from backtest_nhl import load_games  # noqa: E402
 from felodds import dashboard, report  # noqa: E402
+from felodds import januari as JAN  # noqa: E402
 from felodds.avgorande import load_results  # noqa: E402
 from felodds.clv import register_flags  # noqa: E402
 from felodds.dailyfaceoff import galler_match, malvakts_indata, offensiv_roll, read_files, rollregel, spelar_ej  # noqa: E402
@@ -49,6 +50,19 @@ def load_current_games() -> pd.DataFrame:
     rows = [g for f in files for g in _json.loads(f.read_text())]
     g = nhl_stats_games(rows, [{"id": k, "triCode": v} for k, v in TEAMS.items()])
     return g.dropna(subset=["home", "away"]).reset_index(drop=True)
+
+
+def lag_igar(datum: str | None) -> set:
+    """Lagen (förkortningar) som har match dagen före datum enligt NHL:s matchlista; tom mängd om listan saknas."""
+    from backtest_nhl import TEAMS
+    from felodds.kalibrering import spelade_dagen_fore
+    files = sorted((ROOT / "data" / "raw").glob("nhl_games_2???????.json"))
+    if not files or not datum:
+        return set()
+    try:
+        return {TEAMS.get(i) for i in spelade_dagen_fore(json.loads(files[-1].read_text()), datum)}
+    except (OSError, ValueError, TypeError):
+        return set()
 
 
 def load_goalie_rows() -> list:
@@ -199,6 +213,11 @@ def main(argv=None):
         if skott_T is not None and skott_T.n >= skottmodell.MIN_MATCHER:
             g.shots_h, g.shots_a = skott_T.vantat(h_ab, a_ab)
             g.shots_k, g.shots_rho = skott_T.spridning()
+            if JAN.PA:          # modellversion 5 (plan avsnitt 70, variant 167): match dagen efter match
+                igar = lag_igar(JAN.speldag(offers["start"].iloc[0]))
+                bh, ba = h_ab in igar, a_ab in igar
+                g.shots_h, g.shots_a = g.shots_h * _KAL.back2back(bh, ba), g.shots_a * _KAL.back2back(ba, bh)
+                g.shots_version = _KAL.VERSION5
             (eh, th), (ea, ta) = skott_senaste(h_ab), skott_senaste(a_ab)
             g.shots_senaste = dict(home=eh, away=ea, home_tot=th, away_tot=ta,
                                    home_mot=skott_motst(h_ab), away_mot=skott_motst(a_ab))
@@ -249,7 +268,6 @@ def main(argv=None):
     valda = TIPS.valj(kand, Spelbok.load(udata / FILBOK).spel if (udata / FILBOK).exists() else [])
     tips_id = {id(b) for b in valda}
     tipskombos = TIPS.kombos(kand)      # dagens kombos (plan avsnitt 40 B)
-    from felodds import januari as JAN
     if (udata / FILBOK).exists():       # högst en kombo per speldag, även över flera hämtningar (januari)
         tipskombos = JAN.nya_kombos(tipskombos, Spelbok.load(udata / FILBOK).spel,
                                     lambda c: [dict(match=b.match, val=b.val, start=b.meta.get("start")) for b in c.ben])

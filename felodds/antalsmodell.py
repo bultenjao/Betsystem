@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .skottmodell import p_over, p_over_total  # noqa: F401  (samma fördelningar som för hockeyns skott)
+from .skottmodell import ligans_niva, p_over, p_over_total  # noqa: F401  (samma fördelningar som för hockeyns skott)
 
 # statistik -> (kolumn hemma, kolumn borta) efter las_statistik
 STATISTIK = {"hornor": ("hc", "ac"), "kort": ("kort_h", "kort_a"), "skott": ("hs", "as_"), "sot": ("hst", "ast"),
@@ -52,10 +52,11 @@ def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
 class Tillstand:
     """Löpande tillstånd för en liga och en statistik."""
 
-    def __init__(self, stat: str, halvering: float, prior: float):
+    def __init__(self, stat: str, halvering: float, prior: float, liga_halvering: float | None = None, norm: bool = False):
+        self.norm, self.sedd = norm, {}              # dela med ligans snittstyrka (plan avsnitt 70, variant 172)
         self.stat, self.prior = stat, prior
         self.a = 0.5 ** (1 / halvering)
-        self.b = 0.5 ** (1 / LIGA_HALVERING)
+        self.b = 0.5 ** (1 / (liga_halvering or LIGA_HALVERING))
         self.lag: dict[str, list[float]] = {}        # lag -> [summa framåt, summa bakåt, viktsumma]
         self.n = 0
         self.w = self.sh = self.sa = 0.0             # ligans viktade summor
@@ -76,7 +77,8 @@ class Tillstand:
         lh, la = self.snitt()
         fh, bh = self.styrka(home)
         fa, ba = self.styrka(away)
-        return lh * fh * ba, la * fa * bh
+        r = ligans_niva(self.styrka, self.sedd, self.n) if self.norm else 1.0
+        return lh * fh * ba / r, la * fa * bh / r
 
     def spridning(self) -> tuple[float, float]:
         """(k, rho): varians = mu + mu²/k, och korrelationen mellan lagens avvikelser."""
@@ -106,20 +108,21 @@ class Tillstand:
         for lag, fram, bak in ((home, yh / lh, ya / la), (away, ya / la, yh / lh)):
             s = self.lag.setdefault(lag, [0.0, 0.0, 0.0, 0])
             s[0], s[1], s[2], s[3] = self.a * s[0] + fram, self.a * s[1] + bak, self.a * s[2] + 1.0, s[3] + 1
+            self.sedd[lag] = self.n
         self.n += 1
         self.w = self.b * self.w + 1.0
         self.sh = self.b * self.sh + yh
         self.sa = self.b * self.sa + ya
 
 
-def walk_forward(d: pd.DataFrame, stat: str, halvering: float, prior: float) -> pd.DataFrame:
+def walk_forward(d: pd.DataFrame, stat: str, halvering: float, prior: float, norm: bool = False) -> pd.DataFrame:
     """En rad per match med modellens väntevärden och spridning FÖRE matchen. d: från las_statistik."""
     kh, ka = STATISTIK[stat]
     T: dict[str, Tillstand] = {}
     rader = []
     lage: dict[str, tuple] = {}          # liga -> (dag, k, rho): spridningen skattas om en gång per dag
     for r in d.sort_values(["datum", "liga", "home"]).itertuples():
-        L = T.setdefault(r.liga, Tillstand(stat, halvering, prior))
+        L = T.setdefault(r.liga, Tillstand(stat, halvering, prior, norm=norm))
         dag = r.datum.normalize()
         if lage.get(r.liga, (None,))[0] != dag:
             lage[r.liga] = (dag, *L.spridning())
@@ -132,12 +135,13 @@ def walk_forward(d: pd.DataFrame, stat: str, halvering: float, prior: float) -> 
                                         "n_fore"])
 
 
-def tillstand_efter(d: pd.DataFrame, stat: str, halvering: float, prior: float) -> dict[str, Tillstand]:
+def tillstand_efter(d: pd.DataFrame, stat: str, halvering: float, prior: float,
+                    liga_halvering: float | None = None, norm: bool = False) -> dict[str, Tillstand]:
     """Tillståndet per liga efter alla matcher i d (för kommande matcher)."""
     kh, ka = STATISTIK[stat]
     T: dict[str, Tillstand] = {}
     for r in d.sort_values(["datum", "liga", "home"]).itertuples():
-        T.setdefault(r.liga, Tillstand(stat, halvering, prior)).uppdatera(r.home, r.away, getattr(r, kh), getattr(r, ka))
+        T.setdefault(r.liga, Tillstand(stat, halvering, prior, liga_halvering, norm)).uppdatera(r.home, r.away, getattr(r, kh), getattr(r, ka))
     return T
 
 

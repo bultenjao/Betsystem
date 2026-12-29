@@ -102,6 +102,27 @@ GAMLA_V3 = GAMLA | frozenset((
 ))
 
 
+# Modellversion 5 (plan avsnitt 70, varianterna 167 och 170, godkända 2026-12-29), gäller från januaristarten (januari.PA):
+# fotbollens skott, skott på mål och räddningar med snabbare ligasnitt (halveringstid i matcher) och omkalibrering per familj,
+# och NHL-lagens skott med match dagen efter match: väntade skott × exp(eget b · egen + motståndarens b · motståndarens).
+VERSION5 = "v5"
+LIGA_HALV5 = {"skott": 100.0, "sot": 200.0, "raddn": 200.0}
+FOTBOLL5 = {"fb_skott_lag": (0.01592, 0.96414), "fb_skott_total": (-0.00611, 0.95898), "fb_sot_lag": (-0.02058, 0.96968),
+            "fb_sot_total": (-0.03828, 0.98525), "fb_raddn_lag": (0.00792, 0.97989), "fb_raddn_total": (-0.00466, 0.96467)}
+NIVA5 = ()          # variant 172 (ligans drift räknas en gång) klarade inte kravet på Unibets linjer i december; används inte
+NHL_BACK2BACK = (-0.02277, 0.02922)
+
+
+def back2back(egen: bool, motst: bool) -> float:
+    return math.exp(NHL_BACK2BACK[0] * bool(egen) + NHL_BACK2BACK[1] * bool(motst))
+
+
+def spelade_dagen_fore(schema, datum: str) -> set:
+    """Lagens id med en grundseriematch dagen före datum (NHL:s matchdatum), ur matchlistan nhl_games_<säsong>.json."""
+    d = (datetime.fromisoformat(datum) - timedelta(days=1)).strftime("%Y-%m-%d")
+    return {x[k] for x in schema or [] if str(x.get("gameDate")) == d and x.get("gameType") == 2 for k in ("homeTeamId", "visitingTeamId")}
+
+
 def ny_modell3(event_id) -> bool:
     """Sant om spelarens skott ska räknas med version 3 (filen laddades inte upp före införandet)."""
     return str(event_id) not in GAMLA_V3 or str(event_id) in OMLADDADE

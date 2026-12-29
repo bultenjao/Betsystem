@@ -52,7 +52,7 @@ def kandidater(bets: list[Bet]) -> list[Bet]:
 
 def valj(bets: list[Bet], bok: list[dict] = ()) -> list[Bet]:
     """Dagens singlar bland bets (som redan ska vara felodds eller möjliga felodds): högst MAX_TOTALT, ett per match och
-    från januari högst två per speldag på samma typ av spel (bok = det som redan tipsats, plan avsnitt 69)."""
+    från januari högst två per speldag, av olika typ (bok = det som redan tipsats, plan avsnitt 69–70)."""
     return JAN.sprid(kandidater(bets), list(bok))[:MAX_TOTALT]
 
 
@@ -131,6 +131,8 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
                 continue
         if x.get("niva") == "kombo" or bool(x.get("tips")) == (_spel(x) in vis):
             continue
+        if JAN.PA and x.get("tips"):      # ett tips som visats räknas alltid (plan avsnitt 70)
+            continue
         if (x.get("status") or "oppen") != "oppen" or x.get("utfall") is not None:   # hockeyns öppna spel har status None
             continue
         try:
@@ -142,6 +144,27 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
             x["tips"] = _spel(x) in vis
             andrat = True
     return andrat
+
+
+# Tips som visats på sidan men trängdes undan och därför inte räknades i Historik (hittat 2026-12-29, plan avsnitt 70)
+UNDANTRANGDA = {("Freiburg - Stuttgart", "Stuttgart under 2.5 kort"), ("Hull - Leeds", "Hull över 2.5 skott på mål"),
+                ("Bristol City - Stoke", "Bristol City över 3.5 skott på mål"),
+                ("Burnley - Lincoln City", "Burnley över 3.5 skott på mål")}
+
+
+def aterstall_visade(udata) -> int:
+    """Märker de fyra undanträngda fotbollstipsen som tips igen, en gång, från januaristarten. Antalet som ändrades."""
+    from .fotbollsfiler import las_bok, spara_bok
+    if not JAN.PA:
+        return 0
+    spel, n = las_bok(udata), 0
+    for x in spel:
+        if (x.get("match"), x.get("val")) in UNDANTRANGDA and not x.get("tips") and str(x.get("start")) < "2026-12-30":
+            x["tips"], x["aterstalld"] = True, True
+            n += 1
+    if n:
+        spara_bok(udata, spel)
+    return n
 
 
 def synka_filbok(user, nu=None) -> int:

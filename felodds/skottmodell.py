@@ -18,10 +18,21 @@ LINJER_TOTAL = tuple(x + 0.5 for x in range(50, 61))    # 50,5–60,5
 SE = 0.05               # osäkerhet per spel i sannolikheten (tumregel, som för spelarspelen)
 
 
+NIVA_MATCHER = 60       # lag som spelat någon av ligans senaste så många matcher räknas i snittstyrkan
+
+
+def ligans_niva(styrka, sedd: dict, n: int) -> float:
+    """Medelvärdet av de aktiva lagens styrkor framåt och bakåt. Hela ligans drift ligger annars i båda och räknas två gånger."""
+    v = [x for lag, i in sedd.items() if n - i <= NIVA_MATCHER for x in styrka(lag)]
+    return sum(v) / len(v) if len(v) >= 20 else 1.0
+
+
 class Tillstand:
     """Löpande tillstånd: lagens styrkor och ligans tal, uppdaterat match för match."""
 
-    def __init__(self):
+    def __init__(self, norm: bool = False):
+        self.norm = norm                             # dela med ligans snittstyrka (plan avsnitt 70, variant 171)
+        self.sedd: dict[str, int] = {}               # lag -> matchnumret när laget senast spelade
         self.a = 0.5 ** (1 / HALVERING)
         self.lag: dict[str, list[float]] = {}        # lag -> [summa framåt, summa bakåt, viktsumma]
         self.n = 0
@@ -39,7 +50,11 @@ class Tillstand:
         lh, la = self.snitt()
         fh, bh = self.styrka(home)
         fa, ba = self.styrka(away)
-        return lh * fh * ba, la * fa * bh
+        r = self.niva() if self.norm else 1.0
+        return lh * fh * ba / r, la * fa * bh / r
+
+    def niva(self) -> float:
+        return ligans_niva(self.styrka, self.sedd, self.n)
 
     def spridning(self) -> tuple[float, float]:
         """(k, rho): negativ binomial-parametern (varians = mu + mu²/k) och korrelationen mellan lagens skott."""
@@ -62,6 +77,7 @@ class Tillstand:
         for lag, fram, bak in ((home, sh / lh, sa / la), (away, sa / la, sh / lh)):
             s = self.lag.setdefault(lag, [0.0, 0.0, 0.0])
             s[0], s[1], s[2] = self.a * s[0] + fram, self.a * s[1] + bak, self.a * s[2] + 1.0
+            self.sedd[lag] = self.n
         self.n += 1
         self.sum_h += sh
         self.sum_a += sa
@@ -82,10 +98,10 @@ def p_over_total(mu_h: float, mu_a: float, k: float, rho: float, linje: float) -
     return float(nbinom.sf(np.floor(linje), kt, kt / (kt + mu)))
 
 
-def walk_forward(games: pd.DataFrame) -> pd.DataFrame:
+def walk_forward(games: pd.DataFrame, norm: bool = False) -> pd.DataFrame:
     """En rad per match med modellens väntevärden och spridning FÖRE matchen. games: date, home, away, hsog, asog."""
     g = games.sort_values("date").reset_index(drop=True)
-    T, rader, k, rho, dag = Tillstand(), [], 60.0, 0.0, None
+    T, rader, k, rho, dag = Tillstand(norm), [], 60.0, 0.0, None
     for r in g.itertuples():
         d = pd.Timestamp(r.date).normalize()
         if d != dag:                       # spridningen skattas om en gång per dag, ur matcher före dagen
@@ -107,8 +123,8 @@ def skottmatcher(games: pd.DataFrame, logs: pd.DataFrame) -> pd.DataFrame:
     return g.dropna(subset=["hsog", "asog"])
 
 
-def tillstand_efter(games: pd.DataFrame) -> Tillstand:
-    T = Tillstand()
+def tillstand_efter(games: pd.DataFrame, norm: bool = False) -> Tillstand:
+    T = Tillstand(norm)
     for r in games.sort_values("date").itertuples():
         T.uppdatera(r.home, r.away, r.hsog, r.asog)
     return T
