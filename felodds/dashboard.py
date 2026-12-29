@@ -3649,13 +3649,17 @@ def _morgonrad(rader: list[dict], udata: Path, sport: str) -> str:
     return f"<div class='morgon'>{' · '.join(delar)}</div>" if delar else ""
 
 
-def _auto_rad(udata: Path) -> str:
-    """Raden om den automatiska hämtningen kl. 10, 12 och 19 (plan avsnitt 65). Tom innan den körts första gången."""
-    o = ((_read_json(udata / "unibet_hamtning.json") or {}).get("omgangar") or [{}])[-1]
+AUTO_TIDER = {"nhl": "10, 12, 19 och 21", "fotboll": "9, 12, 17 och 19"}       # samma som scripts/unibet_hamta.py TIDER
+
+
+def _auto_rad(udata: Path, sport: str = "nhl") -> str:
+    """Raden om sportens automatiska hämtning (plan avsnitt 65). Tom innan den körts första gången."""
+    omg = (_read_json(udata / "unibet_hamtning.json") or {}).get("omgangar") or []
+    o = ([x for x in omg if sport in (x.get("sporter") or AUTO_TIDER)] or [{}])[-1]
     if not o.get("tid"):
         return ""
     if o.get("status") == "ok":
-        return f"<p class='alauto'>Hämtas automatiskt kl. 10, 12 och 19 · senast {E(_svensk(o['tid'], '%-d/%-m %H:%M'))}, {int(o.get('matcher') or 0)} matcher</p>"
+        return f"<p class='alauto'>Hämtas automatiskt kl. {AUTO_TIDER[sport]} · senast {E(_svensk(o['tid'], '%-d/%-m %H:%M'))}</p>"
     return f"<p class='alauto fel'>Hämtningen {E(_svensk(o['tid'], '%-d/%-m %H:%M'))} gick inte: ladda upp filerna själv</p>"
 
 
@@ -3737,7 +3741,7 @@ def _att_ladda_upp(udata: Path, sport: str) -> str:
     return (f"<section class='sektion attladda'><div class='al' data-sport='{sport}'><div class='alh'><b>Att ladda upp</b>"
             f"<span class='alsum'></span>"
             f"<button type='button' class='alknapp' data-tillmal='{mal}'>Ladda upp →</button></div>"
-            f"{_auto_rad(udata)}{''.join(rader)}</div></section>")
+            f"{_auto_rad(udata, sport)}{''.join(rader)}</div></section>")
 
 
 def _kommande(x) -> bool:

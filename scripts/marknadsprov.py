@@ -31,6 +31,7 @@ RESULTAT = "marknadsprov.json"
 Q = 0.20
 MIN_GRUPP, MAX_AVV = 200, 0.03
 FRAN = "2026-12-02"
+ENSIDIGA = False        # True: ta även med marknader som bara har över (pu blir tom), för avsnitt 67
 GRUPPER = {137: "NHL lagets och matchens skott", 138: "NHL spelarens skott", 139: "NHL spelarens poäng och assist",
            140: "fotboll hörnor", 141: "fotboll kort", 142: "fotboll skott och skott på mål"}
 
@@ -79,6 +80,17 @@ def nhl_punkter(mapp: Path) -> pd.DataFrame:
     T = L[(L["date"] >= pd.Timestamp(FRAN)) & (L["n_prior"] >= MIN_PRIOR)].reset_index(drop=True)
     P = model_probs(T, params)
     T["datum"] = T["date"].dt.strftime("%Y-%m-%d")
+    hist_sp = {k: x.sort_values("date") for k, x in L.groupby("playerId" if "playerId" in L else "namn")}
+    pid = "playerId" if "playerId" in L else "namn"
+    lagsk = pd.concat([w[["date", "home", "hsog"]].set_axis(["date", "lag", "s"], axis=1),
+                       w[["date", "away", "asog"]].set_axis(["date", "lag", "s"], axis=1)]).sort_values("date")
+    lagsk = {k: x for k, x in lagsk.groupby("lag")}
+    totsk = pd.concat([w.assign(lag=w["home"]), w.assign(lag=w["away"])]).sort_values("date")
+    totsk = {k: x.assign(s=x["hsog"] + x["asog"]) for k, x in totsk.groupby("lag")}
+
+    def over10(x, linje, dat):            # (antal över linjen, antal matcher) i de 10 senaste före dagen
+        v = x.loc[x["date"] < dat, "s"].tail(10)
+        return int((v > linje).sum()), len(v)
 
     ut = []
     for f in senaste_filer(mapp, "odds"):
@@ -106,10 +118,13 @@ def nhl_punkter(mapp: Path) -> pd.DataFrame:
                     continue
                 mu, y = (r.mu_h, r.hsog) if lag == hem else (r.mu_a, r.asog)
                 pm, fam = S.p_over(mu, r.k, linje), "nhl_skott_lag"
+                ov10, n10 = over10(lagsk[lag], linje, datum)
             else:
                 pm, y, fam = S.p_over_total(r.mu_h, r.mu_a, r.k, r.rho, linje), r.hsog + r.asog, "nhl_skott_total"
+                (o1, n1), (o2, n2) = over10(totsk[hem], linje, datum), over10(totsk[bor], linje, datum)
+                ov10, n10 = o1 + o2, n1 + n2
             ut.append(dict(grupp=137, familj=fam, dag=datum, match=mid, linje=linje, pm=pm, pu=utan_marginal(ov, un),
-                           o_over=ov, o_under=un, y=float(y > linje)))
+                           o_over=ov, o_under=un, y=float(y > linje), ov10=ov10, n10=n10, vem=krit))
         # spelarna
         sp = d[d["deltagare"].astype(str).str.len() > 0]
         sp = sp[sp["kriterium_en"].str.match(r"^(Player's shots on goal|Player to score at least \d points|"
@@ -141,9 +156,11 @@ def nhl_punkter(mapp: Path) -> pd.DataFrame:
             if fam == "player_shots":       # som live (version 3)
                 pm = KAL.kalibrera3(pm, float(T.loc[i, "x"]), KAL.PP_SKOTT)
             st, k = MARKETS[nyckel]
+            hx = hist_sp[T.loc[i, pid]]
+            hx = hx.loc[hx["date"] < T.loc[i, "date"], st].tail(10)
             ja, nej = (float(x.loc[x["utfallstyp"] == t, "odds"].iloc[0]) for t in (ja_t, nej_t))
             ut.append(dict(grupp=138 if fam == "player_shots" else 139, familj=fam, dag=datum, match=mid, linje=linje, pm=pm,
-                           pu=utan_marginal(ja, nej), o_over=ja, o_under=nej, y=float(T.loc[i, st] >= k)))
+                           pu=utan_marginal(ja, nej), o_over=ja, o_under=nej, y=float(T.loc[i, st] >= k), ov10=int((hx >= k).sum()), n10=len(hx), vem=mp))
     return pd.DataFrame(ut)
 
 
@@ -177,7 +194,7 @@ def fotboll_punkter(mapp: Path, historik: Path) -> pd.DataFrame:
                 continue
             par[m["offer_id"]][m["utfallstyp"]] = b
         for oid, x in par.items():
-            if set(x) != {"OT_OVER", "OT_UNDER"}:
+            if "OT_OVER" not in x or (set(x) != {"OT_OVER", "OT_UNDER"} and not ENSIDIGA):
                 continue
             m = x["OT_OVER"].meta
             r = utfall.get((m["liga"], dag, m["home"], m["away"]))
@@ -188,10 +205,12 @@ def fotboll_punkter(mapp: Path, historik: Path) -> pd.DataFrame:
             if pd.isna(yh) or pd.isna(ya):
                 continue
             v = yh + ya if m["sida"] is None else yh if m["sida"] == "home" else ya
+            un = x["OT_UNDER"].odds if "OT_UNDER" in x else np.nan
+            t10 = m.get("traff") or [0, 0]
             grupp = 140 if m["stat"] == "hornor" else 141 if m["stat"] == "kort" else 142
             ut.append(dict(grupp=grupp, familj=m["familj"], liga=m["liga"], dag=dag, match=f"fb{fil['id']}",
-                           linje=m["marknadslinje"], pm=x["OT_OVER"].p, pu=utan_marginal(x["OT_OVER"].odds, x["OT_UNDER"].odds),
-                           o_over=x["OT_OVER"].odds, o_under=x["OT_UNDER"].odds, y=float(v > m["marknadslinje"])))
+                           linje=m["marknadslinje"], pm=x["OT_OVER"].p, pu=utan_marginal(x["OT_OVER"].odds, un),
+                           ov10=t10[0], n10=t10[1], vem=str(m["sida"]), o_over=x["OT_OVER"].odds, o_under=un, y=float(v > m["marknadslinje"])))
     return pd.DataFrame(ut)
 
 

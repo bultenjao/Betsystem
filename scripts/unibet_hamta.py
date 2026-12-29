@@ -1,4 +1,5 @@
-"""Hämtar Unibets matchfiler automatiskt kl. 10, 12 och 19 svensk tid (plan avsnitt 65, användarens beslut 2026-12-27).
+"""Hämtar Unibets matchfiler automatiskt (plan avsnitt 65, användarens beslut 2026-12-27; tiderna per sport 2026-12-29):
+NHL kl. 10, 12, 19 och 21, fotboll kl. 9, 12, 17 och 19 svensk tid.
 
 Användaren har uppgett att Unibet har svarat att automatisk hämtning är tillåten. Hämtningen är varsam: samma öppna
 adresser som länkarna på sidan, utan inloggning, en fil i taget med paus, högst en omgång per klockslag, bara matcher
@@ -22,7 +23,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-KLOCKSLAG = (10, 12, 19)              # svensk tid
+TIDER = {"nhl": (10, 12, 19, 21), "fotboll": (9, 12, 17, 19)}      # svensk tid
+KLOCKSLAG = tuple(sorted(set().union(*TIDER.values())))
+FORRA = (10, 12, 19)                  # tiderna för båda sporterna före bytet
+BYTE = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)      # de nya klockslagen räknas som uteblivna först härifrån
 FONSTER = timedelta(hours=3)          # GitHub kan starta sent; därefter hoppas klockslaget över
 MIN_PAUS = timedelta(minutes=30)      # en omgång startad för hand kommer aldrig tätare än så
 FORSOK = 2                            # vid nätfel provas samma klockslag en gång till av nästa körning
@@ -57,25 +61,34 @@ def las_logg(data: Path) -> dict:
         return {}
 
 
-def klockslag(now: datetime) -> str | None:
-    """Det senaste klockslaget idag ("2026-12-27 12") om det är högst FONSTER sedan, annars None."""
+def klockslag(now: datetime, sport: str | None = None) -> str | None:
+    """Det senaste klockslaget idag ("2026-12-27 12") om det är högst FONSTER sedan, annars None. Utan sport: alla tider."""
     s = now.astimezone(SVERIGE)
-    for h in reversed(KLOCKSLAG):
+    for h in reversed(TIDER[sport] if sport else KLOCKSLAG):
         t = s.replace(hour=h, minute=0, second=0, microsecond=0)
         if s >= t:
             return f"{t:%Y-%m-%d} {h}" if s - t <= FONSTER else None
     return None
 
 
-def dags(logg: dict, now: datetime) -> str | None:
-    """Klockslaget som ska köras nu, eller None om det är gjort, avvisat eller inte dags."""
-    k = klockslag(now)
-    if k is None:
-        return None
-    gjorda = [o for o in logg.get("omgangar") or [] if o.get("klockslag") == k]
-    if any(o.get("status") in ("ok", "nej") for o in gjorda) or len(gjorda) >= FORSOK:
-        return None
-    return k
+def _galler(o: dict, sport: str, k: str) -> bool:
+    """Gällde omgången sportens klockslag k? Omgångar före tidsbytet (utan fältet sporter) hämtade alltid båda."""
+    return o["sporter"].get(sport) == k if isinstance(o.get("sporter"), dict) else o.get("klockslag") == k
+
+
+def _klar(logg: dict, sport: str, k: str) -> bool:
+    gjorda = [o for o in logg.get("omgangar") or [] if _galler(o, sport, k)]
+    return any(o.get("status") in ("ok", "nej") for o in gjorda) or len(gjorda) >= FORSOK
+
+
+def dags(logg: dict, now: datetime) -> dict[str, str]:
+    """{sport: klockslag} för det som ska hämtas nu; tom om allt är gjort, avvisat eller inte dags."""
+    ut = {}
+    for sport in TIDER:
+        k = klockslag(now, sport)
+        if k and not _klar(logg, sport, k):
+            ut[sport] = k
+    return ut
 
 
 def nyss(logg: dict, now: datetime) -> bool:
@@ -97,19 +110,25 @@ def problem(logg: dict, now: datetime, pa: bool = True) -> list[dict]:
         if o.get("status") == "nej":
             ut.append(dict(nyckel=f"unibet|nej|{o['tid']}", titel="Unibet nekade hämtningen",
                            text=f"Kl. {kl}, felkod {o.get('kod') or 'okänd'}. Omgången avbröts direkt, nästa försök är vid nästa klockslag. {sjalv}"))
-        elif o.get("status") == "ok" and int(o.get("listor") or 0) < len(LISTOR):
+        elif o.get("status") == "ok" and int(o.get("listor") or 0) < int(o.get("av") or len(LISTOR)):
             dag = f"{_tid(o['tid']).astimezone(SVERIGE):%Y-%m-%d}"
             ut.append(dict(nyckel=f"unibet|delvis|{dag}", titel="Unibet: allt kom inte med",
-                           text=f"Kl. {kl} hämtades {int(o.get('listor') or 0)} av {len(LISTOR)} ligor. {sjalv}"))
+                           text=f"Kl. {kl} hämtades {int(o.get('listor') or 0)} av {int(o.get('av') or len(LISTOR))} ligor. {sjalv}"))
     s = now.astimezone(SVERIGE)
     for dagar in (1, 0):
         for h in KLOCKSLAG:
             t = (s - timedelta(days=dagar)).replace(hour=h, minute=0, second=0, microsecond=0)
             if t > s or now - t > timedelta(hours=24) or t + FONSTER <= _tid(omg[0]["tid"]):
                 continue
+            if t < BYTE and h not in FORRA:
+                continue            # klockslaget fanns inte då
             k = f"{t:%Y-%m-%d} {h}"
-            gjorda = [o for o in omg if o.get("klockslag") == k]
-            if any(o.get("status") in ("ok", "nej") for o in gjorda) or (len(gjorda) < FORSOK and s - t <= FONSTER):
+            sporter = [x for x, tider in TIDER.items() if h in tider]
+            gjorda = [o for o in omg if any(_galler(o, x, k) for x in sporter)]
+            # en senare omgång för sporten inom fönstret ersätter klockslaget (GitHub startade sent)
+            saknas = [x for x in sporter if not any(o.get("status") in ("ok", "nej") and (
+                _galler(o, x, k) or (x in (o.get("sporter") or {}) and t <= _tid(o["tid"]) <= t + FONSTER)) for o in omg)]
+            if not saknas or (len(gjorda) < FORSOK and s - t <= FONSTER):
                 continue            # klart, redan rapporterat eller fortfarande tid för ett försök
             if gjorda:
                 ut.append(dict(nyckel=f"unibet|fel|{k}", titel=f"Hämtningen kl. {h} misslyckades",
@@ -164,19 +183,28 @@ def _kommande(d: dict, sport: str, now: datetime) -> list[tuple[datetime, int]]:
     return ut
 
 
+def _timme(k: str) -> tuple[str, int]:
+    dag, h = k.split(" ")
+    return dag, int(h)
+
+
 def omgang(mapp: Path, data: Path, now: datetime | None = None, tvinga: bool = False, hamta=_hamta, sov=time.sleep) -> dict | None:
     """Hämtar översikterna och de närmaste matcherna till mapp/. None om inget ska köras nu. Kastar aldrig fel för en
     enskild fil. Omgången skrivs i loggen (tid, klockslag, status, antal), aldrig adresser."""
     now = now or datetime.now(timezone.utc)
     logg = las_logg(data)
-    k = dags(logg, now)
+    vilka = dags(logg, now)
     senaste = (logg.get("omgangar") or [{}])[-1]
     nekad = senaste.get("status") == "nej" and senaste.get("klockslag") == klockslag(now)
-    if nekad or (k is None and not tvinga) or (nyss(logg, now) and senaste.get("status") != "fel"):
+    if tvinga:                  # för hand: båda sporterna; ett klockslag som är dags räknas samtidigt som gjort
+        vilka = {x: vilka.get(x, "för hand") for x in TIDER}
+    if nekad or not vilka or (nyss(logg, now) and senaste.get("status") != "fel"):
         return None
     mapp = Path(mapp)
     mapp.mkdir(parents=True, exist_ok=True)
-    o = dict(tid=now.isoformat(timespec="seconds"), klockslag=k or "för hand", status="ok", listor=0, matcher=0, fel=0, id=[])
+    listor = [(sport, url) for sport, url in LISTOR if sport in vilka]
+    o = dict(tid=now.isoformat(timespec="seconds"), klockslag=max((k for k in vilka.values() if k != "för hand"), key=_timme, default="för hand"),
+             sporter=vilka, status="ok", av=len(listor), listor=0, matcher=0, fel=0, id=[])
     matcher: list[tuple[datetime, int]] = []
     forsta = True
 
@@ -200,7 +228,7 @@ def omgang(mapp: Path, data: Path, now: datetime | None = None, tvinga: bool = F
         return d
 
     try:
-        for n, (sport, url) in enumerate(LISTOR):
+        for n, (sport, url) in enumerate(listor):
             d = en(url, f"lista_{n}.json")
             if d is not None:
                 o["listor"] += 1
@@ -231,12 +259,12 @@ def kolla(repo: str, token: str, now: datetime) -> str:
         logg = json.loads(hamta_fil(repo, FIL, token) or "{}")
     except ValueError:
         logg = {}
-    k = dags(logg, now)
-    if k is None:
+    vilka = dags(logg, now)
+    if not vilka:
         return "klockslaget är redan kört"
     if any(r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for r in korningar(repo, token)):
         return "den vanliga körningen pågår och tar omgången"
-    return f"{'startade' if starta(repo, token, HUVUD, dict(lage='unibet')) else 'kunde inte starta'} omgången {k}"
+    return f"{'startade' if starta(repo, token, HUVUD, dict(lage='unibet')) else 'kunde inte starta'} omgången {', '.join(f'{x} {k}' for x, k in vilka.items())}"
 
 
 def main() -> int:

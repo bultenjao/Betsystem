@@ -17,17 +17,41 @@ T = lambda h, m=0: datetime(2026, 12, 27, h, m, tzinfo=timezone.utc)     # noqa:
 
 
 def test_klockslagen_ar_svensk_tid_aven_pa_sommaren():
-    assert U.klockslag(T(8, 59)) is None and U.klockslag(T(9)) == "2026-12-27 10"
+    assert U.klockslag(T(7, 59)) is None and U.klockslag(T(8)) == "2026-12-27 9"
+    assert U.klockslag(T(8, 59), "nhl") is None and U.klockslag(T(9), "nhl") == "2026-12-27 10"
     assert U.klockslag(T(11, 5)) == "2026-12-27 12" and U.klockslag(T(18, 40)) == "2026-12-27 19"
-    assert U.klockslag(T(14, 30)) is None                                   # mer än tre timmar efter kl. 12
+    assert U.klockslag(T(15, 30)) is None                                   # mer än tre timmar efter kl. 12
     assert U.klockslag(datetime(2026, 7, 1, 8, 0, tzinfo=timezone.utc)) == "2026-07-01 10"
+
+
+def test_sporterna_har_egna_tider():
+    """Användaren 2026-12-29: hockeyn 10, 12, 19 och 21, fotbollen 9, 12, 17 och 19."""
+    d = lambda h, m=2: {k: int(v.split()[1]) for k, v in U.dags({}, T(h, m)).items()}      # noqa: E731
+    assert d(8) == {"fotboll": 9} and d(9) == {"nhl": 10, "fotboll": 9} and d(11) == {"nhl": 12, "fotboll": 12}
+    assert d(16) == {"fotboll": 17} and d(18) == {"nhl": 19, "fotboll": 19} and d(20) == {"nhl": 21, "fotboll": 19}
+    kort = dict(omgangar=[dict(klockslag="2026-12-27 9", sporter={"fotboll": "2026-12-27 9"}, status="ok", tid=T(8, 2).isoformat())])
+    assert U.dags(kort, T(8, 32)) == {} and list(U.dags(kort, T(9, 2))) == ["nhl"]
+    yml = (ROOT / ".github/workflows/unibet.yml").read_text(encoding="utf-8")
+    assert "2,32 " + ",".join(str(h - 1) for h in U.KLOCKSLAG) + " * * *" in yml
+    for sport, tider in U.TIDER.items():
+        assert D.AUTO_TIDER[sport].replace(" och", ",").split(", ") == [str(h) for h in tider]
+
+
+def test_bara_sportens_listor_hamtas(tmp_path):
+    anrop = []
+    o = U.omgang(tmp_path / "ut", tmp_path, T(8, 2), hamta=_kalla(anrop), sov=lambda s: None)
+    assert o["sporter"] == {"fotboll": "2026-12-27 9"} and o["av"] == 5 and not any("ice_hockey" in u for u in anrop)
+    anrop.clear()
+    o = U.omgang(tmp_path / "ut", tmp_path, T(9, 2), hamta=_kalla(anrop), sov=lambda s: None)
+    assert o["sporter"] == {"nhl": "2026-12-27 10"} and len(anrop) == 2 and "ice_hockey" in anrop[0]
+    assert "10, 12, 19 och 21" in D._auto_rad(tmp_path, "nhl") and "9, 12, 17 och 19" in D._auto_rad(tmp_path, "fotboll")
 
 
 def test_en_omgang_per_klockslag_och_inget_nytt_forsok_efter_nej():
     o = lambda s: dict(omgangar=[dict(klockslag="2026-12-27 10", status=s, tid=T(9).isoformat())])      # noqa: E731
     assert U.dags({}, T(9, 5)) and U.dags(o("fel"), T(9, 5))
-    assert U.dags(o("ok"), T(9, 5)) is None and U.dags(o("nej"), T(9, 5)) is None
-    assert U.dags(o("nej"), T(11, 5)) == "2026-12-27 12"
+    assert not U.dags(o("ok"), T(9, 5)).get("nhl") and not U.dags(o("nej"), T(9, 5)).get("nhl")
+    assert U.dags(o("nej"), T(11, 5)) == {"nhl": "2026-12-27 12", "fotboll": "2026-12-27 12"}
 
 
 def _ev(i, start, **kw):
@@ -59,7 +83,7 @@ def test_omgangen_hamtar_bara_nara_matcher_och_gar_genom_inkorgen(tmp_path):
     st = json.loads((tmp_path / "data" / "inkorg_status.json").read_text())
     assert st["hockey_tid"] == "2026-12-26T21:40+00:00"                      # Avgjort töms bara vid egen uppladdning
     assert not moln.unibet_omgang(tmp_path, res, now=T(9, 50), hamta=_kalla(anrop))     # samma klockslag: inget mer
-    assert "senast" in D._auto_rad(tmp_path / "data") and "UTC" not in D._auto_rad(tmp_path / "data")
+    assert "senast" in D._auto_rad(tmp_path / "data", "nhl") and "UTC" not in D._auto_rad(tmp_path / "data")
 
 
 def test_ingen_hamtning_utanfor_molnet(tmp_path, monkeypatch):
@@ -96,7 +120,7 @@ def test_bevakningen_startar_bara_nar_det_ar_dags(monkeypatch):
     logg = {"omgangar": []}
     monkeypatch.setattr(startelva_vakt, "hamta_fil", lambda *a: json.dumps(logg))
     assert "startade" in U.kolla("r", "t", T(9, 5)) and startade[0][3] == dict(lage="unibet")
-    logg["omgangar"].append(dict(klockslag="2026-12-27 10", status="ok", tid=(T(9) + timedelta(minutes=2)).isoformat()))
+    logg["omgangar"].append(dict(klockslag="2026-12-27 10", status="ok", sporter=dict(nhl="2026-12-27 10", fotboll="2026-12-27 9"), tid=(T(9) + timedelta(minutes=2)).isoformat()))
     assert "redan" in U.kolla("r", "t", T(9, 40)) and len(startade) == 1
     assert "inget klockslag" in U.kolla("r", "t", T(6)) and "unibet" in moln.LAGEN
 

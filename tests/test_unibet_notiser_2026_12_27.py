@@ -36,6 +36,15 @@ def test_vad_som_ger_notis():
     assert _titlar([dict(ok, listor=5)], T(9, 10)) == ["Unibet: allt kom inte med"]
 
 
+def test_nya_klockslag_ger_notis_forst_efter_bytet():
+    k = lambda kl, sp, tid: dict(klockslag=kl, status="ok", tid=tid.isoformat(), listor=6, sporter=sp)      # noqa: E731
+    bas = [_o("2026-12-29 12", "ok", T(12, 30, 29)), k("2026-12-29 19", dict(nhl="2026-12-29 19", fotboll="2026-12-29 19"), T(18, 10, 29))]
+    assert _titlar(bas, T(22, 0, 29)) == []                                 # kl. 17 fanns inte än, kl. 21 kan fortfarande köras
+    assert _titlar(bas, T(23, 30, 29)) == ["Hämtningen kl. 21 blev inte av"]
+    sen = k("2026-12-30 10", dict(nhl="2026-12-30 10", fotboll="2026-12-30 9"), T(9, 40, 30))
+    assert "Hämtningen kl. 9 blev inte av" not in _titlar(bas + [sen], T(12, 0, 30))
+
+
 def test_notisen_skickas_en_gang_och_i_svensk_tid(tmp_path):
     (tmp_path / "notiser.json").write_text('{"skickat": []}')
     (tmp_path / U.FIL).write_text(json.dumps(dict(omgangar=[_o("2026-12-27 12", "nej", T(11, 5), 1, kod="403")])))

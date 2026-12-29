@@ -1,4 +1,4 @@
-# Unibets matchfiler kl. 10, 12 och 19 svensk tid (plan avsnitt 65). GitHub kan starta sent, därför två försök per
+# Unibets matchfiler: NHL kl. 10, 12, 19 och 21, fotboll kl. 9, 12, 17 och 19 svensk tid (plan avsnitt 65). GitHub kan starta sent, därför två försök per
 # klockslag; även rättningens och startelvans bevakningar och alla vanliga körningar tar en omgång som är dags.
 # Avslutas på några sekunder om omgången redan är körd. Startar annars den vanliga körningen (läget unibet).
 # Tiderna gäller svensk vintertid (UTC+1): vid sommartid ska timmarna minskas med ett.
@@ -6,7 +6,7 @@ name: Unibet
 
 on:
   schedule:
-    - cron: "2,32 9,11,18 * * *"
+    - cron: "2,32 8,9,11,16,18,20 * * *"
   workflow_dispatch:
 
 permissions:

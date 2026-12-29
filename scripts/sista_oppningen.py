@@ -52,7 +52,7 @@ def linjer(mapp: Path, historik: Path) -> None:
     if not cache.exists():
         MP.FRAN = min(NYA.values())
         pd.concat([MP.nhl_punkter(mapp), MP.fotboll_punkter(mapp, historik)], ignore_index=True).to_csv(cache, index=False)
-    ny = pd.read_csv(cache)
+    ny = pd.read_csv(cache).dropna(subset=["pu"])
     ny = ny[[NYA.get(g, "9") <= d <= SLUT for g, d in zip(ny["grupp"], ny["dag"])]].reset_index(drop=True)
     gammal = pd.read_csv("/tmp/marknadsprov_punkter.csv")
     for d in (ny, gammal):

@@ -193,7 +193,7 @@ FOTBOLL_DAGAR = 1     # bara filer från matchdagen granskas, så att oddsen är
 def fotbollsfiler(lage: Path, now: datetime | None = None) -> list[Path]:
     """Fotbollsfiler uppladdade de senaste FOTBOLL_DAGAR dagarna (svensk tid), den nyaste filen per match.
 
-    En match granskas bara på sin matchdag (användaren 2026-12-29; hämtningen kl. 10, 12 och 19 ger dagens filer).
+    En match granskas bara på sin matchdag (användaren 2026-12-29; de automatiska hämtningarna ger dagens filer).
     Startade matcher hoppas över i analysen, så gamla filer ger aldrig liveodds.
     """
     from datetime import timedelta
