@@ -1,5 +1,7 @@
 """Plan avsnitt 69: högst två singlar av samma typ per dag, och "Spela inte" när för många ordinarie saknas."""
 import json
+
+import pytest
 from datetime import datetime, timezone
 
 from felodds import dashboard as D
@@ -64,3 +66,26 @@ def test_kort_bok_och_notis(jan, tmp_path):      # noqa: F811
     assert "märkt Spela inte" in D._historik_fotboll(tmp_path, [])[0]["detalj"]
     from felodds import statistik as ST
     assert "Märkta Spela inte" in ST.uppdelning_html(ST.fotbollsrader(tmp_path, "alla"))
+
+
+def test_rangordnas_efter_sammanvagt_varde(jan, monkeypatch):      # noqa: F811
+    """Variant 161: modellens favorit med svagt stöd i Unibets pris hamnar efter ett spel med högre sammanvägt värde."""
+    hog = _par("A - B", 0.70, 1.80, 1.75)          # modellen +26 %, Unibet cirka 49 %
+    stod = _par("C - D", 0.68, 1.80, 2.60)         # modellen +22 %, Unibet cirka 59 %
+    hog.meta["p_vagd"], stod.meta["p_vagd"] = 0.58, 0.64
+    assert hog.ev_lag > stod.ev_lag
+    assert [b.match for b in T.valj([hog, stod])] == ["C - D", "A - B"]
+    rader = [T.rad(hog), T.rad(stod)]
+    assert [x["match"] for x in T.basta(rader, [])[0]] == ["C - D", "A - B"]
+    assert T.rang(dict(odds=2.2, ben=[dict(p_vagd=0.6), dict(p_vagd=0.7)])) == pytest.approx(2.2 * 0.6 * 0.7 - 1)
+    assert T.rang(dict(odds=2.0, ev_lag=0.5)) == float("-inf")
+    monkeypatch.setattr(JAN, "PA", False)
+    assert [b.match for b in T.valj([hog, stod])] == ["A - B", "C - D"]
+
+
+def test_kortets_varde_ar_det_sammanvagda(jan, monkeypatch):      # noqa: F811
+    x = dict(ev=0.20, odds=1.78, p=0.68, p_vagd=0.60)
+    assert D._vardet(x) == pytest.approx(0.068) and "+7" in D._vardechip(D._vardet(x))
+    assert D._vardet(dict(ev=0.20, odds=1.78)) == 0.20            # äldre rad utan sammanvägd chans
+    monkeypatch.setattr(JAN, "PA", False)
+    assert D._vardet(x) == 0.20

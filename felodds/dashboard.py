@@ -404,7 +404,7 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 1
 .bt .btm .lm{--s:22px;margin:0}.bt small{font-size:.74rem;color:var(--text-secondary);font-weight:500}
 @media (prefers-reduced-motion:reduce){.brickor .bt{transition:none}}
 .brickor.brlag{flex-wrap:nowrap;margin-top:8px}.brickor.brlag+.brickor.brlag{margin-top:6px}.brickor .brmk{flex:0 0 auto;margin:0 4px 0 0;display:inline-flex}
-.brickor .brmk .lm{--s:24px;margin:0}@media (max-width:640px){.brickor.brlag{gap:3px}.brickor.brlag i{flex:1 1 0;min-width:0;padding:0;font-size:.72rem}}
+.brickor .brmk .lm{--s:24px;margin:0}.brickor.brlag i{flex:0 1 28px;min-width:0;padding:0 1px}@media (max-width:640px){.brickor.brlag{gap:3px}.brickor.brlag i{flex:1 1 0;min-width:0;padding:0;font-size:.72rem}}
 .tkt{margin:12px 0 0;line-height:1.55;font-size:.94rem}
 .tkf{margin-top:12px;font-weight:600;font-size:.9rem}
 .tke{margin-top:12px;padding-top:10px;border-top:1px solid var(--grid);font-size:.86rem;color:var(--text-secondary)}
@@ -1602,8 +1602,15 @@ def _pct(x: float) -> str:
     return "0 %" if v == 0 else f"{v:+d} %".replace("-", "−")
 
 
+def _vardet(x: dict):
+    """Värdet som visas på korten: modellens eget, från januari det på den sammanvägda chansen, som styr ordningen (variant 161)."""
+    from .tips import rang
+    v = rang(x) if JAN.PA else float("-inf")
+    return v if v > float("-inf") else x.get("ev")
+
+
 def _vardechip(ev) -> str:
-    """Spelets värde enligt modellen (modellens chans × oddset − 1), väl synligt vid oddset (användarens önskemål 2026-12-06)."""
+    """Spelets värde (chansen × oddset − 1), väl synligt vid oddset (användarens önskemål 2026-12-06)."""
     try:
         v = float(ev)
     except (TypeError, ValueError):
@@ -1611,7 +1618,7 @@ def _vardechip(ev) -> str:
     if v != v:
         return ""
     klass = "pos" if round(v * 100) > 0 else "neg" if round(v * 100) < 0 else ""
-    return (f"<span class='vchip {klass}' title='Värde enligt modellen: modellens chans gånger oddset minus 1'>"
+    return (f"<span class='vchip {klass}' title='{'Värde på den sammanvägda chansen: chansen gånger oddset minus 1' if JAN.PA else 'Värde enligt modellen: modellens chans gånger oddset minus 1'}'>"
             f"{_pct(v)} <small>värde</small></span>")
 
 
@@ -3980,7 +3987,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
     glod = _glod(x) if farg == "gron" else ""      # grön glöd bara när bedömningen är grön (användaren 2026-12-07)
     return (f"<article class='tk {farg}{glod}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
-            f"<span class='tko'>{_vardechip(x.get('ev'))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
+            f"<span class='tko'>{_vardechip(_vardet(x))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
             f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
             f"<div class='tkrad'>{LM.matchkod(str(x.get('match', '')))}"
             + (f"<span class='tktid'>{E(under)}</span>" if under else "") + f"</div>{tal}"
@@ -4027,7 +4034,7 @@ def _glod(x: dict) -> str:
     """" glod" när värdet är högt och modellen inte ligger långt över oddset (stora gap är oftare modellens fel)."""
     from .tips import STORT_GAP
     try:
-        ev = float(x.get("ev"))
+        ev = float(_vardet(x))
     except (TypeError, ValueError):
         return ""
     try:
@@ -4078,7 +4085,7 @@ def _kombokort(c: dict) -> str:
     rakning = " × ".join(f"{float(b.get('odds', 0)):.2f}" for b in ben_l)
     dom = "<span class='dom rod'>Spela inte · startelvan</span>" if c.get("stopp") else f"<span class='dom'>Kombo · {len(ben_l)} spel</span>"
     return (f"<article class='tk kombo{' rod' if c.get('stopp') else _glod(c)}'><div class='tkh'>{dom}"
-            f"<span class='tko'>{_vardechip(c.get('ev'))}<span class='uodds'>{odds:.2f}</span></span></div>"
+            f"<span class='tko'>{_vardechip(_vardet(c))}<span class='uodds'>{odds:.2f}</span></span></div>"
             + f"<div class='kbena'>{mellan.join(rutor)}</div>"
             + f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
             + _chansstapel("Chans att båda går in", c.get("p"), 1 / odds if odds > 1 else None)
@@ -5140,6 +5147,11 @@ def _hperiod(x: dict, registrerad) -> str:
     return pappersbok.period_av(x, registrerad)
 
 
+def _histvarde(x: dict):
+    """Värdet när tipset gavs: samma mått som på kortet i spelets period (sammanvägt från januari)."""
+    return _vardet(x) if _hperiod(x, x.get("registrerad") or x.get("tid")) == "jan" else x.get("ev")
+
+
 def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "",
                  dubbel: bool = False, period: str = "prov") -> dict:
     return dict(typ=typ, titel=titel, under=under, odds=float(odds or 0), kr=kr, tid=_ts(tid), detalj=detalj, ev=ev, ber=ber,
@@ -5163,11 +5175,11 @@ def _historik_hockey(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("utfall"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("tid")),
-                                      str(x.get("forklaring") or ""), x.get("ev"), period=_hperiod(x, x.get("tid"))))
+                                      str(x.get("forklaring") or ""), _histvarde(x), period=_hperiod(x, x.get("tid"))))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")),
                                       x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
-                                      str(x.get("forklaring") or ""), x.get("ev"), _hber(x, "hockey"),
+                                      str(x.get("forklaring") or ""), _histvarde(x), _hber(x, "hockey"),
                                       dubbel=raknas_ej(x, singlar), period=_hperiod(x, x.get("tid"))))
     return rader + _historik_system(picks)
 
@@ -5208,12 +5220,12 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("vinst"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
-                                      " · ".join(t for t in [slut(b) for b in ben] + [elva(x)] if t), x.get("ev"),
+                                      " · ".join(t for t in [slut(b) for b in ben] + [elva(x)] if t), _histvarde(x),
                                       period=_hperiod(x, x.get("registrerad"))))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
                                       x.get("vinst"), x.get("start") or x.get("registrerad"),
-                                      " · ".join(t for t in (slut(x), elva(x)) if t), x.get("ev"),
+                                      " · ".join(t for t in (slut(x), elva(x)) if t), _histvarde(x),
                                       _hber(x, "fotboll"), dubbel=raknas_ej(x, singlar),
                                       period=_hperiod(x, x.get("registrerad"))))
     return rader + _historik_system(picks)

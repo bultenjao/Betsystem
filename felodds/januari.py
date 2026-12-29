@@ -58,6 +58,12 @@ def far_bli_komboben(b) -> bool:
     return (b.meta.get("p_vagd") or 0) >= MIN_KOMBOBEN
 
 
+def vagt_varde(b) -> float:
+    """Värdet på den sammanvägda chansen: rangordningen från januari (variant 161). Utan Unibets pris hamnar spelet sist."""
+    v = b.meta.get("p_vagd")
+    return float("-inf") if v is None else v * float(b.odds) - 1
+
+
 def lagsta_odds(p: float, v: float | None, ev: float = 0.05) -> float:
     """Lägsta odds där spelet fortfarande klarar värdekraven."""
     return max((1 + ev) / p, (1 + MIN_VARDE) / v if PA and v else 0.0)

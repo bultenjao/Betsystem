@@ -38,9 +38,11 @@ def ar_tips(b: Bet) -> bool:
 
 
 def kandidater(bets: list[Bet]) -> list[Bet]:
-    """Det bästa spelet per match bland dem som klarar kraven, bäst nedre gräns först."""
+    """Det bästa spelet per match bland dem som klarar kraven: bäst nedre gräns först, från januari högst värde på den
+    sammanvägda chansen (variant 161, plan avsnitt 69)."""
     ut, sedda = [], set()
-    for b in sorted((b for b in bets if ar_tips(b)), key=lambda b: -b.ev_lag):
+    matt = JAN.vagt_varde if JAN.PA else (lambda b: b.ev_lag)
+    for b in sorted((b for b in bets if ar_tips(b)), key=lambda b: -matt(b)):
         if b.match in sedda:
             continue
         sedda.add(b.match)
@@ -59,7 +61,10 @@ def kombos(bets: list[Bet]) -> list[Combo]:
     k = [b for b in kandidater(bets) if not JAN.PA or JAN.far_bli_komboben(b)]
     par = [Combo((a, b)) for i, a in enumerate(k) for b in k[i + 1:]]
     ut, upptagna = [], set()
-    for c in sorted((c for c in par if KOMBO_ODDS[0] <= c.odds <= KOMBO_ODDS[1]), key=lambda c: -c.ev_lag):
+
+    def matt(c: Combo) -> float:          # samma mått som singlarna: båda benens sammanvägda chans från januari
+        return c.odds * c.ben[0].meta["p_vagd"] * c.ben[1].meta["p_vagd"] - 1 if JAN.PA else c.ev_lag
+    for c in sorted((c for c in par if KOMBO_ODDS[0] <= c.odds <= KOMBO_ODDS[1]), key=lambda c: -matt(c)):
         if len(ut) >= (JAN.MAX_KOMBOS if JAN.PA else MAX_KOMBOS):
             break
         m = {x.match for x in c.ben}
@@ -76,8 +81,16 @@ def komborad(c: Combo) -> dict:
 
 def rang(x: dict) -> float:
     """Rangordningen bland visade tips: nedre gränsen för värdet som i urvalet (valj, kombos); äldre rader utan den
-    rangordnas efter värdet."""
+    rangordnas efter värdet. Från januari värdet på den sammanvägda chansen (variant 161)."""
     v = x.get("ev_lag", x.get("ev"))
+    try:
+        if JAN.PA:
+            p = 1.0
+            for b in x.get("ben") or [x]:
+                p *= float(b["p_vagd"])
+            return p * float(x["odds"]) - 1
+    except (KeyError, TypeError, ValueError):
+        return float("-inf")
     try:
         return float(v)
     except (TypeError, ValueError):
