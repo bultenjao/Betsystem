@@ -1,0 +1,68 @@
+{
+ "nu": {
+  "A": {
+   "n": 45,
+   "traff": 0.6,
+   "modell": 0.706,
+   "vagd": 0.634,
+   "avkastning": -0.007
+  },
+  "B": {
+   "n": 17,
+   "traff": 0.588,
+   "modell": 0.654,
+   "vagd": 0.585,
+   "avkastning": 0.052
+  },
+  "alla": {
+   "n": 62,
+   "traff": 0.597,
+   "modell": 0.692,
+   "vagd": 0.62,
+   "avkastning": 0.009
+  }
+ },
+ "161": {
+  "A": {
+   "n": 45,
+   "traff": 0.622,
+   "modell": 0.704,
+   "vagd": 0.633,
+   "avkastning": 0.03
+  },
+  "B": {
+   "n": 17,
+   "traff": 0.647,
+   "modell": 0.66,
+   "vagd": 0.589,
+   "avkastning": 0.148
+  },
+  "alla": {
+   "n": 62,
+   "traff": 0.629,
+   "modell": 0.692,
+   "vagd": 0.621,
+   "avkastning": 0.062
+  }
+ },
+ "olika_spel": 4,
+ "familjer": [
+  "fb_hornor_lag over",
+  "fb_hornor_lag under",
+  "fb_hornor_total over",
+  "fb_hornor_total under",
+  "fb_kort_lag under",
+  "fb_kort_total over",
+  "fb_kort_total under",
+  "fb_raddn_lag over",
+  "fb_skott_lag over",
+  "fb_skott_total over",
+  "fb_sot_lag over",
+  "fb_sot_total over",
+  "nhl_skott_lag over",
+  "nhl_skott_lag under",
+  "nhl_skott_total under",
+  "player_assists under",
+  "player_points under"
+ ]
+}

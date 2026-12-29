@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import fotbollsmodell as M
+from . import januari as JAN
 
 LIGOR = {"E1": ("England", "championship"), "SP1": ("Spain", "la liga"), "F1": ("France", "ligue 1"),
          "E0": ("England", "premier league"), "I1": ("Italy", "serie a"), "D1": ("Germany", "bundesliga")}
@@ -117,6 +118,60 @@ def text(st: dict | None) -> str:
             else:
                 delar.append(f"Startelva {lag.get('lag')}: {k} av {n} ordinarie startar{saknas}")
     return " · ".join(delar)
+
+
+def spela_inte(st: dict | None, sida: str | None = None) -> bool:
+    """Elvan är ute och färre än OSAKER_ANDEL av de ordinarie startar i laget spelet gäller (plan avsnitt 69)."""
+    lag = list((st or {}).get("lag") or [])
+    if len(lag) == 2 and sida in ("home", "away"):
+        lag = [lag[0 if sida == "home" else 1]]
+    return any(x.get("ute") and x.get("ordinarie") and x["startar"] / x["ordinarie"] < OSAKER_ANDEL for x in lag)
+
+
+def status_for(x: dict, elvor: dict) -> dict | None:
+    """Startelvans läge för ett spel eller ett kombonben: spelets eget svar, annars matchens (samma lag och avspark)."""
+    if x.get("id") in elvor:
+        return elvor[x["id"]]
+    hemma, _, borta = str(x.get("match") or "").partition(" - ")
+    for st in elvor.values():
+        try:
+            nara = abs((_tid(st["start"]) - _tid(x["start"])).total_seconds()) < 3 * 3600
+        except (KeyError, TypeError, ValueError):
+            continue
+        if nara and len(st.get("lag") or []) == 2 and _samma_lag(str(st.get("hemma")), hemma) and _samma_lag(str(st.get("borta")), borta):
+            return st
+    return None
+
+
+def stopp(x: dict, elvor: dict) -> bool:
+    """True när spelet (eller något av kombons ben) ska märkas "Spela inte". Från januari."""
+    if not JAN.PA:
+        return False
+    return any(spela_inte(status_for(b, elvor), b.get("sida")) for b in x.get("ben") or [x])
+
+
+def mark_bok(data: Path, now: datetime | None = None) -> int:
+    """Märker öppna visade spel i fotbollsboken med elva_stopp före avspark, för redovisningen. Antal ändrade."""
+    from . import fotbollsfiler as FF
+    now = now or datetime.now(timezone.utc)
+    if not JAN.PA:
+        return 0
+    elvor, spel, n = las(data), FF.las_bok(data), 0
+    for x in spel:
+        if x.get("status") != "oppen" or not (x.get("tips") or x.get("niva") == "kombo"):
+            continue
+        try:
+            if any(_tid(b["start"]) <= now for b in x.get("ben") or [x]) or x.get("elva_stopp") == stopp(x, elvor):
+                continue
+        except (KeyError, TypeError, ValueError):
+            continue
+        if x.get("elva_stopp") is None and not stopp(x, elvor):
+            continue
+        x["elva_stopp"] = stopp(x, elvor)
+        n += 1
+    if n:
+        FF.spara_bok(data, spel)
+    return n
 
 
 def _liga_id(data: Path, liga: str, nyckel: str, anropa) -> str | None:

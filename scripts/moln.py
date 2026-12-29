@@ -491,6 +491,11 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print("Startelvor hämtade för fotbollens singlar.")
     except Exception as e:
         print(f"Startelvorna kunde inte hämtas ({type(e).__name__}).")
+    try:      # tips med för många ordinarie borta märks i boken före avspark (plan avsnitt 69)
+        from felodds import startelva_live
+        startelva_live.mark_bok(Path(lage) / "data")
+    except Exception as e:
+        print(f"Startelvans märkning misslyckades ({type(e).__name__}).")
     try:      # fotbollslagens klubbmärken, högst en gång i månaden (bara visning)
         from felodds import lagmarken
         if lagmarken.hamta(lage):

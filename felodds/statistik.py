@@ -153,6 +153,7 @@ def fotbollsrader(udata: Path, period: str | None = None) -> list[dict]:
                        status=x.get("status") or "oppen", kr=float(x["vinst"]) if x.get("vinst") is not None else None,
                        marknad="Kombos" if kombo else f"{stat} {typ}", over=None if kombo else over,
                        **_priser(x),
+                       elva=bool(x["elva_stopp"]) if x.get("elva_stopp") is not None else None,
                        liga=None if kombo else LIGANAMN.get(x.get("liga"), x.get("liga") or "Okänd liga"),
                        **_visning(x, kombo, "fotboll")))
     return ut
@@ -302,6 +303,9 @@ def uppdelning_html(rader: list[dict]) -> str:
     if flytt:        # Unibets pris efter tipset (2026-12-10): rör sig marknaden åt vårt håll när vi har rätt?
         delar.append(_tabell("Linjen efter tipset", flytt, lambda g: FLYTT.get(g, str(g))))
     delar.append(prisrorelse_html(rader))
+    elva = uppdelning([r for r in rader if r.get("elva")], lambda r: "Märkta Spela inte")
+    if elva:         # plan avsnitt 69: hade de gått in ändå?
+        delar.append(_tabell("Startelvan", elva))
     ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
     if len(ligor) > 1:
         delar.append(_tabell("Per liga", ligor))

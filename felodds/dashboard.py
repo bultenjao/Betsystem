@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import januari as JAN
 from . import lagmarken as LM
 from . import lagsidor_webb as LAGW
 from .spelbok import VARNING, Spelbok
@@ -3427,7 +3428,11 @@ function fbElvaRad(k,e){const rad=k.querySelector('.fmelva');let ord={};try{ord=
  // tipskorten på Dagens spel med samma match (samma avspark inom tre timmar och samma hemmalag)
  const st=Date.parse(k.dataset.start),hn=fbJson(k.dataset.hn||'[]')||[];
  document.querySelectorAll('.tke[data-match][data-start]').forEach(r=>{const t=Date.parse(r.dataset.start),h=String(r.dataset.match).split(' - ')[0].trim();
-  if(Math.abs(t-st)<3*36e5&&h&&sammaLag(h,hn)){fyll(r);r.classList.toggle('varn',osaker);}});}
+  if(Math.abs(t-st)<3*36e5&&h&&sammaLag(h,hn)){fyll(r);r.classList.toggle('varn',osaker);
+   // för många ordinarie saknas i laget spelet gäller: "Spela inte" direkt (plan avsnitt 69)
+   const s=r.dataset.sida,ber=s==='home'?[lag[0]]:s==='away'?[lag[1]]:lag,kort=r.closest('.tk'),dom=kort&&kort.querySelector('.tkh .dom');
+   if(r.dataset.stopp&&dom&&ber.some(x=>x.ute&&x.n&&x.k/x.n<FBELVA_OSAKER)){dom.textContent='Spela inte';dom.className='dom rod';
+    kort.classList.remove('gron','gul','glod');kort.classList.add('rod');}}});}
 async function fbElvorKoll(){if(!LIVEBAS||document.hidden)return;const nu=Date.now(),ligor=new Map();
  document.querySelectorAll('.fmk[data-hn][data-start][data-ord]').forEach(k=>{const st=Date.parse(k.dataset.start);
   if(k.dataset.elva==='1'||!(st-nu<=75*6e4&&nu-st<=15*6e4))return;const lid=FBLIG[k.dataset.liga];if(!lid)return;
@@ -3943,9 +3948,11 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     elva = str(x.get("startelva") or "")
     if elva.startswith("Osäker"):
         bed = "Avvakta"                      # flera ordinarie saknas i startelvan
+    if x.get("stopp"):
+        bed = "Spela inte"                   # samma gräns, skarpare ord från januari (plan avsnitt 69)
     skal = varfor(x, bed, elva.startswith("Osäker"))
     rader_ = punkter(x, bed, elva.startswith("Osäker")) if (ord_ or skal) else []
-    farg = {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
+    farg = {"Spela inte": "rod", "Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
     # lagen som märke och förkortning på samma rad som starttiden (2026-12-12, användaren: lugnare kort)
     under = _avspark(x.get("start"))
     stapel, brickor = _gapstapel(x), _brickor(x)
@@ -3968,6 +3975,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
         rader_.append(("Matchbild", matchbild_txt))
     from .apifootball_ligor import har as api_har
     tke_attr = (f" data-start='{E(str(x.get('start') or ''))}' data-match='{E(str(x.get('match') or ''))}'"
+                + (f" data-sida='{E(str(x.get('sida') or ''))}' data-stopp=1" if JAN.PA else "")
                 if api_har(x.get("liga")) and x.get("start") else "")
     utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
     glod = _glod(x) if farg == "gron" else ""      # grön glöd bara när bedömningen är grön (användaren 2026-12-07)
@@ -4068,7 +4076,8 @@ def _kombokort(c: dict) -> str:
     mellan = "<div class='kx' aria-hidden='true'><span>×</span></div>"
     odds = float(c.get("odds", 0))
     rakning = " × ".join(f"{float(b.get('odds', 0)):.2f}" for b in ben_l)
-    return (f"<article class='tk kombo{_glod(c)}'><div class='tkh'><span class='dom'>Kombo · {len(ben_l)} spel</span>"
+    dom = "<span class='dom rod'>Spela inte · startelvan</span>" if c.get("stopp") else f"<span class='dom'>Kombo · {len(ben_l)} spel</span>"
+    return (f"<article class='tk kombo{' rod' if c.get('stopp') else _glod(c)}'><div class='tkh'>{dom}"
             f"<span class='tko'>{_vardechip(c.get('ev'))}<span class='uodds'>{odds:.2f}</span></span></div>"
             + f"<div class='kbena'>{mellan.join(rutor)}</div>"
             + f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
@@ -4328,6 +4337,9 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
         from .apifootball_ligor import har as api_har      # startelvan bara där apifootball ger oss ligan (2026-12-14)
         tips = [dict(x, startelva=startelva_live.text(elvor.get(x.get("id"))) or "Startelvan hämtas inom två timmar före avspark")
                 if api_har(x.get("liga")) else x for x in tips]
+        # för många ordinarie saknas: kortet säger "Spela inte" (plan avsnitt 69)
+        tips = [dict(x, stopp=startelva_live.stopp(x, elvor)) for x in tips]
+        fkombos = [dict(c, stopp=startelva_live.stopp(c, elvor)) for c in fkombos]
         tips, fkombos = _visade(tips, fkombos)
         lasta = bool(last.get("matcher"))      # annars är alla siffror noll och säger inget (2026-12-21)
         res = "" if not lasta else (f"<div class='ures'>" + (f"<span class='pill ugransk'><i></i>Granskade <b>{E(gr_txt)}</b></span>" if gr_txt else "")
@@ -5182,6 +5194,9 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
         if b.get("faktiskt") is None:
             return ""
         return f"slutade {_tal(float(b['faktiskt']))} {A.NAMN.get(b.get('stat'), '')}".strip()
+
+    def elva(x) -> str:          # märktes "Spela inte" före avspark (plan avsnitt 69)
+        return "märkt Spela inte" if x.get("elva_stopp") else ""
     from .tips import raknas_ej, tackta_singlar
     rader = []
     bok = FF.las_bok(udata)
@@ -5193,11 +5208,12 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("vinst"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
-                                      " · ".join(t for t in (slut(b) for b in ben) if t), x.get("ev"),
+                                      " · ".join(t for t in [slut(b) for b in ben] + [elva(x)] if t), x.get("ev"),
                                       period=_hperiod(x, x.get("registrerad"))))
         elif x.get("tips"):
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
-                                      x.get("vinst"), x.get("start") or x.get("registrerad"), slut(x), x.get("ev"),
+                                      x.get("vinst"), x.get("start") or x.get("registrerad"),
+                                      " · ".join(t for t in (slut(x), elva(x)) if t), x.get("ev"),
                                       _hber(x, "fotboll"), dubbel=raknas_ej(x, singlar),
                                       period=_hperiod(x, x.get("registrerad"))))
     return rader + _historik_system(picks)
@@ -5346,7 +5362,9 @@ def _bedomning(x: dict) -> tuple[str, str]:
     _, bed = i_ord(x)
     if str(x.get("startelva") or "").startswith("Osäker"):
         bed = "Avvakta"
-    return bed, {"Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
+    if x.get("stopp"):
+        bed = "Spela inte"
+    return bed, {"Spela inte": "rod", "Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
 
 
 def _sfrad(x: dict, sport: str, kombo: bool = False) -> str:
@@ -5358,7 +5376,7 @@ def _sfrad(x: dict, sport: str, kombo: bool = False) -> str:
         mitt = "".join(f"<div class='sfben'><b>{E(_rubrik(b))}</b><span class='sfm'>{LM.matchrad(str(b.get('match', '')), 'liten')}"
                        f"<i>{E(_avspark(b.get('start')))}</i></span></div>" for b in ben)
         mitt = f"<div class='sft'>Kombo · {len(ben)} spel</div>{mitt}"
-        dom = "<span class='dom'>Kombo</span>"
+        dom = "<span class='dom rod'>Spela inte</span>" if x.get("stopp") else "<span class='dom'>Kombo</span>"
     else:
         bed, farg = _bedomning(x)
         mitt = (f"<div class='sft'>{E(_rubrik(x))}</div><span class='sfm'>{LM.matchrad(str(x.get('match', '')), 'liten')}"

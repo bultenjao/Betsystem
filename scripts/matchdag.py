@@ -246,7 +246,7 @@ def main(argv=None):
     from felodds import pappersbok as PB
     kand = [b for b in cl["felodds"] + cl.get("mojliga", [])          # matcher uppladdade före testperioden blir inte tips
             if PB.fore_test(pd.Timestamp.now(tz="UTC")) or KAL.ny_modell3(b.meta.get("event_id"))]
-    valda = TIPS.valj(kand)
+    valda = TIPS.valj(kand, Spelbok.load(udata / FILBOK).spel if (udata / FILBOK).exists() else [])
     tips_id = {id(b) for b in valda}
     tipskombos = TIPS.kombos(kand)      # dagens kombos (plan avsnitt 40 B)
     from felodds import januari as JAN

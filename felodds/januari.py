@@ -16,6 +16,7 @@ START = os.environ.get("FELODDS_JANUARI_START") or "2026-12-30T07:00:00+00:00"  
 PA = pd.Timestamp.now(tz="UTC") >= pd.Timestamp(START)
 MIN_VARDE = 0.02            # lägsta värde på den sammanvägda chansen (variant 158)
 MIN_KOMBOBEN = 0.60         # lägsta sammanvägda chans för kombons ben (användarens önskemål)
+MAX_SAMMA_TYP = 2           # singlar per sport och speldag på samma typ av spel (plan avsnitt 69)
 MAX_KOMBOS = 1              # per sport och speldag
 ENSIDIG = 0.95              # bara ena sidan hos Unibet: antagen marginal 5 %
 SENARE = timedelta(minutes=30)       # så lång tid efter registreringen räknas en analys som en senare hämtning
@@ -97,6 +98,36 @@ def nya_kombos(kombos: list, bok: list[dict], ben_av) -> list:
         ben = ben_av(c)
         if finns.setdefault(_dag(ben), nyckel(ben)) == nyckel(ben):
             ut.append(c)
+    return ut
+
+
+_SKOTT = {"shots_team": "skott", "shots_total": "skott", "fb_skott": "skott", "fb_sot": "skott", "fb_raddn": "skott"}
+
+
+def speltyp(familj, utfallstyp) -> tuple[str, str]:
+    """(statistik, håll): lagets och matchens linjer räknas ihop, liksom fotbollens skott, skott på mål och räddningar."""
+    f = str(familj or "")
+    if f.startswith("fb_"):
+        f = f.rsplit("_", 1)[0]
+    return _SKOTT.get(f, f), "under" if utfallstyp in ("OT_UNDER", "OT_NO") else "over"
+
+
+def sprid(kand: list, bok: list[dict]) -> list:
+    """Kandidaterna (bäst först) med högst MAX_SAMMA_TYP per speldag och typ, inräknat dagens tips som redan finns i boken."""
+    if not PA:
+        return kand
+    finns: dict = {}
+    for x in bok:
+        t = _utc(x.get("registrerad") or x.get("tid"))
+        if x.get("tips") and x.get("niva") != "kombo" and t is not None and t >= pd.Timestamp(START):
+            finns.setdefault((speldag(x.get("start")), speltyp(x.get("familj"), x.get("utfallstyp"))), set()).add((x.get("match"), x.get("val")))
+    ut = []
+    for b in kand:
+        g = finns.setdefault((speldag(b.meta.get("start")), speltyp(b.meta.get("familj"), b.meta.get("utfallstyp"))), set())
+        if (b.match, b.val) not in g and len(g) >= MAX_SAMMA_TYP:
+            continue
+        g.add((b.match, b.val))
+        ut.append(b)
     return ut
 
 

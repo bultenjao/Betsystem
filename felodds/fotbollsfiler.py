@@ -521,7 +521,7 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     if annan_dag:
         avvisade.append(f"{annan_dag} {'match' if annan_dag == 1 else 'matcher'} en annan dag: granskas på matchdagen.")
     cl = classify(bets)
-    valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"])}     # högst ett tips per match och fem per uppladdning
+    valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"], las_bok(udata))}     # högst ett tips per match och fem per uppladdning
     nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))
                  for b in lista]
     komborader = []

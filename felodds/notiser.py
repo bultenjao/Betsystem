@@ -180,8 +180,14 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
         lag = (st or {}).get("lag") or []
         x = fm.get(nyckel)
         if x and lag and all(y.get("ute") for y in lag) and (_ts(x.get("start")) or nu) > nu:
-            ut.append(dict(nyckel=f"elva|{nyckel}", titel=f"Startelvan är ute · {_rubrik(x)}",
-                           text=startelva_live.text(st).replace("Startelva ", ""), taggar="clipboard,soccer"))
+            nej = startelva_live.stopp(x, startelva_live.las(udata))       # plan avsnitt 69
+            ut.append(dict(nyckel=f"elva|{nyckel}", titel=f"{'Spela inte' if nej else 'Startelvan är ute'} · {_rubrik(x)}",
+                           text=startelva_live.text(st).replace("Startelva ", ""),
+                           taggar="no_entry,soccer" if nej else "clipboard,soccer"))
+    for c in (_json(udata / "fotboll_marknad.json") or {}).get("kombos") or []:
+        if all((_ts(b.get("start")) or nu) > nu for b in c.get("ben") or []) and startelva_live.stopp(c, startelva_live.las(udata)):
+            ut.append(dict(nyckel=f"elvakombo|{c.get('id')}", titel=f"Spela inte · kombon {_tal(c.get('odds'))}",
+                           text="För många ordinarie saknas i ett av lagen.", taggar="no_entry,soccer"))
     # avgjorda tips, med utfallet och hur det avgjordes
     for b in _bocker(udata):
         ut.append(dict(nyckel=f"avgjord|{b['id']}", titel=f"{'Gick in' if b['vann'] else 'Gick inte in'} · {b['titel']}",

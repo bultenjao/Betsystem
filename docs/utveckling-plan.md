@@ -1373,3 +1373,14 @@ Skrivet innan något kopplats in. Gäller analyser från **2026-12-30 kl. 08:00 
 5. Mätning: varje spel i böckerna får Unibets senaste pris utan marginal på samma linje vid varje senare hämtning före start. Måttet är hur mycket Unibets chans rört sig åt vårt håll sedan tipset. Mätningen väljer inget.
 
 Därefter är modellen låst till 300 avgjorda visade tips. Bara fel rättas.
+
+## 69. Två tillägg till Januarimodellen: spridning och startelvan (2026-12-29 kväll; användarens beslut "gör 2 och 4")
+
+Skrivet innan något kopplats in. Gäller från samma start som avsnitt 68. Inget av tilläggen är prövat mot historiken: de är försiktighetsregler, inte visade förbättringar, och har därför inget variantnummer.
+
+1. **Spridning:** högst två singlar per sport och speldag på samma typ av spel. Typ = statistik och håll: hockeyns skott på mål (lagets och matchens ihop), spelarens skott, poäng, assist och PP-poäng var för sig; fotbollens hörnor, kort och skott (skott, skott på mål och räddningar ihop), över och under var för sig. Räknas över dagens alla hämtningar. En tredje av samma typ ersätts av nästa bästa kandidat av en annan typ, om det finns någon.
+2. **Startelvan:** ett fotbollstips märks "Spela inte" när elvan är ute och färre än 70 % av de ordinarie startar i laget spelet gäller (något av lagen när spelet gäller hela matchen). Gränsen är den som funnits sedan avsnitt 44 och väljs inte på utfallen. Samma sak för en kombo med ett sådant ben. Spelet ligger kvar i boken och i resultatet och märks `elva_stopp`, så att de kan redovisas för sig.
+
+**Variant 161, rangordningen (förregistrerad 2026-12-29 kväll, innan den räknats; användarens fråga "finns det något mer vi kan slipa på").** När fler spel klarar kraven än de tre platserna väljs i dag det med högst nedre gräns enligt modellen. 161: välj det med högst värde på den sammanvägda chansen, både inom matchen och mellan matcherna. Samma underlag och perioder som avsnitt 67, kraven från avsnitt 68, högst tre per sport och dag. **Krav:** högre avkastning på A och på B, och träffen närmare den sammanvägda chansen på A och B ihop.
+
+**Resultat 161 (`scripts/januari_rang.py`, `data/januari_rang.json`):** klarar de förregistrerade kraven men bygger på nästan ingenting: bara 4 av 62 valda spel skiljer. A +3,0 % mot −0,7 %, B +14,8 % mot +5,2 %, 62,9 % gick in mot 59,7 % (sammanvägd chans 62 %). Skälet att använda den är att tipsen då rangordnas efter samma chans som kraven bygger på, inte att förbättringen är visad. Inte inkopplad; användaren avgör.

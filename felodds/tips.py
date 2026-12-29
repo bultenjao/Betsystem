@@ -48,9 +48,10 @@ def kandidater(bets: list[Bet]) -> list[Bet]:
     return ut
 
 
-def valj(bets: list[Bet]) -> list[Bet]:
-    """Dagens singlar bland bets (som redan ska vara felodds eller möjliga felodds): högst MAX_TOTALT, ett per match."""
-    return kandidater(bets)[:MAX_TOTALT]
+def valj(bets: list[Bet], bok: list[dict] = ()) -> list[Bet]:
+    """Dagens singlar bland bets (som redan ska vara felodds eller möjliga felodds): högst MAX_TOTALT, ett per match och
+    från januari högst två per speldag på samma typ av spel (bok = det som redan tipsats, plan avsnitt 69)."""
+    return JAN.sprid(kandidater(bets), list(bok))[:MAX_TOTALT]
 
 
 def kombos(bets: list[Bet]) -> list[Combo]:
@@ -220,6 +221,8 @@ def varfor(x: dict, bed: str, elva_osaker: bool = False) -> str:
         missar = [v for v in sen if not ratt(v)]
         langt = [v for v in missar if abs(v - float(grans)) >= LANGT_IFRAN]
     sida = "under" if x.get("over") else "över"
+    if bed == "Spela inte":
+        return "Spela inte: för många ordinarie saknas i startelvan."
     if bed == "Avvakta":
         if elva_osaker:
             return "Avvakta: flera ordinarie spelare saknas i startelvan."
@@ -254,7 +257,9 @@ def punkter(x: dict, bed: str, elva_osaker: bool = False) -> list[tuple[str, str
         missar = [v for v in sen if not ratt(v)]
         langt = [v for v in missar if abs(v - float(grans)) >= LANGT_IFRAN]
         emot3 = sum(not ratt(v) for v in tre)
-    if bed == "Avvakta":
+    if bed == "Spela inte":        # plan avsnitt 69
+        skal = "för många ordinarie saknas i startelvan"
+    elif bed == "Avvakta":
         skal = "flera ordinarie saknas i startelvan" if elva_osaker else f"{_ANTAL[emot3]} av de tre senaste gick emot spelet"
     elif bed == "Svängigt underlag":
         skal = f"{_ANTAL.get(len(langt), len(langt))} missar låg minst {_tal(LANGT_IFRAN)} {sida} linjen"
