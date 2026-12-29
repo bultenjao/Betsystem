@@ -69,9 +69,9 @@ def test_domartabellen_ur_historik_och_fixtures(tmp_path):
     assert d.faktor("E1", "Derby", "Luton") is None and d.faktor("D1", "X", "Y") is None
 
 
-def test_testperioden_tre_veckor_utan_gamla_matcher(monkeypatch, tmp_path):
+def test_testperioden_utan_gamla_matcher(monkeypatch, tmp_path):
     t0, t1 = pappersbok.granser("test")
-    assert (t1 - t0).days == 21 and t0 == pappersbok.granser("prov")[1] + (t0 - pappersbok.granser("prov")[1])
+    assert t1 > t0 and t0 == pappersbok.granser("prov")[1] + (t0 - pappersbok.granser("prov")[1])
     assert t0 >= pappersbok.granser("prov")[1]
     monkeypatch.setattr(KAL, "GAMLA", frozenset({"111"}))
     efter = (t0 + timedelta(hours=1)).isoformat()

@@ -496,3 +496,11 @@ Förregistrerat i plan avsnitt 64; tabellen och förbehållen står där. Kort:
 - **Spelarens PP-poäng (minst 1)** **godkänd**: +0,0028 i log loss (KI +0,0024 till +0,0033) på 111 645 spelarmatcher 2024/25–2026/27, välkalibrerad.
 - Ingen av marknaderna är prövad mot spelbolagets pris. Godkända linjer gäller nya filer och märks modellversion 4.
 
+
+## Version 25: Januarimodellens urval (2026-12-29, varianterna 150–160)
+
+Bakgrund och krav i `docs/utveckling-plan.md` avsnitt 66–68, siffror i `data/sista_oppningen.json` och `data/januari_urval.json`. Alla linjer i Unibets filer 2–28 december.
+
+- Godkända: stopp för spelarens skott under (151; modellen 61,5 %, 51,9 % gick in på 108 nya linjer) och minst +2 % värde på den sammanvägda chansen (158; avkastning +9,6 mot +6,6 % i period A och −3,0 mot −5,6 % i period B).
+- Inte godkända: 150, 152–157, 159 och 160.
+- Ingen kant är visad: med 158 är avkastningen på A och B ihop +5,0 % (KI −11 till +22 %).

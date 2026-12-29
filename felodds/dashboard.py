@@ -573,8 +573,8 @@ a.knapp.liten,label.knapp.liten,button.knapp.liten{background:var(--surface-2);c
 .pbar .fyll,.slar .mater > div,.dygn .db i{background:var(--series-1)}
 .pbarleg .g{color:var(--series-1)}.pbarleg .y{color:var(--text-secondary)}
 .tlh.nasta{border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary)}.tlh.nasta b{color:var(--text-primary)}
-.gap{margin:14px 0 4px}.gapt{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-secondary);margin-bottom:6px}
-.gapt b{color:var(--text-primary);font-family:"Inter Tight","Inter",sans-serif;font-size:1rem;margin-left:2px}
+.gap{margin:14px 0 4px}.gapt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;font-size:.78rem;color:var(--text-secondary);margin-bottom:6px}
+.gapt b{color:var(--text-primary);font-family:"Inter Tight","Inter",sans-serif;font-size:.92rem;margin-left:1px}
 .gaps{position:relative;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
 .gaps i{position:absolute;top:0;bottom:0;display:block}.gaps .o{left:0;background:var(--neutral)}
 .gaps .m{background:var(--series-1)}.gaps .m.under{background:var(--axis)}
@@ -2166,7 +2166,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.hfilter button'
  w.dataset.filter=b.dataset.hf;w.querySelectorAll('.hfilter button').forEach(x=>x.classList.toggle('vald',x===b));ritaHist(w);});
 document.querySelectorAll('.hlada').forEach(ritaHist);
 // Provperioden | Testperioden (2026-12-19): en del i taget, valet sparas per flik
-{const PV='betsystem-period';const visa=(w,v)=>{w.querySelectorAll(':scope>.pseg button').forEach(b=>b.classList.toggle('vald',b.dataset.pv===v));
+{const PV='betsystem-period-'+(document.querySelector('.pseg [data-pv=jan]')?'jan':'test');const visa=(w,v)=>{w.querySelectorAll(':scope>.pseg button').forEach(b=>b.classList.toggle('vald',b.dataset.pv===v));
   w.querySelectorAll(':scope>.pdel').forEach(d=>{d.hidden=d.dataset.pv!==v;if(!d.hidden)d.querySelectorAll('.hlada').forEach(ritaHist);});};
  let spar={};try{spar=JSON.parse(sessionStorage.getItem(PV)||'{}')||{};}catch(e){}
  document.querySelectorAll('.pvaxel').forEach((w,i)=>{w.dataset.pi=i;if(spar[i])visa(w,spar[i]);});
@@ -3915,6 +3915,8 @@ def _gapstapel(x: dict) -> str:
     lag, hog = min(o, m), max(o, m)
     pin = (x.get("pinnacle") or {}).get("p")
     pin_txt = f"<span>Pinnacle <b>{_p(float(pin), 0)}</b></span>" if pin is not None else ""
+    if x.get("p_vagd"):          # hälften modellen, hälften Unibet utan marginal (plan avsnitt 68)
+        pin_txt += f"<span class='gvagd'>Sammanvägd <b>{_p(float(x['p_vagd']), 0)}</b></span>"
     return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{_p(o, 0)}</b></span>{pin_txt}<span>Modellen <b>{_p(m, 0)}</b></span></div>"
             f"<div class='gaps' role='img' aria-label='Oddset {_p(o, 0)}, modellen {_p(m, 0)}'><i class='o' style='width:{lag:.1%}'></i>"
             f"<i class='m{'' if m >= o else ' under'}' style='left:{lag:.1%};width:{hog - lag:.1%}'></i></div></div>")
@@ -4053,6 +4055,8 @@ def _kombokort(c: dict) -> str:
         tal = [f"modellen <b>{_p(float(b.get('p', 0)), 0)}</b>"]
         if b.get("oddschans"):
             tal.append(f"oddset <b>{_p(float(b['oddschans']), 0)}</b>")
+        if b.get("p_vagd"):
+            tal.append(f"sammanvägd <b>{_p(float(b['p_vagd']), 0)}</b>")
         if antal:
             tal.append(f"<b>{t} av {antal}</b> senaste")
         rutor.append(
@@ -4766,7 +4770,8 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
                 con.close()
     d = pd.concat([x for x in delar if not x.empty], ignore_index=True) if any(not x.empty for x in delar) else pd.DataFrame()
     pp, s = pappersbok.provperiod(namn=period or pappersbok.AKTIV), pappersbok.sammanfatta(d)
-    lage = (f"dag {min(max(pp['dag'], 1), pp['dagar'])} av {pp['dagar']}" if pp["pagar"]
+    lage = (f"dag {max(pp['dag'], 1)}" if pp["oppen"] and pp["pagar"]
+            else f"dag {min(max(pp['dag'], 1), pp['dagar'])} av {pp['dagar']}" if pp["pagar"]
             else "börjar " + _kort_datum(pp["start"]) if pp["dag"] < 1 else "avslutad " + _kort_datum(pp["slut"]))
     res, roi = s["resultat"], s["roi"]
     farg = "pos" if res > 0 else "neg" if res < 0 else ""
@@ -4820,17 +4825,31 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
     if not kort:
         return ""
     return (f"<section class='sektion'><div class='sekhuvud'><h2>{E(pp['namn'])}</h2><p class='sub'>{E(lage)} · "
-            f"{E(_kort_datum(pp['start']))}–{E(_kort_datum(pp['slut']))}</p></div><div class='kpi'>{kort}</div></section>")
+            f"{E(_perioddatum(pp))}</p></div><div class='kpi'>{kort}</div></section>")
 
 
-def _tidigare_period(rader: list[dict], provdel: str) -> str:
+def _perioddatum(pp: dict) -> str:
+    """"19 dec–30 dec", eller "sedan 30 dec" för en period utan slutdatum."""
+    return f"sedan {_kort_datum(pp['start'])}" if pp.get("oppen") else f"{_kort_datum(pp['start'])}–{_kort_datum(pp['slut'])}"
+
+
+def _tidigare_perioder(udata: Path, sport: str) -> str:
+    """Tidigare perioder hopfällda under den pågående: testperioden (när Januarimodellen gäller) och provperioden."""
+    from . import pappersbok
+    from . import statistik as ST
+    las = ST.hockeyrader if sport == "hockey" else ST.fotbollsrader
+    return "".join(_tidigare_period(las(udata, n), _provperiod_html(udata, sport=sport, period=n), n)
+                   for n in (("test", "prov") if pappersbok.AKTIV == "jan" else ("prov",)))
+
+
+def _tidigare_period(rader: list[dict], provdel: str, namn: str = "prov") -> str:
     """Provperioden 30 nov–19 dec, hopfälld under testperioden (användarens beslut 2026-12-19)."""
     from . import pappersbok
     from . import statistik as ST
-    pp = pappersbok.provperiod(namn="prov")
+    pp = pappersbok.provperiod(namn=namn)
     if not rader and not provdel:
         return ""
-    return (f"<details class='mer'><summary>Provperioden {E(_kort_datum(pp['start']))}–{E(_kort_datum(pp['slut']))}</summary>"
+    return (f"<details class='mer'><summary>{E(pp['namn'])} {E(_perioddatum(pp))}</summary>"
             + ST.traff_html(rader) + ST.uppdelning_html(rader) + provdel + "</details>")
 
 
@@ -5103,10 +5122,10 @@ def _hber(x: dict, sport: str) -> str:
 
 
 def _hperiod(x: dict, registrerad) -> str:
-    """Vilken period ett spel hör till i Historik och Sammanfattning: "test" om det registrerades i testperioden (och inte
+    """Vilken period ett spel hör till i Historik och Sammanfattning: "jan" (från 2026-12-30), "test" om det registrerades i testperioden (och inte
     gäller en match från före modellversion 2), annars "prov" (användarens önskemål 2026-12-19: två flikar)."""
     from . import pappersbok
-    return "test" if pappersbok.i_period(x, registrerad, "test") else "prov"
+    return pappersbok.period_av(x, registrerad)
 
 
 def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj: str = "", ev=None, ber: str = "",
@@ -5220,24 +5239,30 @@ def _hvarde(ev) -> str:
     return "" if v != v else f"<span class='hvarde'>{_pct(v)} värde</span>"
 
 
-def _periodvaxel(test: str, prov: str) -> str:
+def _periodvaxel(test: str, prov: str, jan: str = "") -> str:
     """Provperioden | Testperioden som en växel överst, som Lag | Spelare (användarens önskemål 2026-12-19). Testperioden
     är vald från början; valet sparas per flik i webbläsaren (sessionStorage betsystem-period)."""
     return ("<div class='pvaxel'><div class='lgseg pseg' role='tablist'>"
             "<button type='button' role='tab' data-pv='prov'>Provperioden</button>"
-            "<button type='button' role='tab' class='vald' data-pv='test'>Testperioden</button></div>"
-            f"<div class='pdel' data-pv='prov' hidden>{prov}</div><div class='pdel' data-pv='test'>{test}</div></div>")
+            + ("<button type='button' role='tab' data-pv='test'>Testperioden</button>"
+               "<button type='button' role='tab' class='vald' data-pv='jan'>Januari</button></div>" if jan else
+               "<button type='button' role='tab' class='vald' data-pv='test'>Testperioden</button></div>")
+            + f"<div class='pdel' data-pv='prov' hidden>{prov}</div><div class='pdel' data-pv='test'{' hidden' if jan else ''}>{test}</div>"
+            + (f"<div class='pdel' data-pv='jan'>{jan}</div>" if jan else "") + "</div>")
 
 
 def _historik_perioder(rader: list[dict]) -> str:
     """Historik i två delar: testperioden och provperioden (med allt äldre)."""
     from . import pappersbok
     test = [r for r in rader if r.get("period") == "test"]
-    prov = [r for r in rader if r.get("period") != "test"]
+    prov = [r for r in rader if r.get("period") not in ("test", "jan")]
+    jan = [r for r in rader if r.get("period") == "jan"]
     pt = pappersbok.provperiod(namn="test")
     tom = ("<div class='tomt stort'><b>Inga tips i testperioden än</b>"
            f"Testperioden {E(_kort_datum(pt['start']))}–{E(_kort_datum(pt['slut']))}.</div>")
-    return _periodvaxel(_historik_html(test) if test else tom, _historik_html(prov))
+    tom_jan = "<div class='tomt stort'><b>Inga tips med Januarimodellen än</b></div>"
+    return _periodvaxel(_historik_html(test) if test else tom, _historik_html(prov),
+                        (_historik_html(jan) if jan else tom_jan) if pappersbok.AKTIV == "jan" else "")
 
 
 def _historik_html(rader: list[dict]) -> str:
@@ -5368,8 +5393,13 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
         return ("<section class='blk'>" + _blockrub(titel) + "<div class='skgrid'>"
                 + ST.kompakt_html(hr, "Hockey", "", "hockey") + ST.kompakt_html(fr, "Fotboll", "", "fotboll")
                 + "</div></section>" + (f"<section class='blk'>{_blockrub('Veckan')}{vecka}</section>" if vecka else ""))
-    perioder = _periodvaxel(del_(hrader, frader, "Sedan testperiodens start"),
-                            del_(ST.hockeyrader(udata, "prov"), ST.fotbollsrader(udata, "prov"), "Provperioden"))
+    from . import pappersbok
+    prov = del_(ST.hockeyrader(udata, "prov"), ST.fotbollsrader(udata, "prov"), "Provperioden")
+    if pappersbok.AKTIV == "jan":
+        perioder = _periodvaxel(del_(ST.hockeyrader(udata, "test"), ST.fotbollsrader(udata, "test"), "Testperioden"), prov,
+                                del_(hrader, frader, f"Januari, sedan {_kort_datum(pappersbok.provperiod(namn='jan')['start'])}"))
+    else:
+        perioder = _periodvaxel(del_(hrader, frader, "Sedan testperiodens start"), prov)
     return ("<div id='sammanfattning' hidden><div class='hero'><h1>Sammanfattning</h1></div>"
             + (f"<section class='blk'>{idag}</section>" if idag else "")
             + _pagar_html(alla, kompakt=True)
@@ -5703,13 +5733,13 @@ def _fotboll_statistik(udata: Path) -> str:
     """Fotbollens Statistik (2026-12-06, användarens val: en per sport): träffar modellen, uppdelat, provperioden."""
     from . import statistik as ST
     from .fotboll import DB_NAMN
-    rader, alla, prov = ST.fotbollsrader(udata), ST.fotbollsrader(udata, "alla"), ST.fotbollsrader(udata, "prov")
+    rader, alla = ST.fotbollsrader(udata), ST.fotbollsrader(udata, "alla")
     fynd = _fynd_sektion(_las_skanningar(udata / DB_NAMN)) if (udata / DB_NAMN).exists() else ""
     from . import vecka as VK
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
             + VK.veckoval(alla) + ST.traff_html(rader)
             + ST.uppdelning_html(rader) + _provperiod_html(udata, sport="fotboll")
-            + _tidigare_period(prov, _provperiod_html(udata, sport="fotboll", period="prov"))
+            + _tidigare_perioder(udata, "fotboll")
             + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{fynd}{SPELANSVAR}</details>"
             + "</div>")
 
@@ -5922,7 +5952,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag = [f"<div class='hero herodag'><h1>{E(rubrik)}</h1>{_tidslinje_hockey(db['matcher'], filer, speldag)}</div>"]
     from . import statistik as ST
     from . import vecka as VK
-    hrader, hprov = ST.hockeyrader(udata), ST.hockeyrader(udata, "prov")
+    hrader = ST.hockeyrader(udata)
     idag.append(_pagar_html(h_poster, delar="pagar"))          # 1. pågår just nu
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
@@ -5961,7 +5991,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
     system.append(_provperiod_html(udata, sport="hockey")
-                  + _tidigare_period(hprov, _provperiod_html(udata, sport="hockey", period="prov")))
+                  + _tidigare_perioder(udata, "hockey"))
     system.append((_slar_vi_marknaden(alla_clv) + _fynd_sektion(sk_hockey) + _varde_under_dygnet(udata)) or "")
 
     # ---- dagens spel

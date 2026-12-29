@@ -7,6 +7,7 @@ Stödet i statistiken bevisar inget värde (spelbolaget ser samma matcher); det 
 """
 from __future__ import annotations
 
+from . import januari as JAN
 from .dagens import MIN_CHANS
 from .flagging import Bet, Combo
 from .fynd import ODDS_SINGEL
@@ -33,7 +34,7 @@ def har_stod(t) -> bool:
 
 def ar_tips(b: Bet) -> bool:
     return bool(b.meta.get("familj") not in UTAN and b.p >= MIN_CHANS and ODDS_SINGEL[0] <= b.odds <= ODDS_SINGEL[1]
-                and har_stod(b.meta.get("traff")))
+                and har_stod(b.meta.get("traff")) and (not JAN.PA or JAN.far_bli_tips(b)))
 
 
 def kandidater(bets: list[Bet]) -> list[Bet]:
@@ -54,11 +55,11 @@ def valj(bets: list[Bet]) -> list[Bet]:
 
 def kombos(bets: list[Bet]) -> list[Combo]:
     """Dagens kombos: två kandidater från olika matcher, sammanlagt odds inom KOMBO_ODDS; en match i högst en kombo."""
-    k = kandidater(bets)
+    k = [b for b in kandidater(bets) if not JAN.PA or JAN.far_bli_komboben(b)]
     par = [Combo((a, b)) for i, a in enumerate(k) for b in k[i + 1:]]
     ut, upptagna = [], set()
     for c in sorted((c for c in par if KOMBO_ODDS[0] <= c.odds <= KOMBO_ODDS[1]), key=lambda c: -c.ev_lag):
-        if len(ut) >= MAX_KOMBOS:
+        if len(ut) >= (JAN.MAX_KOMBOS if JAN.PA else MAX_KOMBOS):
             break
         m = {x.match for x in c.ben}
         if m & upptagna:
@@ -97,7 +98,7 @@ def basta(tips: list, kombos: list) -> tuple[list, list]:
     """Högst MAX_TOTALT singlar och MAX_KOMBOS kombos totalt, de bästa först (användarens beslut 2026-12-20: aldrig fler
     än tre singlar, inte heller när tips från två uppladdningar eller två dagar ligger kvar samtidigt)."""
     return (sorted(tips or [], key=lambda x: -rang(x))[:MAX_TOTALT],
-            sorted(kombos or [], key=lambda x: -rang(x))[:MAX_KOMBOS])
+            sorted(kombos or [], key=lambda x: -rang(x))[:JAN.MAX_KOMBOS if JAN.PA else MAX_KOMBOS])
 
 
 def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
@@ -110,6 +111,10 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
     vis = {_spel(x) for x in visade or []}
     andrat = False
     for x in spel or []:
+        if JAN.PA:      # spel från en tidigare period behåller sin märkning
+            from . import pappersbok as PB
+            if PB.fore_test(x.get("registrerad") or x.get("tid")):
+                continue
         if x.get("niva") == "kombo" or bool(x.get("tips")) == (_spel(x) in vis):
             continue
         if (x.get("status") or "oppen") != "oppen" or x.get("utfall") is not None:   # hockeyns öppna spel har status None
@@ -161,7 +166,8 @@ def rad(b: Bet) -> dict:
                 senaste=sen, vantat=b.meta.get("vantat"), linje=b.meta.get("marknadslinje"),
                 deltagare=b.meta.get("deltagare") or "", familj=b.meta.get("familj") or "",
                 grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),
-                lagsta_odds=(1 + FELODDS_EV) / float(b.p),       # under det oddset finns inget värde kvar enligt modellen
+                p_unibet=b.meta.get("p_unibet"), p_vagd=b.meta.get("p_vagd"),
+                lagsta_odds=JAN.lagsta_odds(float(b.p), b.meta.get("p_vagd"), FELODDS_EV),       # under det oddset finns inget värde kvar enligt modellen
                 ev_lag=float(b.ev_lag))                           # nedre gränsen: rangordningen (rang)
 
 
@@ -423,7 +429,7 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
         if ny is None:
             return gam
         x = dict(ny)
-        for k in ("odds", "ev", "oddschans"):
+        for k in ("odds", "ev", "oddschans", "p_unibet", "p_vagd"):
             if k in gam:
                 x[k] = gam[k]
         if gam.get("nu"):
@@ -502,7 +508,7 @@ def _per(x: dict) -> str:
     """Perioden spelet registrerades i. En singel och en kombo hör bara ihop inom samma period: annars räknades
     testperiodens Real Sociedad över 2,5 hörnor (#t, 2026-12-19) inte, för att provperiodens kombo med samma ben fanns."""
     from . import pappersbok as PB
-    return "test" if PB.i_period(x, x.get("registrerad") or x.get("tid"), "test") else "prov"
+    return PB.period_av(x, x.get("registrerad") or x.get("tid"))
 
 
 def visade_singlar(bok: list[dict]) -> set[tuple[str, str, str]]:

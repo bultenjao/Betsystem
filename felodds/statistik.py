@@ -78,6 +78,30 @@ def _visning(x: dict, kombo: bool, sport: str) -> dict:
                 flytt=(x.get("linje_nu") or {}).get("hall") if x.get("tips") and not kombo else None)
 
 
+def _priser(x: dict) -> dict:
+    """Sammanvägd chans och Unibets chans utan marginal vid tipset och vid sista hämtningen före start (plan avsnitt 68)."""
+    return dict(pv=x.get("p_vagd"), pu=x.get("p_unibet"), pu_sist=x.get("p_unibet_sist"))
+
+
+def prisrorelse(rader: list[dict]) -> dict | None:
+    """Hur mycket Unibets chans rört sig åt vårt håll efter tipset, i procentenheter (snitt), och antal åt varje håll."""
+    d = [(float(r["pu_sist"]) - float(r["pu"])) * 100 for r in rader if r.get("pu_sist") is not None and r.get("pu") is not None]
+    if not d:
+        return None
+    return dict(n=len(d), snitt=sum(d) / len(d), vart=sum(v > 0.05 for v in d), mot=sum(v < -0.05 for v in d))
+
+
+def prisrorelse_html(rader: list[dict]) -> str:
+    alla, tips = prisrorelse(rader), prisrorelse([r for r in rader if r.get("tips")])
+    if not alla:
+        return ""
+    rad = "".join(f"<tr><td>{namn}</td><td class='num'>{x['n']}</td><td class='num'>{x['vart']}</td><td class='num'>{x['mot']}</td>"
+                  f"<td class='num'><b>{x['snitt']:+.1f} pe</b></td></tr>".replace("-", "−").replace(".", ",")
+                  for namn, x in (("Alla spel", alla), ("Dagens singlar", tips)) if x)
+    return ("<div class='panel stdel'><h3>Unibets pris efter tipset</h3><table><tr><th></th><th class='num'>Mätta</th>"
+            f"<th class='num'>Åt vårt håll</th><th class='num'>Mot oss</th><th class='num'>Snitt</th></tr>{rad}</table></div>")
+
+
 def hockeyrader(udata: Path, period: str | None = None) -> list[dict]:
     """Hockeyns pappersböcker (filboken och systemets spel) som enhetliga rader."""
     import json
@@ -103,6 +127,7 @@ def hockeyrader(udata: Path, period: str | None = None) -> list[dict]:
                            kr=float(x["utfall"]) if x.get("utfall") is not None else None,
                            marknad="Kombos" if kombo else HOCKEYMARKNAD.get(fam, str(x.get("marknad") or "Övrigt").split(" - ")[0]),
                            over=None if kombo else _sida(x.get("val"), x.get("utfallstyp")), liga=None if kombo else "NHL",
+                           **_priser(x),
                            **_visning(x, kombo, "hockey")))
     return ut
 
@@ -127,6 +152,7 @@ def fotbollsrader(udata: Path, period: str | None = None) -> list[dict]:
                        p=float(x["p"]) if x.get("p") is not None else None, odds=float(x.get("odds") or 0),
                        status=x.get("status") or "oppen", kr=float(x["vinst"]) if x.get("vinst") is not None else None,
                        marknad="Kombos" if kombo else f"{stat} {typ}", over=None if kombo else over,
+                       **_priser(x),
                        liga=None if kombo else LIGANAMN.get(x.get("liga"), x.get("liga") or "Okänd liga"),
                        **_visning(x, kombo, "fotboll")))
     return ut
@@ -157,7 +183,7 @@ def traffbild(rader: list[dict]) -> dict:
             klasser.append(dict(namn=namn, n=len(d), vunna=sum(r["status"] == "vann" for r in d),
                                 modell=sum(r["p"] for r in d) / len(d), odds=sum(1 / r["odds"] for r in d) / len(d)))
     return dict(n=n, vunna=k, modell=sum(r["p"] for r in s), odds=sum(1 / r["odds"] for r in s), lag=lo, hog=hi,
-                klasser=klasser)
+                klasser=klasser, vagd=sum(float(r["pv"]) for r in s) if s and all(r.get("pv") for r in s) else None)
 
 
 def uppdelning(rader: list[dict], nyckel) -> list[dict]:
@@ -225,6 +251,7 @@ def traff_html(rader: list[dict]) -> str:
         n = t["n"]
         ut.append(_stapel("Gick in", t["vunna"] / n, "fakt", (t["lag"], t["hog"]))
                   + _stapel("Modellen väntade", t["modell"] / n, "mod")
+                  + (_stapel("Sammanvägt", t["vagd"] / n, "mod") if t["vagd"] else "")
                   + _stapel("Oddset väntade", t["odds"] / n, "odds"))
         if mening:
             ut.append(f"<p class='stdom'>{E(mening)}</p>")
@@ -274,6 +301,7 @@ def uppdelning_html(rader: list[dict]) -> str:
     flytt = uppdelning([r for r in rader if r.get("flytt") in FLYTT], lambda r: r["flytt"])
     if flytt:        # Unibets pris efter tipset (2026-12-10): rör sig marknaden åt vårt håll när vi har rätt?
         delar.append(_tabell("Linjen efter tipset", flytt, lambda g: FLYTT.get(g, str(g))))
+    delar.append(prisrorelse_html(rader))
     ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
     if len(ligor) > 1:
         delar.append(_tabell("Per liga", ligor))

@@ -7,6 +7,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from . import januari as JAN
+
 INSATS = 100.0
 PROVPERIOD_START = "2026-11-30T11:00:00+00:00"   # 2026-11-30 kl. 12:00 svensk tid (användarens beslut 2026-11-29, plan avsnitt 38 G)
 PROVPERIOD_SLUT = "2026-12-19T12:29:00+00:00"    # 2026-12-19 kl. 13:29 svensk tid: användaren skrev "kolla datan" (beslut samma dag)
@@ -15,10 +17,11 @@ PROVPERIOD_DAGAR = (pd.Timestamp(PROVPERIOD_SLUT) - pd.Timestamp(PROVPERIOD_STAR
 # var uppladdade före modellversion 2 (kalibrering.GAMLA) och kvällens NHL-matcher (kalibrering.GAMLA_V3) hör inte dit.
 # Startade 2026-12-19 kl. 16:30 svensk tid ("f.o.m. när nästa filer laddas upp", användarens svar samma dag).
 TESTPERIOD_START = "2026-12-19T15:30:00+00:00"
-TESTPERIOD_SLUT = "2027-01-09T15:30:00+00:00"    # tre veckor
+TESTPERIOD_SLUT = JAN.START      # testperioden slutar när Januarimodellen börjar gälla (användaren 2026-12-29)
 PERIODER = {"prov": ("Provperioden", PROVPERIOD_START, PROVPERIOD_SLUT),
-            "test": ("Testperioden", TESTPERIOD_START, TESTPERIOD_SLUT)}
-AKTIV = "test"
+            "test": ("Testperioden", TESTPERIOD_START, TESTPERIOD_SLUT),
+            "jan": ("Januari", JAN.START, "2100-01-01T00:00:00+00:00")}       # utan slutdatum: låst till 300 avgjorda tips
+AKTIV = "jan" if JAN.PA else "test"
 
 
 def granser(namn: str | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
@@ -62,7 +65,7 @@ CREATE TABLE IF NOT EXISTS pappersfynd (
 
 
 def fore_test(tid) -> bool:
-    """Sant om en analys gjord vid tid är från före testperiodens start: dess tips visas inte längre på Dagens spel
+    """Sant om en analys gjord vid tid är från före den pågående periodens start (testperioden eller januari): dess tips visas inte längre på Dagens spel
     (användarens beslut 2026-12-19: dagens tips ligger bara i historiken, de nya singlarna kommer med nästa uppladdning)."""
     try:
         t = pd.Timestamp(tid)
@@ -71,15 +74,20 @@ def fore_test(tid) -> bool:
     if t is pd.NaT or t != t:
         return True
     t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
-    return bool(t < pd.Timestamp(TESTPERIOD_START))
+    return bool(t < granser()[0])
 
 
 def test_id(rad: dict, bok_reg: str | None, nu) -> str:
     """Id i boken för ett spel som hittas igen i en uppladdning efter testperiodens start men registrerades före den.
     Det gamla spelet ligger kvar i provperioden; det nya registreras med samma odds som filen har nu och suffixet #t."""
-    if bok_reg is None or not fore_test(bok_reg) or fore_test(nu) or str(rad["id"]).endswith("#t"):
+    if bok_reg is None or not fore_test(bok_reg) or fore_test(nu) or str(rad["id"]).endswith(("#t", "#j")):
         return rad["id"]
-    return f"{rad['id']}#t"
+    return f"{rad['id']}#{AKTIV[0]}"
+
+
+def period_av(x: dict, tid) -> str:
+    """"jan", "test" eller "prov" (och allt äldre) för ett spel registrerat vid tid."""
+    return next((n for n in ("jan", "test") if i_period(x, tid, n)), "prov")
 
 
 def provperiod(nu=None, namn: str = "prov") -> dict:
@@ -91,7 +99,7 @@ def provperiod(nu=None, namn: str = "prov") -> dict:
     lokal = lambda x: x.tz_convert("Europe/Stockholm").strftime("%Y-%m-%d")       # datumen visas i svensk tid
     dagar = (slut - start) / pd.Timedelta(days=1)
     return dict(start=lokal(start), slut=lokal(slut - pd.Timedelta(seconds=1)), pagar=bool(start <= t < slut), dag=dag,
-                dagar=int(-(-dagar // 1)), namn=PERIODER[namn][0])       # påbörjade dygn
+                dagar=int(-(-dagar // 1)), namn=PERIODER[namn][0], oppen=namn == "jan")       # påbörjade dygn
 
 
 def _schema(con):

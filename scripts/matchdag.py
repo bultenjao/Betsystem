@@ -249,6 +249,10 @@ def main(argv=None):
     valda = TIPS.valj(kand)
     tips_id = {id(b) for b in valda}
     tipskombos = TIPS.kombos(kand)      # dagens kombos (plan avsnitt 40 B)
+    from felodds import januari as JAN
+    if (udata / FILBOK).exists():       # högst en kombo per speldag, även över flera hämtningar (januari)
+        tipskombos = JAN.nya_kombos(tipskombos, Spelbok.load(udata / FILBOK).spel,
+                                    lambda c: [dict(match=b.match, val=b.val, start=b.meta.get("start")) for b in c.ben])
     if a.ovningsinsats:   # filboken (plan avsnitt 30): felodds och möjliga felodds inom användarens odds, en gång per utfall
         from felodds.fynd import inom_odds
         fb = Spelbok.load(udata / FILBOK)
@@ -310,6 +314,7 @@ def main(argv=None):
         fbl = Spelbok.load(udata / FILBOK)
         andrat = TIPS.spegla_linjer(fbl.spel, last["tips"])
         andrat = TIPS.synka_bokflagga(fbl.spel, last["tips"]) or andrat   # bara de tre visade singlarna (2026-12-20)
+        andrat = JAN.folj_pris(fbl.spel, all_bets) or andrat              # Unibets pris efter tipset (mätning)
         if andrat:
             fbl.save()
     last["granskad"] = pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")   # visas som klockslag på sidan

@@ -1,0 +1,117 @@
+"""Januarimodellen (plan avsnitt 66–68): hårdare krav på vad som får bli tips från 2026-12-30 kl. 08:00 svensk tid.
+
+Modellernas sannolikheter är oförändrade. Kraven bygger på den sammanvägda chansen: hälften modellen, hälften Unibets
+pris utan marginal (på logitskalan). Därefter är modellen låst till 300 avgjorda visade tips; bara fel rättas.
+Kraven gör urvalet försiktigare. De visar inte att modellen slår spelbolaget.
+"""
+from __future__ import annotations
+
+import math
+import os
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+START = os.environ.get("FELODDS_JANUARI_START") or "2026-12-30T07:00:00+00:00"      # variabeln används bara av testerna
+PA = pd.Timestamp.now(tz="UTC") >= pd.Timestamp(START)
+MIN_VARDE = 0.02            # lägsta värde på den sammanvägda chansen (variant 158)
+MIN_KOMBOBEN = 0.60         # lägsta sammanvägda chans för kombons ben (användarens önskemål)
+MAX_KOMBOS = 1              # per sport och speldag
+ENSIDIG = 0.95              # bara ena sidan hos Unibet: antagen marginal 5 %
+SENARE = timedelta(minutes=30)       # så lång tid efter registreringen räknas en analys som en senare hämtning
+_PAR = ({"OT_OVER", "OT_UNDER"}, {"OT_YES", "OT_NO"})
+
+
+def vag(p: float, u: float) -> float:
+    """Sammanvägd chans: medelvärdet av modellens och Unibets logit."""
+    lo = lambda x: math.log(min(max(x, .001), .999) / (1 - min(max(x, .001), .999)))      # noqa: E731
+    return 1 / (1 + math.exp(-(lo(p) + lo(u)) / 2))
+
+
+def satt_pris(bets: list) -> list:
+    """Lägger Unibets chans utan marginal (p_unibet) och den sammanvägda (p_vagd) i meta för över/under och ja/nej."""
+    grupper: dict = {}
+    for b in bets:
+        m = b.meta
+        if any(m.get("utfallstyp") in par for par in _PAR):
+            linje = m.get("marknadslinje", m.get("linje"))
+            grupper.setdefault((str(m.get("event_id")), str(m.get("offer_id")), m.get("deltagare") or "", str(linje)), {})[m["utfallstyp"]] = b
+    for g in grupper.values():
+        summa = sum(1 / b.odds for b in g.values()) if set(g) in _PAR else None
+        for b in g.values():
+            u = (1 / b.odds) / summa if summa else ENSIDIG / b.odds
+            b.meta["p_unibet"], b.meta["p_vagd"] = round(u, 4), round(vag(b.p, u), 4)
+    return bets
+
+
+def far_bli_tips(b) -> bool:
+    """De två nya kraven (varianterna 151 och 158). Saknas Unibets pris blir spelet inte tips."""
+    m = b.meta
+    if m.get("familj") == "player_shots" and m.get("utfallstyp") == "OT_UNDER":
+        return False
+    v = m.get("p_vagd")
+    return v is not None and v * b.odds - 1 >= MIN_VARDE
+
+
+def far_bli_komboben(b) -> bool:
+    return (b.meta.get("p_vagd") or 0) >= MIN_KOMBOBEN
+
+
+def lagsta_odds(p: float, v: float | None, ev: float = 0.05) -> float:
+    """Lägsta odds där spelet fortfarande klarar värdekraven."""
+    return max((1 + ev) / p, (1 + MIN_VARDE) / v if PA and v else 0.0)
+
+
+def _utc(x) -> datetime | None:
+    try:
+        t = pd.Timestamp(x)
+    except (TypeError, ValueError):
+        return None
+    if t is pd.NaT or t != t:
+        return None
+    return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+
+
+def speldag(start) -> str | None:
+    """Kvällen matchen hör till (byter kl. 10 UTC), så att nattens NHL-matcher räknas till kvällen före."""
+    t = _utc(start)
+    return None if t is None else (t - pd.Timedelta(hours=10)).strftime("%Y-%m-%d")
+
+
+def _dag(ben) -> str | None:
+    return min((d for d in (speldag(b.get("start")) for b in ben) if d), default=None)
+
+
+def nya_kombos(kombos: list, bok: list[dict], ben_av) -> list:
+    """Högst en kombo per sport och speldag, även över flera hämtningar. ben_av(c) ger benen som dictar (match, val, start)."""
+    if not PA:
+        return kombos
+    nyckel = lambda ben: {(b.get("match"), b.get("val")) for b in ben}      # noqa: E731
+    finns: dict = {}
+    for x in bok:
+        t = _utc(x.get("registrerad") or x.get("tid"))
+        if x.get("niva") == "kombo" and t is not None and t >= pd.Timestamp(START):
+            finns.setdefault(_dag(x.get("ben") or []), nyckel(x.get("ben") or []))
+    ut = []
+    for c in kombos:
+        ben = ben_av(c)
+        if finns.setdefault(_dag(ben), nyckel(ben)) == nyckel(ben):
+            ut.append(c)
+    return ut
+
+
+def folj_pris(spel: list[dict], bets: list, nu=None) -> bool:
+    """Unibets senaste chans utan marginal på samma linje, för öppna singlar i boken före start (mätningen i avsnitt 68)."""
+    nu = _utc(nu) if nu is not None else pd.Timestamp(datetime.now(timezone.utc))
+    per = {(b.match, b.marknad, b.val): b for b in bets if b.meta.get("p_unibet") is not None}
+    andrat = False
+    for x in spel:
+        if x.get("niva") == "kombo" or x.get("p_unibet") is None or x.get("status") not in (None, "oppen") or x.get("utfall") is not None:
+            continue
+        b = per.get((x.get("match"), x.get("marknad"), x.get("val")))
+        reg, start = _utc(x.get("registrerad") or x.get("tid")), _utc(x.get("start"))
+        if b is None or reg is None or start is None or nu >= start or nu - reg < SENARE:
+            continue
+        x["p_unibet_sist"], x["odds_sist"], x["sist_tid"] = b.meta["p_unibet"], float(b.odds), nu.isoformat(timespec="minutes")
+        andrat = True
+    return andrat

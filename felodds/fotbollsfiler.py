@@ -17,6 +17,7 @@ import pandas as pd
 from . import antalsmodell as A
 from . import kalibrering as KAL
 from . import fotbollsmodell as M
+from . import januari as JAN
 from .flagging import Bet, classify
 from .fynd import inom_odds
 from .tips import kombos as tipskombos, traff, valj
@@ -297,7 +298,7 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                 bets.append(Bet(match, str(krit.get("label")), val, x["odds"] / 1000, float(p), A.SE, list(skal), meta=meta))
         except Exception:      # en trasig marknad får aldrig stoppa resten
             continue
-    return bets, None
+    return JAN.satt_pris(bets), None
 
 
 def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
@@ -309,7 +310,8 @@ def _rad(b: Bet, niva: str, tips: bool = False) -> dict:
                 linje=m["marknadslinje"], utfallstyp=m["utfallstyp"], marknad=b.marknad, val=b.val, odds=float(b.odds),
                 p=float(b.p), ev=float(b.ev), ev_lag=float(b.ev_lag), traff=int(t[0]), matcher=int(t[1]), oddschans=1 / float(b.odds), skal=b.skal,
                 senaste=m.get("senaste") or [], motst=m.get("motst") or [],
-                senaste_lag=m.get("senaste_lag") or {}, motst_lag=m.get("motst_lag") or {}, vantat=m.get("vantat"), lagsta_odds=1.05 / float(b.p),
+                senaste_lag=m.get("senaste_lag") or {}, motst_lag=m.get("motst_lag") or {}, vantat=m.get("vantat"),
+                p_unibet=m.get("p_unibet"), p_vagd=m.get("p_vagd"), lagsta_odds=JAN.lagsta_odds(float(b.p), m.get("p_vagd")),
                 grans=m["marknadslinje"], over=m["utfallstyp"] in ("OT_OVER", "OT_YES"), modell=m.get("modell", "v1"),
                 modellversion=m.get("modellversion", "v1"), domare=m.get("domare"),
                 matchbild=m.get("matchbild"))
@@ -523,7 +525,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))
                  for b in lista]
     komborader = []
-    for c in tipskombos(cl["felodds"] + cl["mojliga"]):      # dagens kombos (plan avsnitt 40 B)
+    dagens_kombos = JAN.nya_kombos(tipskombos(cl["felodds"] + cl["mojliga"]), las_bok(udata),      # högst en per dag (januari)
+                                   lambda c: [dict(match=b.match, val=b.val, start=b.meta.get("start")) for b in c.ben])
+    for c in dagens_kombos:      # dagens kombos (plan avsnitt 40 B)
         ben = [_rad(b, "ben") for b in c.ben]
         komborader.append(dict(id="kombo|" + "|".join(sorted(x["id"] for x in ben)), niva="kombo", tips=False,
                                match=" + ".join(x["match"] for x in ben), val=" + ".join(x["val"] for x in ben),
@@ -587,7 +591,8 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         spara_bok(udata, spel)
     from .tips import linjelage, spegla_linjer
     ut["tips"] = linjelage(ut["tips"], bets, now)          # Unibets pris nu på samma marknad (bara visning)
-    if lagg_i_bok and spegla_linjer(spel, ut["tips"]):
+    foljt = JAN.folj_pris(spel, bets, now) if lagg_i_bok else False       # Unibets pris efter tipset (mätning)
+    if lagg_i_bok and spegla_linjer(spel, ut["tips"]) or foljt:
         spara_bok(udata, spel)
     (Path(udata) / RESULTAT).write_text(json.dumps(ut, ensure_ascii=False, indent=1), encoding="utf-8")
     return ut

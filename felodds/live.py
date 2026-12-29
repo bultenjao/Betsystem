@@ -225,4 +225,5 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
         se = max(_se_by_perturb(f, g.lh, g.la, g.lam_rel_se, g.tie_boost), 0.015)
         bets.append(Bet(match, r.kriterium, f"{r.val_sv} {'' if np.isnan(line) else line}".strip(), r.odds, p, se, skal))
         bets[-1].meta = meta
-    return bets
+    from .januari import satt_pris
+    return satt_pris(bets)          # Unibets chans utan marginal och den sammanvägda (plan avsnitt 68)

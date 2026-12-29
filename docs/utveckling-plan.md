@@ -1361,3 +1361,15 @@ Pappersböckerna redovisas i alla uppdelningar men väljer inget.
 - **Ingen kant är visad:** basens avkastning på A och B ihop är +2,0 % (KI −13 till +17 %), med 158 +5,0 % (−11 till +22 %).
 - **Styrkor på nya matcher:** modellen har fortfarande lägre log loss än Unibet för spelarens poäng och assist, hörnor och kort (inget intervall helt över noll). **Lagets och matchens skott i NHL har tappat försprånget** (0,7081 mot 0,6960, 58 matcher).
 - 151 och 152 påverkar få tips: bara tre av de cirka 87 visade singlarna var spelares skott eller poäng.
+
+## 68. Januarimodellen byggs in (2026-12-29 kväll; användarens beslut "från och med imorgon, efter kvällens och nattens matcher, kör vi allt igång")
+
+Skrivet innan något kopplats in. Gäller analyser från **2026-12-30 kl. 08:00 svensk tid** (`felodds/januari.py`, `START`). Allt som registreras dessförinnan hör till testperioden, som slutar då; därefter räknas en egen period, Januari. Modellernas sannolikheter är oförändrade (v1–v4); det som ändras är vad som får bli tips.
+
+1. Spelarens skott under blir aldrig tips (variant 151). Pappersboken samlar dem fortfarande.
+2. Tipset ska ha minst +2 % värde även på den sammanvägda chansen: logit = ½ · modellen + ½ · Unibets pris utan marginal (variant 158). Finns bara ena sidan antas 5 % marginal (0,95 ÷ oddset), som i provet.
+3. Korten visar den sammanvägda chansen. "Ta inte under" är det högsta av 1,05 ÷ modellens chans och 1,02 ÷ sammanvägd chans.
+4. Kombos: högst en per sport och speldag; varje ben ska klara tipskraven och ha minst 60 % sammanvägd chans (användarens önskemål, inte visat i datan).
+5. Mätning: varje spel i böckerna får Unibets senaste pris utan marginal på samma linje vid varje senare hämtning före start. Måttet är hur mycket Unibets chans rört sig åt vårt håll sedan tipset. Mätningen väljer inget.
+
+Därefter är modellen låst till 300 avgjorda visade tips. Bara fel rättas.
