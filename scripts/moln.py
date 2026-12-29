@@ -641,6 +641,12 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             print(f"Notiser: {ny_notis} skickade.")
     except Exception as e:
         print(f"Notiserna kunde inte skickas ({type(e).__name__}).")
+    ny_modell = False
+    try:      # Januarimodellen har just startat: bygg om sidan och skicka notisen, även när inget annat har hänt
+        from felodds import notiser
+        ny_modell = notiser.januari_vantar(lage / "data")
+    except Exception as e:
+        print(f"Kontrollen av Januarimodellens notis misslyckades ({type(e).__name__}).")
     vantar: dict = {}
     try:      # NHL-filer som sparats men inte analyserats (t.ex. när NHL-datan inte gick att hämta): görs om nu
         inkorg.ordna_speldagar(lage)
@@ -657,7 +663,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             if f:
                 print(f"Dagens {f} har inte körts än; den körs nu.")
                 eff = f
-        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis and not ny_ratt and not auto:
+        if eff == "eftersyn" and not res["behandlade"] and not tat and not ny_elva and not ny_komm and not vantar and not ny_notis and not ny_ratt and not auto and not ny_modell:
             print("Eftersyn: dagens analyser är gjorda och inkorgen är tom. Inget att göra (inga anrop).")
             return 0
         nhl_ok = nhl_filer_ok = True
@@ -715,6 +721,8 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             from felodds import notiser
             if notiser.kor(lage / "data"):
                 print("Notiser om nya spel skickade.")
+            if kod == 0 and notiser.januari_live(lage / "data"):
+                print("Notisen om att Januarimodellen är live är bokförd.")
         except Exception as e:
             print(f"Notiserna kunde inte skickas ({type(e).__name__}).")
         publicera_lage(root, lage)

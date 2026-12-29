@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from . import januari as JAN
 from .fynd import _giltigt_amne, notistid, skicka
 
 FIL = "notiser.json"
@@ -252,8 +253,29 @@ def kor(udata: Path, now: datetime | None = None, amne: str | None = None, oppna
         if not skicka(amne, titel, text, oppna, taggar=taggar):
             return 0            # försöks igen vid nästa körning
     skickat += [h["nyckel"] for h in nya]
-    fil.write_text(json.dumps(dict(skickat=skickat[-600:]), ensure_ascii=False), encoding="utf-8")
+    fil.write_text(json.dumps(dict(st, skickat=skickat[-600:]), ensure_ascii=False), encoding="utf-8")
     return len(nya)
+
+
+def januari_vantar(udata: Path) -> bool:
+    """Om Januarimodellen har startat men notisen om det inte är skickad än: då byggs sidan om även när inget annat hänt."""
+    return JAN.PA and not (_json(Path(udata) / FIL) or {}).get("januari_live")
+
+
+def januari_live(udata: Path, now: datetime | None = None, amne: str | None = None, oppna=urllib.request.urlopen) -> bool:
+    """En enda notis när Januarimodellen är igång (användaren 2026-12-29). Anropas när sidan just byggts med den nya
+    modellen och skickas direkt, även före kl. 10. Går den inte fram provas den igen vid nästa körning."""
+    if not januari_vantar(udata):
+        return False
+    amne = amne if amne is not None else os.environ.get("NTFY_TOPIC", "").strip()
+    if _giltigt_amne(amne) and not skicka(amne, "Januarimodellen är live", "De nya kraven gäller från och med nu. Nya tips "
+                                          "kommer efter dagens hämtningar.", oppna, taggar="rocket"):
+        return False
+    fil = Path(udata) / FIL
+    st = _json(fil) or dict(skickat=[])
+    st["januari_live"] = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+    fil.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+    return True
 
 
 def exempel(now: datetime | None = None) -> list[tuple[str, str]]:
