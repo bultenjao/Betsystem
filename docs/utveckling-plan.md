@@ -1302,3 +1302,22 @@ Ersätter regeln att Unibet aldrig hämtas automatiskt (den gäller fortfarande 
 **Oförändrat:** modellerna, kraven för tips, högst tre singlar och två kombos, böckerna. Ett spel registreras första gången det klarar kraven.
 
 **Vid uppföljningen:** spel före och efter 2026-12-27 för sig, och nya spel per klockslag (10, 12, 19) med träff, avkastning och hur oddset rörde sig efteråt. Fler granskningar ger fler tillfällen att hitta spel, så antalet går inte att jämföra rakt av med provperioden.
+
+## 66. Modellen öppnas en sista gång före 1 januari: styrkor och svagheter (2026-12-29; användarens beslut)
+
+Användaren tänker börja följa systemet 1 januari 2027 och vill först stärka det som fungerar och ta bort det som inte gör det. Skrivet innan något räknats på de nya matcherna.
+
+**Princip:** styrkorna och svagheterna pekades ut på provperiodens filer (avsnitt 63: NHL till och med 18 december, fotboll till och med 14 december). De prövas nu på **nya matcher** (NHL 19–28 december, fotboll 15–28 december), som inte har använts till något. Pappersböckernas resultat används inte för att välja något.
+
+**Förregistrering, varianterna 150–154:**
+- **150, dämpning mot Unibets pris:** logit(p') = ½ · logit(p_modell) + ½ · logit(p_Unibet utan marginal), fast vikt utan skattade tal, för tvåsidiga linjer. Krav: lägre log loss än modellen ensam på de nya matcherna, alla grupper ihop, 95 % intervall helt på rätt sida (bootstrap per match), och BH. Gäller sedan bara grupper där dämpningen är bättre i båda perioderna. Marknader med bara över (fotbollens skott, skott på mål, räddningar) omfattas inte.
+- **151, stopp för spelarens skott under:** blir aldrig tips. Krav: på nya matcher (a) modellen överskattar under-linjerna med minst +5 % värde (odds 1,20–2,29) med minst 5 pe, och (b) modellens log loss för spelarens skott är inte bättre än Unibets.
+- **152, stopp för spelarens poäng under:** samma två krav för spelarens poäng.
+- **153, snabbare ligasnitt i hockeyns skottmodell:** ligans skott per match som tidsviktat snitt i stället för snittet av alla matcher; halveringstid 150, 300 eller 600 matcher väljs på matcher före 2025-10-01 och prövas därefter. Krav som variant 130: lägre log loss med intervall helt på rätt sida, BH, ingen chansgrupp med minst 500 punkter mer än 2 pe fel.
+- **154, fotbollens kort med rött kort = 2:** kalibreringen för matchens kort (129) och domarkalibreringen för Premier League och Championship (133) skattas om med den rättade räkningen (träningssäsongerna) och jämförs på testsäsongerna mot de tal som används nu. Räkningen är redan rättad i underlaget; det här gäller bara kalibreringen. Samma krav som 129.
+
+BH (FDR 0,20) över 150, 153 och 154 (två delar). 151 och 152 är stopp i försiktig riktning och prövas med kraven ovan. Stoppade spel fortsätter att samlas i pappersboken som mätning men visas aldrig som singel eller i en kombo.
+
+**Styrkor:** marknaderna där modellen slog Unibet i avsnitt 63 (lagets och matchens skott, spelarens poäng och assist, fotbollens kort) kontrolleras på de nya matcherna och redovisas. Ingen marknad får lättare krav för att den gått bra.
+
+**Därefter låses modellen** till 300 avgjorda visade tips. Bara fel rättas.
