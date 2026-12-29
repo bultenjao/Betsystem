@@ -550,6 +550,7 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     finns = {s["id"] for s in spel}
     # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B)
     i_kombo = {b["id"].split("|")[0] for s in spel if s.get("niva") == "kombo" and s.get("status", "oppen") == "oppen"
+               and not (JAN.PA and PB.fore_test(s.get("registrerad")))      # kombos från en tidigare period spärrar inte
                for b in s.get("ben", [])}
     nya = 0
     for r in (nya_rader + komborader) if lagg_i_bok else []:
@@ -586,6 +587,10 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     if PB.fore_test(gammal.get("tid")) and not PB.fore_test(now):
         gammal = {}                # tips från före testperiodens start ligger bara i historiken
     from .tips import fyll_rang
+    if JAN.PA and not lagg_i_bok:      # ombyggnad: bara spel som redan är tips i boken visas, annars räknas de aldrig (avsnitt 71)
+        i_boken = {(x.get("match"), x.get("marknad"), x.get("val")) for x in spel
+                   if x.get("tips") and not PB.fore_test(x.get("registrerad"))}
+        ut["tips"] = [r for r in ut["tips"] if (r["match"], r["marknad"], r["val"]) in i_boken]
     g_tips = fyll_rang([x for x in gammal.get("tips") or [] if i_dag(x)], bets)
     g_kombos = [c for c in gammal.get("kombos") or [] if all(i_dag(b) for b in c.get("ben") or [c])]
     ut["tips"], ut["kombos"] = behall_visade(g_tips, ut["tips"], g_kombos, ut["kombos"], now)

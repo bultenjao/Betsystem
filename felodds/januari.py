@@ -1,6 +1,6 @@
 """Januarimodellen (plan avsnitt 66–68): hårdare krav på vad som får bli tips från 2026-12-30 kl. 08:00 svensk tid.
 
-Modellernas sannolikheter är oförändrade. Kraven bygger på den sammanvägda chansen: hälften modellen, hälften Unibets
+Skottmodellerna får samtidigt modellversion 5 (kalibrering.py, plan avsnitt 70); övriga sannolikheter är oförändrade. Kraven bygger på den sammanvägda chansen: hälften modellen, hälften Unibets
 pris utan marginal (på logitskalan). Därefter är modellen låst till 300 avgjorda visade tips; bara fel rättas.
 Kraven gör urvalet försiktigare. De visar inte att modellen slår spelbolaget.
 """
@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-START = os.environ.get("FELODDS_JANUARI_START") or "2026-12-30T07:00:00+00:00"      # variabeln används bara av testerna
+START = os.environ.get("FELODDS_JANUARI_START") or "2026-12-31T07:00:00+00:00"      # variabeln används bara av testerna; uppskjuten ett dygn tills användaren svarat (plan avsnitt 71)
 PA = pd.Timestamp.now(tz="UTC") >= pd.Timestamp(START)
 MIN_VARDE = 0.02            # lägsta värde på den sammanvägda chansen (variant 158)
 MIN_KOMBOBEN = 0.60         # lägsta sammanvägda chans för kombons ben (användarens önskemål)
@@ -108,6 +108,13 @@ def nya_kombos(kombos: list, bok: list[dict], ben_av) -> list:
     return ut
 
 
+def i_boken(kombos: list, bok: list[dict]) -> list:
+    """Kombos (Combo) som är registrerade i hockeyns bok sedan starten."""
+    finns = {frozenset((b.get("match"), b.get("val")) for b in x.get("ben") or []) for x in bok
+             if x.get("niva") == "kombo" and (_utc(x.get("registrerad") or x.get("tid")) or pd.Timestamp(0, tz="UTC")) >= pd.Timestamp(START)}
+    return [c for c in kombos if frozenset((b.match, b.val) for b in c.ben) in finns]
+
+
 _SKOTT = {"shots_team": "skott", "shots_total": "skott", "fb_skott": "skott", "fb_sot": "skott", "fb_raddn": "skott"}
 
 
@@ -159,7 +166,7 @@ def folj_pris(spel: list[dict], bets: list, nu=None) -> bool:
         if x.get("niva") == "kombo" or x.get("p_unibet") is None or x.get("status") not in (None, "oppen") or x.get("utfall") is not None:
             continue
         b = per.get((x.get("match"), x.get("marknad"), x.get("val")))
-        reg, start = _utc(x.get("registrerad") or x.get("tid")), _utc(x.get("start"))
+        reg, start = _utc(x.get("tips_sedan") or x.get("registrerad") or x.get("tid")), _utc(x.get("start"))
         if b is None or reg is None or start is None or nu >= start or nu - reg < SENARE:
             continue
         x["p_unibet_sist"], x["odds_sist"], x["sist_tid"] = b.meta["p_unibet"], float(b.odds), nu.isoformat(timespec="minutes")

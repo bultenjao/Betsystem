@@ -159,11 +159,12 @@ class Spelbok:
         return fore - len(self.spel)
 
     def lagg_till_fran_flaggor(self, ledger: pd.DataFrame, insats: float, datum: str | None = None,
-                               fran: str | None = None, omladdade=()) -> list[dict]:
+                               fran: str | None = None, omladdade=(), alla: bool = False) -> list[dict]:
         """Lägger till registrerade flaggor (felodds) som övningsspel med fast insats. Dubbletter hoppas över.
 
         fran/omladdade: för matcher som laddats upp på nytt efter testperiodens start (fran) räknas bara spel
-        registrerade därefter som dubbletter, så att spelet registreras på nytt i testperioden (2026-12-19)."""
+        registrerade därefter som dubbletter, så att spelet registreras på nytt i testperioden (2026-12-19).
+        alla=True: gäller alla matcher, så att ett spel från före januaristarten registreras på nytt efter den."""
         if ledger is None or ledger.empty:
             return []
         L = ledger.copy()
@@ -179,7 +180,7 @@ class Spelbok:
             except (ValueError, TypeError):
                 return False
         have = {_key(s) for s in self.spel
-                if not (fran and om and str(s.get("event_id")) in om and fore(s))}
+                if not (fran and (alla or str(s.get("event_id")) in om) and fore(s))}
         added = []
         for r in L.to_dict("records"):
             r = {k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in r.items()}

@@ -122,7 +122,7 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
     import pandas as pd
     nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
     nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
-    vis = {_spel(x) for x in visade or []}
+    vis = {_spel(x): x for x in visade or []}
     andrat = False
     for x in spel or []:
         if JAN.PA:      # spel från en tidigare period behåller sin märkning
@@ -143,7 +143,25 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
         if t > nu:
             x["tips"] = _spel(x) in vis
             andrat = True
+            if JAN.PA and x["tips"]:
+                _blev_tips(x, vis[_spel(x)], nu)
     return andrat
+
+
+def _blev_tips(x: dict, kort: dict, nu) -> None:
+    """Ett spel som låg i boken utan att visas blir tips vid en senare hämtning: resultatet räknas på oddset och chansen
+    som står på kortet, inte på dem från den första hämtningen (fel som rättats 2026-12-30, plan avsnitt 71)."""
+    if kort.get("odds") is None:
+        return
+    p = "p_modell" if "p_modell" in x else "p"
+    x["odds_forst"], x["p_forst"], x["tips_sedan"] = x.get("odds"), x.get(p), nu.isoformat(timespec="minutes")
+    if kort.get("p") is not None:
+        x[p] = float(kort["p"])
+    for k in ("odds", "ev", "ev_lag", "oddschans", "p_unibet", "p_vagd", "lagsta_odds"):
+        if kort.get(k) is not None and (k in x or k in ("odds", "p_unibet", "p_vagd")):
+            x[k] = float(kort[k])
+    for k in ("p_unibet_sist", "odds_sist", "sist_tid", "linje_nu"):       # mätningen börjar om vid tipset
+        x.pop(k, None)
 
 
 # Tips som visats på sidan men trängdes undan och därför inte räknades i Historik (hittat 2026-12-29, plan avsnitt 70)

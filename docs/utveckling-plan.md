@@ -1436,3 +1436,16 @@ Användaren hade en dålig fotbollskväll och såg fler spel än planerat ("4–
 3. Ett visat tips är låst: det trängs aldrig undan av ett senare, och det räknas alltid i Historik. De fyra som trängts undan (Stuttgart under 2,5 kort 20 december; Hull, Bristol City och Burnley över skott på mål 29 december) räknas igen (`tips.aterstall_visade`, märkta `aterstalld`).
 
 Därefter är modellen låst till 300 avgjorda visade tips.
+
+## 71. Finslipningen natten före januaristarten (2026-12-30)
+
+Användarens uppdrag: kontrollera, kalibrera och räkna antalet; bara skärpningar, inget väljs efter decembers resultat. Användaren godkände natten till den 30 december att rena fel rättas utan att vänta på svar, och att starten skjuts upp om regelfrågorna inte är besvarade kl. 08:00 svensk tid.
+
+**Rena fel, rättade (`tests/test_finslipning_2026_12_30.py`):**
+
+1. Ett spel som låg i boken utan att visas och blev tips vid en senare hämtning räknades på det gamla oddset (kortet 1.80, boken 1.68). Boken får nu kortets odds och chans (`tips._blev_tips`, `odds_forst`, `p_forst`, `tips_sedan`), och mätningen av Unibets pris börjar vid tipset.
+2. En ombyggnad av sidan utan nya fotbollsfiler kunde visa ett tips som aldrig hamnade i boken. Nu visas då bara tips som redan finns där.
+3. Ett hockeyspel som registrerats före starten registrerades inte på nytt i Januari (fotbollen gjorde det). Nu gör båda det.
+4. En öppen kombo från en tidigare period spärrade en ny i Januari, och hockeyn kunde visa en kombo som inte fanns i boken.
+
+Inga nya varianter är prövade. Nästa variant är 173.

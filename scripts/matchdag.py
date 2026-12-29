@@ -280,14 +280,14 @@ def main(argv=None):
                  if inom_odds(float(b.odds))]
         nu_t = pd.Timestamp.now(tz="UTC")
         # en match som laddats upp på nytt efter testperiodens start registreras på nytt (räknas i testperioden)
-        fran = PB.TESTPERIOD_START if not PB.fore_test(nu_t) else None
+        fran = JAN.START if JAN.PA else PB.TESTPERIOD_START if not PB.fore_test(nu_t) else None
         nya = fb.lagg_till_fran_flaggor(pd.DataFrame(frows).assign(registrerad=today), a.ovningsinsats, fran=fran,
-                                        omladdade=KAL.OMLADDADE) if frows else []
+                                        omladdade=KAL.OMLADDADE, alla=JAN.PA) if frows else []
         # en match ingår i högst en öppen kombo, även över flera uppladdningar (plan avsnitt 40 B); kombos från före
         # testperioden spärrar inte matcher som laddats upp på nytt
         i_kombo = {b.get("match") for x in fb.spel if x.get("niva") == "kombo" and x.get("utfall") is None
-                   and not (fran and PB.fore_test(x.get("tid")) and any(str(c.get("event_id")) in KAL.OMLADDADE
-                                                                     for c in x.get("ben", [])))
+                   and not (fran and PB.fore_test(x.get("tid")) and (JAN.PA or any(str(c.get("event_id")) in KAL.OMLADDADE
+                                                                                  for c in x.get("ben", []))))
                    for b in x.get("ben", [])}
         for c in tipskombos:      # varje listad kombo läggs en gång med papperspengar och rättas när benen är avgjorda
             namn = "Kombo: " + " + ".join(f"{b.match}: {b.val}" for b in c.ben)
@@ -300,6 +300,8 @@ def main(argv=None):
                 nya.append(fb.lagg_till(namn, c.odds, a.ovningsinsats, c.p, ben=ben, kalla="filkombo", niva="kombo"))
             except ValueError as e:      # t.ex. förlustgränsen
                 print(f"Filboken tog inte emot kombon: {e}")
+        if JAN.PA:      # en visad kombo finns alltid i boken, som i fotbollen (plan avsnitt 71)
+            tipskombos = JAN.i_boken(tipskombos, fb.spel)
         klara = settle_open(fb)
         if nya or klara:
             print(f"Filboken: {len(nya)} spel tillagda, {len(klara)} avgjorda (papperspengar).")
