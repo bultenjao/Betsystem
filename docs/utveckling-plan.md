@@ -1321,3 +1321,21 @@ BH (FDR 0,20) över 150, 153 och 154 (två delar). 151 och 152 är stopp i förs
 **Styrkor:** marknaderna där modellen slog Unibet i avsnitt 63 (lagets och matchens skott, spelarens poäng och assist, fotbollens kort) kontrolleras på de nya matcherna och redovisas. Ingen marknad får lättare krav för att den gått bra.
 
 **Därefter låses modellen** till 300 avgjorda visade tips. Bara fel rättas.
+
+## 67. Januarimodellen: urvalet (2026-12-29 kväll; användarens svar på fyra frågor)
+
+Användaren vill ha färre men bättre tips, kombos bara med hårdare krav, svaga marknader stoppade om de faller i provet och oddsintervallet avgjort av datan. All data från prov- och testperioden analyseras den 29:e; inget kopplas in förrän den 30:e. Skrivet innan urvalsproven räknats. (Avsnitt 66 startades och avbröts den 29:e; resultatfilen har inte lästs när det här skrivs.)
+
+**Underlag:** alla linjer i alla Unibet-filer 2–28 december, modellens walk-forward-chans, Unibets odds och träffen i de 10 senaste matcherna före dagen. Period A = avsnitt 63:s matcher, period B = nyare matcher. Urvalet väljs på A och kontrolleras på B. Domarfaktorn ingår inte (ingen lista bakåt).
+
+**Förregistrering, varianterna 155–160.** Bas = dagens krav (minst +5 % värde, minst 60 % chans, odds 1,20–2,00, minst 60 % träff i senaste 10). Varje variant ändrar en sak, alternativen inom parentes, bästa på A tas till B:
+- 155 lägsta värde (8 %, 10 %, 15 %)
+- 156 tak för gapet mellan modell och oddsets chans utan marginal (8, 12, 15 pe)
+- 157 oddsintervall (1,20–1,50; 1,50–2,00; 1,40–2,00; 1,50–2,29 med chans minst 50 %)
+- 158 värdet räknas på den dämpade chansen från 150 (minst 0 %, 2 %, 5 %)
+- 159 träffkrav (inget, 70 %, 80 %)
+- 160 kombon: båda benen måste klara 158:s krav
+
+**Mått:** avkastning per spelad linje och träff mot modellens chans, intervall ur bootstrap per match. **Krav:** högre avkastning än basen på A **och** på B, och träffen närmare modellens chans på båda. Det visar inte en kant; med det här underlaget går det inte. En variant som bara är bättre på A används inte. Hårdare krav får införas på den här nivån eftersom de bara gör urvalet försiktigare; lättare krav (inget träffkrav, odds över 2,00) kräver dessutom att intervallet för skillnaden på A och B ihop ligger helt över noll.
+
+Pappersböckerna redovisas i alla uppdelningar men väljer inget.
