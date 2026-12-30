@@ -100,7 +100,7 @@ def prisrorelse_html(rader: list[dict]) -> str:
                   f"<td class='num'><b>{x['snitt']:+.1f} pe</b></td></tr>".replace("-", "−").replace(".", ",")
                   for namn, x in (("Alla spel", alla), ("Dagens singlar", tips)) if x)
     return ("<div class='panel stdel'><h3>Unibets pris efter tipset</h3><table><tr><th></th><th class='num'>Mätta</th>"
-            f"<th class='num'>Åt vårt håll</th><th class='num'>Mot oss</th><th class='num'>Snitt</th></tr>{rad}</table></div>")
+            f"<th class='num'>Med oss</th><th class='num'>Mot oss</th><th class='num'>Snitt</th></tr>{rad}</table></div>")
 
 
 def hockeyrader(udata: Path, period: str | None = None) -> list[dict]:
@@ -333,7 +333,7 @@ def _tabell(titel: str, grupper: list[dict], namn=lambda g: str(g)) -> str:
             f"<th class='num'>Modellen</th><th class='num'>Resultat</th></tr>{''.join(rad)}</table>{fot}</div>")
 
 
-FLYTT = {"vart": "Åt vårt håll", "mot": "Mot oss", "samma": "Oförändrad"}
+FLYTT = {"vart": "Med oss", "mot": "Mot oss", "samma": "Oförändrad"}
 
 
 def uppdelning_html(rader: list[dict]) -> str:
@@ -342,10 +342,6 @@ def uppdelning_html(rader: list[dict]) -> str:
     delar = [_tabell("Per marknad", uppdelning(rader, lambda r: r["marknad"])),
              _tabell("Över mot under", uppdelning([r for r in rader if r["over"] is not None], lambda r: r["over"]),
                      lambda g: SIDA.get(g, str(g)))]
-    flytt = uppdelning([r for r in rader if r.get("flytt") in FLYTT], lambda r: r["flytt"])
-    if flytt:        # Unibets pris efter tipset (2026-12-10): rör sig marknaden åt vårt håll när vi har rätt?
-        delar.append(_tabell("Linjen efter tipset", flytt, lambda g: FLYTT.get(g, str(g))))
-    delar.append(prisrorelse_html(rader))
     elva = uppdelning([r for r in rader if r.get("elva")], lambda r: "Märkta Spela inte")
     if elva:         # plan avsnitt 69: hade de gått in ändå?
         delar.append(_tabell("Startelvan", elva))
@@ -354,6 +350,13 @@ def uppdelning_html(rader: list[dict]) -> str:
         delar.append(_tabell("Per liga", ligor))
     return ("<section class='blk'><div class='blkh'><h2 class='blkrub'>Uppdelat</h2></div>"
             f"<div class='stgrid'>{''.join(delar)}</div></section>")
+
+
+def rorelse_html(rader: list[dict]) -> str:
+    """Vad Unibet gjorde efter tipset: linjen med eller mot oss och prisets rörelse. Bara under Teknik (2026-12-30)."""
+    flytt = uppdelning([r for r in rader if r.get("flytt") in FLYTT], lambda r: r["flytt"])
+    delar = (_tabell("Linjen efter tipset", flytt, lambda g: FLYTT.get(g, str(g))) if flytt else "") + prisrorelse_html(rader)
+    return f"<div class='stgrid'>{delar}</div>" if delar else ""
 
 
 def kompakt_html(rader: list[dict], namn: str, ikon: str, sport: str) -> str:

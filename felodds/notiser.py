@@ -170,7 +170,7 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
                     ut.append(dict(nyckel=(f"linje|{x.get('match')}|{x.get('val')}|{nl:g}" if flyttad
                                            else f"odds|{x.get('match')}|{x.get('val')}|{nuet['hall']}"),
                                    titel=f"{'Ny linje hos Unibet' if flyttad else 'Nytt odds hos Unibet'} · {_rubrik(x)}",
-                                   text=f"{sida} {tal(nl)} till {_tal(no)} · tipset gavs på {tal(linje)} till {_tal(odds)}"
+                                   text=f"{sida} {tal(nl)} till {_tal(no)} · tipset gavs på {tal(linje)} till {_tal(odds)} · {'med' if vart else 'mot'} oss"
                                         + (f" · för lågt, ta inte under {_tal(x.get('lagsta_odds'))}" if under else ""),
                                    taggar=("chart_with_upwards_trend" if vart else "chart_with_downwards_trend") + f",{ikon}"))
         for c in d.get(kombonyckel) or []:

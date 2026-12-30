@@ -542,8 +542,7 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
     tips = [ersatt(x, per_spel.get(_spel(x))) for x in gamla_tips or [] if kommande(x)]
     upptagna, sedda = {x.get("match") for x in tips}, {_spel(x) for x in tips}
     tips += [x for x in nya_tips if x.get("match") not in upptagna and _spel(x) not in sedda]
-    per_kombo = {_benen(c): c for c in nya_kombos}
-    kombos = [per_kombo.get(_benen(c), c) for c in gamla_kombos or []
+    kombos = [c for c in gamla_kombos or []          # oddsen när kombon gavs ligger kvar, som i boken (2026-12-30)
               if c.get("ben") and all(kommande(b) for b in c["ben"])]
     i_kombo, sedda = {b.get("match") for c in kombos for b in c["ben"]}, {_benen(c) for c in kombos}
     kombos += [c for c in nya_kombos if _benen(c) not in sedda and not any(b.get("match") in i_kombo for b in c.get("ben") or [])]

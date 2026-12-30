@@ -35,14 +35,14 @@ def test_bedomningen_vager_tyngst_och_har_tecken():
 
 
 def test_gransen_mot_dagens_odds():
-    assert "För lågt" not in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.65, hall="mot", tid=_iso(-1))))
-    assert "För lågt" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.64, hall="mot", tid=_iso(-1))))
+    assert "för lågt nu" not in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.65, hall="mot", tid=_iso(-1))))
+    assert "för lågt nu" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.64, hall="mot", tid=_iso(-1))))
     # flyttad linje: gränsen gäller inte den nya linjen, så inget "klarar" sägs
     h = D._stoppdel(_tips(nu=dict(linje=30.5, odds=1.9, hall="mot", tid=_iso(-1))))
-    assert "över 30,5 till <b>1.90</b>" in h and "Ny linje" in h and "på 32,5" in h and "För lågt" not in h
+    assert "över 30,5 till <b>1.90</b>" in h and "Mot oss" in h and "på 32,5" in h and "för lågt nu" not in h
     # Unibets pris skrivs alltid med linje och klockslag, och bara när det skiljer från tipset
     t = "2026-12-29T22:05+00:00"
-    assert "Unibet kl. 23:05: över 32,5 till <b>1.70</b>" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.70, hall="vart", tid=t)))
+    assert "Unibet 23:05: över 32,5 till <b>1.70</b>" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.70, hall="vart", tid=t)))
     assert "Unibet" not in D._stoppdel(_tips()) and "Unibet" not in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.81, hall="samma", tid=t)))
 
 
@@ -103,5 +103,5 @@ def test_klockslaget_ar_nar_unibets_pris_lastes_inte_nar_sidan_byggdes(tmp_path)
     assert T.last_tid(tmp_path, "hockey") is None
     (tmp_path / "inkorg_status.json").write_text(json.dumps(dict(tid="2026-12-30T18:00+00:00", hockey_last="2026-12-30T16:14+00:00")))
     x = T.linjelage([_tips()], [b], last=T.last_tid(tmp_path, "hockey"))[0]
-    assert x["nu"]["tid"] == "2026-12-30T16:14+00:00" and "kl. 17:14" in D._stoppdel(x)
+    assert x["nu"]["tid"] == "2026-12-30T16:14+00:00" and "Unibet 17:14" in D._stoppdel(x)
     assert T.last_tid(tmp_path, "fotboll") == "2026-12-30T18:00+00:00"        # äldre statusfil utan fältet

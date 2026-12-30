@@ -2496,7 +2496,7 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
                 + (f" data-sida='{E(str(x.get('sida') or ''))}' data-stopp=1" if JAN.PA else "")
                 if api_har(x.get("liga")) and x.get("start") else "")
     return (f"<article class='tk {farg}' data-start='{E(str(x.get('start') or ''))}'>"
-            f"{_tkhuvud(bed, farg, _rubrik(x), x.get('odds', 0), '' if _unibet_nu(x)['borta'] else _vardechip(_vardet(x)))}"
+            f"{_tkhuvud(bed, farg, _rubrik(x), x.get('odds', 0), _vardechip(_vardet(x)))}"
             f"{_kortmatch(x, nedr=False)}{tal}{_stoppdel(x)}"
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'{tke_attr}>{_elvarad(elva)}</div>" if elva
                else f"<div class='tke' hidden{tke_attr}></div>" if tke_attr else "")
@@ -2526,43 +2526,49 @@ def _kortmatch(x: dict, klocka: bool = False, nedr: bool = True) -> str:
     return f"<div class='tkrad'>{LM.matchkod(str(x.get('match', '')), 'liten')}{hoger}</div>"
 
 
+MEDMOT = {"vart": "Med oss", "mot": "Mot oss"}
+
+
 def _unibet_nu(x: dict) -> dict:
     """Unibets pris vid senaste hämtningen mot tipset: lagsta (odds att ta), linje, odds, flyttad, lagt (under gränsen på
-    samma linje), borta (det går inte att ta tipset som det gavs) och tid. linje är None när inget skiljer från tipset."""
+    samma linje), hall ("vart" = med oss, "mot") och tid. linje är None när inget väsentligt skiljer från tipset."""
+    from .tips import FLYTT_ODDS, hall
     try:
         p = float(x.get("p") or 0)
         lagsta = float(x.get("lagsta_odds") or 0) or (1.05 / p if p > 0 else 0.0)
     except (TypeError, ValueError):
         lagsta = 0.0
-    ut = dict(lagsta=lagsta, linje=None, odds=None, flyttad=False, lagt=False, borta=False, tid="")
+    ut = dict(lagsta=lagsta, linje=None, odds=None, flyttad=False, lagt=False, hall="samma", tid="")
     nu = x.get("nu") or {}
     try:
-        nl, no, linje = float(nu["linje"]), float(nu["odds"]), float(x["linje"])
+        nl, no, linje, odds = float(nu["linje"]), float(nu["odds"]), float(x["linje"]), float(x["odds"])
     except (KeyError, TypeError, ValueError):
         return ut
     flyttad = abs(nl - linje) > 1e-9
-    if not flyttad and abs(no - float(x.get("odds") or 0)) < 1e-9:
-        return ut
     lagt = not flyttad and bool(lagsta) and round(no, 2) < round(lagsta, 2)
-    return dict(ut, linje=nl, odds=no, flyttad=flyttad, lagt=lagt, borta=flyttad or lagt, tid=str(nu.get("tid") or ""))
+    if not flyttad and not lagt and abs(no - odds) < FLYTT_ODDS - 1e-9:      # några hundradelar säger inget
+        return ut
+    return dict(ut, linje=nl, odds=no, flyttad=flyttad, lagt=lagt, hall=hall(bool(x.get("over")), linje, odds, nl, no),
+                tid=str(nu.get("tid") or ""))
 
 
 def _stoppdel(x: dict) -> str:
-    """Lägsta odds att ta och, när det skiljer från tipset, Unibets linje och odds med klockslaget de lästes. Linjen skrivs
-    alltid ut: ett nytt odds kan höra till en annan linje, och Unibet kan ha ändrat den efter senaste hämtningen
-    (2026-12-30, användaren: "vi kan ju inte säga att oddsen är ändrad när det faktiskt är linan")."""
+    """Lägsta odds att ta på tipsets egen linje och, när Unibet flyttat linjen eller oddset, en rad under med den nya
+    linjen, klockslaget den lästes och om rörelsen gick med eller mot oss. Kortet i övrigt gäller alltid linjen och
+    oddset när tipset gavs (användaren 2026-12-30: "så visar vi alltid startlinan … går mot oss eller med oss så står
+    det under"). Linjen skrivs alltid ut: ett nytt odds kan höra till en annan linje."""
     from .tips import _tal
     u = _unibet_nu(x)
     if not u["lagsta"]:
         return ""
     pa = f" på {_tal(float(x['linje']))}" if u["flyttad"] else ""       # gränsen gäller bara tipsets egen linje
-    ta = f"<span>Ta inte under <b>{u['lagsta']:.2f}</b>{pa}</span>"
+    ta = f"<div class='tkta'>Ta inte under <b>{u['lagsta']:.2f}</b>{pa}</div>"
     if u["linje"] is None:
-        return f"<div class='tkta'>{ta}</div>"
-    kl = f" kl. {_svensk(u['tid'], '%H:%M')}" if u["tid"] else ""
-    linje = f"{'över' if x.get('over') else 'under'} {_tal(u['linje'])} till "
-    slut = "<b class='tkslut'>Ny linje</b>" if u["flyttad"] else "<b class='tkslut'>För lågt</b>" if u["lagt"] else ""
-    return (f"<div class='tkta'>{ta}<span>Unibet{kl}: {linje}<b>{u['odds']:.2f}</b></span>{slut}</div>")
+        return ta
+    kl = f" {_svensk(u['tid'], '%H:%M')}" if u["tid"] else ""
+    return (f"{ta}<div class='tkror'><span>Unibet{kl}: {'över' if x.get('over') else 'under'} {_tal(u['linje'])} till "
+            f"<b>{u['odds']:.2f}</b>{' · för lågt nu' if u['lagt'] else ''}</span>"
+            f"<b class='{u['hall']}'>{MEDMOT.get(u['hall'], '')}</b></div>")
 
 
 def _chansstapel(etikett: str, p, o=None) -> str:
@@ -3611,7 +3617,7 @@ def _hber(x: dict, sport: str) -> str:
     if nu.get("hall") in ("vart", "mot"):
         try:
             ut = (f"<div class='hflytt {nu['hall']}'>Efter tipset: {E(_tal(float(nu['linje'])))} till {float(nu['odds']):.2f}"
-                  f" · {'åt vårt håll' if nu['hall'] == 'vart' else 'mot oss'}</div>")
+                  f" · {MEDMOT[nu['hall']].lower()}</div>")
         except (KeyError, TypeError, ValueError):
             ut = ""
     if not x.get("berattelse"):
@@ -4297,7 +4303,7 @@ def _fotboll_statistik(udata: Path) -> str:
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
             + _statistik_topp(rader, alla, udata) + _provperiod_html(udata, sport="fotboll")
             + _tidigare_perioder(udata, "fotboll")
-            + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{fynd}{_modellkoll_html(udata, 'fotboll')}{SPELANSVAR}</details>"
+            + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{ST.rorelse_html(rader)}{fynd}{_modellkoll_html(udata, 'fotboll')}{SPELANSVAR}</details>"
             + "</div>")
 
 
@@ -4648,7 +4654,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append("<div class='flik' id='lag'><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='nhllag'></div></div>"
              "<div id='fotbolllag' hidden><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='fblag'></div></div>")
     system.append("<details class='mer'><summary>Teknik</summary>" + _provperiod_html(udata, sport="hockey", fyndbok=True)
-                  + "".join(teknik + system_mer) + SPELANSVAR + "</details>")
+                  + ST.rorelse_html(hrader) + "".join(teknik + system_mer) + SPELANSVAR + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
     p.append(fotboll_html)
     frader = ST.fotbollsrader(udata)

@@ -52,19 +52,25 @@ def test_spegla_linjer_till_boken_och_statistiken():
     assert not T.spegla_linjer(bok, tips)                           # redan speglat
     rader = [dict(marknad="Skott", over=True, liga="NHL", flytt="vart", status="vann", kr=87.0, p=0.66, kombo=False,
                   tips=True, odds=1.87)]
-    assert "Linjen efter tipset" in statistik.uppdelning_html(rader) and "Åt vårt håll" in statistik.uppdelning_html(rader)
+    assert "Linjen efter tipset" in statistik.rorelse_html(rader) and "Med oss" in statistik.rorelse_html(rader)
+    assert "Linjen efter tipset" not in statistik.uppdelning_html(rader)      # bara under Teknik (2026-12-30)
 
 
 def test_tipskortet_har_lagsta_odds_och_unibets_pris_nu():
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=28.5, odds=1.87, hall="vart", tid="t")))
-    assert "Ta inte under <b>1.56</b> på 27,5</span>" in html      # gränsen gäller tipsets egen linje
+    assert "Ta inte under <b>1.56</b> på 27,5</div>" in html      # gränsen gäller tipsets egen linje
     assert "nedr stopp" not in html and "100 kr ger" not in html      # spelstopp och utbetalning borta (2026-12-12)
-    assert "över 28,5 till <b>1.87</b>" in html and "Ny linje" in html and "åt vårt håll" not in html and "Värde" not in html
+    assert "över 28,5 till <b>1.87</b>" in html and "<b class='vart'>Med oss</b>" in html and "Värde" in html
+    assert "<span class='uodds'>1.87</span>" in html      # startlinjen och startoddset står kvar
     # samma linje men under gränsen: varning
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=27.5, odds=1.50, hall="vart", tid="t")))
-    assert "över 27,5 till <b>1.50</b>" in html and "För lågt" in html and "Ny linje" not in html
+    assert "över 27,5 till <b>1.50</b>" in html and "för lågt nu" in html and "Med oss" in html
+    # oddset har stigit på samma linje: mot oss; några hundradelar sägs inte alls
+    html = D._stoppdel(dict(TIPS, nu=dict(linje=27.5, odds=1.99, hall="mot", tid="t")))
+    assert "över 27,5 till <b>1.99</b>" in html and "Mot oss" in html
+    assert "Unibet" not in D._stoppdel(dict(TIPS, nu=dict(linje=27.5, odds=1.84, hall="vart", tid="t")))
     # utan ändring sägs inget om Unibets pris
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87))
     assert "Ta inte under <b>1.56</b>" in html and "Unibet" not in html and "Värde" in html
@@ -75,7 +81,7 @@ def test_notisen_linjen_har_flyttat_en_gang_per_linje(tmp_path):
         TIPS, nu=dict(linje=28.5, odds=1.87, hall="vart", tid="t"))], tipskombos=[])), encoding="utf-8")
     h = [x for x in notiser.handelser(tmp_path, NU) if x["nyckel"].startswith("linje|")]
     assert len(h) == 1 and h[0]["titel"].startswith("Ny linje hos Unibet · ")
-    assert h[0]["text"] == "Över 28,5 till 1.87 · tipset gavs på 27,5 till 1.87"
+    assert h[0]["text"] == "Över 28,5 till 1.87 · tipset gavs på 27,5 till 1.87 · med oss"
     assert h[0]["taggar"].startswith("chart_with_upwards_trend")
     # liten oddsändring på samma linje: ingen notis
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[dict(

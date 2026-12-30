@@ -86,3 +86,12 @@ def test_kombo_ligger_kvar_och_ny_kombo_med_samma_match_visas_inte():
     _, kombos = behall_visade([], [], [dict(odds=2.4, ben=[a, c])],
                               [dict(odds=2.2, ben=[a, e]), dict(odds=2.3, ben=[e, g])], NU)
     assert [[b["match"] for b in k["ben"]] for k in kombos] == [["A - B", "C - D"], ["E - F", "G - H"]]
+
+
+def test_kombons_startodds_ligger_kvar_nar_unibet_andrar_oddset():
+    """Kortet visar oddsen när kombon gavs, som i boken; en ny hämtning byter dem inte (2026-12-30)."""
+    ben = [dict(PIT, marknad="Skott"), dict(PIT, marknad="Skott", match="C - D", start="2026-12-03T02:00:00Z")]
+    gammal = dict(GAMMAL, tips=[], tipskombos=[dict(odds=2.4, ben=ben)])
+    ny = dict(datum="2026-12-02", filer=["13"], matcher=[], tips=[], tipskombos=[dict(odds=2.1, ben=[dict(b, odds=1.45) for b in ben])])
+    k = behall_tidigare(gammal, ny, NU)["tipskombos"]
+    assert len(k) == 1 and k[0]["odds"] == 2.4 and k[0]["ben"][0]["odds"] == 1.92

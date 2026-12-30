@@ -1540,9 +1540,13 @@ details.elva>div{margin-top:8px;color:var(--text-secondary);line-height:1.5}
 .tkh+.kspel{display:block}
 .vchip{font-size:var(--t2);color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums}
 .vchip b{font-weight:600;color:var(--text-primary)}
-.tkta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-top:16px;font-size:var(--t2);color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.tkta{margin-top:16px;font-size:var(--t2);color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .tkta b{font-weight:600;color:var(--text-primary)}
-.tkta .tkslut{margin-left:auto;color:var(--warning)}
+.tkror{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:4px;font-size:var(--t2);color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.tkror b{font-weight:600;color:var(--text-primary)}
+.tkror>b{white-space:nowrap}
+.tkror>.vart{color:var(--good-text)}
+.tkror>.mot{color:var(--warning)}
 .tksek{margin-top:16px}
 .tkl{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:var(--t1);color:var(--text-secondary)}
 .gapt,.kleg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px;font-size:var(--t2);color:var(--text-secondary)}
