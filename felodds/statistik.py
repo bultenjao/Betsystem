@@ -335,7 +335,7 @@ FLYTT = {"vart": "Åt vårt håll", "mot": "Mot oss", "samma": "Oförändrad"}
 
 
 def uppdelning_html(rader: list[dict]) -> str:
-    if not rader:
+    if not _avgjorda(rader) and not any(r.get("elva") for r in rader):       # tabeller med bara streck säger ingenting (2026-12-30)
         return ""
     delar = [_tabell("Per marknad", uppdelning(rader, lambda r: r["marknad"])),
              _tabell("Över mot under", uppdelning([r for r in rader if r["over"] is not None], lambda r: r["over"]),

@@ -4632,6 +4632,7 @@ def _varde_under_dygnet(udata: Path, dagar: int = 14) -> str:
         d = DB.skanningar(con, (datetime.now(timezone.utc) - timedelta(days=dagar)).isoformat())
     finally:
         con.close()
+    d = _fran_perioden(d)
     if d.empty:
         return ""
     from .fynd import inom_odds
@@ -4877,9 +4878,10 @@ def _provperiod_html(udata: Path, databaser=("felodds.db", "fotboll.db"), sport:
             spel = [x for x in spel if not pappersbok.gammal_match(x)]      # matcher uppladdade före version 2
         x = FF.sammanfatta(spel, t0.isoformat(), t1.isoformat())
         fr = x["resultat"]
-        kort += _kort("Fotbollsfilerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
-                      f"{x['spel']} spel · {x['avgjorda']} avgjorda" + (f" · {_p(x['roi'], 1, True)}" if x["roi"] is not None else "")
-                      + f" · {x['tips']['spel']} speltips")
+        if x["spel"]:
+            kort += _kort("Fotbollsfilerna", f"<span class='{'pos' if fr > 0 else 'neg' if fr < 0 else ''}'>{_fmt_kr(fr)} kr</span>",
+                          f"{x['spel']} spel · {x['avgjorda']} avgjorda" + (f" · {_p(x['roi'], 1, True)}" if x["roi"] is not None else "")
+                          + f" · {x['tips']['spel']} speltips")
         kb = x["kombos"]
         if kb["spel"]:      # kombona räknas i Sammanfattning och Uppdelat; här står de för sig, som hockeyns (2026-12-21)
             fr = kb["resultat"]
@@ -4896,9 +4898,30 @@ def _perioddatum(pp: dict) -> str:
     return f"sedan {_kort_datum(pp['start'])}" if pp.get("oppen") else f"{_kort_datum(pp['start'])}–{_kort_datum(pp['slut'])}"
 
 
+VISA_TIDIGARE = False
+"""Provperioden och testperioden på Historik, Statistik och Sammanfattning. Dolda när Januarimodellen gäller (användaren
+2026-12-30: "göm tidigare perioder bakom utseendet men kvar i koden"). Sätt True för att visa dem igen; böckerna är orörda."""
+
+
+def _visa_tidigare() -> bool:
+    from . import pappersbok
+    return VISA_TIDIGARE or pappersbok.AKTIV != "jan"
+
+
+def _fran_perioden(sk: pd.DataFrame) -> pd.DataFrame:
+    """Skanningarna sedan den pågående periodens start när tidigare perioder är dolda, annars alla."""
+    from . import pappersbok
+    if _visa_tidigare() or sk.empty or "hamtad" not in sk:
+        return sk
+    t = pd.to_datetime(sk["hamtad"], utc=True, errors="coerce", format="mixed")
+    return sk[t >= pappersbok.granser("jan")[0]]
+
+
 def _tidigare_perioder(udata: Path, sport: str) -> str:
     """Tidigare perioder hopfällda under den pågående: testperioden (när Januarimodellen gäller) och provperioden."""
     from . import pappersbok
+    if not _visa_tidigare():
+        return ""
     from . import statistik as ST
     las = ST.hockeyrader if sport == "hockey" else ST.fotbollsrader
     return "".join(_tidigare_period(las(udata, n), _provperiod_html(udata, sport=sport, period=n), n)
@@ -5343,7 +5366,9 @@ def _historik_perioder(rader: list[dict]) -> str:
     pt = pappersbok.provperiod(namn="test")
     tom = ("<div class='tomt stort'><b>Inga tips i testperioden än</b>"
            f"Testperioden {E(_kort_datum(pt['start']))}–{E(_kort_datum(pt['slut']))}.</div>")
-    tom_jan = "<div class='tomt stort'><b>Inga tips med Januarimodellen än</b></div>"
+    tom_jan = "<div class='tomt stort'><b>Inga spel med Januarimodellen än</b>De visas här så fort de har visats på Dagens spel.</div>"
+    if not _visa_tidigare():
+        return _historik_html(jan) if jan else tom_jan
     return _periodvaxel(_historik_html(test) if test else tom, _historik_html(prov),
                         (_historik_html(jan) if jan else tom_jan) if pappersbok.AKTIV == "jan" else "")
 
@@ -5496,8 +5521,10 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
                 + ST.kompakt_html(hr, "Hockey", "", "hockey") + ST.kompakt_html(fr, "Fotboll", "", "fotboll")
                 + "</div></section>" + (f"<section class='blk'>{_blockrub('Veckan')}{vecka}</section>" if vecka else ""))
     from . import pappersbok
-    prov = del_(ST.hockeyrader(udata, "prov"), ST.fotbollsrader(udata, "prov"), "Provperioden")
-    if pappersbok.AKTIV == "jan":
+    prov = del_(ST.hockeyrader(udata, "prov"), ST.fotbollsrader(udata, "prov"), "Provperioden") if _visa_tidigare() else ""
+    if not _visa_tidigare():
+        perioder = del_(hrader, frader, f"Januari, sedan {_kort_datum(pappersbok.provperiod(namn='jan')['start'])}")
+    elif pappersbok.AKTIV == "jan":
         perioder = _periodvaxel(del_(ST.hockeyrader(udata, "test"), ST.fotbollsrader(udata, "test"), "Testperioden"), prov,
                                 del_(hrader, frader, f"Januari, sedan {_kort_datum(pappersbok.provperiod(namn='jan')['start'])}"))
     else:
@@ -5835,8 +5862,9 @@ def _fotboll_statistik(udata: Path) -> str:
     """Fotbollens Statistik (2026-12-06, användarens val: en per sport): träffar modellen, uppdelat, provperioden."""
     from . import statistik as ST
     from .fotboll import DB_NAMN
-    rader, alla = ST.fotbollsrader(udata), ST.fotbollsrader(udata, "alla")
-    fynd = _fynd_sektion(_las_skanningar(udata / DB_NAMN)) if (udata / DB_NAMN).exists() else ""
+    rader = ST.fotbollsrader(udata)
+    alla = ST.fotbollsrader(udata, "alla") if _visa_tidigare() else rader
+    fynd = _fynd_sektion(_fran_perioden(_las_skanningar(udata / DB_NAMN))) if (udata / DB_NAMN).exists() else ""
     from . import vecka as VK
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
             + VK.veckoval(alla) + ST.traff_html(rader) + ST.las_html(udata)
@@ -6079,7 +6107,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag.append(filer["uppladdning"])                           # (en rad med listan bakom när kvällens filer är inne)
     # Statistik (2026-12-06): veckan och träffar modellen först, tekniken hopfälld längst ned
     system.append("<div class='hero'><h1>Statistik</h1></div>")
-    system.append(VK.veckoval(ST.hockeyrader(udata, "alla")))
+    system.append(VK.veckoval(ST.hockeyrader(udata, "alla") if _visa_tidigare() else hrader))
     system.append(ST.traff_html(hrader) + ST.las_html(udata) + ST.uppdelning_html(hrader))
     teknik = [_korlogg(udata)]
     kvar = db["kvar"]
@@ -6096,7 +6124,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
              + budget_kort + "</div>")
     system.append(_provperiod_html(udata, sport="hockey")
                   + _tidigare_perioder(udata, "hockey"))
-    system.append((_slar_vi_marknaden(alla_clv) + _fynd_sektion(sk_hockey) + _varde_under_dygnet(udata)) or "")
+    teknik.append(_slar_vi_marknaden(alla_clv) + _fynd_sektion(_fran_perioden(sk_hockey)) + _varde_under_dygnet(udata))
 
     # ---- dagens spel
     ds = _dagens_spel(udata, sb)

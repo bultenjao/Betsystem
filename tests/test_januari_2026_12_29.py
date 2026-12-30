@@ -73,7 +73,8 @@ def test_lagsta_odds_klarar_bada_kraven(jan):
     assert JAN.lagsta_odds(0.62, 0.61) == pytest.approx(1.05 / 0.62)
 
 
-def test_perioderna_delas_vid_starten(jan):
+def test_perioderna_delas_vid_starten(jan, monkeypatch):
+    monkeypatch.setattr(D, "VISA_TIDIGARE", True)       # dolda för användaren sedan 2026-12-30, men koden finns kvar
     assert PB.period_av({"event_id": "1"}, "2026-12-30T06:59:00+00:00") == "test"
     assert PB.period_av({"event_id": "1"}, "2026-12-30T07:00:00+00:00") == "jan"
     assert PB.period_av({"event_id": "1"}, "2026-12-10T07:00:00+00:00") == "prov"
