@@ -1,8 +1,9 @@
 """Speltips ur uppladdade filer (plan avsnitt 38 E och 39): värde, hög chans och stöd i statistiken.
 
 Ett tips är ett felodds eller möjligt felodds där modellen ger minst 60 %, oddset ligger i 1,20–2,00 och utfallet
-har inträffat i minst 60 % av de senaste matcherna. Dagens singlar: högst tre, ett per match. Dagens kombos: högst
-två, två ben från olika matcher med sammanlagt odds 2,00–2,75 (plan avsnitt 40). Spelarmål ingår aldrig.
+har inträffat i minst 60 % av de senaste matcherna. Dagens singlar: högst tre, ett per match, och från
+Januarimodellen högst två av olika typ (januari.py). Dagens kombos: högst två, från januari en, två ben från olika
+matcher med sammanlagt odds 2,00–2,75 (plan avsnitt 40). Spelarmål ingår aldrig.
 Stödet i statistiken bevisar inget värde (spelbolaget ser samma matcher); det gör tipsen färre och begripligare.
 """
 from __future__ import annotations

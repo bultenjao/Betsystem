@@ -957,6 +957,8 @@ button.tillsport{margin-top:14px;padding:8px 14px;border-radius:999px;border:1px
 /* Mobil (2026-12-08): statusraden och Unibet-raden bryts i stället för att kapas med … */
 @media (max-width:640px){.toppstatusin{white-space:normal;overflow:visible}.ts{flex-wrap:wrap;column-gap:8px;row-gap:1px}.tsm{white-space:nowrap}.tsm::before{display:none}.ts{column-gap:12px}.u1t{white-space:normal;overflow:visible}}
 .tsm{color:var(--text-secondary)}.tsm::before{content:'·';margin-right:7px;color:var(--axis)}.tsm b{font-weight:600;color:var(--text-primary)}.tsupp.gul,.tsupp.gul b{color:var(--warning)}.tsupp.rod,.tsupp.rod b{color:var(--neg)}
+.tssen{color:var(--warning);font-weight:600}.tssen[hidden]{display:none}
+@media (max-width:640px){.tssen{flex-basis:100%}}
 .tslive{display:inline-flex;align-items:center;gap:6px;margin-left:12px;color:#f43f5e;font-weight:700}.tslive[hidden]{display:none}.spelansvar{margin:14px 0 4px;font-size:12px;color:var(--text-secondary);text-align:center}
 .tslive::before{content:"";width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
 /* glöd runt kort med högt värde */
@@ -3532,6 +3534,21 @@ ULADDA_JS = """<script>
     });
   }
   farskhet(); setInterval(farskhet, 600000);
+  // en Unibet-hämtning som är mer än en halvtimme sen (GitHub startar ibland sent eller inte alls)
+  function senHamtning() {
+    var k = function(d) { return d.toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Stockholm'}); };
+    var n = k(new Date()).split(':'), nu = +n[0] * 60 + +n[1];
+    document.querySelectorAll('.tssen').forEach(function(e) {
+      var t = Date.parse(e.getAttribute('data-hamtad')), alder = (Date.now() - t) / 60000;
+      var h = e.getAttribute('data-tider').split(',').map(Number).filter(function(x) { return nu >= x * 60 + 30; }).pop();
+      var sen = h === undefined ? 0 : nu - h * 60;
+      e.hidden = !(t && sen && alder > sen && alder < 2160);      // äldre än 36 h: hämtningen är avstängd
+      if (e.hidden) return;
+      e.textContent = 'Hämtningen kl. ' + h + (sen > 180 ? ' blev inte av' : ' är sen') + ' · oddsen är från ' +
+                      (alder > nu ? 'i går ' : '') + k(new Date(t));
+    });
+  }
+  senHamtning(); setInterval(senHamtning, 60000);
   var lag = new Set(__LAG__), mall = __LANK__, falt = document.getElementById('ulista'), ut = document.getElementById('ulokal');
   if (!falt || !ut) return;
   function hitta(x, fynd) {            // tål att formatet skiljer sig: letar upp alla matcher var de än ligger
@@ -5354,7 +5371,18 @@ def _livemeta() -> str:
 
 
 
-def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict], h_tider: str = "") -> str:
+def _sen_hamtning(udata: Path, sport: str) -> str:
+    """Gul rad under statusraden när sportens senaste Unibet-hämtning är sen. Dold; webbläsaren visar den efter klockan
+    (senHamtning i ULADDA_JS), eftersom sidan inte byggs om när GitHub inte startar. Bara information."""
+    omg = (_read_json(udata / "unibet_hamtning.json") or {}).get("omgangar") or []
+    o = [x for x in omg if x.get("status") == "ok" and x.get("tid") and sport in (x.get("sporter") or AUTO_TIDER)]
+    if not o:
+        return ""
+    return (f"<span class='tssen' data-hamtad='{E(o[-1]['tid'])}' "
+            f"data-tider='{','.join(re.findall(r'[0-9]+', AUTO_TIDER[sport]))}' hidden></span>")
+
+
+def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict], h_tider: str = "", sen: dict | None = None) -> str:
     """Dagens läge på en rad under sidhuvudet, per sport (webbläsaren visar den som är vald och räknar det som pågår).
 
     Hockeyn har också när sidan byggdes och nästa körning på samma rad (h_tider, färdig html): "Inget spel idag ·
@@ -5362,7 +5390,7 @@ def _toppstatus(h_rubrik: str, f_rubrik: str, poster: list[dict], h_tider: str =
     def rad(sport, ikon, text, extra=""):
         n = sum(1 for p in poster if p["sport"] == sport and p["status"] == "oppen" and not p.get("vantar"))
         return (f"<span class='ts' data-sport='{sport}'>{E(text)}{extra}"
-                f"<span class='tslive' data-sport='{sport}'{'' if n else ' hidden'}></span></span>")
+                f"<span class='tslive' data-sport='{sport}'{'' if n else ' hidden'}></span>{(sen or {}).get(sport, '')}</span>")
     return ("<div class='toppstatus'><div class='toppstatusin'>" + rad("hockey", "🏒", h_rubrik, h_tider) + rad("fotboll", "⚽", f_rubrik, h_tider)
             + f"<span class='ts' data-sport='sammanfattning'>Hockey: {E(h_rubrik[:1].lower() + h_rubrik[1:])} · Fotboll: {E(f_rubrik[:1].lower() + f_rubrik[1:])}"
             + "<span class='tslive' data-sport='alla' hidden></span></span></div></div>")
@@ -6147,7 +6175,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     f_rubrik = re.search(r"<div id='fotboll' hidden><div class='hero[^']*'><h1>(.*?)</h1>", fotboll_html)
     f_rubrik = html.unescape(f_rubrik.group(1)) if f_rubrik else "Fotboll"
     p.append(_sammanfattning_html(udata, hrader, frader, h_poster, filer.get("tips"), filer.get("kombos")))
-    p[0] = p[0].replace("@@TOPPSTATUS@@", _toppstatus(rubrik, f_rubrik, h_poster + LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H), h_tider))
+    p[0] = p[0].replace("@@TOPPSTATUS@@", _toppstatus(rubrik, f_rubrik, h_poster + LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H), h_tider,
+                                                              dict(hockey=_sen_hamtning(udata, "nhl"), fotboll=_sen_hamtning(udata, "fotboll"))))
     live_js = json.dumps(LL.las(udata), ensure_ascii=False).replace("</", "<\\/")
     from . import fotboll_detalj as FD
     igar = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
