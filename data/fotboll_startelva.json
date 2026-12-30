@@ -1,0 +1,960 @@
+{
+ "tid": "2026-12-29T19:52+00:00",
+ "spel": {
+  "1028142866|fb_kort_lag|2.5|home|OT_UNDER": {
+   "lag": [
+    {
+     "lag": "Southampton",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Cameron Bragg",
+      "Lewis Dobbin"
+     ]
+    }
+   ],
+   "start": "2026-12-29T20:15:00Z",
+   "hemma": "Southampton",
+   "borta": "West Ham"
+  },
+  "1028142848|fb_kort_lag|2.5|home|OT_UNDER": {
+   "lag": [
+    {
+     "lag": "Birmingham",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Liam Millar",
+      "Phil Neumann"
+     ]
+    }
+   ],
+   "start": "2026-12-29T20:00:00Z",
+   "hemma": "Birmingham",
+   "borta": "Cardiff City"
+  },
+  "match|E0|2026-12-29T20:15:00Z|Everton|Manchester City": {
+   "lag": [
+    {
+     "lag": "Everton",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 6,
+     "saknas": [
+      "Hayden Hackney",
+      "Jack Grealish",
+      "Merlin Röhl",
+      "Thierno Barry",
+      "Tyler Dibling"
+     ]
+    },
+    {
+     "lag": "Manchester City",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 6,
+     "saknas": [
+      "Abdukodir Khusanov",
+      "Enzo Fernández",
+      "Gianluigi Donnarumma",
+      "Iliman Ndiaye",
+      "Joško Gvardiol"
+     ]
+    }
+   ],
+   "start": "2026-12-29T20:15:00Z",
+   "hemma": "Everton",
+   "borta": "Manchester City"
+  },
+  "match|E1|2026-12-29T20:00:00Z|Birmingham City|Cardiff City": {
+   "lag": [
+    {
+     "lag": "Birmingham",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Liam Millar",
+      "Phil Neumann"
+     ]
+    },
+    {
+     "lag": "Cardiff",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 9,
+     "saknas": [
+      "Cian Ashford"
+     ]
+    }
+   ],
+   "start": "2026-12-29T20:00:00Z",
+   "hemma": "Birmingham City",
+   "borta": "Cardiff City"
+  },
+  "match|E1|2026-12-29T20:15:00Z|Southampton|West Ham United": {
+   "lag": [
+    {
+     "lag": "Southampton",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Cameron Bragg",
+      "Lewis Dobbin"
+     ]
+    },
+    {
+     "lag": "West Ham",
+     "ute": true,
+     "ordinarie": 7,
+     "startar": 6,
+     "saknas": [
+      "Divine Mukasa"
+     ]
+    }
+   ],
+   "start": "2026-12-29T20:15:00Z",
+   "hemma": "Southampton",
+   "borta": "West Ham United"
+  },
+  "match|E1|2026-12-29T18:00:00Z|Wrexham AFC|Blackburn Rovers": {
+   "lag": [
+    {
+     "lag": "Wrexham",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Lewis O'Brien",
+      "Max Cleworth"
+     ]
+    },
+    {
+     "lag": "Blackburn",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "H. Pickering",
+      "T. Cantwell"
+     ]
+    }
+   ],
+   "start": "2026-12-29T18:00:00Z",
+   "hemma": "Wrexham AFC",
+   "borta": "Blackburn Rovers"
+  },
+  "1028142851|fb_hornor_lag|4.5|away|OT_UNDER": {
+   "lag": [
+    {
+     "lag": "Lincoln",
+     "ute": false,
+     "brukar": [
+      "Adam Reach",
+      "Andrei Coubiș",
+      "Ben House",
+      "Daniel Oyegoke",
+      "Deji Elerewe",
+      "George Wickens",
+      "Ivan Varfolomeev",
+      "Reeco Hackett-Fairchild",
+      "Sonny Bradley"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Burnley",
+   "borta": "Lincoln City"
+  },
+  "1028072771|fb_raddn_lag|2.5|away|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Brentford",
+     "ute": false,
+     "brukar": [
+      "Caoimhin Kelleher",
+      "Dango Ouattara",
+      "Igor Thiago",
+      "Jaidon Anthony",
+      "Keane Lewis-Potter",
+      "Kristoffer Ajer",
+      "Mamadou Sangare",
+      "Michael Kayode",
+      "Mikkel Damsgaard",
+      "Sepp van den Berg",
+      "Vitaly Janelt"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Coventry City",
+   "borta": "Brentford"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Fulham|Arsenal": {
+   "lag": [
+    {
+     "lag": "Fulham",
+     "ute": false,
+     "brukar": [
+      "Alex Iwobi",
+      "Antonee Robinson",
+      "Bernd Leno",
+      "Calvin Bassey",
+      "David Affengruber",
+      "Kenny Tete",
+      "Rodrigo Muniz",
+      "Sander Berge",
+      "Shea Charles"
+     ]
+    },
+    {
+     "lag": "Arsenal",
+     "ute": false,
+     "brukar": [
+      "Bruno Guimarães",
+      "Christos Tzolis",
+      "David Raya",
+      "Declan Rice",
+      "Ezri Konsa",
+      "Gabriel Magalhães",
+      "Kai Havertz",
+      "Martin Ødegaard",
+      "Noni Madueke",
+      "Riccardo Calafiori"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Fulham",
+   "borta": "Arsenal"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Crystal Palace|Bournemouth": {
+   "lag": [
+    {
+     "lag": "Crystal Palace",
+     "ute": false,
+     "brukar": [
+      "Adam Wharton",
+      "Axel Disasi",
+      "Chris Richards",
+      "Daichi Kamada",
+      "Dean Henderson",
+      "Tyrick Mitchell",
+      "Yéremy Pino",
+      "Óscar Mingueza"
+     ]
+    },
+    {
+     "lag": "Bournemouth",
+     "ute": false,
+     "brukar": [
+      "Adam Smith",
+      "Adrien Truffert",
+      "Alex Scott",
+      "António Silva",
+      "Evanilson",
+      "James Hill",
+      "Justin Kluivert",
+      "Marcus Tavernier",
+      "Rayan",
+      "Tyler Adams",
+      "Đorđe Petrović"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Crystal Palace",
+   "borta": "Bournemouth"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Coventry City|Brentford": {
+   "lag": [
+    {
+     "lag": "Coventry",
+     "ute": false,
+     "brukar": [
+      "Bobby Thomas",
+      "Carl Rushworth",
+      "Ethan Pinnock",
+      "Jack Rudoni",
+      "Milan van Ewijk",
+      "Stephen Mfuni",
+      "Tatsuhiro Sakamoto",
+      "Victor Torp",
+      "Yann Gboho"
+     ]
+    },
+    {
+     "lag": "Brentford",
+     "ute": false,
+     "brukar": [
+      "Caoimhin Kelleher",
+      "Dango Ouattara",
+      "Igor Thiago",
+      "Jaidon Anthony",
+      "Keane Lewis-Potter",
+      "Kristoffer Ajer",
+      "Mamadou Sangare",
+      "Michael Kayode",
+      "Mikkel Damsgaard",
+      "Sepp van den Berg",
+      "Vitaly Janelt"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Coventry City",
+   "borta": "Brentford"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Manchester United|Sunderland": {
+   "lag": [
+    {
+     "lag": "Manchester Utd",
+     "ute": false,
+     "brukar": [
+      "Bruno Fernandes",
+      "Bryan Mbeumo",
+      "Diogo Dalot",
+      "Harry Maguire",
+      "Kobbie Mainoo",
+      "Leny Yoro",
+      "Luke Shaw",
+      "Senne Lammens",
+      "Youri Tielemans"
+     ]
+    },
+    {
+     "lag": "Sunderland",
+     "ute": false,
+     "brukar": [
+      "Chemsdine Talbi",
+      "Jules Ahoka",
+      "Kevin Danso",
+      "Luke O'Nien",
+      "Noah Sadiki",
+      "Nordi Mukiele",
+      "Reinildo Mandava",
+      "Robin Roefs",
+      "Trai Hume",
+      "Wilson Isidor"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Manchester United",
+   "borta": "Sunderland"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Newcastle United|Nottingham Forest": {
+   "lag": [
+    {
+     "lag": "Newcastle",
+     "ute": false,
+     "brukar": [
+      "Dan Burn",
+      "Harvey Barnes",
+      "Jacob Murphy",
+      "Jacob Ramsey",
+      "Lewis Hall",
+      "Lewis Miley",
+      "Lukáš Horníček",
+      "Malick Thiaw",
+      "William Osula"
+     ]
+    },
+    {
+     "lag": "Nottingham",
+     "ute": false,
+     "brukar": [
+      "Dan Ndoye",
+      "Daniel Muñoz",
+      "Jair",
+      "Liam Delap",
+      "Matz Sels",
+      "Morgan Gibbs-White",
+      "Murillo",
+      "Neco Williams",
+      "Ousmane Diomande",
+      "Ryan Yates",
+      "Xaver Schlager"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Newcastle United",
+   "borta": "Nottingham Forest"
+  },
+  "match|E0|2026-12-30T20:15:00Z|Aston Villa|Liverpool": {
+   "lag": [
+    {
+     "lag": "Aston Villa",
+     "ute": false,
+     "brukar": [
+      "Alysson",
+      "Boubacar Kamara",
+      "Ian Maatsen",
+      "Johan Manzambi",
+      "John McGinn",
+      "Nicolas Jackson",
+      "Pau Torres",
+      "Taylor Harwood-Bellis",
+      "Victor Lindelöf",
+      "Zion Suzuki"
+     ]
+    },
+    {
+     "lag": "Liverpool",
+     "ute": false,
+     "brukar": [
+      "Alexander Isak",
+      "Alexis Mac Allister",
+      "Alisson",
+      "Bradley Barcola",
+      "Dominik Szoboszlai",
+      "Florian Wirtz",
+      "Jérémy Jacquet",
+      "Miloš Kerkez",
+      "Ronald Araújo",
+      "Virgil van Dijk"
+     ]
+    }
+   ],
+   "start": "2026-12-30T20:15:00Z",
+   "hemma": "Aston Villa",
+   "borta": "Liverpool"
+  },
+  "match|E0|2026-12-30T20:15:00Z|Ipswich Town|Chelsea": {
+   "lag": [
+    {
+     "lag": "Ipswich",
+     "ute": false,
+     "brukar": [
+      "Abdoul Ouattara",
+      "Abdul Fatawu Issahaku",
+      "Christian Walton",
+      "Dara O'Shea",
+      "Emersonn",
+      "Florentino Luís",
+      "Issa Diop",
+      "Julio Enciso",
+      "Leif Davis",
+      "Saša Lukić"
+     ]
+    },
+    {
+     "lag": "Chelsea",
+     "ute": false,
+     "brukar": [
+      "Cole Palmer",
+      "Emiliano Martínez",
+      "Josh Acheampong",
+      "Levi Colwill",
+      "Moisés Caicedo",
+      "Morgan Rogers",
+      "Pedro Neto",
+      "Pep Chavarría",
+      "Roméo Lavia"
+     ]
+    }
+   ],
+   "start": "2026-12-30T20:15:00Z",
+   "hemma": "Ipswich Town",
+   "borta": "Chelsea"
+  },
+  "1028072677|fb_sot_lag|2.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Hull",
+     "ute": false,
+     "brukar": [
+      "John Egan",
+      "Konstantinos Tzolakis",
+      "Lewie Coyle",
+      "Lucas Gourna-Douath",
+      "Matt Crooks",
+      "Mohamed Belloumi",
+      "Nobel Mendy",
+      "Oliver McBurnie",
+      "Regan Slater",
+      "Semi Ajayi",
+      "Sorba Thomas"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:30:00Z",
+   "hemma": "Hull",
+   "borta": "Leeds"
+  },
+  "1028142851|fb_sot_lag|3.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Burnley",
+     "ute": false,
+     "brukar": [
+      "Anel Ahmedhodžić",
+      "J. Banel",
+      "J. Cullen",
+      "J. Laurent",
+      "K. Walker",
+      "L. Ramazani",
+      "Lucas Pires",
+      "M. Weiss",
+      "R. Hatate"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Burnley",
+   "borta": "Lincoln City"
+  },
+  "1028142841|fb_sot_lag|3.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Bristol City",
+     "ute": false,
+     "brukar": [
+      "Brad Collins",
+      "Dominic Ballard",
+      "George Tanner",
+      "Jason Knight",
+      "Joe Williams",
+      "Noah Eile",
+      "Rio Cardines",
+      "Robert Atkinson",
+      "Scott Twine"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Bristol City",
+   "borta": "Stoke"
+  },
+  "match|E0|2026-12-29T19:30:00Z|Tottenham Hotspur|Brighton and Hove Albion": {
+   "lag": [
+    {
+     "lag": "Tottenham",
+     "ute": false,
+     "brukar": [
+      "Andy Robertson",
+      "Antonín Kinský",
+      "Dominic Solanke",
+      "James Maddison",
+      "Jan Paul van Hecke",
+      "Luca Williams-Barnett",
+      "Mateus Fernandes",
+      "Micky van de Ven",
+      "Mohammed Kudus",
+      "Pedro Porro",
+      "Sandro Tonali"
+     ]
+    },
+    {
+     "lag": "Brighton",
+     "ute": false,
+     "brukar": [
+      "Bart Verbruggen",
+      "Charalampos Kostoulas",
+      "Chema Andrés",
+      "Diego Gómez",
+      "Ferdi Kadıoğlu",
+      "Luka Vušković",
+      "Maxim De Cuyper",
+      "Olivier Boscagli",
+      "Pascal Groß",
+      "Pascal Struijk"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:30:00Z",
+   "hemma": "Tottenham Hotspur",
+   "borta": "Brighton and Hove Albion"
+  },
+  "match|E0|2026-12-29T19:30:00Z|Hull City|Leeds United": {
+   "lag": [
+    {
+     "lag": "Hull",
+     "ute": false,
+     "brukar": [
+      "John Egan",
+      "Konstantinos Tzolakis",
+      "Lewie Coyle",
+      "Lucas Gourna-Douath",
+      "Matt Crooks",
+      "Mohamed Belloumi",
+      "Nobel Mendy",
+      "Oliver McBurnie",
+      "Regan Slater",
+      "Semi Ajayi",
+      "Sorba Thomas"
+     ]
+    },
+    {
+     "lag": "Leeds",
+     "ute": false,
+     "brukar": [
+      "Ao Tanaka",
+      "Dominic Calvert-Lewin",
+      "Ethan Ampadu",
+      "Gabriel Gudmundsson",
+      "James Justin",
+      "James Trafford",
+      "Jayden Bogle",
+      "Nico Elvedi",
+      "Sean Longstaff",
+      "Tarik Muharemović"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:30:00Z",
+   "hemma": "Hull City",
+   "borta": "Leeds United"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Middlesbrough|Bolton Wanderers": {
+   "lag": [
+    {
+     "lag": "Middlesbrough",
+     "ute": false,
+     "brukar": [
+      "Adilson Malanda",
+      "Aidan Morris",
+      "Amario Cozier-Duberry",
+      "Ashley Phillips",
+      "Callum Brittain",
+      "Neto Borges",
+      "Radek Vitek",
+      "Sebastian Berhalter",
+      "Tommy Conway"
+     ]
+    },
+    {
+     "lag": "Bolton",
+     "ute": false,
+     "brukar": [
+      "Akin Famewo",
+      "Chris Forino",
+      "Gaizka Larrazabal",
+      "Gavin Bazunu",
+      "Josh Sheehan",
+      "Luca Stephenson",
+      "Max Conway",
+      "Rúben Rodrigues",
+      "Samuel Iling Junior",
+      "Xavier Simons"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Middlesbrough",
+   "borta": "Bolton Wanderers"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Bristol City|Stoke City": {
+   "lag": [
+    {
+     "lag": "Bristol City",
+     "ute": false,
+     "brukar": [
+      "Brad Collins",
+      "Dominic Ballard",
+      "George Tanner",
+      "Jason Knight",
+      "Joe Williams",
+      "Noah Eile",
+      "Rio Cardines",
+      "Robert Atkinson",
+      "Scott Twine"
+     ]
+    },
+    {
+     "lag": "Stoke",
+     "ute": false,
+     "brukar": [
+      "Ben Johnson",
+      "Ben Wilmot",
+      "Bosun Lawal",
+      "Ethan Galbraith",
+      "George Hirst",
+      "Jack McGlynn",
+      "Jun-Ho Bae",
+      "Justin Devenny",
+      "Luca Bombino",
+      "Luke Graham",
+      "Viktor Johansson"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Bristol City",
+   "borta": "Stoke City"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Burnley|Lincoln City": {
+   "lag": [
+    {
+     "lag": "Burnley",
+     "ute": false,
+     "brukar": [
+      "Anel Ahmedhodžić",
+      "J. Banel",
+      "J. Cullen",
+      "J. Laurent",
+      "K. Walker",
+      "L. Ramazani",
+      "Lucas Pires",
+      "M. Weiss",
+      "R. Hatate"
+     ]
+    },
+    {
+     "lag": "Lincoln",
+     "ute": false,
+     "brukar": [
+      "Adam Reach",
+      "Andrei Coubiș",
+      "Ben House",
+      "Daniel Oyegoke",
+      "Deji Elerewe",
+      "George Wickens",
+      "Ivan Varfolomeev",
+      "Reeco Hackett-Fairchild",
+      "Sonny Bradley"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Burnley",
+   "borta": "Lincoln City"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Norwich City|Charlton Athletic": {
+   "lag": [
+    {
+     "lag": "Norwich",
+     "ute": false,
+     "brukar": [
+      "Andre Brooks",
+      "Anthony Musaba",
+      "Ben Chrisene",
+      "Daniel Grimshaw",
+      "Harry Darling",
+      "Jack Stacey",
+      "Jacob Wright",
+      "Kenny McLean",
+      "Mathias Kvistgaarden",
+      "Paris Maghoma",
+      "Sam Field"
+     ]
+    },
+    {
+     "lag": "Charlton",
+     "ute": false,
+     "brukar": [
+      "Arthur Okonkwo",
+      "Billy Koumetio",
+      "Conor Coventry",
+      "Danny McNamara",
+      "Ivan Mesík",
+      "Joe Rankin-Costello",
+      "Karlan Grant",
+      "Matt Godden",
+      "Sonny Carey",
+      "Tyler Bindon",
+      "Tyreece Campbell"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Norwich City",
+   "borta": "Charlton Athletic"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Derby County|Sheffield United": {
+   "lag": [
+    {
+     "lag": "Derby",
+     "ute": false,
+     "brukar": [
+      "Alex Mowatt",
+      "Bobby Clark",
+      "Carlton Morris",
+      "Dion Sanderson",
+      "Jack Robinson",
+      "Jacob Widell Zetterström",
+      "Matt Clarke",
+      "Oscar Fraulo",
+      "Rhian Brewster",
+      "Ryan Hedges"
+     ]
+    },
+    {
+     "lag": "Sheffield Utd",
+     "ute": false,
+     "brukar": [
+      "Ben Brereton Díaz",
+      "Hamza Choudhury",
+      "Harrison Burrows",
+      "Japhet Tanganga",
+      "Jordan Ayew",
+      "Liam Kitching",
+      "Michael Cooper",
+      "Oliver Arblaster",
+      "Sydie Peck"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Derby County",
+   "borta": "Sheffield United"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Millwall|Portsmouth": {
+   "lag": [
+    {
+     "lag": "Millwall",
+     "ute": false,
+     "brukar": [
+      "Caleb Taylor",
+      "Camiel Neghli",
+      "Casper De Norre",
+      "Jake Cooper",
+      "Jenson Metcalfe",
+      "Lukas Jensen",
+      "Luke Cundle",
+      "Mark Sykes",
+      "Zak Sturge"
+     ]
+    },
+    {
+     "lag": "Portsmouth",
+     "ute": false,
+     "brukar": [
+      "Abu Kamara",
+      "Ebou Adams",
+      "Iyad Mohamed",
+      "Madiodio Dia",
+      "Nicolas Schmid",
+      "Odin Bailey",
+      "Regan Poole",
+      "Terry Devlin",
+      "Tyrese Shade",
+      "Zak Swanson"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Millwall",
+   "borta": "Portsmouth"
+  },
+  "match|E1|2026-12-29T19:45:00Z|West Bromwich Albion|Preston North End": {
+   "lag": [
+    {
+     "lag": "West Brom",
+     "ute": false,
+     "brukar": [
+      "Aune Selland Heggebø",
+      "Callum Styles",
+      "Chris Mepham",
+      "Felix Horn Myhre",
+      "George Campbell",
+      "Jayson Molumby",
+      "Jimmy-Jay Morgan",
+      "Max O'Leary",
+      "Nathaniel Phillips",
+      "Rabby Nzingoula"
+     ]
+    },
+    {
+     "lag": "Preston",
+     "ute": false,
+     "brukar": [
+      "Alfie Devine",
+      "Andrew Hughes",
+      "Andrew Moran",
+      "Delano Burgzorg",
+      "Greg Docherty",
+      "Jordan Thompson",
+      "Lee Nicholls",
+      "Odeluga Offiah",
+      "Stanley Mills",
+      "Thierry Small"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "West Bromwich Albion",
+   "borta": "Preston North End"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Swansea City|Queens Park Rangers": {
+   "lag": [
+    {
+     "lag": "Swansea",
+     "ute": false,
+     "brukar": [
+      "Ben Cabango",
+      "Elijah Just",
+      "Filip Lissah",
+      "Ji-sung Eom",
+      "Joseph Opoku",
+      "Josh Tymon",
+      "Lawrence Vigouroux",
+      "Melker Widell",
+      "Stephen Eustaquio",
+      "Stephen Welsh"
+     ]
+    },
+    {
+     "lag": "QPR",
+     "ute": false,
+     "brukar": [
+      "Glen Kamara",
+      "Harvey Vale",
+      "Ilias Chair",
+      "Kealey Adamson",
+      "Liam Morrison",
+      "Nicolas Madsen",
+      "Pierce Charles",
+      "Ronnie Edwards",
+      "Rumarn Burrell"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Swansea City",
+   "borta": "Queens Park Rangers"
+  },
+  "match|E1|2026-12-29T19:45:00Z|Watford|Wolverhampton Wanderers": {
+   "lag": [
+    {
+     "lag": "Watford",
+     "ute": false,
+     "brukar": [
+      "Branimir Mlačić",
+      "Edo Kayembe",
+      "Edoardo Bove",
+      "Federico Ravaglia",
+      "Hector Kyprianou",
+      "Iker Bravo",
+      "Matthew Pollock",
+      "Omar Haktab Traore",
+      "Stephy Mavididi"
+     ]
+    },
+    {
+     "lag": "Wolves",
+     "ute": false,
+     "brukar": [
+      "Adam Armstrong",
+      "André",
+      "Fer López",
+      "Hugo Bueno",
+      "José Sá",
+      "Kieran Trippier",
+      "Ladislav Krejčí",
+      "Mateus Mané",
+      "Nasser Djiga",
+      "Tommy Doyle"
+     ]
+    }
+   ],
+   "start": "2026-12-29T19:45:00Z",
+   "hemma": "Watford",
+   "borta": "Wolverhampton Wanderers"
+  }
+ }
+}

@@ -1,0 +1,1326 @@
+{
+ "datum": "2026-12-29",
+ "tid": "2026-12-29T19:55+00:00",
+ "matcher": [
+  {
+   "match": "Everton - Manchester City",
+   "start": "2026-12-29T20:15:00Z",
+   "marknader": 139,
+   "odds": {
+    "ph": 0.1632,
+    "pa": 0.6238,
+    "po": 0.6139
+   }
+  },
+  {
+   "match": "Birmingham - Cardiff City",
+   "start": "2026-12-29T20:00:00Z",
+   "marknader": 78,
+   "odds": {
+    "ph": 0.4856,
+    "pa": 0.2783,
+    "po": 0.6792
+   }
+  },
+  {
+   "match": "Southampton - West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "marknader": 100,
+   "odds": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  }
+ ],
+ "granskade": 317,
+ "per_statistik": {
+  "hornor": 110,
+  "sot": 36,
+  "mal": 95,
+  "raddn": 18,
+  "kort": 38,
+  "skott": 20
+ },
+ "felodds": [
+  {
+   "id": "1028142866|fb_skott_total|29.5||OT_OVER",
+   "niva": "felodds",
+   "tips": false,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_skott_total",
+   "stat": "skott",
+   "sida": null,
+   "linje": 29.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott (avgörs genom Opta Data)",
+   "val": "Över 29.5 skott i matchen",
+   "odds": 1.98,
+   "p": 0.7140613713616113,
+   "ev": 0.41384151529599045,
+   "ev_lag": 0.2869631152959904,
+   "traff": 10,
+   "matcher": 20,
+   "oddschans": 0.5050505050505051,
+   "skal": [
+    "väntat 33.6 skott"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     35.0,
+     46.0,
+     44.0,
+     37.0,
+     29.0,
+     31.0,
+     31.0,
+     28.0,
+     38.0,
+     27.0
+    ],
+    "a": [
+     35.0,
+     24.0,
+     29.0,
+     33.0,
+     22.0,
+     27.0,
+     28.0,
+     38.0,
+     26.0,
+     25.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Charlton",
+      "b",
+      "2026-12-26"
+     ],
+     [
+      "Blackburn",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Burnley",
+      "h",
+      "2026-12-09"
+     ],
+     [
+      "Wolves",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-11-27"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Derby",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Preston",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "West Brom",
+      "b",
+      "2026-11-03"
+     ]
+    ],
+    "a": [
+     [
+      "Norwich",
+      "h",
+      "2026-12-26"
+     ],
+     [
+      "Birmingham",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Bristol City",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-12-08"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-12-04"
+     ],
+     [
+      "Stoke",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Portsmouth",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Preston",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Blackburn",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-11-04"
+     ]
+    ]
+   },
+   "vantat": 33.590983042378014,
+   "p_unibet": 0.4798,
+   "p_vagd": 0.6028,
+   "lagsta_odds": 1.470461842793432,
+   "grans": 29.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  },
+  {
+   "id": "1028142866|fb_skott_lag|15.5|away|OT_OVER",
+   "niva": "felodds",
+   "tips": false,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_skott_lag",
+   "stat": "skott",
+   "sida": "away",
+   "linje": 15.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott av West Ham (avgörs genom Opta Data)",
+   "val": "West Ham över 15.5 skott",
+   "odds": 2.04,
+   "p": 0.6645508343845598,
+   "ev": 0.35568370214450185,
+   "ev_lag": 0.2249605021445018,
+   "traff": 9,
+   "matcher": 10,
+   "oddschans": 0.49019607843137253,
+   "skal": [
+    "väntat 18.3 skott för West Ham"
+   ],
+   "senaste": [
+    23.0,
+    9.0,
+    20.0,
+    18.0,
+    16.0,
+    19.0,
+    19.0,
+    30.0,
+    21.0,
+    18.0
+   ],
+   "motst": [
+    [
+     "Norwich",
+     "h",
+     "2026-12-26"
+    ],
+    [
+     "Birmingham",
+     "b",
+     "2026-12-19"
+    ],
+    [
+     "Bristol City",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Middlesbrough",
+     "h",
+     "2026-12-08"
+    ],
+    [
+     "Sheffield United",
+     "b",
+     "2026-12-04"
+    ],
+    [
+     "Stoke",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Portsmouth",
+     "b",
+     "2026-11-24"
+    ],
+    [
+     "Preston",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Blackburn",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Cardiff",
+     "b",
+     "2026-11-04"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 18.337341637180213,
+   "p_unibet": 0.4657,
+   "p_vagd": 0.5679,
+   "lagsta_odds": 1.5800145687461284,
+   "grans": 15.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  },
+  {
+   "id": "1028142866|fb_skott_total|28.5||OT_OVER",
+   "niva": "felodds",
+   "tips": true,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_skott_total",
+   "stat": "skott",
+   "sida": null,
+   "linje": 28.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott (avgörs genom Opta Data)",
+   "val": "Över 28.5 skott i matchen",
+   "odds": 1.76,
+   "p": 0.7641286544392434,
+   "ev": 0.3448664318130683,
+   "ev_lag": 0.2320856318130684,
+   "traff": 12,
+   "matcher": 20,
+   "oddschans": 0.5681818181818182,
+   "skal": [
+    "väntat 33.6 skott"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     35.0,
+     46.0,
+     44.0,
+     37.0,
+     29.0,
+     31.0,
+     31.0,
+     28.0,
+     38.0,
+     27.0
+    ],
+    "a": [
+     35.0,
+     24.0,
+     29.0,
+     33.0,
+     22.0,
+     27.0,
+     28.0,
+     38.0,
+     26.0,
+     25.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Charlton",
+      "b",
+      "2026-12-26"
+     ],
+     [
+      "Blackburn",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Burnley",
+      "h",
+      "2026-12-09"
+     ],
+     [
+      "Wolves",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-11-27"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Derby",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Preston",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "West Brom",
+      "b",
+      "2026-11-03"
+     ]
+    ],
+    "a": [
+     [
+      "Norwich",
+      "h",
+      "2026-12-26"
+     ],
+     [
+      "Birmingham",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Bristol City",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-12-08"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-12-04"
+     ],
+     [
+      "Stoke",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Portsmouth",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Preston",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Blackburn",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-11-04"
+     ]
+    ]
+   },
+   "vantat": 33.590983042378014,
+   "p_unibet": 0.5398,
+   "p_vagd": 0.6609,
+   "lagsta_odds": 1.374114154599455,
+   "grans": 28.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  },
+  {
+   "id": "1028142866|fb_skott_lag|14.5|away|OT_OVER",
+   "niva": "felodds",
+   "tips": false,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_skott_lag",
+   "stat": "skott",
+   "sida": "away",
+   "linje": 14.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott av West Ham (avgörs genom Opta Data)",
+   "val": "West Ham över 14.5 skott",
+   "odds": 1.76,
+   "p": 0.7285749502979779,
+   "ev": 0.2822919125244412,
+   "ev_lag": 0.16951111252444107,
+   "traff": 9,
+   "matcher": 10,
+   "oddschans": 0.5681818181818182,
+   "skal": [
+    "väntat 18.3 skott för West Ham"
+   ],
+   "senaste": [
+    23.0,
+    9.0,
+    20.0,
+    18.0,
+    16.0,
+    19.0,
+    19.0,
+    30.0,
+    21.0,
+    18.0
+   ],
+   "motst": [
+    [
+     "Norwich",
+     "h",
+     "2026-12-26"
+    ],
+    [
+     "Birmingham",
+     "b",
+     "2026-12-19"
+    ],
+    [
+     "Bristol City",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Middlesbrough",
+     "h",
+     "2026-12-08"
+    ],
+    [
+     "Sheffield United",
+     "b",
+     "2026-12-04"
+    ],
+    [
+     "Stoke",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Portsmouth",
+     "b",
+     "2026-11-24"
+    ],
+    [
+     "Preston",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Blackburn",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "Cardiff",
+     "b",
+     "2026-11-04"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 18.337341637180213,
+   "p_unibet": 0.5398,
+   "p_vagd": 0.6396,
+   "lagsta_odds": 1.441169504346208,
+   "grans": 14.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  },
+  {
+   "id": "1028142866|fb_skott_total|27.5||OT_OVER",
+   "niva": "felodds",
+   "tips": false,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_skott_total",
+   "stat": "skott",
+   "sida": null,
+   "linje": 27.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal skott (avgörs genom Opta Data)",
+   "val": "Över 27.5 skott i matchen",
+   "odds": 1.57,
+   "p": 0.8095644564346585,
+   "ev": 0.27101619660241383,
+   "ev_lag": 0.17041059660241387,
+   "traff": 14,
+   "matcher": 20,
+   "oddschans": 0.6369426751592356,
+   "skal": [
+    "väntat 33.6 skott"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     35.0,
+     46.0,
+     44.0,
+     37.0,
+     29.0,
+     31.0,
+     31.0,
+     28.0,
+     38.0,
+     27.0
+    ],
+    "a": [
+     35.0,
+     24.0,
+     29.0,
+     33.0,
+     22.0,
+     27.0,
+     28.0,
+     38.0,
+     26.0,
+     25.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Charlton",
+      "b",
+      "2026-12-26"
+     ],
+     [
+      "Blackburn",
+      "h",
+      "2026-12-19"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-12-12"
+     ],
+     [
+      "Burnley",
+      "h",
+      "2026-12-09"
+     ],
+     [
+      "Wolves",
+      "b",
+      "2026-12-05"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-11-27"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Derby",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Preston",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "West Brom",
+      "b",
+      "2026-11-03"
+     ]
+    ],
+    "a": [
+     [
+      "Norwich",
+      "h",
+      "2026-12-26"
+     ],
+     [
+      "Birmingham",
+      "b",
+      "2026-12-19"
+     ],
+     [
+      "Bristol City",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Middlesbrough",
+      "h",
+      "2026-12-08"
+     ],
+     [
+      "Sheffield United",
+      "b",
+      "2026-12-04"
+     ],
+     [
+      "Stoke",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Portsmouth",
+      "b",
+      "2026-11-24"
+     ],
+     [
+      "Preston",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Blackburn",
+      "b",
+      "2026-11-07"
+     ],
+     [
+      "Cardiff",
+      "b",
+      "2026-11-04"
+     ]
+    ]
+   },
+   "vantat": 33.590983042378014,
+   "p_unibet": 0.6051,
+   "p_vagd": 0.7185,
+   "lagsta_odds": 1.29699370032156,
+   "grans": 27.5,
+   "over": true,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  }
+ ],
+ "mojliga": [
+  {
+   "id": "1028142866|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Southampton",
+   "val": "Southampton under 2.5 kort",
+   "odds": 1.56,
+   "p": 0.7420607615126145,
+   "ev": 0.15761478795967854,
+   "ev_lag": 0.05764998795967857,
+   "traff": 5,
+   "matcher": 10,
+   "oddschans": 0.641025641025641,
+   "skal": [
+    "väntat 1.8 kort för Southampton"
+   ],
+   "senaste": [
+    4.0,
+    1.0,
+    4.0,
+    3.0,
+    2.0,
+    5.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Charlton",
+     "b",
+     "2026-12-26"
+    ],
+    [
+     "Blackburn",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Cardiff",
+     "b",
+     "2026-12-12"
+    ],
+    [
+     "Burnley",
+     "h",
+     "2026-12-09"
+    ],
+    [
+     "Wolves",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Middlesbrough",
+     "h",
+     "2026-11-27"
+    ],
+    [
+     "Sheffield United",
+     "b",
+     "2026-11-24"
+    ],
+    [
+     "Derby",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Preston",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "West Brom",
+     "b",
+     "2026-11-03"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.7571701325238585,
+   "p_unibet": 0.5884,
+   "p_vagd": 0.6697,
+   "lagsta_odds": 1.4149784686899267,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.358,
+    "pa": 0.3799,
+    "po": 0.5844
+   }
+  },
+  {
+   "id": "1028142848|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Birmingham - Cardiff City",
+   "liga": "E1",
+   "home": "Birmingham",
+   "away": "Cardiff",
+   "start": "2026-12-29T20:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Birmingham",
+   "val": "Birmingham under 2.5 kort",
+   "odds": 1.48,
+   "p": 0.7627029066431507,
+   "ev": 0.12880030183186286,
+   "ev_lag": 0.03396190183186287,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.6756756756756757,
+   "skal": [
+    "väntat 1.7 kort för Birmingham"
+   ],
+   "senaste": [
+    5.0,
+    0.0,
+    1.0,
+    3.0,
+    0.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Blackburn",
+     "b",
+     "2026-12-26"
+    ],
+    [
+     "West Ham",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Portsmouth",
+     "b",
+     "2026-12-12"
+    ],
+    [
+     "Watford",
+     "h",
+     "2026-12-08"
+    ],
+    [
+     "Charlton",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Bolton",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Burnley",
+     "b",
+     "2026-11-25"
+    ],
+    [
+     "Stoke",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Swansea",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Millwall",
+     "h",
+     "2026-11-03"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.6792023806253877,
+   "p_unibet": 0.6186,
+   "p_vagd": 0.6954,
+   "lagsta_odds": 1.3766828352881424,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4856,
+    "pa": 0.2783,
+    "po": 0.6792
+   }
+  }
+ ],
+ "nya_i_boken": 2,
+ "tips": [
+  {
+   "id": "1028142866|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Southampton - West Ham",
+   "liga": "E1",
+   "home": "Southampton",
+   "away": "West Ham",
+   "start": "2026-12-29T20:15:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Southampton",
+   "val": "Southampton under 2.5 kort",
+   "odds": 1.54,
+   "p": 0.7731907465907044,
+   "ev": 0.1907137497496849,
+   "ev_lag": 0.09203054974968472,
+   "traff": 6,
+   "matcher": 10,
+   "oddschans": 0.6493506493506493,
+   "skal": [
+    "väntat 1.6 kort för Southampton"
+   ],
+   "senaste": [
+    1.0,
+    4.0,
+    3.0,
+    2.0,
+    5.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "motst": [
+    [
+     "Blackburn",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Cardiff",
+     "b",
+     "2026-12-12"
+    ],
+    [
+     "Burnley",
+     "h",
+     "2026-12-09"
+    ],
+    [
+     "Wolves",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Middlesbrough",
+     "h",
+     "2026-11-27"
+    ],
+    [
+     "Sheffield United",
+     "b",
+     "2026-11-24"
+    ],
+    [
+     "Derby",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Preston",
+     "b",
+     "2026-11-07"
+    ],
+    [
+     "West Brom",
+     "b",
+     "2026-11-03"
+    ],
+    [
+     "QPR",
+     "h",
+     "2026-10-31"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.6391598260986435,
+   "lagsta_odds": 1.3580090095876782,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.3596,
+    "pa": 0.377,
+    "po": 0.5959
+   },
+   "nu": {
+    "linje": 2.5,
+    "odds": 1.56,
+    "hall": "mot",
+    "tid": "2026-12-29T19:55+00:00"
+   }
+  },
+  {
+   "id": "1028142848|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "Birmingham - Cardiff City",
+   "liga": "E1",
+   "home": "Birmingham",
+   "away": "Cardiff",
+   "start": "2026-12-29T20:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Birmingham",
+   "val": "Birmingham under 2.5 kort",
+   "odds": 1.47,
+   "p": 0.7627029066431507,
+   "ev": 0.1494551660859078,
+   "ev_lag": 0.03396190183186287,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.6802721088435374,
+   "skal": [
+    "väntat 1.7 kort för Birmingham"
+   ],
+   "senaste": [
+    5.0,
+    0.0,
+    1.0,
+    3.0,
+    0.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Blackburn",
+     "b",
+     "2026-12-26"
+    ],
+    [
+     "West Ham",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Portsmouth",
+     "b",
+     "2026-12-12"
+    ],
+    [
+     "Watford",
+     "h",
+     "2026-12-08"
+    ],
+    [
+     "Charlton",
+     "b",
+     "2026-12-05"
+    ],
+    [
+     "Bolton",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Burnley",
+     "b",
+     "2026-11-25"
+    ],
+    [
+     "Stoke",
+     "b",
+     "2026-11-21"
+    ],
+    [
+     "Swansea",
+     "h",
+     "2026-11-07"
+    ],
+    [
+     "Millwall",
+     "h",
+     "2026-11-03"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.6792023806253877,
+   "p_unibet": 0.6186,
+   "p_vagd": 0.6954,
+   "lagsta_odds": 1.3766828352881424,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4856,
+    "pa": 0.2783,
+    "po": 0.6792
+   },
+   "nu": {
+    "linje": 2.5,
+    "odds": 1.48,
+    "hall": "mot",
+    "tid": "2026-12-29T19:55+00:00"
+   }
+  }
+ ],
+ "kombos": [],
+ "bevakning": [
+  {
+   "match": "Southampton - West Ham",
+   "marknad": "Antal skott (avgörs genom Opta Data)",
+   "val": "Över 30.5 skott i matchen",
+   "odds": 2.28,
+   "p": 0.6602415163147002,
+   "ev": 0.5053506571975164
+  },
+  {
+   "match": "Everton - Manchester City",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 5.3,
+   "p": 0.25599783575409885,
+   "ev": 0.3567885294967239
+  },
+  {
+   "match": "Southampton - West Ham",
+   "marknad": "Antal mål för Southampton",
+   "val": "Southampton över 2.5 mål",
+   "odds": 4.4,
+   "p": 0.29657350041093977,
+   "ev": 0.30492340180813504
+  },
+  {
+   "match": "Everton - Manchester City",
+   "marknad": "Antal mål för Manchester City",
+   "val": "Manchester City under 1.5 mål",
+   "odds": 2.55,
+   "p": 0.5090649849752431,
+   "ev": 0.2981157116868698
+  },
+  {
+   "match": "Southampton - West Ham",
+   "marknad": "Antal mål för Southampton",
+   "val": "Southampton över 3.5 mål",
+   "odds": 10.0,
+   "p": 0.1254841100584464,
+   "ev": 0.25484110058446396
+  },
+  {
+   "match": "Everton - Manchester City",
+   "marknad": "Antal mål för Manchester City",
+   "val": "Manchester City under 0.5 mål",
+   "odds": 6.5,
+   "p": 0.19213051798410163,
+   "ev": 0.24884836689666057
+  },
+  {
+   "match": "Everton - Manchester City",
+   "marknad": "Antal mål",
+   "val": "Under 2.5 mål i matchen",
+   "odds": 2.48,
+   "p": 0.5034441060629016,
+   "ev": 0.24854138303599593
+  },
+  {
+   "match": "Birmingham - Cardiff City",
+   "marknad": "Antal mål för Cardiff City",
+   "val": "Cardiff City under 0.5 mål",
+   "odds": 3.85,
+   "p": 0.30595091511186556,
+   "ev": 0.17791102318068241
+  }
+ ],
+ "avvisade": [
+  "7 matcher en annan dag: granskas på matchdagen."
+ ],
+ "okanda": [
+  "Player's shots on target (Settled using Opta data)",
+  "Player's shots (Settled using Opta data)",
+  "Player's fouls conceded (Settled using Opta data)",
+  "Asian Total",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Total Goals - 2nd Half",
+  "Total Corners - 1st Half",
+  "Total Offsides (Settled using Opta data)",
+  "Total Corners - 2nd Half",
+  "Total Penalties Scored",
+  "Total Goals by Manchester City - 1st Half",
+  "Total Goals - 0:00-4:59",
+  "Total Penalties Awarded",
+  "Total Goals by Manchester City - 2nd Half",
+  "Total Goals - 0:00-14:59",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Fouls conceded by Manchester City (Settled using Opta data)",
+  "Total Corners Interval - 0:00-4:59",
+  "Total Corners Interval - 0:00-14:59",
+  "Total Goals by Birmingham - 1st Half",
+  "Total Corners By Southampton - 1st Half",
+  "Total Goals by Southampton - 2nd Half",
+  "Total Goals by West Ham - 2nd Half"
+ ]
+}
