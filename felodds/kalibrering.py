@@ -15,6 +15,7 @@ filer fanns när versionen infördes (GAMLA) räknas med den gamla modellen, äv
 from __future__ import annotations
 
 import math
+import urllib.request
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -140,20 +141,24 @@ def kalibrera(p: float, ab: tuple[float, float]) -> float:
     return 1 / (1 + math.exp(-(a + b * math.log(p / (1 - p)))))
 
 
-def hamta_fixtures(mapp: Path, now: datetime | None = None) -> None:
-    """football-datas lista över kommande matcher (med domare i England), högst var tredje timme. Fel stoppar inget."""
+def hamta_fixtures(mapp: Path, now: datetime | None = None, oppna=urllib.request.urlopen) -> bool:
+    """football-datas lista över kommande matcher (med domare i England), högst var tredje timme. Fel stoppar inget men
+    skrivs ut (2026-12-30: paketet requests fanns inte i molnet, felet syntes inte och domaren användes aldrig)."""
     now = now or datetime.now(timezone.utc)
     f = Path(mapp) / FIXTURES_FIL
     try:
         if f.exists() and now.timestamp() - f.stat().st_mtime < FIXTURES_H * 3600:
-            return
-        import requests
-        r = requests.get(FIXTURES, timeout=30, headers={"User-Agent": "felodds (privat analys)"})
-        if r.ok and r.content.lstrip(b"\xef\xbb\xbf").startswith(b"Div"):
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_bytes(r.content)
-    except Exception:
-        pass
+            return True
+        with oppna(urllib.request.Request(FIXTURES, headers={"User-Agent": "felodds-privat-analys/0.1"}), timeout=30) as r:
+            data = r.read()
+        if not data.lstrip(b"\xef\xbb\xbf").startswith(b"Div"):
+            raise ValueError("oväntat innehåll")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+        return True
+    except Exception as e:
+        print(f"Domarlistan kunde inte hämtas ({type(e).__name__}): korten räknas utan domare.")
+        return False
 
 
 class Domare:
