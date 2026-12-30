@@ -25,10 +25,12 @@ def tips(start, **kw) -> dict:
 
 
 def test_rubriken_raknar_de_spel_som_visas():
-    assert dashboard._rubrik_idag(0, 0, 0, "Inget spel idag") == "Inget spel idag"
-    assert dashboard._rubrik_idag(0, 1, 0, "x") == "1 singel idag"
-    assert dashboard._rubrik_idag(0, 3, 1, "x") == "3 singlar och 1 kombo idag"
-    assert dashboard._rubrik_idag(1, 2, 2, "x") == "1 systemspel, 2 singlar och 2 kombos idag"
+    # ta, väntar på rättning, avgjorda, pågår (2026-12-30: kommande, pågående och avgjorda skiljs åt)
+    assert dashboard._lagestext(0, 0, 0, 0, "Inget spel idag") == "Inget spel idag"
+    assert dashboard._lagestext(1, 0, 0, 0, "x") == "1 spel att ta"
+    assert dashboard._lagestext(3, 1, 2, 0, "x") == "3 spel att ta · 1 rättas · 2 avgjorda"
+    assert dashboard._lagestext(0, 0, 1, 0, "x") == "Inga spel att ta · 1 avgjort"
+    assert dashboard._lagestext(0, 0, 0, 2, "x") == ""          # bara det som pågår (visas bredvid)
 
 
 def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():

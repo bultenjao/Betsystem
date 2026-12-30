@@ -124,7 +124,7 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     for namn in ("Championship", "Ligue 1"):
         assert f"<h2>{namn}</h2>" in fot
     assert "<h2>La Liga</h2>" not in fot                                   # ligor utan match döljs (plan avsnitt 53)
-    assert "1 systemspel idag" in fot and "Egen modell som kontroll" not in fot and "fo bra" in fot
+    assert "1 spel att ta" in fot and "Egen modell som kontroll" not in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]
     assert "pickfot" not in kort and "Leeds vinner" in kort and "data-id='f" in kort   # Min kassa borttagen 2026-12-06

@@ -56,12 +56,17 @@ jobs:
         id: dag
         run: echo "dag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       # NHL-datan från en tidigare körning (plan avsnitt 52): går hämtningen fel analyseras Unibet-filerna ändå
-      - uses: actions/cache@v4
+      # Senaste nyhämtade kopian; sparas bara när NHL-datan hämtats i den här körningen (steget sist), så att en gammal
+      # kopia aldrig sparas på nytt (2026-12-30: en kopia från 3 december hade följt med i nästan fyra veckor)
+      - uses: actions/cache/restore@v4
         with:
           path: data/raw
-          key: nhl-raw-${{ steps.dag.outputs.dag }}
-          restore-keys: nhl-raw-
+          key: nhl-raw-ny-${{ steps.dag.outputs.dag }}-${{ github.run_id }}
+          restore-keys: |
+            nhl-raw-ny-
+            nhl-raw-
       - name: Kör
+        id: kor
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
@@ -79,3 +84,10 @@ jobs:
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           LAGE: ${{ github.event_name == 'push' && 'push' || github.event_name == 'workflow_dispatch' && inputs.lage || github.event.schedule == '30 6 * * *' && 'analys' || github.event.schedule == '0 17 * * *' && 'uppdatering' || (github.event.schedule == '10 7,8,9 * * *' || github.event.schedule == '40 17,18 * * *') && 'eftersyn' || github.event.schedule == '0 8 * * *' && 'fotboll' || github.event.schedule == '30 17 * * *' && 'fotbollsskanning' || (github.event.schedule == '7,27,47 12-23 28-31 * *' || github.event.schedule == '7,27,47 0-3 28-31 * *') && 'tat' || 'skanning' }}
         run: python3 scripts/moln.py "$LAGE"
+      - name: Spara NHL-datan
+        if: always() && steps.kor.outputs.nhl == 'ja'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw
+          key: nhl-raw-ny-${{ steps.dag.outputs.dag }}-${{ github.run_id }}

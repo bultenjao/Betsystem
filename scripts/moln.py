@@ -195,10 +195,39 @@ def _tom_ovanpa_main(root: Path, namn: list[str]) -> bool:
     return False
 
 
+SPARAD_DAGAR = 3        # äldre sparad NHL-data används inte
+
+
 def har_sparad_nhl_data(root: Path) -> bool:
     """Finns NHL-data från en tidigare körning (GitHubs cache, plan avsnitt 52)? Då kan Unibet-filerna analyseras ändå."""
     raw = Path(root) / "data" / "raw"
-    return (raw / "moneypuck").is_dir() and any(raw.glob("nhl_games_*.json"))
+    return (raw / "moneypuck").is_dir() and any(raw.glob("nhl_games_*.json")) and not nhl_data_gammal(raw)
+
+
+def nhl_data_gammal(raw: Path, idag=None) -> bool:
+    """Är den sparade NHL-datan mer än SPARAD_DAGAR gammal: saknas resultat i flera matcher som borde vara spelade?
+
+    Cachen i GitHub bar med sig en kopia från 3 december i nästan fyra veckor (2026-12-30): nyckeln var dagens datum,
+    så dagens första körning sparade den gamla kopian och de färska kunde inte skriva över den. Med en så gammal kopia
+    ska filerna vänta på nästa körning i stället för att analyseras."""
+    from datetime import timedelta
+    f = sorted(Path(raw).glob("nhl_games_2*.json"))
+    try:
+        rader = json.loads(f[-1].read_text(encoding="utf-8")) if f else []
+    except (OSError, ValueError):
+        return True
+    grans = ((idag or datetime.now(timezone.utc).date()) - timedelta(days=SPARAD_DAGAR)).isoformat()
+    saknas = [r for r in rader if r.get("gameScheduleStateId", 1) == 1 and r.get("gameStateId") not in (6, 7)
+              and str(r.get("gameDate") or "9999") < grans]
+    return len(saknas) >= 3          # enstaka uppskjutna matcher räknas inte
+
+
+def _markera_ny_nhl_data():
+    """Säger till arbetsflödet att data/raw är nyhämtad och ska sparas i GitHubs cache (steget "Spara NHL-datan")."""
+    ut = os.environ.get("GITHUB_OUTPUT")
+    if ut:
+        with open(ut, "a", encoding="utf-8") as fil:
+            fil.write("nhl=ja\n")
 
 
 def hamta_nhl_data(root: Path = ROOT, lage: Path = LAGE):
@@ -211,6 +240,7 @@ def hamta_nhl_data(root: Path = ROOT, lage: Path = LAGE):
         hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
         status["ok"] = True
         status["steg"] = dict(hamta_nhl.STEG)
+        _markera_ny_nhl_data()
     except BaseException as e:
         status["steg"] = dict(hamta_nhl.STEG)
         status.update(ok=False, fel=type(e).__name__)

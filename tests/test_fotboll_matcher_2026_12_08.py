@@ -143,7 +143,7 @@ def test_skriptet_tal_pagaende_fotboll_och_exakta_namn_forst():
     # FBMV används av livehämtningen som körs direkt: den måste deklareras före första användningen
     assert js.index("const FBMV=") < js.index("FBMV[")
     assert "function lagExakt(" in js and "lv.find(pe)||lv.find(p)" in js
-    assert "spel live" in js and "'1 live'" not in js
+    assert "n+' pågår'" in js and "'1 live'" not in js
     assert "Målen och händelserna har inte kommit från källan än" in js
 
 

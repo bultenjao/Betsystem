@@ -75,5 +75,5 @@ def test_sidan_visar_kommande_speldags_analys_fore_kl_10(tmp_path):
 def test_molnet_cachar_nhl_datan_och_kan_analysera_med_den():
     import moln
     text = (ROOT / ".github" / "workflows" / "dagens.yml").read_text(encoding="utf-8")
-    assert "actions/cache@v4" in text and "path: data/raw" in text and "restore-keys: nhl-raw-" in text
+    assert "actions/cache/restore@v4" in text and "path: data/raw" in text and "nhl-raw-ny-" in text
     assert callable(moln.har_sparad_nhl_data)

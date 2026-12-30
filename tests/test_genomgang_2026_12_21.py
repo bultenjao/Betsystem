@@ -15,12 +15,13 @@ def test_ingen_lagestid_pa_tipskorten():
 
 def test_rubriken_raknar_tips_vars_match_borjat():
     nu = datetime.now(timezone.utc)
-    p = dict(typ="singel", status="oppen", forst=nu.isoformat(), vantar=False)
-    assert D._startade_idag([p, dict(p, typ="kombo")], "hockey") == (1, 1)
-    assert D._startade_idag([p], "fotboll") == (1, 0)
-    # väntande tips räknas redan bland dagens singlar, och gårdagens hör inte till idag
-    assert D._startade_idag([dict(p, vantar=True)], "fotboll") == (0, 0)
-    assert D._startade_idag([dict(p, forst=(nu - timedelta(days=2)).isoformat())], "hockey") == (0, 0)
+    p = dict(typ="singel", status="oppen", forst=nu.isoformat(), start=nu.isoformat(), vantar=False, sport="hockey")
+    assert D._antal_pagar([p, dict(p, typ="kombo")], "hockey") == (2, 0) and D._antal_pagar([p], "fotboll") == (0, 0)
+    # väntande tips räknas redan bland dagens singlar, och en match som är slut väntar på rättning
+    assert D._antal_pagar([dict(p, vantar=True)], "hockey") == (0, 0)
+    assert D._antal_pagar([dict(p, start=(nu - timedelta(hours=6)).isoformat())], "hockey") == (0, 1)
+    v = dict(p, status="vann")
+    assert D._avgjorda_idag([p, v], "hockey") == 1 and D._avgjorda_idag([dict(v, forst=(nu - timedelta(days=2)).isoformat())], "hockey") == 0
     assert D._pagar_nu([p]) and not D._pagar_nu([dict(p, status="vann")]) and not D._pagar_nu([dict(p, vantar=True)])
 
 

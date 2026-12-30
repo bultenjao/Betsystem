@@ -568,10 +568,10 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         pass
     godk = int(j["godkand"].sum()) if not j.empty else 0
     huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
-             f"{E(m['home'])}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='h'></div></div></div>"
+             f"{E(m['home'])}</div><div class='lagab'>{E(h)}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='h'></div></div></div>"
              f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div>"
              "<div hidden class='kvlive'><b></b><small></small></div></div>"
-             f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='rekord'>"
+             f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='lagab'>{E(a)}</div><div class='rekord'>"
              f"{_rekord_html(ta.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='a'></div></div>{LM.marke(m['away'], 'stor')}</div></div>")
     mv = m.get("malvakter") or {}
     lagen = (f"<div class='lagkol lagrader'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
