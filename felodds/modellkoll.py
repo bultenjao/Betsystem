@@ -80,6 +80,10 @@ def fotboll(matcher: list[dict], domarmatcher: int, domare: int, historik_saknas
     ut.append(punkt("Matchbilden", mb >= .5 * len(matcher), f"{mb} av {_antal(len(matcher), 'match', 'matcher')}"))
     ut.append(punkt("Resultat och statistik", not historik_saknas, f"till och med {senaste}"
                     + (f"; saknar {', '.join(historik_saknas[:4])}" if historik_saknas else "")))
+    kort = [m for m in par if str(m.get("familj")).startswith("fb_kort") and m["utfallstyp"] == "OT_UNDER"]
+    if kort:             # kravet för kort under (variant 173)
+        h = sum(m.get("p_hojd") is not None for m in kort)
+        ut.append(punkt("Kort under med höjt antal", h == len(kort), f"{h} av {len(kort)} linjer"))
     ut.append(punkt("Statistiker", not stat_saknas, "alla" if not stat_saknas else "saknar " + ", ".join(stat_saknas)))
     ut.append(punkt("Unibets pris", all(m.get("p_unibet") is not None for m in par), f"{len(par)} utfall"))
     return ut + [_fel_punkt()]

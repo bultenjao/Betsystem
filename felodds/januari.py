@@ -20,6 +20,7 @@ MAX_SAMMA_TYP = 1           # singlar per sport och speldag på samma typ av spe
 MAX_KOMBOS = 1              # per sport och speldag
 MAX_SINGLAR = 2             # per sport och speldag, över alla hämtningar (plan avsnitt 70)
 SKOTTLYFT = 0.85            # skott per match som hockeymodellen ligger för lågt 2026/27 (plan avsnitt 70 och 71)
+KORTLYFT = 0.075            # kort per lag som fotbollsmodellen ligger för lågt 2026/27 (variant 173, plan avsnitt 72)
 LASMAL = 300                # avgjorda spel innan låset öppnas (användarens beslut, plan avsnitt 71)
 ENSIDIG = 0.95              # bara ena sidan hos Unibet: antagen marginal 5 %
 SENARE = timedelta(minutes=30)       # så lång tid efter registreringen räknas en analys som en senare hämtning
@@ -48,27 +49,31 @@ def satt_pris(bets: list) -> list:
     return bets
 
 
-def ar_skott_under(m: dict) -> bool:
-    """Hockeylagets eller matchens skott på mål, under."""
-    return m.get("familj") in ("shots_team", "shots_total") and m.get("utfallstyp") == "OT_UNDER"
+NIVAFEL = ("shots_team", "shots_total", "fb_kort_lag", "fb_kort_total")      # marknader där modellen väntar sig för få i år
+
+
+def ar_nivafel(m: dict) -> bool:
+    """Under i en marknad där modellen ligger för lågt i år: hockeyns lag- och matchskott, fotbollens kort."""
+    return m.get("familj") in NIVAFEL and m.get("utfallstyp") == "OT_UNDER"
 
 
 def forsiktig(b) -> tuple[float, float | None]:
     """(chans, sammanvägd chans) som kraven räknas på. Hockeyns skott under räknas med modellen höjd SKOTTLYFT skott per
-    match (p_hojd sätts i live.py), eftersom modellen ligger för lågt. En försiktighetsregel (användaren 2026-12-30)."""
+    match (p_hojd sätts i live.py) och fotbollens kort under med KORTLYFT kort per lag (fotbollsfiler.py), eftersom modellen
+    ligger för lågt i år. En försiktighetsregel (användaren 2026-12-30; korten variant 173)."""
     m = b.meta
     u, v = m.get("p_unibet"), m.get("p_vagd")
-    if not PA or not ar_skott_under(m):
+    if not PA or not ar_nivafel(m):
         return float(b.p), v
     p = float(m.get("p_hojd") or 0.0)            # saknas räkningen blir spelet inte tips
     return p, vag(p, u) if u is not None and p else None
 
 
 def tal_nivafelet(b) -> bool:
-    """Hockeyns skott under måste klara alla krav även när modellen höjs."""
+    """Hockeyns skott under och fotbollens kort under måste klara alla krav även när modellen höjs."""
     from .dagens import MIN_CHANS
     from .flagging import FELODDS_EV, Z80
-    if not ar_skott_under(b.meta):
+    if not ar_nivafel(b.meta):
         return True
     p, _ = forsiktig(b)
     return p >= MIN_CHANS and p * b.odds - 1 >= FELODDS_EV and (p - Z80 * b.se) * b.odds - 1 > 0

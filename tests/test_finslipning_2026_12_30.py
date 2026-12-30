@@ -93,7 +93,10 @@ def test_hockeyns_skott_under_maste_tala_att_modellen_hojs(jan):
     assert not TIPS.ar_tips(_bet(.59))                       # under 60 % med höjd modell
     assert not TIPS.ar_tips(_bet(None))                      # saknas räkningen: inget tips
     assert TIPS.ar_tips(_bet(None, utfall="OT_OVER"))        # över-spel påverkas inte
-    assert TIPS.ar_tips(_bet(None, familj="fb_kort_lag"))    # inte heller fotbollen
+    assert TIPS.ar_tips(_bet(None, familj="fb_hornor_lag"))  # inte heller fotbollens hörnor
+    for f in ("fb_kort_lag", "fb_kort_total"):               # korten har samma krav sedan variant 173
+        assert TIPS.ar_tips(_bet(.635, familj=f)) and not TIPS.ar_tips(_bet(.59, familj=f)) and not TIPS.ar_tips(_bet(None, familj=f))
+        assert TIPS.ar_tips(_bet(None, familj=f, utfall="OT_OVER"))
     assert not JAN.far_bli_komboben(_bet(.635)) and JAN.far_bli_komboben(_bet(.70, p=.72))
     r = TIPS.rad(_bet(.635))
     assert r["p"] == .66 and r["lagsta_odds"] == pytest.approx(max(1.05 / .635, 1.02 / JAN.vag(.635, .52)))

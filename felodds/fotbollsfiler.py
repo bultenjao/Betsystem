@@ -260,13 +260,19 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                     mu = mu_h if sida == "home" else mu_a
                     po = A.p_over(mu, k, linje)
                 skal = [f"väntat {mu:.1f} {A.NAMN[stat]}" + ("" if sida is None else f" för {h if sida == 'home' else a}")]
+                po_h = None
+                if stat == "kort":           # chansen om modellen höjs: kravet för kort under (variant 173, plan avsnitt 72)
+                    c = JAN.KORTLYFT
+                    po_h = A.p_over_total(mu_h + c, mu_a + c, k, rho, linje) if sida is None else A.p_over(mu + c, k, linje)
                 if JAN.PA and familj in KAL.FOTBOLL5:       # modellversion 5 (variant 170)
                     po = KAL.kalibrera(po, KAL.FOTBOLL5[familj])
                 elif v2 and domare and familj in KAL.DOMARE:
                     po = KAL.kalibrera(po, KAL.DOMARE[familj])
+                    po_h = KAL.kalibrera(po_h, KAL.DOMARE[familj])
                     skal.append(f"domare {domare[1]}")
                 elif v2 and familj in KAL.FOTBOLL:
                     po = KAL.kalibrera(po, KAL.FOTBOLL[familj])
+                    po_h = None if po_h is None else KAL.kalibrera(po_h, KAL.FOTBOLL[familj])
             for x in ut:
                 ja = x["type"] in ("OT_OVER", "OT_YES")
                 p = po if ja else 1 - po
@@ -283,6 +289,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                             modellversion=(KAL.VERSION5 if JAN.PA and (familj in KAL.FOTBOLL5 or stat in KAL.NIVA5) else KAL.VERSION4 if stat in A.V4 else KAL.VERSION if v2 else "v1"), domare=domare[1] if domare else None,
                             matchbild=None if modell != "matchbild" else {k_: round(mb[k_], 4) for k_ in ("ph", "pa", "po")})
                 if familj != "fb_mal_btts":
+                    if po_h is not None and not ja:
+                        meta["p_hojd"] = round(1 - po_h, 4)
                     if sida is None:      # matchens total: båda lagens senaste matcher räknas ihop
                         tot = {s_: mod.senaste(stat, liga, lag_)[1] for s_, lag_ in (("h", h), ("a", a))}
                         t1, t2 = (traff(tot[s_], linje, ja) for s_ in ("h", "a"))

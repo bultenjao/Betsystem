@@ -1461,7 +1461,7 @@ Användarens uppdrag: kontrollera, kalibrera och räkna antalet; bara skärpning
 
 Starten ligger fast: 2026-12-30 kl. 08:00 svensk tid. Inga nya varianter är prövade. Nästa variant är 173, nästa planavsnitt 72.
 
-## 72. Marknadskollen efter driftfelen (2026-12-30 kl. 15:45 svensk tid; användaren öppnar låset för detta: "finslipa alla marknader vi har inne, jämföra data")
+## 72. Marknadskollen efter driftfelen (2026-12-30 kl. 15:30 svensk tid; användaren öppnar låset för detta: "finslipa alla marknader vi har inne, jämföra data")
 
 Skrivet innan något räknats. Prov 150–172 räknas inte om. Det nya är att varje marknad kontrolleras var för sig med **exakt den modell som körs** (version 5, tre säsongers spelardata, domaren), mot två facit.
 
@@ -1473,3 +1473,30 @@ Skrivet innan något räknats. Prov 150–172 räknas inte om. Det nya är att v
 - **173, nivåfel per marknad:** visar kontroll 1 att en marknads nivåfel har ett 95 % intervall helt på ena sidan om noll, och klarar det BH (FDR 0,20) över alla marknader, ska tips åt det håll som modellen gynnar även klara alla krav när modellens väntade antal flyttas med det uppmätta felet. Samma regel som redan gäller hockeyns skott under (avsnitt 71). Räknas per marknad (alla ligor ihop), aldrig per liga.
 - **174, självrättande marknader:** en förskjutning per marknad och håll av den sammanvägda chansen (logit), skattad bara på tidigare dagar och krympt mot noll (normalfördelad förhandsgissning med spridning 0,15, vald nu). Prövas dag för dag från och med 9 december. Krav: lägre log loss än den sammanvägda chansen med 95 % intervall helt på rätt sida.
 - **175, marknader där Unibet bara visar "över"** (fotbollens skott, skott på mål, räddningar): stoppas som tips om den sammanvägda chansen överskattar linjerna som klarar januarikraven med minst 5 procentenheter i båda halvorna av december (före och från 15 december) och modellens log loss inte är bättre än Unibets.
+
+**Rättelse av måttet i 173 (samma eftermiddag, efter kontroll 1 men innan Unibets linjer lästs):** felet i väntat antal räknas före omkalibreringen, som redan flyttar chansen för bland annat kort, skott och spelarens skott. Regeln utlöses som förregistrerat (av felet i väntat antal), men påslaget är det som återstår **efter** kalibreringen: den förändring av väntat antal som gör att modellens chans i snitt blir lika med utfallet på marknadens godkända linjer. Annars räknas felet två gånger.
+
+**Resultat (samma eftermiddag).** Skript `scripts/marknadskoll.py`, siffror i `data/marknadskoll.json`.
+
+Kontroll 1, årets matcher (NHL 636, fotboll 870; "över" = hur mycket oftare över gick in än modellen sa, på de godkända linjerna):
+
+| Marknad | Väntat | Utfall | Över, procentenheter (95 %) |
+|---|---|---|---|
+| Hockey, lagets skott | 27,04 | 27,45 | +2,8 (+1,0 till +4,6) |
+| Hockey, matchens skott | 54,07 | 54,91 | +3,2 (+0,2 till +6,3) |
+| Spelarens skott | 1,56 | 1,54 | +0,1 (−0,3 till +0,5) |
+| Spelarens poäng | 0,49 | 0,47 | −0,3 (−0,8 till +0,1) |
+| Spelarens assist | 0,30 | 0,30 | −0,3 (−0,7 till +0,1) |
+| Lagets hörnor | 5,10 | 5,05 | −0,5 (−2,0 till +0,9) |
+| Lagets kort | 2,07 | 2,18 | +1,7 (−0,2 till +3,8) |
+| Matchens kort | 4,13 | 4,36 | +2,3 (−0,2 till +4,8) |
+| Lagets skott, fotboll | 13,91 | 13,99 | +0,8 (−0,5 till +2,0) |
+| Lagets skott på mål, fotboll | 4,53 | 4,63 | +2,5 (+0,9 till +4,0) |
+| Lagets räddningar | 3,03 | 3,14 | +2,5 (+0,9 till +4,1) |
+
+- **173 gäller korten.** Nivåfelet är +0,115 kort per lag (+0,04 till +0,19), +0,075 efter kalibreringen (`JAN.KORTLYFT`). Kort under ska klara alla krav även med det påslaget (`p_hojd` i `fotbollsfiler.granska`). Hockeyns skott: 0,83 skott per match mot de 0,85 som redan används, oförändrat. Räddningar utlöser också regeln (skott på mål gör det inte), men felet gynnar under och Unibet har bara över där. Spelarens skott utlöser den på väntat antal, men efter kalibreringen återstår inget fel.
+- **174 klarar inte** (+0,0004, KI −0,0005 till +0,0012). **175 klarar inte:** marknaderna med bara över gick in oftare än väntat före 15 december och mer sällan efter; inget stopp. Fotbollens skott över är fortfarande svagast bland linjerna som klarar kraven (matchens: 14 linjer i 6 matcher, 43 % mot 65 %).
+- **Kontroll 2, 350 matcher och 11 060 linjer:** den sammanvägda chansen har lägre log loss än Unibets pris utan marginal: +0,0027 (KI +0,0003 till +0,0050); fotboll +0,0044 (−0,0004 till +0,0095), hockey +0,0014 (−0,0002 till +0,0030). Modellen ensam är inte säkert bättre (+0,0010, −0,0038 till +0,0056). Det betyder att modellen tillför information, **inte** att spelen går med vinst: Unibets marginal är 8–9 %, och decembers linjer har använts många gånger (bland annat för att välja januarikraven).
+- Största avvikelsen: matchens kort under, modellen 62 %, sammanvägd 62 %, utfall 54 % (150 matcher). Samma håll som kontroll 1.
+
+Låset gäller igen. Nästa variant är 176, nästa planavsnitt 73.
