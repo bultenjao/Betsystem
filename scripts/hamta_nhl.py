@@ -236,7 +236,7 @@ def fetch_goalie_games(season: str, page: int = 100) -> list:
 def hamta_moneypuck(years: list[str], forny: bool) -> None:
     d = OUT / "moneypuck"
     d.mkdir(parents=True, exist_ok=True)
-    current = max(years)
+    current, fel = max(years), None
     for url, name in moneypuck_files(years):
         target = d / name
         # all_teams.csv och pågående säsong växer under säsongen; övriga filer ändras inte.
@@ -244,9 +244,15 @@ def hamta_moneypuck(years: list[str], forny: bool) -> None:
         if target.exists() and not (forny and live):
             print(f"MoneyPuck {name}: finns redan i cache")
             continue
-        size = download(url, target)
-        print(f"MoneyPuck {name}: {size / 1e6:.1f} MB sparad")
+        try:        # en fil som inte går att hämta får inte stoppa de andra
+            size = download(url, target)
+            print(f"MoneyPuck {name}: {size / 1e6:.1f} MB sparad")
+        except Exception as e:
+            fel = e
+            print(f"MoneyPuck {name}: kunde inte hämtas ({type(e).__name__} {getattr(e, 'code', '')}).")
         time.sleep(1.0)
+    if fel is not None:
+        raise fel
     print("Data: MoneyPuck.com (krediteras enligt villkoren, icke-kommersiellt bruk).")
 
 

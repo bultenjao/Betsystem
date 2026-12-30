@@ -198,6 +198,20 @@ def _tom_ovanpa_main(root: Path, namn: list[str]) -> bool:
 SPARAD_DAGAR = 3        # äldre sparad NHL-data används inte
 
 
+SPELARSASONGER = 3      # så många säsonger spelarloggar modellerna för spelare och lagens skott är prövade på
+
+
+def spelarsasonger(y: str | int) -> list[str]:
+    return [str(int(y) - i) for i in reversed(range(SPELARSASONGER))]
+
+
+def saknade_spelarfiler(raw: Path, y: str | int | None = None) -> list[str]:
+    """Spelarfiler som modellerna är prövade med men som saknas. Då analyseras inte NHL-filerna: siffrorna blir andra än
+    de prövade (2026-12-30: molnet hade bara årets fil sedan starten, och chanserna skilde i snitt fyra procentenheter)."""
+    y = y or sasong(datetime.now(timezone.utc))[1]
+    return [f"skaters_{a}.zip" for a in spelarsasonger(y) if not (Path(raw) / "moneypuck" / f"skaters_{a}.zip").exists()]
+
+
 def har_sparad_nhl_data(root: Path) -> bool:
     """Finns NHL-data från en tidigare körning (GitHubs cache, plan avsnitt 52)? Då kan Unibet-filerna analyseras ändå."""
     raw = Path(root) / "data" / "raw"
@@ -237,7 +251,8 @@ def hamta_nhl_data(root: Path = ROOT, lage: Path = LAGE):
     flytta_nhl_loggar(lage / "data", Path(root) / "data" / "raw")
     status = dict(start=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     try:
-        hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", y, "--forny"])   # tre säsonger
+        # tre säsonger av båda: modellerna är prövade på tre säsongers spelarloggar (2026-12-30: molnet hade bara årets)
+        hamta_nhl.main([f"{a0 - 2}{a0 - 1}", f"{a0 - 1}{a0}", s, "--moneypuck-ar", *spelarsasonger(y), "--forny"])
         status["ok"] = True
         status["steg"] = dict(hamta_nhl.STEG)
         _markera_ny_nhl_data()
@@ -278,6 +293,7 @@ def nhl_status(raw: Path, s: str, y: str, status: dict, ut: Path):
     fk = farskhet.kontroll(raw)
     status["farskhet"] = fk["kallor"]
     status["efter"] = fk["efter"]
+    status["saknade_spelarfiler"] = saknade_spelarfiler(raw, y)
     if fk["efter"]:
         print("VARNING: datakällor som står still: " + ", ".join(fk["efter"]))
     ut.parent.mkdir(parents=True, exist_ok=True)
@@ -712,6 +728,10 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                 if eff in ("analys", "uppdatering"):
                     print(f"Dagens {eff} görs vid nästa körning; nu loggas bara oddsen.")
                     eff = "skanning" if har_nyckel else "inkorg"
+        saknas = saknade_spelarfiler(Path(root) / "data" / "raw") if (res["matchfiler"] or vantar) and nhl_filer_ok else []
+        if saknas:
+            nhl_filer_ok = False
+            print(f"Spelarfiler saknas ({', '.join(saknas)}): NHL-filerna analyseras inte förrän underlaget är komplett.")
         if (res["matchfiler"] or vantar) and not nhl_filer_ok:
             print("Unibet-filerna är sparade och analyseras automatiskt vid nästa körning när NHL-datan går att hämta.")
         if (res["matchfiler"] or vantar) and nhl_filer_ok:
