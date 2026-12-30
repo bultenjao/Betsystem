@@ -36,13 +36,44 @@ KORT_ROTT = 2                # ett rött kort räknas som två kort i kortmarkna
 KORTREGEL = 2                # spel rättade med den regeln märks kortregel=2 (äldre kontrolleras om en gång)
 
 
+def kort_ur_lista(kort) -> tuple[list[int], list[int]]:
+    """Kort per lag (hemma, borta) ur apifootballs kortlista, spelare för spelare, och antalet spelare per lag som
+    fått två gula och sedan rött.
+
+    Ett gult är 1 kort och ett rött 2. Två gula som ger rött är 3 kort: det andra gula räknas inte för sig, så en
+    spelare kan aldrig ge mer än 3 (användaren 2026-12-30). Källans lagsummor räknar då 2 gula + 1 rött = 4, och
+    football-data 4 (England oftast bara det röda = 2).
+    """
+    per: dict = {}
+    for k in kort or []:
+        if not isinstance(k, dict):
+            continue
+        for i, sida in enumerate(("home", "away")):
+            namn = str(k.get(f"{sida}_fault") or "").strip()
+            typ = str(k.get("card") or "").lower()
+            if not namn or not ("yellow" in typ or "red" in typ):
+                continue
+            p = per.setdefault((i, namn), [0, 0])
+            p[1 if "red" in typ else 0] += 1
+            break
+    antal, dubbla = [0, 0], [0, 0]
+    for (i, _), (gula, roda) in per.items():
+        antal[i] += min(gula, 1) + KORT_ROTT * min(roda, 1)
+        dubbla[i] += 1 if gula >= 2 and roda else 0
+    return antal, dubbla
+
+
 def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
     """Lägger till kort per lag på historiken från fotbollsmodell.las_historik.
 
-    Ett rött kort räknas som 2 kort, som hos Unibet (användaren 2026-12-19); ett gult som 1.
+    Ett rött kort räknas som 2 kort, som hos Unibet (användaren 2026-12-19); ett gult som 1. Finns `kr_h`/`kr_a`
+    (lag med en spelare som fått två gula och rött, räknat spelare för spelare) gäller de.
     """
     d = d.copy()
     d["kort_h"], d["kort_a"] = d["hy"] + KORT_ROTT * d["hr"], d["ay"] + KORT_ROTT * d["ar"]
+    for kol, ratt in (("kort_h", "kr_h"), ("kort_a", "kr_a")):
+        if ratt in d.columns:
+            d[kol] = d[ratt].astype(float).fillna(d[kol])
     # målvaktens räddningar ≈ motståndarens skott på mål minus motståndarens mål (football-data saknar räddningar)
     if {"ast", "ag", "hst", "hg"} <= set(d.columns):
         egna = {"rd_h", "rd_a"} <= set(d.columns)        # källans egna räddningar (snabbrättningen) går före uträkningen

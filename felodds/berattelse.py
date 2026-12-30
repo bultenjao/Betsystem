@@ -238,12 +238,21 @@ def fotboll_serie(m: dict, b: dict) -> dict | None:
                          if x is not None)
     elif stat == "kort":
         kort = [k for k in m.get("kort") or [] if isinstance(k, dict) and (s is None or k.get("s") == s)]
-        minuter = sorted(x for x in (_minut(k.get("t")) for k in kort) if x is not None)
+        # som hos Unibet: gult 1, rött 2, och ett andra gult som ger rött räknas inte för sig (högst 3 per spelare)
+        vikter, gula, roda = [], set(), {(k.get("s"), k.get("n")) for k in kort if "r" in str(k.get("k"))}
+        for k in kort:
+            vem = (k.get("s"), k.get("n"))
+            if "r" in str(k.get("k")):
+                vikter.append(2)
+            else:
+                vikter.append(0 if vem in gula and vem in roda else 1)
+                gula.add(vem)
+        minuter = sorted(x for k, v in zip(kort, vikter) for x in [_minut(k.get("t"))] * v if x is not None)
         def forsta(k) -> bool:
             h = str(k.get("h") or "")
             return "1st" in h if h else (_minut(k.get("t")) or 99.0) < 46
-        h1 = float(sum(1 for k in kort if forsta(k)))
-        hel = float(len(kort))
+        h1 = float(sum(v for k, v in zip(kort, vikter) if forsta(k)))
+        hel = float(sum(vikter))
     elif stat in FB_STAT:
         h1, hel = _statvarde(m.get("stat1"), FB_STAT[stat], sida), _statvarde(m.get("stat"), FB_STAT[stat], sida)
     else:

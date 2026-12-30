@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import antalsmodell as A
 from . import fotbollsfiler as FF
 from .startelva_live import _liga_id, _nara, _samma_lag, _tid
 
@@ -75,14 +76,17 @@ def rad(e: dict, b: dict) -> dict | None:
     kort = [k for k in e.get("cards") or [] if isinstance(k, dict)]
     # Gula kort saknas i statistiken i cirka 5 % av matcherna. Då räknas korten i kortlistan; är den tom har matchen
     # i de fall vi kontrollerat haft noll kort (Man City–Leeds 2026-12-02). football-data kontrollerar det i efterhand.
+    def antal(sort, sida):
+        return float(sum(1 for k in kort if sort in str(k.get("card", "")).lower() and k.get(f"{sida}_fault")))
     if "hy" not in varden:
-        def antal(sort, sida):
-            return float(sum(1 for k in kort if sort in str(k.get("card", "")).lower() and k.get(f"{sida}_fault")))
         varden.update(hy=antal("yellow", "home"), ay=antal("yellow", "away"))
-        if "hr" not in varden:
-            varden.update(hr=antal("red", "home"), ar=antal("red", "away"))
-    varden.setdefault("hr", 0.0)
-    varden.setdefault("ar", 0.0)
+    if "hr" not in varden:                        # raden Red Cards saknas ibland fast någon fått rött
+        varden.update(hr=antal("red", "home"), ar=antal("red", "away"))
+    # två gula som ger rött är 3 kort, men summorna ger 4: laget räknas då spelare för spelare
+    per_lag, dubbla = A.kort_ur_lista(kort)
+    for i, kol in enumerate(("kr_h", "kr_a")):
+        if dubbla[i]:
+            varden[kol] = float(per_lag[i])
     try:
         hg, ag = float(e.get("match_hometeam_score")), float(e.get("match_awayteam_score"))
     except (TypeError, ValueError):

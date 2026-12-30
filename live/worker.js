@@ -150,17 +150,22 @@ function fotbollNorm(lista) {
       }
     }
     // korten ur händelselistan per lag (2026-12-08): statistiken uppdateras i omgångar och saknas ibland helt
-    const gk = [0, 0], rk = [0, 0];
+    // dg: spelare som fått två gula och rött (räknas som 3 kort hos Unibet, inte 4)
+    const gk = [0, 0], rk = [0, 0], per = new Map();
     for (const k of e.cards || []) {
       if (!k) continue;
       const i = String(k.home_fault || '').trim() ? 0 : String(k.away_fault || '').trim() ? 1 : -1;
       if (i < 0) continue;
       const typ = String(k.card || '').toLowerCase();
-      if (typ.includes('red')) rk[i]++; else if (typ.includes('yellow')) gk[i]++;
+      if (typ.includes('red')) rk[i]++; else if (typ.includes('yellow')) gk[i]++; else continue;
+      const id = i + '|' + String(k.home_fault || k.away_fault).trim(), p = per.get(id) || [i, 0, 0];
+      p[typ.includes('red') ? 2 : 1]++; per.set(id, p);
     }
+    const dg = [0, 0];
+    for (const [i, g, r] of per.values()) if (g > 1 && r) dg[i]++;
     return {id: String(e.match_id || ''), status: String(e.match_status || ''), home: String(e.match_hometeam_name || ''),
             away: String(e.match_awayteam_name || ''), hm: e.match_hometeam_score, am: e.match_awayteam_score, stat,
-            datum: String(e.match_date || ''), tid: String(e.match_time || ''), liga: String(e.league_id || ''), gk, rk};
+            datum: String(e.match_date || ''), tid: String(e.match_time || ''), liga: String(e.league_id || ''), gk, rk, dg};
   });
 }
 

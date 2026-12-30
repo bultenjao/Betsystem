@@ -244,6 +244,7 @@ def nhl_spelare(box: dict) -> list[dict]:
 
 def fotboll_norm(events) -> list[dict]:
     """apifootball.coms get_events i sidans form (samma som Cloudflare-tjänsten ger)."""
+    from .antalsmodell import kort_ur_lista
     from .snabbrattning import STAT
     namn = {"hc": "hornor", "hy": "gula", "hr": "roda", "hs": "skott", "hst": "sot"}
     ut = []
@@ -275,7 +276,8 @@ def fotboll_norm(events) -> list[dict]:
                        home=str(e.get("match_hometeam_name", "")), away=str(e.get("match_awayteam_name", "")),
                        hm=e.get("match_hometeam_score"), am=e.get("match_awayteam_score"), stat=s,
                        datum=str(e.get("match_date", "")), tid=str(e.get("match_time", "")),
-                       liga=str(e.get("league_id", "") or ""), gk=gk, rk=rk))
+                       liga=str(e.get("league_id", "") or ""), gk=gk, rk=rk,
+                       dg=kort_ur_lista(e.get("cards"))[1]))      # spelare med två gula och rött: 3 kort, inte 4
     return ut
 
 

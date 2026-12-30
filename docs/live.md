@@ -111,3 +111,9 @@ fungerar allt som förut, men elvor och kedjor kommer bara med molnkörningarna.
   minut från åtta timmar före nedsläpp och ritar om Line up när kedjorna är nyare. Tjänsten sparar svaret tio minuter,
   så DailyFaceoff får högst sex hämtningar i timmen per lag. Efter nedsläpp stryks spelare som inte finns i NHL:s
   matchstatistik ("spelar inte enligt NHL").
+
+## Kort räknade per spelare (2026-12-30)
+
+`live/worker.js` skickar nu också `dg`: antal spelare per lag som fått två gula och sedan rött. Hos Unibet är det 3 kort,
+inte 4. **Lägg in den nya filen i Cloudflare** (Edit code → klistra in → Deploy). Utan den visar räknaren under Pågår ett
+kort för mycket i de matcherna; rättningen av spelen påverkas inte.

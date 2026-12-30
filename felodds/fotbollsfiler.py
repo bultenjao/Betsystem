@@ -428,6 +428,30 @@ def _har_kort(s: dict) -> bool:
     return any(b.get("stat") == "kort" for b in (s.get("ben") or [s]))
 
 
+def _med_kortratt(udata: Path, historik: pd.DataFrame) -> pd.DataFrame:
+    """Lägger in kort räknade spelare för spelare (`kr_h`, `kr_a`, ur snabbrättningen) för matcher där någon fått två
+    gula och rött. football-data räknar dem som 4 kort, eller 2 i England, mot 3 hos Unibet."""
+    try:
+        rader = json.loads((Path(udata) / "fotboll_snabbresultat.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return historik
+    rader = [r for r in rader if isinstance(r, dict) and (r.get("kr_h") is not None or r.get("kr_a") is not None)]
+    if not rader or historik is None or historik.empty:
+        return historik
+    h = historik.copy()
+    for kol in ("kr_h", "kr_a"):
+        if kol not in h.columns:
+            h[kol] = float("nan")
+    for r in rader:
+        dag = pd.Timestamp(str(r.get("datum"))[:10])
+        m = ((h["liga"] == r.get("liga")) & (h["home"] == r.get("home")) & (h["away"] == r.get("away"))
+             & ((h["datum"] - dag).abs() <= pd.Timedelta(days=1)))
+        for kol in ("kr_h", "kr_a"):
+            if r.get(kol) is not None:
+                h.loc[m, kol] = float(r[kol])
+    return h
+
+
 def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla: str = "football-data") -> int:
     """Rättar bokens öppna spel mot historiken. Returnerar antal nyrättade (och omrättade).
 
@@ -440,8 +464,8 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
     if not spel:
         return 0
     nu = nu or datetime.now(timezone.utc)
-    h, n, andrat = A.las_statistik(historik), 0, False
     ogiltiga, facit = las_ogiltiga(udata), kalla == "football-data"
+    h, n, andrat = A.las_statistik(_med_kortratt(udata, historik) if facit else historik), 0, False
     tid = nu.isoformat(timespec="seconds")
     for s in spel:
         avgjord = s.get("status", "oppen") not in ("oppen", "ogiltigt")
