@@ -512,7 +512,7 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
         if ny is None:
             return gam
         x = dict(ny)
-        for k in ("odds", "ev", "oddschans", "p_unibet", "p_vagd"):
+        for k in ("odds", "ev", "oddschans", "p", "p_unibet", "p_vagd", "lagsta_odds"):      # alla tal ur samma räkning
             if k in gam:
                 x[k] = gam[k]
         if gam.get("nu"):
@@ -539,11 +539,14 @@ def behall_visade(gamla_tips, nya_tips, gamla_kombos, nya_kombos, nu) -> tuple[l
 
 
 UNDERLAG = ("senaste", "motst", "senaste_lag", "motst_lag", "traff", "matcher", "vantat")
+RAKNING = ("p", "p_unibet", "p_vagd", "lagsta_odds")      # hör ihop: byts tillsammans, aldrig var för sig
 
 
 def uppdatera_underlag(tips: list[dict], bets) -> list[dict]:
     """Ett kvarliggande tips får de senaste matcherna ur den nya analysen (samma match, marknad och val), även när
-    spelet inte längre är ett tips där. Oddset, värdet och modellens chans när tipset gavs ligger kvar.
+    spelet inte längre är ett tips där. Oddset när tipset gavs ligger kvar; från januari räknas chansen, värdet och
+    "Ta inte under" om ihop med dagens underlag (2026-12-30: ett kort blandade tal från två räkningar, modellen 70 %
+    och sammanvägt 55 %). Boken har kvar talen från när spelet registrerades.
 
     Utan det visade Edmonton- och Bostontipsen 2026-12-17 brickor som slutade 3 december, fast analysen hade
     matcher till och med 16 december (MoneyPucks fil hade stått still). Bara visning."""
@@ -551,11 +554,15 @@ def uppdatera_underlag(tips: list[dict], bets) -> list[dict]:
     ut = []
     for x in tips or []:
         b = per.get(_spel(x))
-        if b is None or not b.meta.get("senaste"):
+        if b is None:
             ut.append(x)
             continue
         ny = rad(b)
-        ut.append(dict(x, **{k: ny[k] for k in UNDERLAG}))
+        if b.meta.get("senaste") or b.meta.get("senaste_lag"):      # matchens totaler har en rad per lag
+            x = dict(x, **{k: ny[k] for k in UNDERLAG})
+        if JAN.PA and ny.get("p_vagd") is not None:
+            x.update({k: ny[k] for k in RAKNING}, ev=ny["p"] * float(x["odds"]) - 1)
+        ut.append(x)
     return ut
 
 

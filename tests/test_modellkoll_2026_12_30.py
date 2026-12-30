@@ -122,3 +122,24 @@ def test_en_match_utan_raknade_raddningar_bredvid_en_med():
                       dict(hy=0, hr=0, ay=0, ar=0, ast=3, ag=1, hst=5, hg=1, rd_h=1.0, rd_a=3.0)])
     u = A.las_statistik(d)
     assert u["rd_h"].tolist() == [2.0, 1.0] and u["rd_a"].tolist() == [4.0, 3.0]
+
+
+# ---------------------------------------------------------------- kortets tal hör till samma räkning
+def test_kvarliggande_tips_far_alla_tal_ur_samma_rakning(monkeypatch):
+    from felodds import januari as JAN
+    from felodds import tips as T
+    from felodds.flagging import Bet
+    monkeypatch.setattr(JAN, "PA", True)
+    gam = dict(match="IPS - CHE", marknad="Kort", val="Över 4.5", odds=1.92, ev=0.192, p=0.621, p_unibet=0.4783, p_vagd=0.5507,
+               lagsta_odds=1.85, linje=4.5, over=True, start="2026-12-30T20:15:00Z", senaste=[5.0] * 10, oddschans=1 / 1.92)
+    b = Bet("IPS - CHE", "Kort", "Över 4.5", 1.90, 0.70, 0.03,
+            meta=dict(traff=[15, 20], senaste_lag=dict(h=[5.0] * 10, a=[6.0] * 10), vantat=6.0, marknadslinje=4.5, utfallstyp="OT_OVER", familj="fb_kort_total",
+                      p_unibet=0.4803, p_vagd=0.5902, start="2026-12-30T20:15:00Z"))
+    kvar = T.behall_visade([gam], [T.rad(b)], [], [], NU)[0]
+    assert (kvar[0]["p"], kvar[0]["p_vagd"], kvar[0]["lagsta_odds"]) == (0.621, 0.5507, 1.85)      # aldrig blandat
+    x = T.uppdatera_underlag(kvar, [b])[0]
+    assert (x["p"], x["p_unibet"], x["p_vagd"]) == (0.70, 0.4803, 0.5902) and x["odds"] == 1.92
+    assert x["lagsta_odds"] == JAN.lagsta_odds(0.70, 0.5902) and abs(x["ev"] - (0.70 * 1.92 - 1)) < 1e-9
+    # sjunker chansen stiger gränsen, så att kortet visar "Under gränsen" i stället för den gamla gränsen
+    s = Bet("IPS - CHE", "Kort", "Över 4.5", 1.90, 0.52, 0.03, meta=dict(b.meta, p_vagd=0.50))
+    assert T.uppdatera_underlag(kvar, [s])[0]["lagsta_odds"] > 1.92
