@@ -973,10 +973,12 @@ function ritaLive(){visaStartade();rensaAvgjort();doljStartade();document.queryS
   // alla ben räknas, även de utan livesiffror: en kombo är inne först när varje ben har gått in (2026-12-30)
   const lagen=(k.classList.contains('kombo')?[...k.querySelectorAll('.pkben')]:[k]).map(b=>{const e=b.querySelector('.pkl[data-live]');
    return b.dataset.st==='vann'?'livein':b.dataset.st==='forlorade'?'liveut':e?ritaBen(e):null;});
-  const ord=k.querySelector('.pkst .pkord'),kombo=k.classList.contains('kombo'),inne=lagen.filter(x=>x==='livein').length;
+  const ord=k.querySelector('.pkst .pkord'),ikon=k.querySelector('.pkst .pkikon'),kombo=k.classList.contains('kombo'),inne=lagen.filter(x=>x==='livein').length;
   if(kombo){k.classList.remove('pagar','livein','liveut');
    if(lagen.includes('liveut'))k.classList.add('liveut');else if(lagen.length&&lagen.every(x=>x==='livein'))k.classList.add('livein');
    else if(lagen.includes('pagar')||k.querySelector('.pkklocka.live'))k.classList.add('pagar');}
+  // bock i den gröna ringen när spelet gått in, kryss när det gått emot (2026-12-30)
+  if(ikon)ikon.textContent=k.classList.contains('livein')?'✓':k.classList.contains('liveut')?'✕':'';
   if(ord)ord.textContent=k.classList.contains('livein')?(kombo?'Alla ben inne':'Klart'):k.classList.contains('liveut')?'Gick emot':
    (k.classList.contains('pagar')?'Live':pkSlut(k)?'Väntar på rättning':'Pågår')+(kombo&&inne?' · '+inne+' av '+lagen.length+' inne':'');});
  document.querySelectorAll('.tslive').forEach(t=>{const sp=t.dataset.sport;

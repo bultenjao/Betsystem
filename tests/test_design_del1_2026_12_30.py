@@ -44,15 +44,15 @@ def test_ingen_upprakning_av_pengar_och_resultat():
 def test_kombon_ar_inne_forst_nar_alla_ben_ar_inne():
     kod = """
     class CL{constructor(...a){this.s=new Set(a)}add(x){this.s.add(x)}remove(...a){a.forEach(x=>this.s.delete(x))}contains(x){return this.s.has(x)}}
-    function kort(ben){const ord={textContent:''};const b=ben.map(([st,live])=>({dataset:{st},querySelector:q=>live?{live}:null}));
-     return {dataset:{st:'oppen',start:new Date(Date.now()-36e5).toISOString(),sport:'fotboll'},classList:new CL('pk','kombo'),ord,
-      querySelectorAll:q=>q==='.pkben'?b:[],querySelector:q=>q==='.pkst .pkord'?ord:null};}
+    function kort(ben){const ord={textContent:''},ikon={textContent:''};const b=ben.map(([st,live])=>({dataset:{st},querySelector:q=>live?{live}:null}));
+     return {dataset:{st:'oppen',start:new Date(Date.now()-36e5).toISOString(),sport:'fotboll'},classList:new CL('pk','kombo'),ord,ikon,
+      querySelectorAll:q=>q==='.pkben'?b:[],querySelector:q=>q==='.pkst .pkord'?ord:q==='.pkst .pkikon'?ikon:null};}
     const K=[kort([['oppen','livein'],['oppen',null]]),kort([['oppen','livein'],['vann',null]]),kort([['oppen','livein'],['forlorade',null]]),
              kort([['oppen','pagar'],['oppen','livein']])];
     const document={querySelectorAll:q=>q==='.pk'?K:[]};
     function ritaBen(e){return e.live} function visaStartade(){} function rensaAvgjort(){} function doljStartade(){} function ritaLage(){}
-    """ + _funk("pkSlut") + "\n" + _funk("ritaLive") + "\nritaLive();console.log(JSON.stringify(K.map(k=>[k.ord.textContent,k.classList.contains('livein')])));"
-    assert _js(kod) == [["Pågår · 1 av 2 inne", False], ["Alla ben inne", True], ["Gick emot", False], ["Live · 1 av 2 inne", False]]
+    """ + _funk("pkSlut") + "\n" + _funk("ritaLive") + "\nritaLive();console.log(JSON.stringify(K.map(k=>[k.ord.textContent,k.classList.contains('livein'),k.ikon.textContent])));"
+    assert _js(kod) == [["Pågår · 1 av 2 inne", False, ""], ["Alla ben inne", True, "✓"], ["Gick emot", False, "✕"], ["Live · 1 av 2 inne", False, ""]]
 
 
 def test_nasta_korning_raknas_efter_klockan():
