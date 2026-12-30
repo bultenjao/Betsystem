@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from felodds import dashboard as D  # noqa: E402
 from felodds import lagmarken as LM  # noqa: E402
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 
 def test_korta_spelarrubriker():
@@ -30,7 +31,7 @@ def test_tipskortet_ar_lugnare():
              val="Över 27.5", odds=1.82, p=0.62, ev=0.13, oddschans=0.55, traff=8, matcher=10, start=start)
     html = D._tipskort(1, x)
     assert "class='tkrad'" in html and "<b>COL</b>" in html and "class='tktid'" in html
-    assert "Spelstopp" not in html and "100 kr ger" not in html and "<div class='tkta'>Ta inte under" in html
+    assert "Spelstopp" not in html and "100 kr ger" not in html and "<div class='tkta'><small>Ta inte under</small>" in html
 
 
 def test_singlar_tre_platser_och_kombos_tva_platser_oavsett_antal():
@@ -40,7 +41,6 @@ def test_singlar_tre_platser_och_kombos_tva_platser_oavsett_antal():
     html = D._listor_html([t], [k])
     assert html.index("tkgrid t3") < html.index("tkgrid t2")          # singlarna först, kombos på egen rad under
     assert "<div class='kbena'>" in html and "100 kr ger" not in html
-    css = D.CSS[D.CSS.find("Fasta platser"):]
-    assert ".tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}" in css
-    assert ".tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}" in css
+    assert css(".tkgrid.t3", DATOR, "grid-template-columns") == "repeat(3,minmax(0,1fr))"
+    assert css(".tkgrid.t2", DATOR, "grid-template-columns") == "repeat(2,minmax(0,1fr))"
     assert ".tkgrid.t3.n1" not in D.CSS and ".tkgrid.t2.n1" not in D.CSS

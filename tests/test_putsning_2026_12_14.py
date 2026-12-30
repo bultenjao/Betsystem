@@ -37,7 +37,7 @@ def test_vantar_pa_rattning_ligger_under_avgjort():
     p = D._pagar_html([slut, pagar], delar="pagar")
     a = D._pagar_html([slut, pagar], delar="avgjort")
     assert p.count("<article") == 1 and "Väntar på rättning" not in p
-    assert a.count("<article") == 1 and "Väntar på rättning" in a
+    assert a.count("<details class='pk oppen") == 1 and "Väntar på rättning" in a
 
 
 def test_nhl_officiell_tid(tmp_path):

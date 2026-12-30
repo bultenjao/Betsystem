@@ -1,5 +1,6 @@
 """Mobilvyn 2026-12-07: tätare stil, kompakta 1X2-rader, inga tomlägen, historik med bara utfallet och takten i paus."""
 from felodds import dashboard
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 
 def _mobilblock() -> str:
@@ -11,18 +12,18 @@ def _mobilblock() -> str:
 def test_mobilblocket_finns_och_ar_tatare():
     m = _mobilblock()
     assert "@media (max-width:640px)" in m
-    assert ".hero h1{display:none}" in m                     # rubriken upprepar statusraden
-    assert ".tomspel{display:none}" in m                # "Inget värt att spela" döljs helt
-    assert ".fbar,.fforkl{display:none}" in m and ".fo.tom{display:none}" in m   # 1X2 utan staplar
+    assert css(".hero h1", MOBIL, "display") == "none"                     # rubriken upprepar statusraden
+    assert css(".fbar", MOBIL, "display") == css(".fforkl", MOBIL, "display") == css(".fo.tom", MOBIL, "display") == "none"   # 1X2 utan staplar
     assert '"fm fodds" "ft fodds"' in m                      # oddsen bredvid lagen
-    assert "html{font-size:15px}" in m
+    assert css("html", MOBIL, "font-size") == "var(--t3)"
 
 
-def test_tomlage_har_klass_for_att_doljas():
-    assert dashboard.FOTBOLL_TOM.count("tomspel") == 0       # fotbollens startsida rörs inte
-    import inspect
-    src = inspect.getsource(dashboard)
-    assert src.count("<p class='lugnrad tomspel'>") == 2 and "⏸" not in src
+def test_tomt_lage_sager_nasta_hamtning_och_doljs_nar_spel_finns():
+    """Inga spel: en ruta med nästa hämtning (2026-12-30); webbläsaren visar den när det sista spelet har börjat."""
+    h = dashboard._inga_spel("fotboll")
+    assert "Inga nya spel än." in h and "data-tider='9,12,17,19'" in h and " hidden" not in h
+    assert " hidden" in dashboard._inga_spel("hockey", True) and "data-tider='10,12,19,21'" in dashboard._inga_spel("hockey")
+    assert "function nastaHamtning()" in dashboard.KASSA_JS and "tomspel[data-sport]" in dashboard.KASSA_JS
 
 
 def test_spelansvar_under_teknik_utan_sidfot():

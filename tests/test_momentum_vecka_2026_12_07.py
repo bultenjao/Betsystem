@@ -41,7 +41,7 @@ def test_pagar_och_avgjort_har_lagmarken_och_basnivatexten_ar_borta():
              ben=[dict(titel="Under 4,5 kort", match="FC Schalke 04 - Borussia Dortmund", start="2026-12-06T14:00:00+00:00",
                        odds=1.83, linje=4.5, over=False, faktiskt=4.0, enhet="kort", status="vann", live=None)])
     kort = D._pkkort(p)
-    assert "<div class='pkm'><span class='lmrad'>" in kort
+    assert "<div class='tkrad'><span class='lmkod'>" in kort and "1 av 1 inne" in kort
     t = dict(match="A - B", odds=1.8, p=0.66, oddschans=0.56, ev=0.18, titel="A under 26,5 skott på mål")
     assert "enkel basnivå" not in D._listor_html([t], [])
 

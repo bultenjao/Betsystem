@@ -12,8 +12,7 @@ def test_singelkortet_visar_vardet_vid_oddset():
     x = dict(match="Minnesota Wild - Philadelphia Flyers", val="Under 53.5", marknad="Antal skott på mål",
              odds=1.88, p=0.62, ev=0.1666, oddschans=0.53, traff=13, matcher=20, start="2026-12-06T01:00:00Z")
     html = D._tipskort(1, x)
-    huvud = html.split("class='tkn'")[0]
-    assert "vchip pos" in huvud and "+17 %" in huvud
+    assert "Värde <b>+17 %</b>" in html and "vchip pos" not in html      # neutral färg: bedömningen väger tyngst (2026-12-30)
 
 
 def test_kombokortet_visar_vardet():

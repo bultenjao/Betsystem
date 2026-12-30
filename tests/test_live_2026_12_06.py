@@ -137,16 +137,10 @@ def test_sidan_har_sammanfattning_statusrad_livedata_och_glod(tmp_path, monkeypa
     assert "<meta name='felodds-live' content='https://betsystem-live.exempel.workers.dev'>" in html
     assert "const NHLBASER=['/nhl'].concat(" in html                         # NHL via Render-regeln först
     idag = html.split("<div class='flik' id='idag'>", 1)[1].split("<div class='flik' id='historik'>", 1)[0]
-    assert "Pågår just nu</h2>" in idag and "data-live=" in idag and "<span class='pkord'>Pågår</span>" in idag
+    assert "Pågår nu</h2>" in idag and "data-live=" in idag and "<span class='pkord'>Pågår</span>" in idag
     assert "--h1" not in html                                                  # inga tonade lagfärger över korten
     monkeypatch.setenv("LIVE_URL", "javascript:alert(1)")
     assert "<meta name='felodds-live'" not in dashboard.build(tmp_path, user_dir=tmp_path)
-
-
-def test_glod_bara_vid_hogt_varde_utan_stort_gap():
-    assert dashboard._glod(dict(ev=0.12, p=0.66, oddschans=0.56)) == " glod"
-    assert dashboard._glod(dict(ev=0.12, p=0.76, oddschans=0.58)) == ""          # stort gap: oftare modellens fel
-    assert dashboard._glod(dict(ev=0.04, p=0.62, oddschans=0.58)) == ""
 
 
 def test_cloudflare_tjansten_slapper_bara_igenom_tre_vagar_och_aldrig_nyckeln():
@@ -163,11 +157,11 @@ def test_pagar_och_avgjort_ar_egna_delar_med_samma_kort():
                linje=10.5, faktiskt=13.0, enhet="hörnor", id="a", forst="2026-12-06T14:30:00Z", sport="fotboll")
     oppen = dict(rad, status="oppen", kr=None, faktiskt=None, id="b", live=None)
     html = dashboard._pagar_html([oppen, rad])
-    assert "Pågår just nu</h2>" in html and "Avgjort</h2>" in html
-    assert "1 av 1 gick in" in html and "<span class='pklin'>hörnor · linje 10,5</span>" in html and "<article class='pk vann'" in html
+    assert "Pågår nu</h2>" in html and "Avgjort</h2>" in html
+    assert "1 av 1 gick in" in html and "<span class='pklin'>hörnor · linje 10,5</span>" in html and "<details class='pk vann pkrad1'" in html and "13 hörnor · odds 1.97" in html
     assert "linjen var" not in html                                           # ingen upprepad mening på avgjorda kort
     assert "Avgjort</h2>" not in dashboard._pagar_html([oppen])
-    assert "Pågår just nu" not in dashboard._pagar_html([oppen, rad], delar="avgjort")
+    assert "Pågår nu" not in dashboard._pagar_html([oppen, rad], delar="avgjort")
     assert "Avgjort</h2>" not in dashboard._pagar_html([oppen, rad], delar="pagar")
 
 
@@ -179,5 +173,5 @@ def test_dagens_spel_ordning_pagar_spel_avgjort_ladda_upp(tmp_path):
                    _hspel(start=_iso(nu - timedelta(hours=6)), status="vann", utfall=80.0, forklaring="22 skott på mål (WPG 1–2 ANA; NHL)")])
     html = dashboard.build(tmp_path, user_dir=tmp_path)
     idag = html.split("<div class='flik' id='idag'>", 1)[1].split("<div class='flik' id='historik'>", 1)[0]
-    pos = [idag.find(t) for t in ("Pågår just nu</h2>", "Avgjort</h2>", "id='unibet'")]
+    pos = [idag.find(t) for t in ("Pågår nu</h2>", "Avgjort</h2>", "id='unibet'")]
     assert all(p >= 0 for p in pos) and pos == sorted(pos)

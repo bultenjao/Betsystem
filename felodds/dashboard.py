@@ -28,1527 +28,13 @@ BOLAG = {"unibet_se": "Unibet", "atg_se": "ATG", "pinnacle": "Pinnacle", "betsso
 def _bolag(k: str) -> str:
     return BOLAG.get(k, k)
 
-CSS = """
-.viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f4f5f7;--text-primary:#191919;--text-secondary:#666666;
- --grid:#e7e7e7;--axis:#c2c2c2;--series-1:#257de0;--series-2:#f47230;--neg:#ec4647;--border:rgba(11,11,11,.10);
- --good:#0aac23;--good-text:#006c10;--warning:#fbb315;--critical:#dc3c3d;--neutral:#9c9c9c;--shadow:0 1px 2px rgba(0,0,0,.05),
- 0 4px 14px rgba(0,0,0,.04)}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
- --surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
- --series-1:#338ced;--series-2:#e76624;--neg:#eb6263;--border:rgba(255,255,255,.10);--neutral:#666666;
- --shadow:none;--good-text:#53c556}}
-:root[data-theme="dark"] .viz-root{color-scheme:dark;--good-text:#53c556;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;
- --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--series-2:#e76624;--neg:#eb6263;
- --border:rgba(255,255,255,.10);--neutral:#666666;--shadow:none}
-*{box-sizing:border-box}html,body{background:#0a0e13;color-scheme:dark}body{margin:0}
-.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh;
- font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-a{color:var(--series-1);text-decoration:none}a:hover{text-decoration:underline}
-.topp{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--page) 88%,transparent);
- backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.toppin{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.marke{font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
-.marke span{font-weight:400;color:var(--text-secondary);font-size:.8rem;margin-left:8px}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:var(--text-secondary);padding:5px 10px;border-radius:999px;font-size:.85rem}
-nav a:hover{background:var(--surface-1);color:var(--text-primary);text-decoration:none}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
-.sektion{margin-top:34px;scroll-margin-top:70px}
-.sekhuvud{margin-bottom:12px}.sekhuvud h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
-h2{font-size:1.25rem;margin:34px 0 10px;scroll-margin-top:70px}h3{font-size:1rem;margin:22px 0 8px}
-.sub{color:var(--text-secondary);margin:4px 0 10px;font-size:.88rem}
-.varning{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--neutral);
- padding:10px 14px;border-radius:8px;font-size:.85rem;line-height:1.5;margin:6px 0 0}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}
-.kpi .kort .tal{font-size:1.9rem}
-.rad{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
-.kort{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:170px;
- flex:1;box-shadow:var(--shadow)}
-.kort .etikett{color:var(--text-secondary);font-size:.78rem;letter-spacing:0}
-.kort .tal{font-size:1.5rem;font-weight:650;margin:4px 0 2px;letter-spacing:-.01em}
-.kort .liten{color:var(--text-secondary);font-size:.8rem}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin:12px 0}
-.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
- box-shadow:var(--shadow);overflow-x:auto}
-.diagram .dtitel{font-weight:600;font-size:.95rem}.diagram .dunder{color:var(--text-secondary);font-size:.8rem;
- margin-bottom:8px}
-.diagram svg{display:block;width:100%;height:auto;overflow:visible}
-svg .ax{font-size:11px;fill:var(--text-secondary)}svg .lbl{font-size:12px;fill:var(--text-primary)}
-svg .mark{cursor:default}svg .mark:hover{opacity:.8}
-.tomt{color:var(--text-secondary);font-size:.85rem;padding:36px 0;text-align:center}
-.status{display:inline-flex;align-items:center;gap:6px;font-weight:600}
-.prick{width:10px;height:10px;border-radius:50%;display:inline-block}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{border-bottom:1px solid var(--grid);padding:7px 8px;text-align:left;vertical-align:top}
-th{color:var(--text-secondary);font-weight:500;font-size:12px;letter-spacing:0}
-tr:last-child td{border-bottom:none}
-.mater{height:6px;background:var(--grid);border-radius:3px;overflow:hidden;margin-top:8px}
-.mater > div{height:100%;background:var(--series-1);border-radius:3px}
-.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;
- padding:7px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.16);display:none;z-index:20;
- color:var(--text-secondary)}
-.tip strong{font-size:14px;display:block;color:var(--text-primary)}
-details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--text-secondary);padding:4px 0}
-details.tabellvy{margin-top:4px}details.tabellvy table{margin-top:6px}
-details.panel > summary{color:var(--text-primary);list-style-position:outside;margin-left:14px}
-.bricka{white-space:nowrap;display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border)}
-.bricka.vann{border-color:var(--good)}.bricka.förlorade{border-color:var(--critical)}
-.bricka.vann::before,.bricka.förlorade::before,.bricka.öppet::before,.bricka.ogiltigt::before{content:"";
- display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--neutral)}
-.bricka.vann::before{background:var(--good)}.bricka.förlorade::before{background:var(--critical)}
-footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.8rem}
-small{color:var(--text-secondary)}
-.viz-root{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.kort .tal,.hero h1,.tavla .abbr,.tavla .tid,.jv{font-family:"Inter Tight","Inter",system-ui,sans-serif}
-.hero{margin:22px 0 4px}.hero h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0;letter-spacing:-.02em;
- text-wrap:balance}
-.match{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:12px 0;
- box-shadow:var(--shadow)}
-.lagab{display:none;font-weight:700;font-size:1rem;line-height:1.2}
-.tavla{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
-.tavla .lag{display:flex;align-items:center;gap:12px;min-width:0}.tavla .lag.b{justify-content:flex-end;text-align:right}
-.tavla .abbr{font-weight:800;font-size:1.35rem;letter-spacing:.02em;padding:6px 10px;border-radius:10px;color:#fff}
-.abbr.h{background:var(--series-1)}.abbr.a{background:var(--series-2)}
-.lagnamn{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rekord{color:var(--text-secondary);font-size:.8rem}
-.mitt{text-align:center}.mitt .tid{font-weight:700;font-size:1.3rem}.mitt .datum{color:var(--text-secondary);font-size:.78rem}
-.mrad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:14px}
-.sannrad{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:5px}
-.sannrad .mid{color:var(--text-secondary);font-size:.78rem}
-.sannbar{position:relative;display:flex;height:12px;border-radius:6px;overflow:visible;gap:2px}
-.sannbar .h{background:var(--series-1);border-radius:6px 0 0 6px}.sannbar .a{background:var(--series-2);border-radius:0 6px 6px 0}
-.sannbar .marknad{position:absolute;top:-5px;width:3px;height:22px;margin-left:-1.5px;background:var(--text-primary);
- border-radius:2px;box-shadow:0 0 0 2px var(--surface-1)}
-.sannunder{color:var(--text-secondary);font-size:.76rem;margin-top:6px}
-.bricka.ok{border-color:var(--good)}.bricka.ok::before{content:"";display:inline-block;width:7px;height:7px;
- border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--good)}
-.formrad{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.formrad .hoger{text-align:right}
-.formrad .etikett{color:var(--text-secondary);font-size:.74rem;margin-bottom:4px}
-.fr{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 4px;margin:0 2px 2px 0;
- border-radius:6px;font-size:11px;font-weight:700;border:1px solid var(--border)}
-.fr.fv{background:color-mix(in srgb,var(--good) 18%,transparent);border-color:var(--good)}
-.fr.ff{background:color-mix(in srgb,var(--critical) 14%,transparent);border-color:var(--critical)}
-.fr.ffo{background:color-mix(in srgb,var(--warning) 18%,transparent);border-color:var(--warning)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chip{font-size:.78rem;padding:3px 10px;border-radius:999px;border:1px solid var(--warning);
- background:color-mix(in srgb,var(--warning) 12%,transparent)}
-details.rapport{margin-top:12px;border-top:1px solid var(--grid);padding-top:6px}
-details.rapport > summary{font-weight:600;color:var(--series-1)}
-details.rapport h4{margin:16px 0 8px;font-size:.9rem}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
-.tva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.jamfor .jhuvud{display:grid;grid-template-columns:1fr 2fr 1fr;color:var(--text-secondary);font-size:.72rem}
-.jamfor .jhuvud span:last-child{text-align:right}
-.jamfor .jhuvud{align-items:end;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--grid)}.jamfor .jhuvud:has(.jlag){grid-template-columns:1fr 1fr}.jamfor .jhuvud:has(.jlag)>span:nth-child(2){display:none}.jlag small{white-space:nowrap}.jlag{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}.jlag .lm{--s:26px;grid-row:span 2;margin:0}.jlag b{font-size:.92rem;color:var(--text-primary);letter-spacing:.02em}.jlag small{font-size:.7rem;color:var(--text-secondary)}.jlag.a{grid-template-columns:1fr auto;text-align:right}.jlag.a .lm{grid-column:2;grid-row:1/span 2}.jlag.a b,.jlag.a small{grid-column:1;grid-row:auto}
-.jr{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--grid)}
-.jv{font-weight:600;font-size:.92rem}.jv small{display:block;font-weight:400;color:var(--text-secondary);font-size:.72rem}
-.jv.a{text-align:right}.jv.b::before{content:"● ";font-size:.6rem;vertical-align:2px}
-.jv.h.b::before{color:var(--series-1)}.jv.a.b::before{color:var(--series-2)}
-.jm .jl{text-align:center;font-size:.76rem;color:var(--text-secondary)}
-.jbar{display:flex;height:6px;gap:2px;margin-top:3px}.jbar .h{background:var(--series-1);border-radius:3px 0 0 3px}
-.jbar .a{background:var(--series-2);border-radius:0 3px 3px 0}
-table.spelare td,table.spelare th,table.odds td,table.odds th{padding:5px 6px}
-td.num,th.num{text-align:right;white-space:nowrap}.roll{color:var(--text-secondary);font-size:.74rem}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.dot.h{background:var(--series-1)}.dot.a{background:var(--series-2)}
-table.odds tr.godk td{background:color-mix(in srgb,var(--good) 10%,transparent)}td.liten{font-size:.74rem;color:var(--text-secondary)}
-.scroll{overflow-x:auto}.mvstart{margin:4px 0 6px}
-.mvtva{gap:14px}
-.mvkort{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.02)}
-.mvlag{display:flex;align-items:center;gap:10px;font-size:1rem}.mvlag .lm{--s:30px;margin:0}
-.mvkvall{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}.mvkvall small{flex-basis:100%;color:var(--text-secondary);font-size:.76rem}
-.mvkvall b{font-size:1.05rem}.mvokand{color:var(--text-secondary)}
-.mvnyhet{margin:-6px 0 0;color:var(--text-secondary);font-size:.82rem;line-height:1.45}
-.mvlista{display:flex;flex-direction:column;gap:10px}
-.mvrad{padding:12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid transparent}
-.mvrad.start{border-color:rgba(255,255,255,.18)}
-.mvnamn{font-weight:600;margin-bottom:8px}
-.mvtal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mvtal span{display:flex;flex-direction:column;gap:2px}.mvtal b{font-size:1rem;font-variant-numeric:tabular-nums}
-.mvtal small{color:var(--text-secondary);font-size:.72rem;line-height:1.3}
-.mvsen>small{display:block;color:var(--text-secondary);font-size:.76rem;margin-bottom:6px}
-.mvsen>div{display:flex;flex-wrap:wrap;gap:6px}
-.mvsen span{padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.05);font-size:.84rem}.mvsen span small{color:var(--text-secondary)}ol.steg{font-size:.85rem;line-height:1.6;padding-left:20px}
-@media (max-width:640px){.tavla{grid-template-columns:1fr auto 1fr;gap:6px}.lagnamn{display:none}.lagab{display:block}.rekord{font-size:.7rem}
- .mrad{grid-template-columns:1fr}.formrad{grid-template-columns:1fr}.formrad .hoger{text-align:left}}
-nav a.aktiv{background:var(--text-primary);color:var(--surface-1)}
-nav a{font-weight:500;font-size:.9rem;padding:7px 14px}
-.flik{padding-top:6px}
-.hero .sub{margin-top:8px}
-.picks{display:grid;gap:14px;margin:18px 0 8px}
-.pick{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);
- transition:border-color .2s}
-.pick.vald{border-color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 35%,transparent)}
-.pickhuvud{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.picknr{width:26px;height:26px;border-radius:50%;background:var(--text-primary);color:var(--surface-1);display:inline-flex;
- align-items:center;justify-content:center;font-weight:700;font-size:.85rem;align-self:center}
-.pickodds{font-family:"Inter Tight","Inter",sans-serif;font-size:2.1rem;font-weight:800;letter-spacing:-.02em;line-height:1}
-.picktyp{color:var(--text-secondary);font-size:.85rem}.pickev{margin-left:auto;font-weight:700;color:var(--good-text,#006c10)}
-ul.ben{list-style:none;padding:0;margin:12px 0 14px}
-ul.ben li{display:grid;grid-template-columns:88px minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:8px 0;
- border-top:1px solid var(--grid)}
-.bm{font-weight:700}.bo{white-space:nowrap}.br{color:var(--text-secondary);font-size:.8rem;white-space:nowrap}
-.pickfot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.pickfot label{display:flex;align-items:center;gap:8px;font-size:.9rem}
-input.insats,input.startkassa{width:110px;font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--border);
- background:var(--page);color:var(--text-primary)}
-button{font:inherit;font-weight:600;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--border);
- background:var(--surface-1);color:var(--text-primary);cursor:pointer}
-button.lagg{background:var(--series-1);color:#fff;border-color:transparent}
-.pick.vald button.lagg{background:var(--surface-1);color:var(--text-primary);border-color:var(--border)}
-button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid
- var(--series-1);outline-offset:2px}
-.kelly{color:var(--text-secondary);font-size:.78rem}.lagd{font-weight:600;color:var(--good-text,#006c10)}
-.tomt.stort{font-size:1.05rem;padding:40px 12px;background:var(--surface-1);border:1px dashed var(--border);border-radius:16px;
- margin:18px 0}
-.kompakt{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-a.krad{display:grid;grid-template-columns:56px 100px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:12px 16px;
- border-bottom:1px solid var(--grid);color:var(--text-primary);text-decoration:none}a.krad:last-child{border-bottom:none}
-a.krad:hover{background:var(--page);text-decoration:none}.krad .kt{color:var(--text-secondary);font-size:.85rem}
-.krad .km{font-weight:700}.krad .kb{position:relative;height:8px;background:var(--series-2);border-radius:4px}
-.krad .kb .h{position:absolute;left:0;top:0;bottom:0;background:var(--series-1);border-radius:4px 0 0 4px}
-.krad .kb i{position:absolute;top:-5px;width:3px;height:18px;margin-left:-1.5px;background:var(--text-primary);border-radius:2px;
- box-shadow:0 0 0 2px var(--surface-1)}.krad .kp{text-align:right;font-weight:600;font-size:.9rem}
-ul.minalista{list-style:none;padding:0;margin:0}
-form.egetform{display:grid;grid-template-columns:minmax(0,1fr) 90px 100px auto;gap:10px;align-items:center}
-form.egetform input{min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
-form.egetform button{padding:10px 16px;border:0;border-radius:10px;background:var(--good);color:#04140a;font-weight:700;cursor:pointer}
-form.egetform .egetinfo{grid-column:1/-1}.ekn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-button.ek{padding:4px 10px;border-radius:8px;border:1px solid var(--axis);background:var(--surface-2);color:var(--text-primary);font:inherit;font-size:.8rem;cursor:pointer}
-button.ek.pos{border-color:var(--good);color:var(--good)}button.ek.neg{border-color:var(--neg);color:var(--neg)}
-ul.minalista li.eget{grid-template-columns:70px minmax(0,1fr) 52px 70px auto 76px}
-@media (max-width:640px){form.egetform{grid-template-columns:1fr 1fr}form.egetform input[name=text]{grid-column:1/-1}
- ul.minalista li.eget{grid-template-columns:1fr auto}}
-ul.minalista li{display:grid;grid-template-columns:90px minmax(0,1fr) 52px 76px 96px 80px;gap:10px;align-items:center;
- padding:9px 0;border-top:1px solid var(--grid);font-size:.85rem}
-.md{color:var(--text-secondary)}.mo,.mi,.mu{text-align:right;white-space:nowrap}.mu{font-weight:700}
-.minkurva svg,.hkurva svg{display:block;width:100%;height:auto}
-details.installningar .panel{display:grid;gap:10px}textarea.flytt{width:100%;font:inherit;font-size:14px;border-radius:10px;
- border:1px solid var(--border);padding:8px;background:var(--page);color:var(--text-primary)}
-@media (max-width:640px){ul.ben li{grid-template-columns:76px minmax(0,1fr);gap:2px 10px}.bm{white-space:nowrap}
- .bo{grid-column:2}.br{grid-column:2}
- a.krad{grid-template-columns:48px 86px minmax(0,1fr) 40px;gap:8px;padding:12px}
- ul.minalista li{grid-template-columns:1fr auto;gap:4px 10px}.md{grid-column:1/-1}.mb{grid-column:1/-1}
- .pickodds{font-size:1.8rem}}
-details.korlogg{margin-top:8px}details.korlogg ul{list-style:none;padding:0;margin:6px 0 0;background:var(--surface-1);
- border:1px solid var(--border);border-radius:10px}
-details.korlogg li{display:grid;grid-template-columns:90px 130px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--grid);
- font-size:.82rem}details.korlogg li:last-child{border-bottom:none}.kt{color:var(--text-secondary)}.kn{font-weight:600}
-@media (max-width:640px){details.korlogg li{grid-template-columns:80px 1fr}.kd{grid-column:1/-1}}
-.spelkort{margin-bottom:10px;border-left:4px solid var(--series-1)}
-.spelhuvud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:6px}
-.spelnr{font-weight:700;font-size:1.05rem}.speltal{color:var(--text-secondary);font-size:.88rem}
-.speltal b{color:var(--text-primary);font-size:1.05rem}
-@media (max-width:640px){.topp{position:static}.wrap{padding:14px 14px 40px}.kpi{grid-template-columns:1fr 1fr}
- .kpi .kort .tal{font-size:1.4rem}.kort{min-width:140px;padding:12px}}
+CSS = (Path(__file__).with_name("stil.css")).read_text(encoding="utf-8")
+"""Hela sidans stil (felodds/stil.css): variabler för färg, text, hörn och rörelse överst, sedan komponenter. 2026-12-30."""
 
-/* ---- Betsystem: mörkt tema (alltid), grönt = plus/value, rött = minus, gult = varning ---- */
-:root:root body .viz-root.viz-root{color-scheme:dark;--page:#0a0e13;--surface-1:#111821;--surface-2:#17202b;
- --text-primary:#e8eef4;--text-secondary:#8a97a6;--grid:#1d2733;--axis:#2c3a4a;--border:rgba(255,255,255,.07);
- --series-1:#38bdf8;--series-2:#fb923c;--good:#22c55e;--good-text:#4ade80;--neg:#f43f5e;--critical:#f43f5e;
- --warning:#facc15;--neutral:#5b6b7c;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35)}
-.viz-root{background:radial-gradient(1200px 600px at 10% -10%,rgba(34,197,94,.08),transparent 60%),
- radial-gradient(900px 500px at 100% 0,rgba(56,189,248,.06),transparent 60%),var(--page)}
-.topp{background:rgba(10,14,19,.95);border-bottom:1px solid var(--border)}
-.marke{display:flex;align-items:center;gap:10px;font-family:"Inter Tight","Inter",sans-serif;font-size:1.1rem}
-.marke::before{content:"";width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#22c55e,#facc15);
- box-shadow:0 0 18px rgba(34,197,94,.35)}
-.marke span{margin-left:0}.marke .mdash{font:inherit;color:inherit;margin:0 0 0 calc(.28em - 10px)}
-nav a.aktiv{background:var(--good);color:#04140a}
-nav a:hover{background:var(--surface-2)}
-.hero h1{font-weight:800}
-.status-rad{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--surface-1);
- border:1px solid var(--border);font-size:.82rem;color:var(--text-secondary)}
-.pill b{color:var(--text-primary);font-weight:600}
-.pill i{width:8px;height:8px;border-radius:50%;background:var(--neutral)}
-.pill.gron i{background:var(--good);box-shadow:0 0 8px var(--good)}.pill.gul i{background:var(--warning)}
-.pill.rod i{background:var(--neg)}
-.kort,.panel,.pick,.match,.kompakt{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border-color:var(--border)}
-.kort .tal.pos,.pos{color:var(--good-text)}.kort .tal.neg,.neg{color:var(--neg)}
-.pick{position:relative;overflow:hidden;padding:20px 22px}
-.pick::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#22c55e,#facc15)}
-.pt{display:flex;align-items:center;gap:10px}
-.picknr{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border)}
-.pchip{font-size:.75rem;font-weight:600;letter-spacing:0;color:var(--text-secondary);
- padding:3px 10px;border-radius:999px;border:1px solid var(--border)}
-.pvalue{margin-left:auto;font-weight:700;font-size:.9rem;color:#04140a;background:var(--good);padding:4px 12px;border-radius:999px}
-.pvalue.svag{background:var(--warning)}
-.pmid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px}
-.plabel{font-size:.72rem;color:var(--text-secondary);letter-spacing:0}
-.pickodds,.pchans,.pvant{font-family:"Inter Tight","Inter",sans-serif;font-size:2rem;font-weight:800;letter-spacing:-.02em;
- line-height:1.1}
-.pvant{color:var(--good-text)}
-.pbar{position:relative;height:10px;border-radius:5px;background:var(--grid);overflow:visible}
-.pbar .fyll{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#16a34a,#22c55e)}
-.pbar .bolag{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--warning);
- box-shadow:0 0 0 2px var(--surface-1)}
-.pbarleg{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-secondary);margin:6px 0 4px}
-.pbarleg .g{color:var(--good-text)}.pbarleg .y{color:var(--warning)}
-ul.ben li{grid-template-columns:92px minmax(0,1fr) auto}
-.bo b{color:var(--text-primary)}
-button.lagg{background:var(--good);color:#04140a;font-weight:700}
-.pick.vald{border-color:var(--good);box-shadow:0 0 0 1px var(--good),0 10px 40px rgba(34,197,94,.15)}
-.tomt.stort{background:var(--surface-1);border:1px dashed var(--axis);color:var(--text-secondary)}
-.tomt.stort b{display:block;font-size:1.3rem;color:var(--text-primary);margin-bottom:4px}
-.resultat{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:14px;margin-top:18px}
-.storsiffra{font-family:"Inter Tight","Inter",sans-serif;font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:-.03em;
- line-height:1}
-.minirad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-.mini{background:var(--page);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
-.mini .v{font-weight:700;font-size:1.15rem}.mini .e{font-size:.72rem;color:var(--text-secondary);
- letter-spacing:0}
-.vinstbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:14px;background:var(--grid)}
-.vinstbar .v{background:var(--good)}.vinstbar .f{background:var(--neg)}
-ul.minalista li{grid-template-columns:70px minmax(0,1fr) 52px 70px 92px 76px}
-.bricka.vann{background:rgba(34,197,94,.12)}.bricka.förlorade{background:rgba(244,63,94,.12)}
-.bricka.öppet{border-color:var(--warning)}.bricka.öppet::before{background:var(--warning)}
-footer{text-align:center}
-.justnu .panel{border-color:var(--good);box-shadow:0 0 0 1px var(--good),0 10px 40px rgba(34,197,94,.12)}
-.puls{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--good);margin-right:10px;
- box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:puls 1.8s infinite}
-@keyframes puls{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-@media (prefers-reduced-motion:reduce){.puls{animation:none}}
-.ligaval{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-.lv{min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--axis);background:var(--surface-2);
- font-weight:600;font-size:.88rem}.lv.vald{background:var(--good);color:#04140a;border-color:transparent}
-.fforkl{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.fl{display:inline-block;width:14px;height:8px;border-radius:3px;vertical-align:middle}
-.fl.h{background:var(--series-1)}.fl.x{background:var(--neutral)}.fl.a{background:var(--series-2)}
-.fo.tom{opacity:.45}
-.fbar.modell{height:4px;margin-top:3px;opacity:.75}
-.fpick ul.ben li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
-.fliga .frad{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;
- border-bottom:1px solid var(--grid)}.fliga .frad:last-child{border-bottom:none}
-.ft{color:var(--text-secondary);font-size:.85rem;white-space:nowrap}.ft small{text-transform:capitalize}
-.fnamn{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.92rem;margin-bottom:6px}
-.fnamn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fbar{display:flex;height:8px;gap:2px;border-radius:4px;overflow:hidden}
-.fbar .h{background:var(--series-1)}.fbar .x{background:var(--neutral)}.fbar .a{background:var(--series-2)}
-.fodds{display:flex;gap:6px}
-.fo{display:grid;justify-items:center;min-width:62px;padding:6px 8px;border-radius:10px;border:1px solid var(--border);
- background:var(--page);line-height:1.2}
-.fo i{font-style:normal;font-size:.68rem;color:var(--text-secondary)}.fo b{font-size:.95rem}
-.fo small{font-size:.7rem;color:var(--text-secondary)}
-.fo.nara{border-color:var(--warning)}.fo.nara small{color:var(--warning)}
-.fo.bra{border-color:var(--good);background:rgba(34,197,94,.12)}.fo.bra small{color:var(--good-text);font-weight:700}
-@media (max-width:640px){.fliga .frad{grid-template-columns:1fr;gap:8px}.fodds{justify-content:space-between}
- .fo{flex:1}}
-.sport{position:relative;margin-left:auto}
-.sportknapp{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;
- background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
-.sportknapp .pil{color:var(--text-secondary);font-size:.8rem}
-.sportmeny{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:var(--surface-1);border:1px solid var(--axis);
- border-radius:14px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:40;display:grid;gap:2px}
-.sportmeny[hidden]{display:none}
-.sportmeny button{min-height:42px;text-align:left;white-space:nowrap;border:none;background:transparent;border-radius:10px;padding:8px 12px;
- font-weight:600}
-.sportmeny button:hover{background:var(--surface-2)}.sportmeny button.vald{background:var(--good);color:#04140a}
-.ligor{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chip2{padding:6px 14px;border-radius:999px;border:1px dashed var(--axis);color:var(--text-secondary);font-size:.85rem}
-@media (max-width:640px){.toppin{justify-content:space-between}.sport{margin-left:0}}
-/* stapeln går över hela kortets bredd, så att mittlinjen (50/50) hamnar rakt under starttiden */
-.mrad{display:block;position:relative}.mrad .mstatus{position:absolute;right:0;bottom:-3px}
-.sannrad{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline}.sannrad > span:last-child{text-align:right}
-.sannunder{padding-right:150px}
-@media (max-width:640px){.mrad .mstatus{position:static;margin-top:8px}.sannunder{padding-right:0}}
-.slar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
-.slar .mater{height:12px;border-radius:6px}.slar .mater > div{background:linear-gradient(90deg,#16a34a,#22c55e)}
-details.mer{margin-top:34px;border-top:1px solid var(--border);padding-top:10px}
-details.mer > summary{font-size:1rem;font-weight:600;color:var(--text-primary);padding:10px 0}
-@media (max-width:640px){.slar{grid-template-columns:1fr}}
-a.knapp,label.knapp{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;
- background:var(--good);color:#04140a;font-weight:700;text-decoration:none;white-space:nowrap}
-a.knapp.klar{opacity:.55}
-button.knapp.liten{font:inherit;cursor:pointer;display:inline-flex;align-items:center;border-radius:10px}
-a.knapp.liten,label.knapp.liten,button.knapp.liten{min-height:34px;padding:6px 14px;font-size:.85rem;background:var(--surface-2);color:var(--text-primary);
- border:1px solid var(--axis)}a.knapp:hover{text-decoration:none;filter:brightness(1.1)}
-.usteg,.urad,.ufel{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
- border-bottom:1px solid var(--grid)}
-.usteg b{width:26px;height:26px;border-radius:50%;background:var(--good);color:#04140a;display:inline-flex;align-items:center;
- justify-content:center;font-size:.8rem}
-.urad{grid-template-columns:52px minmax(0,1fr) auto}.urad .um{font-weight:700}
-.urad.dagens{grid-template-columns:84px minmax(0,1fr) auto}.urad[hidden]{display:none}
-.ures{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.ufel{grid-template-columns:minmax(0,1fr) auto auto}.ufel:last-child,.urad:last-child{border-bottom:none}
-.urub{margin-top:16px;font-weight:700;font-size:1.02rem}
-.rang{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--good);color:#04140a;font-size:.8rem;font-weight:800}
-.ulankar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.filspel .urub{font-size:1.25rem;letter-spacing:-.01em;margin-top:0}.filspel .urub+.sub{margin:4px 0 0}
-.filspel .tk+.urub,.filspel .panel+.urub{margin-top:26px}
-.tk{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--neutral);border-radius:14px;
- padding:16px 18px;margin-top:12px;box-shadow:var(--shadow)}
-.tk.gron{border-left-color:var(--good)}.tk.gul{border-left-color:var(--warning)}.tk.rod{border-left-color:var(--neg)}
-.tkh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.dom{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;
- letter-spacing:0;background:var(--surface-2);color:var(--text-primary)}
-.dom.gron{background:var(--good);color:#04140a}.dom.gul{background:var(--warning);color:#1a1400}
-.dom.rod{background:var(--neg);color:#fff}
-.tkn{display:flex;align-items:flex-start;font-size:1.1rem;line-height:1.3}.tkn .rang{flex:0 0 auto;margin-top:1px}
-.sub.tkm{margin:4px 0 0}
-.brickor{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:14px 0 2px}
-.brickor i{font-style:normal;min-width:26px;height:26px;padding:0 5px;border-radius:8px;display:inline-flex;align-items:center;
- justify-content:center;font-size:.78rem;font-weight:700;border:1px solid transparent}
-.brickor i.in{background:rgba(34,197,94,.16);color:var(--good-text);border-color:rgba(34,197,94,.4)}
-.brickor i.ut{background:rgba(244,63,94,.16);color:var(--neg);border-color:rgba(244,63,94,.45)}
-.brickor span{font-size:.72rem;color:var(--text-secondary);margin-left:4px}
-/* motståndaren på brickorna (2026-12-09): ruta med logga och förkortning vid pekare eller tryck */
-.brickor i.harbt{position:relative;cursor:default;outline:none}.brickor i.harbt:focus-visible{box-shadow:0 0 0 2px var(--text-secondary)}
-.brickor .bt{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);z-index:30;display:flex;flex-direction:column;
- align-items:flex-start;gap:2px;padding:7px 10px;border-radius:9px;background:#141a21;border:1px solid rgba(255,255,255,.12);
- box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;font-style:normal;color:var(--text-primary);opacity:0;visibility:hidden;
- pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}
-.brickor i.v .bt{left:0;transform:translate(0,4px)}.brickor i.h .bt{left:auto;right:0;transform:translate(0,4px)}
-.brickor i.harbt:hover .bt,.brickor i.harbt:focus .bt{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.brickor i.v.harbt:hover .bt,.brickor i.v.harbt:focus .bt,.brickor i.h.harbt:hover .bt,.brickor i.h.harbt:focus .bt{transform:translate(0,0)}
-.bt .btm{display:flex;align-items:center;gap:7px;margin:0;font-size:.86rem;color:var(--text-primary)}.bt .btm b{font-weight:650}
-.bt .btm .lm{--s:22px;margin:0}.bt small{font-size:.74rem;color:var(--text-secondary);font-weight:500}
-@media (prefers-reduced-motion:reduce){.brickor .bt{transition:none}}
-.brickor.brlag{flex-wrap:nowrap;margin-top:8px}.brickor.brlag+.brickor.brlag{margin-top:6px}.brickor .brmk{flex:0 0 auto;margin:0 4px 0 0;display:inline-flex}
-.brickor .brmk .lm{--s:24px;margin:0}.brickor.brlag i{flex:0 1 28px;min-width:0;padding:0 1px}@media (max-width:640px){.brickor.brlag{gap:3px}.brickor.brlag i{flex:1 1 0;min-width:0;padding:0;font-size:.72rem}}
-.tkt{margin:12px 0 0;line-height:1.55;font-size:.94rem}
-.tkf{margin-top:12px;font-weight:600;font-size:.9rem}
-.tke{margin-top:12px;padding-top:10px;border-top:1px solid var(--grid);font-size:.86rem;color:var(--text-secondary)}
-.tke.varn{color:var(--neg);font-weight:600}
-.tkb{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--grid)}
-.tkb .num{font-weight:800;font-family:"Inter Tight","Inter",sans-serif}
-.tl{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding:2px 2px 6px;scrollbar-width:none}
-.tl::-webkit-scrollbar{display:none}
-.tl{scroll-snap-type:x proximity}.tlh{scroll-snap-align:start}@media (max-width:640px){.herodag .tl{margin-top:6px}}
-.tlh{flex:0 0 auto;max-width:176px;padding:9px 12px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border)}
-.tlh b{display:block;font-family:"Inter Tight","Inter",sans-serif;font-size:1.05rem}
-.tlh>span{display:block;font-size:.76rem;line-height:1.3;color:var(--text-secondary)}
-.tlh.gor span{color:var(--text-primary)}.tlh.klar b::after{content:" ✓";color:var(--good-text)}
-.tlh.forbi{opacity:.42}.tlh.nasta{border-color:var(--good);box-shadow:0 0 0 1px var(--good)}.tlh.nasta b{color:var(--good-text)}
-/* levande tidslinje (2026-12-06): ställning i pågående matcher, slutresultat, nedräkning och en nu-linje */
-.fmlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.fmk{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border:1px solid var(--border);border-radius:16px;padding:14px 16px;min-width:0}
-.fmk[hidden],.fmliga[hidden],.fmlivesek[hidden],.fmlivelig[hidden]{display:none}.fmlivelig+.fmlivelig{margin-top:14px}.fmlivrub{font-size:13px;font-weight:600;color:var(--text-secondary);margin:0 0 8px}
-.fmkt{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--text-secondary)}
-.fmkt .nedr.snart{color:var(--good-text)}
-.fmkl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:12px}
-.fmlag{display:flex;align-items:center;gap:10px;min-width:0}.fmlag.b{justify-content:flex-end;text-align:right}
-.fmlag b{font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmlag .lm{--s:34px;flex:none}
-.fmvs{color:var(--text-secondary)}
-/* fotbollens tipsmatcher live (2026-12-07): ställning, minut, röda kort, MÅL-etikett och Matchstatistik */
-.fmk{position:relative}.fmk .kvpuls{display:none;position:absolute;top:15px;left:12px}.fmk.live .kvpuls{display:block}
-.fmk.live .fmkt{padding-left:16px}.fmk.live .fmtid{color:#fda4af;font-variant-numeric:tabular-nums}.fmk.slut .fmtid{color:var(--text-primary)}
-.fmk.live{border-color:rgba(244,63,94,.38)}.fmk.igang .fmkl{gap:14px}.fmk.igang .nedr,.fmk.igang .f1x2,.fmk.igang .fmelva{display:none}
-.fmln{display:flex;flex-direction:column;min-width:0}.fmlag.b .fmln{align-items:flex-end}
-.fmrk{display:flex;gap:3px;min-height:0}.fmrk:empty{display:none}
-.fbkk{display:inline-block;width:9px;height:12px;border-radius:2px;vertical-align:middle}
-.fbkk.gul,.fbkort i.gul{background:#facc15}.fbkk.rod,.fbkort i.rod{background:#ef4444}
-.fbkk.gulrod,.fbkort i.gulrod{background:linear-gradient(135deg,#facc15 50%,#ef4444 50%)}
-.fmvs.res{color:var(--text-primary);font:800 1.9rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fmlive{margin-top:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;font-variant-numeric:tabular-nums}.fmlive[hidden]{display:none}.fmst{display:inline-flex;align-items:center;gap:7px}.fmst b{font-weight:700}.fmik{display:inline-flex;align-items:center}.fmik svg{width:17px;height:17px}.fmik svg.boll{fill:var(--text-primary)}.fmik svg.boll path{fill:var(--surface-1)}.fmik svg.flagga{stroke:var(--text-primary);fill:none}.fmik svg.flagga .duk{fill:#f43f5e;stroke:none}.fmik .fbkk{width:11px;height:15px}
-.fmhand{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;color:#052e16;background:#4ade80;margin-left:auto;margin-right:8px}
-.fmhand:empty{display:none}
-.fmk.hmal{border-color:rgba(74,222,128,.8);animation:hmal 1.2s ease-out 3}.fmk.hmal .fmvs{color:#4ade80;transition:color .3s}
-@media (prefers-reduced-motion:reduce){.fmk.hmal{animation:none}}
-.fbstat{margin-top:14px;border-top:1px solid var(--border)}.fbstat[hidden]{display:none}
-.frad[hidden],.ligadel.x12tom,.ufel[hidden],.ufelblk[hidden]{display:none}
-.ufelblk{margin-top:22px}
-.fbstat .rmeny{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fbstat .rmeny button{text-align:center;padding:8px 4px}
-.nlevb svg.boll{width:14px;height:14px;fill:var(--text-primary);stroke:none}.nlevb svg.boll path{fill:var(--surface-1)}
-.nlevb.fbkort{min-width:27px;padding:0 6px}.nlevb.fbkort i{display:block;width:11px;height:15px;border-radius:2px}
-.nlevb.fbbyte{min-width:27px;padding:0 6px;font-size:.85rem;color:var(--text-secondary)}
-.fbin{color:#4ade80}.fbut{color:#f87171}.fbinfo{margin-top:12px;font-size:.78rem;color:var(--text-secondary);text-align:center}
-.fbelva{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.fbel{min-width:0}
-.fbelh{display:flex;align-items:center;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--border);min-width:0}
-.fbelh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbelh small{margin-left:auto;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.fbelh .lm{--s:24px;flex:none}
-.fbsp{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.88rem;min-width:0}
-.fbsp.ejin{opacity:.55}.fbnr{width:22px;flex:none;text-align:right;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.fbnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fbik{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none;font-size:.74rem;font-variant-numeric:tabular-nums}
-.fbm{display:inline-flex;align-items:center;gap:2px}.fbm svg{width:13px;height:13px;fill:var(--text-primary)}.fbm svg path{fill:var(--surface-1)}
-.fbelu{margin-top:12px;padding-bottom:4px;font-size:.76rem;font-weight:700;letter-spacing:0;color:var(--text-secondary)}
-.fbtr{margin-top:10px;font-size:.8rem;color:var(--text-secondary)}
-@media (max-width:640px){.fmvs.res{font-size:1.6rem}}
-.f1x2{margin-top:14px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px}
-.f1r{display:grid;grid-template-columns:minmax(90px,1fr) repeat(3,56px);align-items:center;font-size:.86rem;font-variant-numeric:tabular-nums}
-.f1r span:not(.f1n){text-align:right;color:var(--text-secondary)}.f1r span.max{color:var(--text-primary);font-weight:700}
-.f1n{color:var(--text-secondary)}.f1h span{font-size:.72rem;font-weight:700;letter-spacing:.06em}
-.fmelva{margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:.82rem;color:var(--text-secondary)}
-.tlh .tlnedr{display:block;margin-top:2px;font-size:.74rem;color:var(--good-text);font-weight:600}
-.tlms{display:flex;flex-direction:column;gap:3px;margin-top:6px}
-.tlm{display:grid;grid-template-columns:6px auto;column-gap:7px;align-items:center;font-size:.8rem;white-space:nowrap;color:var(--text-secondary)}
-.tlm small{grid-column:2}.tlm small:empty{display:none}
-.tlm em{font-style:normal;font-variant-numeric:tabular-nums}.tlm small{font-size:.72rem;color:var(--text-secondary)}
-.tlm i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--axis)}
-.tlm.live{color:var(--text-primary)}.tlm.live em{font-weight:700}.tlm.live i{background:#f43f5e;animation:livepuls 1.6s infinite}.tlm.live small{color:#fda4af}
-.tlm.slut em{color:var(--text-primary)}
-.tlh.pagar{opacity:1;border-color:rgba(244,63,94,.5);background:linear-gradient(180deg,rgba(244,63,94,.07),var(--surface-1))}
-.tlh.pagar>b{color:#fda4af}
-.tl{position:relative;padding-bottom:22px}
-.tlaxel{position:absolute;bottom:9px;height:2px;border-radius:2px;background:var(--border);pointer-events:none}
-.tlfyll{position:absolute;left:0;top:0;height:2px;width:var(--x,0);border-radius:2px;background:var(--good);opacity:.55}
-.tlstreck{position:absolute;top:-3px;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:var(--axis)}.tlstreck.forbi{background:var(--good);opacity:.6}
-.tlpunkt{position:absolute;top:-5px;left:var(--x,0);width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--good);
- box-shadow:0 0 0 3px rgba(34,197,94,.22),0 0 10px rgba(34,197,94,.6);transition:left .6s ease}
-.hero .status-rad{gap:0;margin-top:10px}
-.hero .status-rad .pill{background:none;border:0;padding:2px 0;border-radius:0;font-size:.82rem}
-.hero .status-rad .pill+.pill::before{content:'·';margin:0 10px;color:var(--axis)}
-.hero .status-rad .pill i{width:7px;height:7px}
-@media (prefers-reduced-motion:reduce){.tlm.live i{animation:none}}
-details.uladd>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
- color:var(--text-secondary);font-size:.9rem}details.uladd>summary::-webkit-details-marker{display:none}
-details.uladd>summary .mer{margin-left:auto;color:var(--text-primary);font-weight:600;font-size:.85rem;padding:6px 14px;
- border-radius:10px;border:1px solid var(--axis);background:var(--surface-2)}
-details.uladd[open]>summary{margin-bottom:8px}
-/* Unibet som en rad när kvällens filer är inne (användaren 2026-12-07) */.u1{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--text-primary);flex:none}.u1 i{width:7px;height:7px;border-radius:50%;background:var(--good)}.u1t{min-width:0;color:var(--text-secondary);font-size:.86rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u1pil{margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}details.uladd[open]>summary .u1pil{transform:rotate(-135deg);margin-top:4px}details.uladd>summary:has(.u1){flex-wrap:nowrap;margin-bottom:0}.u1inne{margin-top:12px}.u1rub{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--grid);font-weight:700;font-size:.92rem;color:var(--text-primary)}.uett{margin-top:18px}.uett>details.uladd{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px 16px}.uett .attladda{margin-top:0}.uett .al{border:0;background:none;padding:0;border-radius:0;box-shadow:none}.uett .alknapp{display:none}@media (max-width:640px){.uett>details.uladd{padding:12px 13px;border-radius:12px}}
-/* Historik på mobilen (2026-12-07): sammanfattningen som en rad, "6 av 9 gick in · +210 kr (+23 %)" */@media (max-width:640px){.hlada .kpi{gap:8px;grid-template-columns:minmax(0,1fr)}.hlada .kpi .kort{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;column-gap:7px;row-gap:2px;padding:11px 13px;min-width:0}.hlada .kpi .kort .etikett{grid-column:1/-1}.hlada .kpi .kort .tal{font-size:1.25rem;margin:0}.hlada .kpi .kort .liten{margin:0;font-size:.84rem}.hlada .kpi .kort .sub{margin:0;justify-self:end;text-align:right;font-size:.84rem}.hkurvbox .dtitel{margin-bottom:4px}}
-details.uladd[open]>summary .mer{display:none}
-.vantar{margin:28px 0 0;text-align:center}
-.hist{margin-top:16px;padding-top:6px}
-.hdag{margin:16px 0 2px;font-size:.72rem;font-weight:700;letter-spacing:0;color:var(--text-secondary)}
-.hdag:first-child{margin-top:8px}
-.hrad{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;
- border-bottom:1px solid var(--grid)}.hrad:last-child{border-bottom:none}
-.hst{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;
- font-size:.85rem;background:var(--surface-2);color:var(--text-secondary)}
-.hrad.vann .hst{background:var(--good);color:#04140a}.hrad.forlorade .hst{background:var(--neg);color:#fff}
-.hho{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.hho .uodds{font-size:1.1rem}
-.hkr{font-size:.82rem;font-weight:700}
-.hvarde{font-size:.74rem;color:var(--text-secondary)}
-.tko{display:inline-flex;align-items:center;gap:10px}
-.vchip{font-size:.8rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--surface-2);
- color:var(--text-secondary);white-space:nowrap}.vchip small{font-weight:600;font-size:.72rem;opacity:.85}
-.vchip.pos{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
-.vchip.neg{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
-.umot{margin-top:16px;padding-top:12px;border-top:1px solid var(--grid)}.umot .dtitel{font-weight:600}
-.pvalue.noll{background:var(--surface-2);color:var(--text-secondary)}
-.uvarn{margin-top:10px;padding:10px 12px;border:1px solid var(--warning);border-radius:10px;font-size:.85rem;
- background:color-mix(in srgb,var(--warning) 10%,transparent)}
-.uodds{font-family:"Inter Tight","Inter",sans-serif;font-weight:800;font-size:1.3rem}
-nav a{display:inline-flex;align-items:center;gap:7px}
-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-ol.steg3{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;color:var(--text-secondary);
- font-size:.9rem}ol.steg3 li{display:flex;align-items:center;gap:8px}
-ol.steg3 b{width:24px;height:24px;border-radius:50%;background:var(--good);color:#04140a;display:inline-flex;
- align-items:center;justify-content:center;font-size:.8rem}ol.steg3 i{font-style:normal;color:var(--text-primary)}
-.tomikon{font-size:2.4rem;margin-bottom:8px;opacity:.7}
-/* "Inga spel just nu": en lugn statusrad i stället för en stor ruta (användaren 2026-12-07) */
-.lugnrad{display:flex;align-items:center;gap:10px;margin:6px 0 18px;padding:10px 14px;border-radius:10px;background:var(--surface-1);
- border:1px solid var(--border);color:var(--text-secondary);font-size:.9rem}
-.lugnrad i{width:7px;height:7px;border-radius:50%;background:var(--text-secondary);opacity:.55;flex:none}
-.lugnrad span{margin-left:auto;font-size:.8rem;opacity:.8;font-variant-numeric:tabular-nums}
-.fmnasta span{font-size:.9rem;opacity:1;color:var(--text)}
-@media (max-width:640px){
- .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
-  border-bottom:none}.toppin{justify-content:center;padding:14px 12px 0}
- .status-rad{gap:6px}.pill{font-size:.74rem;padding:5px 10px}.pill.info{display:none}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
-  background:rgba(10,14,19,.94);backdrop-filter:blur(12px);border-top:1px solid var(--border);
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
- nav a{flex-direction:column;gap:3px;padding:6px 2px;border-radius:12px;font-size:.68rem;text-align:center}
- nav svg{width:22px;height:22px}
- nav a.aktiv{background:transparent;color:var(--good)}
- .wrap{padding-bottom:96px}}
-a.krad{grid-template-columns:76px 92px minmax(0,1fr) 92px}.krad .kt small{text-transform:capitalize}
-.krad .kl{font-size:.9rem;white-space:nowrap}.krad .kl.a{text-align:right}.krad .kl b{font-weight:800}
-.krad .kl.h b{color:var(--series-1)}.krad .kl.a b{color:var(--series-2)}
-.krad .kb,.sannbar{position:relative}
-.mitt50{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:rgba(255,255,255,.55);
- border-radius:1px;pointer-events:none}
-.krad .kb i,.sannbar .marknad{background:var(--warning)}
-@media (max-width:640px){a.krad{grid-template-columns:64px 66px minmax(0,1fr) 66px;gap:6px;padding:12px 10px}
- .krad .kl{font-size:.8rem}}
-.dygn .drad{display:grid;grid-template-columns:56px minmax(0,1fr) 64px 64px;gap:12px;align-items:center;padding:7px 0;
- border-bottom:1px solid var(--grid);font-size:.85rem}.dygn .drad:last-child{border-bottom:none}
-.dygn .dh{color:var(--text-secondary);font-size:.72rem;letter-spacing:0}
-.dygn .db{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
-.dygn .db i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:5px}
-.dygn .dt{color:var(--text-secondary)}.dygn .dn,.dygn .de{text-align:right;font-weight:600}
-/* Trafikljus med lugn bas (plan avsnitt 47): grönt, gult och rött betyder bara bedömning, utfall eller status.
-   Knappar, siffror, meny och staplar är neutrala, så att färg alltid betyder något. */
-.viz-root.viz-root{background:radial-gradient(1200px 600px at 10% -10%,rgba(148,163,184,.08),transparent 60%),
- radial-gradient(900px 500px at 100% 0,rgba(56,189,248,.05),transparent 60%),var(--page)}
-.marke::before{box-shadow:none;border:1px solid var(--axis);background:#0f1620 center/cover no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpolyline points='112,352 196,296 262,322 334,222 396,164' fill='none' stroke='%2322c55e' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='396' cy='164' r='40' fill='%23e8eef4'/%3E%3C/svg%3E")}
-nav a.aktiv{background:var(--surface-2);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--axis)}
-a.knapp,label.knapp,form.egetform button,button.lagg{background:var(--text-primary);color:#0a0e13}
-a.knapp.liten,label.knapp.liten,button.knapp.liten{background:var(--surface-2);color:var(--text-primary)}
-.usteg b,ol.steg3 b,.rang{background:var(--surface-2);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--axis)}
-.lv.vald,.sportmeny button.vald{background:var(--text-primary);color:#0a0e13}
-.pick::before{background:var(--axis)}
-.pick.vald{border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary),0 10px 40px rgba(0,0,0,.3)}
-.pbar .fyll,.slar .mater > div,.dygn .db i{background:var(--series-1)}
-.pbarleg .g{color:var(--series-1)}.pbarleg .y{color:var(--text-secondary)}
-.tlh.nasta{border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary)}.tlh.nasta b{color:var(--text-primary)}
-.gap{margin:14px 0 4px}.gapt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;font-size:.78rem;color:var(--text-secondary);margin-bottom:6px}
-.gapt b{color:var(--text-primary);font-family:"Inter Tight","Inter",sans-serif;font-size:.92rem;margin-left:1px}
-.gaps{position:relative;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
-.gaps i{position:absolute;top:0;bottom:0;display:block}.gaps .o{left:0;background:var(--neutral)}
-.gaps .m{background:var(--series-1)}.gaps .m.under{background:var(--axis)}
-/* Matchkortet (plan avsnitt 48): modellen och marknaden som två staplar, och en ruta per lag med samma tre rader. */
-.match{padding:20px 22px;margin:16px 0}
-.mrad{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--grid)}
-.mrad{position:relative}.mrad .mstatus{position:static;display:flex;justify-content:flex-end;margin-top:10px}.mrad .mstatus:empty{display:none}
-.flik,.sektion{scroll-margin-top:84px}
-.vvt{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;font-size:.72rem;font-weight:700;letter-spacing:0;
- color:var(--text-secondary);margin-bottom:10px}
-.vvt .h{color:var(--series-1);padding-left:150px}.vvt .a{color:var(--series-2);text-align:right;padding-right:56px}
-.vvrad{display:grid;grid-template-columns:94px 46px minmax(0,1fr) 46px;gap:10px;align-items:center;margin-top:8px}
-.vvn{font-size:.86rem;color:var(--text-secondary)}.vvrad:first-of-type .vvn{color:var(--text-primary);font-weight:600}
-.vvp{font-family:"Inter Tight","Inter",sans-serif;font-weight:700;font-size:1.02rem;text-align:right}.vvp.b{text-align:left}
-.vvbar{display:flex;gap:3px;height:14px}.vvbar i{display:block;height:100%}
-.vvbar .h{background:var(--series-1);border-radius:7px 2px 2px 7px}.vvbar .a{background:var(--series-2);border-radius:2px 7px 7px 2px}
-.vvrad + .vvrad .vvbar{height:10px;opacity:.6}
-.vvdom{margin-top:12px;font-size:.92rem}
-.lagkol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-.lk{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-.lkh{display:flex;align-items:center;gap:8px;font-weight:800;font-family:"Inter Tight","Inter",sans-serif;margin-bottom:4px}
-.lkr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--grid);
- font-size:.9rem}
-.lke{font-size:.7rem;font-weight:700;letter-spacing:0;color:var(--text-secondary);padding-top:3px}
-.lkl{font-size:.78rem;color:var(--text-secondary);margin-top:3px}.formchips{display:flex;flex-wrap:wrap}
-.mvs{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
- background:var(--surface-1);border:1px solid var(--axis);color:var(--text-secondary)}
-.mvs.ok{border-color:var(--good);color:var(--good-text)}.mvs.kanske{border-color:var(--warning);color:var(--warning)}
-/* lagens rader (2026-12-06): lag, form (5), vila, målvakt på en rad; Att notera som en textrad */
-.lagkol.lagrader{display:flex;flex-direction:column;gap:0;margin-top:16px;border-top:1px solid var(--grid)}
-.lrad{display:grid;grid-template-columns:88px 150px minmax(110px,1fr) minmax(0,1.6fr);align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--grid);font-size:.9rem}
-.lrl{display:flex;align-items:center;gap:8px;font-family:"Inter Tight","Inter",sans-serif}.lrl .lm{--s:26px}
-.lrf .fr{margin:0 3px 0 0}.lrv{color:var(--text-secondary)}.lrv.varn{color:var(--warning)}
-.lrm{min-width:0}.lrm small{color:var(--text-secondary);margin-left:6px;font-size:.8rem}.lrml{color:var(--text-secondary);font-size:.78rem}
-.notera{display:flex;gap:10px;align-items:baseline;margin-top:12px;font-size:.86rem}.notera .lke{flex:none;padding-top:0}
-.notx{color:var(--text-secondary)}
-details.rapport{margin-top:16px;padding-top:14px}
-details.rapport > summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;
- background:var(--surface-2);border:1px solid var(--axis);color:var(--text-primary);font-weight:600;font-size:.9rem}
-details.rapport > summary::-webkit-details-marker{display:none}
-details.rapport > summary::after{content:"▾";color:var(--text-secondary)}details.rapport[open] > summary::after{content:"▴"}
-.rmeny{display:flex;gap:8px;overflow-x:auto;margin:16px 0 14px;padding-bottom:2px;scrollbar-width:none}
-.rmeny::-webkit-scrollbar{display:none}
-.lagkol.lagrader .lrad:last-child{border-bottom:0}.lagrader+details.rapport{margin-top:2px}@media (max-width:640px){details.rapport .rmeny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;margin:14px 0 12px}details.rapport .rmeny button{min-width:0;padding:8px 2px;font-size:.8rem;text-align:center;white-space:nowrap;line-height:1.15}details.rapport .rmeny button small{font-size:.6rem;letter-spacing:0}}
-.rmeny button{flex:0 0 auto;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;padding:7px 16px;border-radius:999px;
- background:transparent;border:1px solid var(--axis);color:var(--text-secondary)}
-.rmeny button:hover{color:var(--text-primary)}.rmeny button.vald{background:var(--text-primary);border-color:transparent;color:#0a0e13}
-.rdel[hidden]{display:none}.rlag{font-weight:800;font-family:"Inter Tight","Inter",sans-serif;margin-bottom:6px}
-.rinb{margin-top:12px}.rdel > .sub:first-child{margin-top:0}
-/* Plan avsnitt 50: nedräkning, historikfilter, per sport och bolag, ny data, svep och att ladda upp. */
-.nedr{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:.74rem;font-weight:700;
- background:var(--surface-2);color:var(--text-secondary)}.nedr:empty{display:none}
-.nedr.snart{background:rgba(250,204,21,.16);color:var(--warning)}.nedr.startad{opacity:.7}
-.pt .nedr{margin-left:auto}
-.hfilter{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-.hfilter button{font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;padding:7px 16px;border-radius:999px;background:transparent;
- border:1px solid var(--axis);color:var(--text-secondary)}.hfilter button.vald{background:var(--text-primary);color:#0a0e13;border-color:transparent}
-.hveckor:not(:empty){background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-top:14px}
-.hveckor .dtitel{font-weight:600;margin-bottom:4px}
-.vrad{display:grid;grid-template-columns:84px 90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--grid);font-size:.9rem}
-.vnamn{font-weight:700}.vbar,.perbar{height:8px;border-radius:4px;background:var(--grid);overflow:hidden}
-.vbar i,.perbar i{display:block;height:100%;border-radius:4px;background:var(--good)}.perbar i.neg{background:var(--neg)}
-.vtxt{color:var(--text-secondary)}.vkr,.peru{text-align:right;font-weight:700;white-space:nowrap}
-.hrad[hidden],.hdag[hidden]{display:none}
-.perdel{margin-top:14px}.perdel .dtitel{font-weight:600;margin-bottom:6px}
-.perrad{display:grid;grid-template-columns:minmax(0,1fr) 64px 80px minmax(84px,auto);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--grid);font-size:.9rem}
-.pers{color:var(--text-secondary);text-align:right}
-form.egetform{grid-template-columns:minmax(0,1fr) 90px 100px 110px 130px auto}
-form.egetform select{min-width:0;padding:10px 10px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--text-primary);font:inherit}
-.laddaom{position:relative;flex:none;width:34px;height:34px;border:0;background:transparent;color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;opacity:.85;transition:opacity .2s,transform .2s}
-.laddaom:hover{opacity:1;transform:rotate(-30deg)}.laddaom:focus-visible{outline:2px solid var(--text-secondary);outline-offset:2px;border-radius:50%}
-.laddaom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.laddaom.snurrar svg{animation:snurra .8s linear infinite}
-.laddaom.ny::after{content:'';position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--page)}
-@keyframes snurra{to{transform:rotate(360deg)}}
-@media (max-width:640px){.toppin{gap:10px}.laddaom{width:32px;height:32px}.marke::before{display:none}
- /* Mobil: ladda om längst till vänster, märket i mitten, sportväljaren längst till höger */
- .toppin{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
- .toppin>.laddaom{grid-column:1;justify-self:start;margin-left:-4px}.toppin>.marke{grid-column:2;justify-self:center}
- .toppin>.sport{grid-column:3;justify-self:end;margin-left:0}}
-@media (prefers-reduced-motion:reduce){.laddaom.snurrar svg{animation:none}}
-body[data-svep='v'] .flik:not([hidden]),body[data-svep='v'] #fotboll:not([hidden]),body[data-svep='v'] #fotbollhist:not([hidden]),body[data-svep='v'] #fotbollstat:not([hidden]),body[data-svep='v'] #fotbollmatch:not([hidden]),body[data-svep='v'] #fotbolllag:not([hidden]){animation:svepv .26s cubic-bezier(.2,.7,.2,1)}
-body[data-svep='h'] .flik:not([hidden]),body[data-svep='h'] #fotboll:not([hidden]),body[data-svep='h'] #fotbollhist:not([hidden]),body[data-svep='h'] #fotbollstat:not([hidden]),body[data-svep='h'] #fotbollmatch:not([hidden]),body[data-svep='h'] #fotbolllag:not([hidden]){animation:sveph .26s cubic-bezier(.2,.7,.2,1)}
-@keyframes svepv{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes sveph{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.attladda{margin-top:22px}.attladda[hidden]{display:none}
-.al{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
-.alauto{margin:2px 0 8px;font-size:.85rem;color:#9ca3af}.alauto.fel{color:var(--warning)}
-.alh{display:flex;align-items:center;gap:10px}.alh b{font-size:1.1rem}
-.alsum{padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(250,204,21,.16);color:var(--warning);white-space:nowrap}
-.alsum:empty{display:none}.alsum.klar{background:rgba(34,197,94,.14);color:var(--good-text)}
-.alknapp{margin-left:auto;background:none;border:0;color:var(--text-primary);font:600 .88rem "Inter",sans-serif;cursor:pointer;padding:6px 0;white-space:nowrap}
-.alknapp:hover{text-decoration:underline}
-.algrupp{border-top:1px solid var(--grid);margin-top:12px;padding-top:4px}.algrupp[hidden]{display:none}
-.algh{display:grid;grid-template-columns:minmax(0,1fr) 64px 40px 14px;gap:10px;align-items:center;cursor:pointer;list-style:none;padding:8px 0}
-.algh::-webkit-details-marker{display:none}
-.alliga{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.alant{font-size:.82rem;color:var(--text-secondary);text-align:right;font-variant-numeric:tabular-nums}
-.algrupp.klar .alant{color:var(--good-text)}
-.albar{height:5px;border-radius:3px;background:var(--grid);overflow:hidden}.albar i{display:block;height:100%;background:var(--good);border-radius:3px}
-.alpil{width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
-.algrupp[open] .alpil{transform:rotate(-135deg);margin-top:4px}
-.alm{display:flex;flex-direction:column;margin:2px 0 6px}
-.alc{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;font-size:.88rem;border-top:1px solid rgba(255,255,255,.04)}
-.alc:first-child{border-top:0}
-.alt{font:700 .84rem "Inter Tight","Inter",sans-serif;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
-.alpar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-width:0}
-.allag{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}.allag>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.allag .lm{--s:20px}
-.alsep{color:var(--text-secondary)}
-.alst{font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(250,204,21,.14);color:var(--warning)}
-.alc.klar .alst{background:none;padding:0 4px;font-size:0;color:var(--good-text)}.alc.klar .alst::before{content:'✓';font-size:1rem;font-weight:800}.alc.klar .alpar{color:var(--text-secondary)}
-.alc[hidden]{display:none}
-.alst.alopna{text-decoration:none;cursor:pointer}.alst.alopna::after{content:' ↗';font-weight:600}.alst.alopna:hover{background:rgba(250,204,21,.24)}
-@media (max-width:640px){.vrad{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}.vrad .vtxt{grid-column:1/-1;order:5;font-size:.8rem}
- .perrad{grid-template-columns:minmax(0,1fr) 56px minmax(70px,auto)}.perrad .perbar{display:none}
- form.egetform{grid-template-columns:1fr 1fr}
- .algh{grid-template-columns:minmax(0,1fr) 48px 36px 14px}}
-/* Plan avsnitt 53 */
-details.elva>summary{cursor:pointer;list-style:none}details.elva>summary::-webkit-details-marker{display:none}
-details.elva>summary::after{content:" ▾"}details.elva[open]>summary::after{content:" ▴"}
-details.elva>div{margin-top:6px;color:var(--text-secondary);line-height:1.5}
-.morgon{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--surface-1);border:1px solid var(--border);font-size:.92rem}
-.al.dags{border-color:var(--warning);box-shadow:0 0 0 1px var(--warning)}
-/* Mjuka övergångar (plan avsnitt 49). Allt som visas tonas in; knappar och flikar byter färg mjukt. */
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes intona{from{opacity:0}to{opacity:1}}
-.flik:not([hidden]),#fotboll:not([hidden]),#fotbollhist:not([hidden]),#fotbollstat:not([hidden]),#fotbollmatch:not([hidden]){animation:intona .22s ease-out}
-.rdel:not([hidden]){animation:in .26s cubic-bezier(.2,.7,.2,1)}
-.rinnehall{overflow:hidden}
-details[open] > :not(summary){animation:in .26s cubic-bezier(.2,.7,.2,1)}
-.rmeny button,.lv,nav a,a.knapp,label.knapp,button,.sportknapp,details > summary,.tlh,.hrad,.tk,.match{
- transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .25s ease,transform .15s ease}
-.rmeny button:active,.lv:active,nav a:active,a.knapp:active,label.knapp:active,button:active,details > summary:active{transform:scale(.97)}
-@supports (interpolate-size:allow-keywords){
- :root{interpolate-size:allow-keywords}
- details::details-content{block-size:0;overflow:clip;transition:block-size .28s cubic-bezier(.2,.7,.2,1),content-visibility .28s allow-discrete}
- details[open]::details-content{block-size:auto}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after,details::details-content{animation:none !important;transition:none !important}}
-@media (max-width:640px){.match{padding:16px 14px}.lagkol{grid-template-columns:1fr}.vvrad{grid-template-columns:78px 40px minmax(0,1fr) 40px;gap:8px}
- .vvt .h{padding-left:126px}.vvt .a{padding-right:48px}.vvt span:nth-child(2){display:none}.vvt{grid-template-columns:1fr 1fr}
- .notera{flex-direction:column;gap:4px}.mrad .mstatus{position:static;margin-top:10px}.vvdom{padding-right:0}.rekord .rp{display:none}
- .lrad{grid-template-columns:auto minmax(0,1fr);row-gap:6px;column-gap:12px;font-size:.86rem}.lrf{justify-self:end}
- .lrv{grid-column:1/-1;grid-row:2;display:none}.lrm{grid-column:1/-1}.lrv.varn{display:block}
- .tavla .rekord{font-size:.78rem}}
-@media (max-width:640px){nav a.aktiv{background:transparent;box-shadow:none;color:var(--text-primary);font-weight:700}
- nav a.aktiv svg{stroke-width:2.6}}
-@media (max-width:640px){.resultat{grid-template-columns:1fr}.pmid{gap:6px}.pickodds,.pchans,.pvant{font-size:1.5rem}
- ul.minalista li{grid-template-columns:1fr auto}}
-/* Tydlig ruta vid muspekaren (2026-12-01): rutan ligger utanför .viz-root och får egna färger och typsnitt */
-.tip{background:#0f1724;border:1px solid #3a4658;color:#c9d2de;border-radius:10px;padding:9px 13px;font-size:13px;
- font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.55);
- max-width:260px}
-.tip strong{font-family:"Inter Tight","Inter",system-ui,sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:2px}
-.vvbar i,.fbar span,.fr{cursor:default;transition:filter .15s ease,transform .15s ease}
-.vvbar i:hover,.fbar span:hover{filter:brightness(1.3)}.fr:hover{filter:brightness(1.3);transform:translateY(-1px)}
-.tkv{color:var(--text-secondary);font-size:.92em;margin-top:-4px}
-/* Lagmärken och finslipning (2026-12-06, användarens val: behåll stilen, finslipa, lagloggor, kassakurva, kortare kort) */
-.lm{--s:26px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--s);height:var(--s);
- border-radius:50%;background:var(--lf);color:#fff;font:800 calc(var(--s)*.36)/1 "Inter Tight","Inter",sans-serif;
- letter-spacing:.01em;box-shadow:0 0 0 1.5px rgba(255,255,255,.14);vertical-align:-6px;overflow:hidden}
-.lm.ljus{color:#0b1220}
-.lm::before{content:attr(data-k)}
-.lm.logga{background:radial-gradient(circle at 50% 40%,#2a3445,#161d29);box-shadow:0 0 0 1.5px rgba(255,255,255,.1)}
-.lm.logga.nhl:has(img){background:none;box-shadow:none;border-radius:0;overflow:visible}
-.lm.logga.nhl img{width:100%;height:100%;transform:scale(1.5);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
-.fnamn .lm{--s:30px;flex:0 0 auto;padding:0;min-width:var(--s)}.fnamn .lm.logga.nhl{--s:32px;margin:0 4px}.tklag .lm.logga.nhl{--s:30px;margin-right:4px}.hlm .lm.logga.nhl{--s:26px}
-.lm.logga.klubb:has(img){background:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.2)}
-.lm.logga.klubb img{width:80%;height:80%}
-.lm.logga:has(img)::before{content:none}
-.lm.logga:not(:has(img)){background:var(--lf)}
-.lm img{width:84%;height:84%;object-fit:contain;display:block}
-.lm.liten{--s:22px}.lm.stor{--s:56px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.35)}
-.lm.stor.logga.nhl img{transform:scale(1.3)}
-.lmrad{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--text-primary);font-weight:600}
-.lmrad .lmsep{color:var(--text-secondary);font-weight:400;margin:0 2px}
-.tklag{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
-.tklag .lmrad{flex-direction:column;align-items:flex-start;gap:6px}.tklag .lmsep{display:none}
-.lmlag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.tklag .lmlag{gap:8px}
-.fnamn span{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;padding:2px;overflow:visible}.fnamn span.b{justify-content:flex-end}.fnamn em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fm{min-width:0}
-.hlm{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-4px}.hlm .lm{vertical-align:0;--s:24px}
-details.tkmer{margin-top:12px;border-top:1px solid var(--grid);padding-top:10px}
-details.tkmer summary{cursor:pointer;list-style:none;color:var(--text-secondary);font-size:.86rem;font-weight:600;
- display:inline-flex;align-items:center;gap:6px;user-select:none}
-details.tkmer summary::-webkit-details-marker{display:none}
-details.tkmer summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
- transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
-details.tkmer[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
-details.tkmer summary:hover{color:var(--text-primary)}
-details.tkmer .tkt:first-of-type{margin-top:8px}
-.tkdl{margin:10px 0 0;display:flex;flex-direction:column;gap:7px;font-size:.88rem;line-height:1.45}
-.tkdl>div{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:10px;align-items:baseline}
-.tkdl dt{color:var(--text-secondary);font-size:.8rem}
-.tkdl dd{margin:0;color:var(--text-primary)}
-.tkdl>div:first-child dd{font-weight:600}
-.uodds,.num,.hkr,.hvarde,.vchip,.kort .tal,.fo b,.fo small,.vkr,.pvalue{font-variant-numeric:tabular-nums}
-article.tk{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 120px),var(--surface-1);
- box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.25)}
-.tkn b{letter-spacing:-.01em}
-.hkurvbox{margin:14px 0}
-.tkgrid{display:grid;gap:14px;margin-top:12px;align-items:start}.tkgrid>.tk{margin-top:0;min-width:0}
-@media (min-width:900px){.tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tkgrid.t3 .tkh{flex-wrap:wrap;row-gap:8px;gap:8px}.tkgrid.t3 .dom{white-space:nowrap;font-size:.66rem;padding:4px 10px}.tkgrid.t3 .uodds{font-size:1.25rem}.tkgrid.t3 .tkfr{flex-wrap:wrap;row-gap:4px}}
-/* Tydligare kort (2026-12-06): rubriker för delarna, kombons ben i egna rutor */
-.tksek{margin-top:14px}.tkl{font-size:.7rem;font-weight:700;letter-spacing:0;
- color:var(--text-secondary);margin-bottom:6px}
-.tksek .gap{margin-top:0}
-.tkfr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.tkstopp{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px}
-.tkstc{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:grid;gap:2px;min-width:0}
-.tkstc .tkl{font-size:.7rem;color:var(--text-secondary)}
-.tkstc b{font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tkstc .nedr.stopp{color:var(--text-primary)}.tkstc .nedr.stopp.snart{color:var(--warning)}.tkstc .nedr.stopp.startad{color:var(--text-secondary)}
-.tklinje{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:.84rem;padding:7px 10px;
- border-radius:10px;border:1px solid var(--border)}
-.tklinje .tkl{font-size:.72rem;color:var(--text-secondary)}
-.tklinje .tklh{margin-left:auto;font-weight:600}
-.tklinje.vart .tklh{color:var(--good-text)}.tklinje.mot .tklh{color:var(--warning)}
-.tklinje.varn{border-color:rgba(244,63,94,.45)}.tklinje.varn .tklh{color:var(--neg)}
-.kut{color:var(--text-secondary);font-weight:500;font-size:.88rem}.kut b{color:var(--text-primary)}
-.tk.kombo{border-left-color:var(--axis)}
-.kinfo{margin:-4px 0 12px;color:var(--text-secondary);font-size:.88rem}
-.kben{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-.kbh{display:flex;align-items:flex-start;gap:10px}.kbt{flex:1;line-height:1.3;font-size:1rem}
-.knr{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
- font-size:.78rem;font-weight:800;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--axis);margin-top:1px}
-.kbo{font:800 1.05rem/1.2 "Inter Tight","Inter",sans-serif;font-variant-numeric:tabular-nums}
-.kben .tklag,.kben .tkm,.kbtal{padding-left:32px}
-.kbtal{margin-top:6px;font-size:.84rem;color:var(--text-secondary)}.kbtal b{color:var(--text-primary);font-weight:700}
-.kx{display:flex;justify-content:center;margin:-6px 0;position:relative;z-index:1}
-.kx span{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
- background:var(--surface-1);border:1px solid var(--axis);color:var(--text-secondary);font-weight:800;font-size:.95rem}
-.ksum{margin-top:14px;padding-top:12px;border-top:1px solid var(--grid)}
-.kratt{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;color:var(--text-secondary);font-size:.95rem}
-.kratt b{color:var(--text-primary);font:800 1.15rem/1 "Inter Tight","Inter",sans-serif}
-.kchans{margin-top:14px}
-.kleg{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:.86rem;color:var(--text-secondary)}
-.kleg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.kleg b{color:var(--text-primary)}
-.lp{display:inline-block;width:10px;height:10px;border-radius:3px}.lp.m{background:var(--series-1)}
-.lp.o{width:3px;height:12px;border-radius:1px;background:var(--text-primary);opacity:.8}
-.kbar{position:relative;height:10px;border-radius:999px;background:var(--surface-2);margin-top:6px;overflow:visible}
-.kfyll{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--series-1)}
-.ostreck{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text-primary);border-radius:1px;opacity:.8}
-.ksum .kut{margin-top:10px}
-.tavla .lag{gap:14px}
-/* Statistik (2026-12-06): träffar modellen överst, uppdelningar, tekniken hopfälld längst ned. */
-.sttraff{display:flex;flex-direction:column;gap:12px}.sttraff>p.sub{margin:0}.sttraff>details.stklass{margin-top:-6px;border-top:1px solid var(--grid)}
-.sttopp{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.sttal{font-size:1rem;color:var(--text-secondary)}.sttal b{font-size:2rem;color:var(--text-primary);margin-right:4px;
- font-family:"Inter Tight","Inter",sans-serif}
-.strad{display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:10px;font-size:.88rem}
-.stnamn{color:var(--text-secondary)}.stpct{text-align:right;font-variant-numeric:tabular-nums}
-.stbar{position:relative;height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
-.stfyll{position:absolute;inset:0 auto 0 0;border-radius:999px}
-.stfyll.fakt{background:var(--text-primary)}.stfyll.mod{background:var(--series-1)}.stfyll.odds{background:var(--neutral)}
-.stband{position:absolute;top:0;bottom:0;background:var(--text-primary);opacity:.16;border-radius:999px}
-.stdom{margin:4px 0 0;line-height:1.45}.stfot{margin:0;font-size:.78rem}
-details.stklass>summary{cursor:pointer;color:var(--text-secondary);font-size:.85rem;padding:4px 0}
-details.mer>summary{list-style:none;display:flex;align-items:center;gap:10px}details.mer>summary::-webkit-details-marker{display:none}details.mer>summary::after{content:'';display:inline-block;width:8px;height:8px;border-right:1.8px solid var(--text-secondary);border-bottom:1.8px solid var(--text-secondary);transform:rotate(45deg) translateY(-2px);transition:transform .2s}details.mer[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
-details.stklass>summary{list-style:none}details.stklass>summary::-webkit-details-marker{display:none}details.stklass>summary::after{content:'';display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}details.stklass[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
-.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.stdel h3{margin:0 0 6px;font-size:.95rem}.stspel{color:var(--text-secondary);font-size:.74rem;font-weight:400}
-.stdel td.num{font-variant-numeric:tabular-nums}
-@media (max-width:520px){.strad{grid-template-columns:104px 1fr 42px;font-size:.82rem}}
-/* Pågår och avgjort, veckan, Sammanfattning, glöd och lagfärger (2026-12-06; bara visning) */
-.pa{margin-top:22px}.pk.vantar,.padel[hidden],section.pa[hidden]{display:none}.pagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
-.pk{position:relative;overflow:hidden;background:var(--surface-1);
- border:1px solid var(--border);border-left:3px solid var(--neutral);border-radius:14px;padding:14px 16px;
- transition:border-color .5s,box-shadow .5s,background-color .5s}
-.pk.vann,.pk.livein{border-left-color:var(--good)}
-.pk.forlorade,.pk.liveut{border-left-color:var(--neg)}
-.pk.ogiltigt{opacity:.75}
-.pkh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.pkst{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.78rem;letter-spacing:0;
- padding:4px 10px 4px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-secondary)}
-.pk.vann .pkst,.pk.livein .pkst{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good-text)}
-.pk.forlorade .pkst,.pk.liveut .pkst{background:color-mix(in srgb,var(--neg) 20%,transparent);color:var(--neg)}
-.pkikon{font-style:normal;font-weight:900}
-.pk.pagar>.pkh .pkikon,.pkben.pagar .pkikon{width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 0 0 rgba(244,63,94,.6);
- animation:livepuls 1.6s infinite;font-size:0}
-@keyframes livepuls{0%{box-shadow:0 0 0 0 rgba(244,63,94,.55)}70%{box-shadow:0 0 0 9px rgba(244,63,94,0)}100%{box-shadow:0 0 0 0 rgba(244,63,94,0)}}
-.pkkr{font-weight:800}.pkn{font-size:1.05rem;line-height:1.3}
-.pkl{margin-top:12px}.pkrad{display:flex;align-items:baseline;gap:10px}
-.pktal{font-family:"Inter Tight","Inter",sans-serif;font-weight:800;font-size:2.1rem;line-height:1;letter-spacing:-.03em;min-width:1ch}
-.pkl.liten .pktal{font-size:1.3rem}.pklin{color:var(--text-secondary);font-weight:600;font-size:.9rem}
-.pkklocka{margin-left:auto;font-size:.8rem;font-weight:700;color:var(--text-secondary);white-space:nowrap}
-.pkklocka.live{color:#f43f5e}
-.pkbar{position:relative;height:10px;border-radius:999px;background:var(--grid);margin-top:8px;overflow:visible}
-.pkl.liten .pkbar{height:7px}
-.ber{margin-top:10px;display:grid;gap:5px}
-.berk{display:block;width:100%;max-width:300px;height:auto;overflow:visible}
-.ber.liten .berk{max-width:240px}
-.berd{stroke:var(--grid);stroke-width:1}
-.berl{stroke:var(--text-secondary);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.berp{fill:none;stroke:var(--text-primary);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.berk.vann .berp{stroke:var(--good-text)}
-.berk.forl .berp{stroke:var(--neg)}
-.berc{fill:var(--warning)}
-.bertxt{font-size:.8rem;color:var(--text-secondary);line-height:1.4}
-.hist .ber{margin-top:6px}
-.hflytt{font-size:.76rem;margin-top:4px;color:var(--text-secondary)}.hflytt.vart{color:var(--good-text)}.hflytt.mot{color:var(--warning)}
-.pkfyll{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--series-1);transition:width .9s cubic-bezier(.2,.7,.2,1)}
-.pk.vann .pkfyll,.pk.livein .pkfyll,.pkben.vann .pkfyll{background:var(--good)}
-.pk.forlorade .pkfyll,.pk.liveut .pkfyll,.pkben.forlorade .pkfyll{background:var(--neg)}
-/* varje ben färgas efter sitt eget utfall, oavsett hur kombon gick (2026-12-30) */
-.pk.kombo .pkben .pkfyll{background:var(--series-1)}.pk.kombo .pkben.vann .pkfyll,.pk.kombo .pkben.livein .pkfyll{background:var(--good)}
-.pk.kombo .pkben.forlorade .pkfyll,.pk.kombo .pkben.liveut .pkfyll{background:var(--neg)}
-.pklinje{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text-primary);border-radius:2px;opacity:.85}
-.pktxt{margin-top:7px;font-size:.88rem;color:var(--text-secondary)}.pktxt b{color:var(--text-primary)}
-.pkben{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
-.pkm{margin-top:6px;font-size:.86rem;color:var(--text-secondary)}.pkm .lmrad{color:var(--text-secondary);font-weight:500;gap:4px 8px}.pkm .lm.liten{--s:20px}.pkm .lm.logga.nhl{--s:22px;margin:0}.pkm .lmlag{min-width:0}.pkm .lmlag>span:last-child{overflow:hidden;text-overflow:ellipsis}
-.pkbh{display:flex;align-items:center;gap:8px}.pkbh b{flex:1}.pkben.vann .pkikon{color:var(--good-text)}.pkben.forlorade .pkikon{color:var(--neg)}
-/* avslöjandet när ett spel just har rättats: kortet vänds från neutralt till grönt eller rött */
-.pk.avsloja{animation:avsloja 1.1s cubic-bezier(.2,.7,.2,1) both}
-.pk.avsloja .pkst{animation:stamp .6s .45s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes avsloja{0%{border-left-color:var(--neutral);box-shadow:none;transform:translateY(6px) scale(.985);opacity:.6}
- 60%{transform:none;opacity:1}100%{}}
-@keyframes stamp{0%{transform:scale(1.6);opacity:0}100%{transform:none;opacity:1}}
-.pkben.livein .pkfyll{background:var(--good)}.pkben.liveut .pkfyll{background:var(--neg)}
-.pkben.livein .pkikon{color:var(--good-text)}.pkben.liveut .pkikon{color:var(--neg)}
-.pktal.nytt{animation:bump .7s cubic-bezier(.2,1.6,.4,1)}@keyframes bump{0%{transform:scale(1.35);color:#f43f5e}100%{transform:none}}
-.pktal{display:inline-block;transform-origin:left bottom}
-.pk .tklag{margin-top:6px}.pk .tklag .lmrad{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.pk .tklag .lmsep{display:inline;color:var(--text-secondary)}.pk .tklag .lm.logga.nhl{--s:24px;margin-right:0}
-.pa.kompakt .pk{padding:12px 14px}.pa.kompakt .pktal{font-size:1.6rem}
-/* Dagens spel i fyra delar med samma rubrik: Pågår just nu, Dagens singlar/kombos, Avgjort, Att ladda upp (2026-12-06) */
-.blkh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:40px 0 14px}
-.blkrub{display:flex;align-items:center;gap:10px;margin:0;font-family:"Inter Tight","Inter",sans-serif;font-size:1.35rem;
- font-weight:700;letter-spacing:-.01em;color:var(--text-primary)}
-.blkn{min-width:28px;height:28px;padding:0 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
- display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--text-primary)}
-.blkpuls{width:10px;height:10px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
-.blkmellan{height:4px}.blksub{margin:-8px 0 14px;font-size:.84rem;color:var(--text-secondary)}.pa.blk{margin-top:0}.pa .pagrid{margin-top:0}
-.filspel .blkh:first-child{margin-top:40px}.filspel{margin-top:0}
-@media (prefers-reduced-motion:reduce){.blkpuls{animation:none}}
-/* Pågår och Avgjort: samma kort, jämna höjder, siffran och stapeln längst ned (2026-12-06 kväll) */
-.parub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:22px}
-.parsum{font-size:.88rem;color:var(--text-secondary)}.parsum b.pos{color:var(--good-text)}.parsum b.neg{color:var(--neg)}
-.pagrid{align-items:stretch}.pk{display:flex;flex-direction:column;padding:16px 18px}
-.pk>.pkl{margin-top:auto;padding-top:14px}.pk .pkn{margin-top:2px}
-.pk.vann{border-color:color-mix(in srgb,var(--good) 30%,var(--border));border-left-color:var(--good)}
-.pk.forlorade{border-color:color-mix(in srgb,var(--neg) 26%,var(--border));border-left-color:var(--neg)}
-.pk .tko{display:flex;align-items:baseline;gap:12px}.pk .tko .pkkr.pos{color:var(--good-text)}.pk .tko .pkkr.neg{color:var(--neg)}
-.pk .uodds{font-variant-numeric:tabular-nums}
-.pkben .pkbh b{font-weight:600}.pkben .pkm{margin-left:22px}.pkben .pkl{margin-left:22px;margin-top:8px}
-.pkbh .pkikon{width:14px;text-align:center}.pkben .kbo{color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.pkben:first-of-type{margin-top:14px}
-/* veckan */
-.vkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:16px}
-.vk{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column}
-.vk.hittills{background:var(--surface-1)}
-.vkh{display:flex;flex-direction:column;gap:4px}
-.vkt{font-family:"Inter Tight","Inter",sans-serif;font-size:1.05rem;font-weight:700;color:var(--text-primary)}
-.vkd{font-size:.82rem;color:var(--text-secondary)}
-.vkmitt{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-top:18px}
-.vktal{font-size:1rem;color:var(--text-secondary)}.vktal b{font-family:"Inter Tight","Inter",sans-serif;font-size:2.3rem;font-weight:800;
- letter-spacing:-.03em;color:var(--text-primary);margin-right:4px}
-.vkbar{position:relative;height:8px;border-radius:999px;background:var(--grid);margin-top:12px}
-.vkbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--series-1)}
-.vkbar s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text-primary);opacity:.8;border-radius:2px}
-.vkleg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:.84rem;color:var(--text-secondary)}
-.vkkr{text-align:right}.vkkr b{display:block;font-family:"Inter Tight","Inter",sans-serif;font-size:1.6rem;font-weight:800}
-.vkkr small{display:block;margin-top:4px;color:var(--text-secondary);font-size:.8rem}
-.vkrader{margin-top:18px;border-top:1px solid var(--border)}
-.vkrad,.vknara{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--border);font-size:.92rem;line-height:1.45}
-.vkrader>:last-child{border-bottom:0}
-.vkrad span,.vknara span{flex:0 0 70px;font-size:.72rem;font-weight:700;letter-spacing:0;color:var(--text-secondary)}
-.vkrad b{flex:1;font-weight:600}.vknara p{margin:0;flex:1;color:var(--text-secondary)}.vknara p b{color:var(--text-primary);font-weight:600}
-.vkrad i{font-style:normal;font-weight:700;white-space:nowrap}
-.vkfot{margin:auto 0 0;padding-top:14px;font-size:.78rem;color:var(--text-secondary)}
-.vkgrid{gap:16px}/* Sammanfattning: Idag först (2026-12-07) */.sflista{display:flex;flex-direction:column;gap:8px;margin-top:12px}.sfrad{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;cursor:pointer;transition:border-color .2s,background .2s}.sfrad:hover,.sfrad:focus-visible{border-color:var(--text-secondary);outline:none}.sfikon{font-size:1.2rem;text-align:center}.sfmitt{min-width:0;display:flex;flex-direction:column;gap:4px}.sft{font-weight:700;color:var(--text-primary);line-height:1.3}.sfm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.84rem;color:var(--text-secondary)}.sfm .lmrad{font-weight:500;color:var(--text-secondary);gap:4px 8px}.sfm .lm.liten{--s:20px}.sfm i{font-style:normal;white-space:nowrap}.sfben{display:flex;flex-direction:column;gap:3px;padding-top:6px;border-top:1px solid var(--border);margin-top:4px}.sfben b{font-weight:600;font-size:.92rem}.sfh{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.sfh .dom{white-space:nowrap}.sfh .uodds{font-size:1.3rem}@media (max-width:640px){.sfrad{grid-template-columns:22px minmax(0,1fr);gap:8px 10px;padding:12px;align-items:start}.sfh{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}}.vkv{margin-top:16px;max-width:620px}.vkval{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.vkknapp{min-height:40px;min-width:64px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font:600 .9rem 'Inter',sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}.vkknapp:hover{color:var(--text-primary)}.vkknapp.vald{background:var(--text-primary);border-color:var(--text-primary);color:var(--bg,#0b0f14)}.vkv>.vk[hidden]{display:none}
-/* Sammanfattning */
-.skgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.skomp{padding:16px 18px}.skh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:1.05rem}
-button.tillsport{margin-top:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--axis);background:var(--surface-2);
- color:var(--text-primary);font:inherit;font-weight:600;font-size:.86rem;cursor:pointer}
-.sp-samman nav{display:none!important}
-/* statusraden under sidhuvudet */
-.toppstatus{border-top:1px solid var(--border)}
-.toppstatusin{max-width:1180px;margin:0 auto;padding:6px 24px;font-size:.82rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ts{display:none;align-items:center;gap:8px}.ts i{font-style:normal}
-.ts.vis{display:inline-flex}
-/* Mobil (2026-12-08): statusraden och Unibet-raden bryts i stället för att kapas med … */
-@media (max-width:640px){.toppstatusin{white-space:normal;overflow:visible}.ts{flex-wrap:wrap;column-gap:8px;row-gap:1px}.tsm{white-space:nowrap}.tsm::before{display:none}.ts{column-gap:12px}.u1t{white-space:normal;overflow:visible}}
-.tsm{color:var(--text-secondary)}.tsm::before{content:'·';margin-right:7px;color:var(--axis)}.tsm b{font-weight:600;color:var(--text-primary)}.tsupp.gul,.tsupp.gul b{color:var(--warning)}.tsupp.rod,.tsupp.rod b{color:var(--neg)}
-.tssen{color:var(--warning);font-weight:600}.tssen[hidden]{display:none}.tsnasta.gul{color:var(--warning);font-weight:600}.tkdel[hidden],article.tk[hidden],.sfrad[hidden]{display:none}
-@media (max-width:640px){.tssen{flex-basis:100%}}
-.tslive{display:inline-flex;align-items:center;gap:6px;margin-right:12px;color:#f43f5e;font-weight:700}.tslive[hidden]{display:none}.spelansvar{margin:14px 0 4px;font-size:12px;color:var(--text-secondary);text-align:center}
-.tslive::before{content:"";width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
-/* glöd runt kort med högt värde */
-article.tk.glod{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 45%,transparent),0 0 32px -10px rgba(34,197,94,.55);
- animation:glod 4s ease-in-out infinite}
-@keyframes glod{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 60%,transparent),0 0 44px -8px rgba(34,197,94,.7)}}
-/* lagens färger svagt i kortens bakgrund */
-/* staplar som växer fram och tal som räknas upp när en flik öppnas */
-.vx{animation:vaxa .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
-@keyframes vaxa{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.vx,.pk.avsloja,.pk.avsloja .pkst,article.tk.glod,.pk.pagar>.pkh .pkikon,.pkben.pagar .pkikon,.tslive::before{animation:none}}
-/* Kvällens NHL-matcher live på fliken Matcher (2026-12-06): rutnätet (kvRitaRutnat) och livekortet i matchrapporterna */
-.nlv .blkh{margin-top:6px}
-.nlvlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:stretch}
-@media (max-width:640px){.nlvlista{grid-template-columns:1fr}.nlk.harrapport,.nlv.allarapport{display:none}}
-.nlk{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));border:1px solid var(--border);border-radius:16px;padding:14px 16px;min-width:0;
- display:flex;flex-direction:column}
-.nlk.live{border-color:rgba(244,63,94,.38)}.nlk.harrapport{cursor:pointer}
-.nlkt{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:var(--text-secondary)}
-/* farlig chans (gul) och mål (grön): en etikett och en kort glöd runt kortet */
-.nlhand,.kvhand{display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-.nlhand{margin-left:auto}.kvhand{margin-top:8px}
-.hchans .nlhand,.hchans .kvhand{display:inline-flex;color:#fcd34d;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.45)}
-.hchans .nlhand::before,.hchans .kvhand::before{content:'';width:7px;height:7px;border-radius:50%;background:#facc15;animation:hblink .7s ease-in-out infinite alternate}
-.hmal .nlhand,.hmal .kvhand{display:inline-flex;color:#052e16;background:#4ade80;border:1px solid #4ade80;font-size:.8rem}
-.nlk.hchans,.match.hchans{border-color:rgba(250,204,21,.6);animation:hchans 1.1s ease-in-out 3}
-.nlk.hmal,.match.hmal{border-color:rgba(74,222,128,.8);animation:hmal 1.2s ease-out 3}
-.nlk.hmal .nlres,.match.hmal .kvlive b{color:#4ade80;transition:color .3s}
-@keyframes hchans{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 0 4px rgba(250,204,21,.22),0 0 26px rgba(250,204,21,.18)}}
-@keyframes hmal{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 14px rgba(74,222,128,0),0 0 40px rgba(74,222,128,0)}}
-@keyframes hblink{from{opacity:1}to{opacity:.25}}
-@media (prefers-reduced-motion:reduce){.nlk.hchans,.match.hchans,.nlk.hmal,.match.hmal,.hchans .nlhand::before,.hchans .kvhand::before{animation:none}}
-.nlst{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
- font-variant-numeric:tabular-nums;white-space:nowrap}
-.nlk.live .nlst{color:#fda4af;border-color:rgba(244,63,94,.35);background:rgba(244,63,94,.08)}
-.nlk.live .nlst::before,.kvpuls{content:'';width:8px;height:8px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
-.nlkm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:14px}
-.nll{display:flex;align-items:center;gap:10px;min-width:0}.nll.b{justify-content:flex-end;text-align:right}
-.nll .lm.logga.nhl{--s:40px;margin:0 6px}
-.nlln{display:flex;flex-direction:column;min-width:0}.nlln b{font-size:1.05rem;letter-spacing:.02em}
-.nlln small{color:var(--text-secondary);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.nlres{display:flex;align-items:center;gap:8px;font:800 2.2rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.nlres i{font-style:normal;color:var(--text-secondary);font-weight:500;font-size:1.3rem}
-.nlk.kommer .nlres i{font-size:1rem;opacity:.6}
-.nytt{animation:nlnytt 1.4s ease}
-@keyframes nlnytt{0%{color:#4ade80;transform:scale(1.25)}100%{color:inherit;transform:none}}
-.nlvtom[hidden],.kvlive[hidden],.blkpuls[hidden],.blkn[hidden]{display:none}
-/* matchrapportens kort under och efter matchen: ställning i mitten, SOG under namnen, bara Matchstatistik */
-.match{position:relative}
-.kvpuls{display:none;position:absolute;top:12px;left:12px;z-index:1}.match.kvpagar .kvpuls{display:block}
-.kvsog{display:none;font-size:.82rem;color:var(--text-secondary);font-variant-numeric:tabular-nums;margin-top:3px}
-.match.kvpagar .kvsog,.match.kvslut .kvsog{display:block}
-.match.kvpagar .rekord,.match.kvslut .rekord,.match.kvpagar>.mrad,.match.kvslut>.mrad,.match.kvpagar>.lagkol,.match.kvslut>.lagkol,
-.match.kvpagar>.notera,.match.kvslut>.notera,.match.kvpagar>details.rapport,.match.kvslut>details.rapport{display:none}
-.match>.kvstat{display:none}.match.kvpagar>.kvstat,.match.kvslut>.kvstat{display:block;margin-top:14px;border-top:1px solid var(--border)}
-.match.kvborta{display:none}.match.kvmark{animation:kvmark 1.6s ease-out}
-@keyframes kvmark{0%{box-shadow:0 0 0 3px rgba(255,255,255,.35)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}}.match.kvpagar{border-color:rgba(244,63,94,.38)}
-.match .kvlive{display:flex;flex-direction:column;align-items:center;line-height:1.1}
-.match .kvlive b{font:800 2.4rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.match .kvlive small{font-size:.78rem;color:var(--text-secondary);margin-top:6px;white-space:nowrap}
-.match.kvpagar .kvlive small{color:#fda4af}.match .kvlive small span{white-space:nowrap}.match .kvlive .kvt2::before{content:' · '}
-.kvsit{display:none;margin-top:5px;padding:2px 8px;border-radius:999px;font:700 .72rem/1.35 'Inter',sans-serif;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;width:max-content}
-.match.kvpagar .kvsit.pp{display:inline-block;color:#facc15;background:rgba(250,204,21,.13);box-shadow:inset 0 0 0 1px rgba(250,204,21,.35)}
-.match.kvpagar .kvsit.en{display:inline-block;color:#fda4af;background:rgba(244,63,94,.13);box-shadow:inset 0 0 0 1px rgba(244,63,94,.35)}
-.tavla .lag.b .kvsit{margin-left:auto}.kvsog{white-space:nowrap}
-@media (max-width:640px){.match.kvpagar .tavla,.match.kvslut .tavla{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
- .match.kvpagar .tavla .lag,.match.kvslut .tavla .lag{flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;text-align:center}
- .match.kvpagar .tavla .lag.b,.match.kvslut .tavla .lag.b{flex-direction:column-reverse;justify-content:flex-end}
- .match.kvpagar .tavla .lag>div,.match.kvslut .tavla .lag>div{display:flex;flex-direction:column;align-items:center}
- .match.kvpagar .tavla .lag.b .kvsit{margin-left:0}
- .match.kvpagar .tavla,.match.kvslut .tavla{align-items:start}.match.kvpagar .tavla .mitt,.match.kvslut .tavla .mitt{margin-top:11px}
- .match .kvlive b{font-size:2.1rem}.match .kvlive small{text-align:center;line-height:1.35}
- .match .kvlive .kvt2{display:block}.match .kvlive .kvt2::before{content:none}}
-.nlmer>summary{list-style:none;cursor:pointer;padding:12px 0 10px;font-size:.9rem;font-weight:600;color:var(--text-secondary);
- display:flex;align-items:center;gap:8px}
-.nlmer>summary::-webkit-details-marker{display:none}
-.nlmer>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
- transform:translateY(-2px) rotate(45deg);transition:transform .2s}
-.nlmer[open]>summary::after{transform:translateY(2px) rotate(-135deg)}.nlmer[open]>summary{color:var(--text-primary)}
-.nlmer .rmeny{margin:2px 0 12px}.nlmer .rinnehall{padding-bottom:6px}
-.kvupd{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:.76rem;color:var(--text-secondary);padding:4px 0 6px;font-variant-numeric:tabular-nums}
-.kvupd.live::before,.nlvupd.live::before{content:'';width:7px;height:7px;border-radius:50%;background:#f43f5e;animation:livepuls 1.6s infinite}
-.nlvupd{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:.78rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}.nlvupd:empty{display:none}
-@media (max-width:640px){.nlv .blkh{flex-wrap:wrap;row-gap:4px}.nlvupd{flex-basis:100%;margin-left:0}}
-@media (min-width:760px){.kvstat .rinnehall,.kvstat .kvupd,.kvstat .rmeny{max-width:720px;margin-left:auto;margin-right:auto}.kvstat .rmeny{justify-content:center}
-.kvstat .rmeny{max-width:none;gap:6px}.kvstat .rmeny button{flex:0 0 auto;padding-left:14px;padding-right:14px;white-space:nowrap}   /* alla flikar på en rad på datorn (användarens önskemål) */
-}
-@media (prefers-reduced-motion:reduce){.kvupd.live::before,.nlvupd.live::before{animation:none}}
-.nltom{color:var(--text-secondary);font-size:.86rem;padding:6px 0 10px;margin:0}
-/* Översikt: händelse för händelse, hemmalaget till vänster och bortalaget till höger */
-.nlperh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;margin:10px -4px 4px;
- background:var(--surface-2);font-size:.72rem;letter-spacing:0;font-weight:700;color:var(--text-secondary);
- font-variant-numeric:tabular-nums}.nlperh span:last-child{font-size:.8rem;letter-spacing:.04em}
-.nlperh:first-child,.nlper:first-child .nlperh{margin-top:2px}
-.nlevtom{padding:6px 4px}
-/* Översikt i samma storlek som användarens förebild (2026-12-07): tätare rader, inramade rutor */
-.nlev{display:grid;align-items:center;gap:10px;padding:5px 2px}
-.nlev.h{grid-template-columns:40px auto minmax(0,1fr)}.nlev.a{grid-template-columns:minmax(0,1fr) auto 40px}
-.nlev.a .nlevx{text-align:right}.nlev.a .nlevt{text-align:right}.nlevn b{white-space:nowrap}
-.nlevt{font-size:.8rem;font-weight:600;color:var(--text-primary);opacity:.8;font-variant-numeric:tabular-nums}
-.nlevb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:27px;padding:0 8px;border:1px solid rgba(255,255,255,.22);
- border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.nlevb.mal b{font-size:.9rem;font-weight:800}
-.nlevb svg{width:18px;height:12px;fill:var(--text-primary);stroke:var(--surface-1);stroke-width:1}
-.nlevb.utv{min-width:27px;padding:0}.nlevb.utv i{display:grid;place-items:center;width:15px;height:15px;border-radius:3px;background:#facc15;
- color:#111;font:800 .68rem/1 'Inter',sans-serif;font-style:normal}
-.nlevn{font-size:.9rem;line-height:1.3}.nlevn b{font-weight:700}
-.nlevf{color:var(--text-primary);opacity:.85}
-.nlevass{color:var(--text-secondary);font-size:.8rem;margin-top:1px}
-.nlstj{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border)}
-.nlstj:last-child{border-bottom:none}.nlstjs{color:#facc15;letter-spacing:1px}
-@media (min-width:760px){.nlstjar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.nlstjar .nlstj{border-bottom:none}}
-.nlstj small{display:block;color:var(--text-secondary);font-size:.8rem;margin-top:2px}.nlstj .lm.logga.nhl{--s:22px;margin:0}
-/* Lag, Spelare och Målvakter */
-.nljh{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:0;
- color:var(--text-secondary);font-weight:700;margin:4px 0}.nljh .lm.logga.nhl,.nllag .lm.logga.nhl{--s:24px;margin:0 8px 0 0}
-.nljh .lm.logga.nhl:last-child{margin:0}
-.nljr{padding:8px 0}
-.nljt{display:grid;grid-template-columns:minmax(64px,auto) 1fr minmax(64px,auto);align-items:baseline;gap:10px;margin-bottom:6px}
-.nljt b{font-variant-numeric:tabular-nums;font-size:.92rem;white-space:nowrap}.nljt b.a{text-align:right}
-.nljt span{text-align:center;font-size:.8rem;color:var(--text-secondary)}
-.nljb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.nljb .sida{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2)}.nljb .sida.h{justify-content:flex-end}
-.nljb i{display:block;height:100%;background:#e8eef4;transition:width .5s ease}.nljb i.mest{background:#e5484d}
-.nllag{display:flex;align-items:center;font-weight:700;margin:16px 0 4px}.nllag:first-child{margin-top:4px}
-.nllagval{display:flex;justify-content:center;gap:12px;margin:6px 0 14px}
-.rspval{display:none}
-@media (max-width:639px){.rspval{display:flex}.rsptva[data-vald=h] .rspl.a,.rsptva[data-vald=a] .rspl.h{display:none}.rsptva .rlag{display:none}}
-.nllv{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:10px 14px;border-radius:14px;cursor:pointer;
- background:var(--page);border:1px solid var(--border);color:var(--text-secondary);font:inherit;opacity:.6;transition:opacity .2s,border-color .2s,background .2s}
-.nllv b{font-size:.86rem;letter-spacing:.04em}.nllv .nllvi{display:grid;place-items:center;width:44px;height:44px}
-.nllv .nllvi .lm.logga.nhl{--s:44px;margin:0}/* Startuppställningar i matchrapporten (2026-12-07): Line 1–4 och PP överst, isen head to head */.rmeny button.ejsl{opacity:.55}.rmeny button small{display:block;font-size:.66rem;font-weight:600;letter-spacing:.02em;opacity:.8;margin-top:1px}.lnej{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px;border:1px dashed var(--border);border-radius:16px;color:var(--text-secondary)}.lnej b{font-size:1.05rem;color:var(--text-primary)}.lnej span{font-size:.86rem}.lnval{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px auto 14px}.lnval button{min-height:38px;padding:0 13px;border-radius:8px;border:0;background:transparent;color:var(--text-secondary);font:600 .88rem 'Inter',sans-serif;cursor:pointer;transition:background .2s,color .2s}.lnval button:hover{color:var(--text-primary)}.lnval button.vald{background:#3a424c;color:#fff}.lnis{position:relative;container-type:inline-size;width:100%;max-width:340px;aspect-ratio:100/170;margin:0 auto}.lnrink{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.17);stroke-width:1.3}.lnrink *{vector-effect:non-scaling-stroke}.lnrink .p{fill:rgba(255,255,255,.3);stroke:none}.lnrink .ml{stroke:rgba(255,255,255,.24);stroke-width:1.6}.lnvy{position:absolute;inset:0}.lnvy[hidden]{display:none}.lnhalva{position:absolute;inset:0;pointer-events:none}.lnlogga{position:absolute;left:7%;z-index:1;pointer-events:none}.lnlogga.h{top:3.2%}.lnlogga.a{bottom:3.2%}.lnlogga .lm{margin:0;--s:max(26px,9cqw)}.lnsp{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,calc(-100% + 2.5cqw));pointer-events:auto;z-index:2;max-width:33cqw}.lnbild{position:relative;display:block;width:13cqw;height:13cqw;margin-bottom:1.2cqw;border-radius:50%;background:no-repeat 50% 100%/70% auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='14' r='8' fill='%23525b66'/%3E%3Cpath d='M4 40c0-10 7-15 16-15s16 5 16 15z' fill='%23525b66'/%3E%3C/svg%3E")}.lnbild.foto{background-size:175% auto;background-position:50% 14%}.lnetk{display:flex;align-items:baseline;gap:.32em;height:5cqw;align-items:center;padding:0 .45em;border-radius:5px;background:#141a21;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.35);white-space:nowrap;max-width:33cqw;font-size:clamp(10.5px,3.2cqw,13px);color:#f2f5f8}.lnetk{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-style:normal;font-synthesis:none;letter-spacing:0}.lnetk i{font-style:normal;font-weight:400;color:#aeb7c2}.lnetk b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.lnsp em{position:absolute;top:100%;margin-top:3px;font-style:normal;font-size:clamp(10px,2.8cqw,12px);color:var(--text-secondary);white-space:nowrap}.lnsp.tom{opacity:.45}.lnsp.ejspel{opacity:.42}.lnsp.ejspel .lnetk b{text-decoration:line-through}.lnsp.tat{max-width:25cqw}.lnsp.tat .lnetk{max-width:25cqw;font-size:clamp(10px,2.8cqw,12px);padding:0 .35em}.lnev{position:absolute;right:-16%;top:-4%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}.lnev:empty{display:none}.lnev span{display:inline-flex;align-items:center;justify-content:center;gap:.18em;height:max(15px,4.4cqw);min-width:max(15px,4.4cqw);padding:0 .3em;box-sizing:border-box;border-radius:999px;background:#141a21;color:#e8eef4;font:700 clamp(9px,2.6cqw,11px)/1 'Inter',sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.45)}.lnev span svg{width:max(11px,3.3cqw);height:max(11px,3.3cqw);flex:none}.lnev span.a{color:#aeb7c2}.lnev span b{font-weight:700;color:#e8eef4}@keyframes lnin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}.lnev span.ny{animation:lnin .35s ease-out}@media (prefers-reduced-motion:reduce){.lnev span.ny{animation:none}}.lnejsl{position:absolute;left:50%;transform:translate(-50%,-50%);color:var(--text-secondary);font-size:.9rem}.lnkalla{text-align:center;margin:10px 0 0;font-size:.76rem;color:var(--text-secondary)}@media (max-width:640px){.lnval{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lnval button{min-width:0;padding:0 6px}.lnis{max-width:360px}}/* Momentum & Live bet (2026-12-07) */.mmdel{padding:14px 0 6px}.mmdel+.mmdel{border-top:1px solid var(--border);margin-top:10px}.mmrub{margin:0 0 10px;font:700 .78rem 'Inter',sans-serif;letter-spacing:0;color:var(--text-secondary)}.mmlag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.mmsida{display:flex;flex-direction:column;gap:2px}.mmsida.b{align-items:flex-end;text-align:right}.mmlagn{display:flex;align-items:center;gap:8px}.mmsida.b .mmlagn{flex-direction:row-reverse}.mmlagn .lm.logga.nhl{--s:30px;margin:0}.mmlagn b{font-size:.95rem;letter-spacing:.04em}.mmpct{font-family:'Inter Tight','Inter',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;color:var(--text-primary)}.mmodds{font-size:.8rem;color:var(--text-secondary)}.mmgraf{position:relative}.mmsvg{display:block;width:100%;height:160px;overflow:visible}.mmmom .mmsvg{height:130px}.mmsvg .mmmitt{stroke:var(--border);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.mmsvg .mmper{stroke:var(--grid,rgba(255,255,255,.06));vector-effect:non-scaling-stroke}.mmsvg .mmlinje{fill:none;stroke:#e8eef4;stroke-width:2.2;stroke-linejoin:round}.mmsvg .mmyta{fill:rgba(232,238,244,.07)}.mmpuck{position:absolute;z-index:2;width:17px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 45% at 50% 32%,#4a525c 0%,#22272d 55%,#0b0d10 100%);box-shadow:0 0 0 1.5px var(--lagf,#e8eef4),0 3px 0 -1px #050607,0 4px 10px rgba(0,0,0,.55);cursor:default}.mmpuck:after{content:'';position:absolute;left:18%;right:18%;top:18%;height:22%;border-radius:50%;background:rgba(255,255,255,.18)}.mmpuck.h{top:-4px;transform:translate(-50%,0)}.mmpuck.a{top:auto;bottom:-4px;transform:translate(-50%,0)}.mmnat{border-radius:12px;background-color:rgba(255,255,255,.012);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);padding:0}.mmhorn{position:absolute;left:8px;font:700 .66rem 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-secondary);opacity:.75;pointer-events:none}.mmhorn.t{top:6px}.mmhorn.b{bottom:6px}.mmnu{position:absolute;z-index:3;width:10px;height:10px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 12px rgba(255,255,255,.55);animation:mmpuls 1.8s ease-in-out infinite}@keyframes mmpuls{50%{box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 16px rgba(255,255,255,.35)}}.mmsplit{grid-column:1/-1;position:relative;display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:2px}.mmsplit i{display:block;height:100%;transition:flex-basis .6s ease}.mmsplit .mmhalv{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}.mmsvg .mmlinje.tunn{stroke-width:1.6;stroke:rgba(232,238,244,.85)}.mmlage{font-size:.86rem;color:var(--text-primary)}@media (prefers-reduced-motion:reduce){.mmnu{animation:none}.mmsplit i{transition:none}}.mmax{position:relative;height:20px;margin-top:6px;font-size:.74rem;color:var(--text-secondary)}.mmax span{position:absolute;top:0;text-align:center}.mmleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:.8rem;color:var(--text-secondary)}.mmleg span{display:inline-flex;align-items:center;gap:6px}.mmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.mmleg .mmnot{margin:0}.mmnot{margin:8px 0 0;font-size:.78rem;color:var(--text-secondary)}.mmkort{margin-top:4px}
-.nllv:hover{opacity:.85}.nllv.vald{opacity:1;color:var(--text-primary);border-color:var(--text-primary);background:var(--surface-2,rgba(255,255,255,.06))}
-table.nlsp{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;margin-bottom:6px}
-table.nlsp th{color:var(--text-secondary);font-weight:600;font-size:.72rem;text-align:right;padding:7px 6px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
-table.nlsp th:hover,table.nlsp th.sorterad{color:var(--text-primary)}
-table.nlsp td{text-align:right;padding:6px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
-table.nlsp th:first-child,table.nlsp td:first-child{text-align:left}
-table.nlsp td:first-child small{color:var(--text-secondary);margin-left:6px;font-size:.72rem}
-table.nlsp tr.nlpo td{color:var(--text-primary);font-weight:700}table.nlsp tr:not(.nlpo) td{color:var(--text-secondary)}
-table.nlsp tr:not(.nlpo) td:first-child{color:var(--text-primary)}
-/* 1X2-raderna på Dagens spel */
-.kvlive{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.ft .kvlive b{font-variant-numeric:tabular-nums;font-size:1.05rem;color:var(--text-primary)}
-.ft .kvlive small{font-size:.72rem;color:var(--text-secondary);white-space:normal;line-height:1.25;text-transform:none!important;max-width:100%}.ft .kvlive{min-width:0;overflow-wrap:anywhere}
-.kvpagar .ft .kvlive small{color:#fda4af}
-.frad.kvpagar,.frad.kvslut{cursor:pointer}.frad.kvpagar .kvlive{border-left:3px solid #f43f5e;padding-left:8px}
-.kvpagar .ftt,.kvslut .ftt,.match.kvpagar .mitt>.tid,.match.kvpagar .mitt>.datum,.match.kvslut .mitt>.tid,.match.kvslut .mitt>.datum{display:none}
-@media (prefers-reduced-motion:reduce){.nlk.live .nlst::before,.kvpuls,.nytt{animation:none}}
-/* Mobil (iPhone 15 m.fl., 2026-12-06): samma upplägg, luftigare, inga avkapade namn, tryckytor minst 44 px, text minst 11 px */
-@media (max-width:640px){
- .fnamn{align-items:center}.fnamn span{flex:1 1 0}.fnamn em{white-space:normal;overflow:visible;line-height:1.2}.fnamn span.b em{text-align:right}
- .fo i{font-size:.75rem}.fo small{font-size:.74rem}.fo{padding:7px 6px}
- .tkh{flex-wrap:wrap;row-gap:8px}.dom{white-space:nowrap}
- .alh{flex-wrap:wrap;row-gap:6px}.alh b{white-space:nowrap}
- .vvrad{grid-template-columns:70px 48px minmax(0,1fr) 48px}.vvp{white-space:nowrap;font-size:.95rem}.vvt .a{padding-right:56px}
- .kvstat .rmeny{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}.kvstat .rmeny button[data-rd=momentum]{grid-column:1/-1}.kvstat .rmeny button[data-rd=uppstallning],.kvstat .rmeny button[data-rd=uppstallning]~button[data-rd=momentum]{grid-column:span 2}
- .kvstat .rmeny button{padding:9px 4px;font-size:.84rem;text-align:center;min-height:40px}
- .rmeny button{min-height:40px}
- details.tkmer summary{min-height:44px}
- details.korlogg>summary,details.tabellvy>summary,details.stklass>summary{min-height:44px;display:flex;align-items:center}
- footer{font-size:.84rem;line-height:1.6}.jhuvud small,footer small{font-size:max(.75rem,11.5px)}
- footer a{display:inline-block;padding:10px 4px}
- .wrap{padding-left:16px;padding-right:16px}
-}
-/* Mobil v2 (2026-12-07, användarens skärmbilder och svar): tätare som Översikten (text cirka 14 px, rubriker 17–20 px),
-   kompakta 1X2-rader utan staplar, inga tomlägen, smalare marginaler */
-.hlmsep{display:inline-block;width:6px}
-section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
-.mmhorn{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}.mmstap{transition:fill-opacity .3s}
-/* momentum v2 (2026-12-07): powerplay-band, farliga chanser, nu-linje, tryck på en minut */
-.mmv2{touch-action:pan-y;cursor:crosshair;user-select:none}
-.mmppt{position:absolute;z-index:2;transform:translateX(-50%);font:800 .6rem 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-primary);opacity:.85;pointer-events:none}
-.mmppt.t{top:6px}.mmppt.b{bottom:6px}
-.mmfarlig{position:absolute;z-index:2;width:8px;height:8px;border-radius:50%;background:#facc15;box-shadow:0 0 0 2px var(--lagf,#fff),0 0 8px rgba(250,204,21,.6);transform:translateX(-50%);pointer-events:none}
-.mmfarlig.h{top:18px}.mmfarlig.a{bottom:18px}
-.mmnulinje{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,255,255,.55);z-index:2;pointer-events:none}
-.mmval{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.10);border-left:1px solid rgba(255,255,255,.45);border-right:1px solid rgba(255,255,255,.45);z-index:1;pointer-events:none}
-.mmval[hidden]{display:none}
-.mmlt{display:inline-flex;align-items:center;gap:6px}.mmlt .lt{display:inline-block}
-.mmlt .lt.puck{width:14px;height:10px;border-radius:50%;background:radial-gradient(ellipse 60% 45% at 50% 32%,#4a525c 0%,#22272d 55%,#0b0d10 100%);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
-.mmlt .lt.farlig{width:8px;height:8px;border-radius:50%;background:#facc15}
-.mmlt .lt.band{width:16px;height:10px;border-radius:2px;background:rgba(255,255,255,.14);border-top:3px solid rgba(255,255,255,.7)}
-.mminfobox{margin-top:10px}.mmtips{margin:0;font-size:.8rem;color:var(--text-secondary)}
-.mminfo{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-size:.84rem;animation:intona .2s ease-out}
-.mminfo>b{display:block;margin-bottom:4px;font-variant-numeric:tabular-nums}
-.mminfr{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.mminfh{margin-top:4px;color:var(--text-primary)}
-@media (max-width:640px){
- html{font-size:15px}body{font-size:14px}
- .wrap{padding:8px 12px 88px}
- .hero{margin:10px 0 0}.hero h1{display:none}.hero .status-rad{margin-top:0}
- .morgon{margin-top:8px;padding:8px 12px;font-size:.86rem;border-radius:10px}
- .tl{margin-top:10px}.tlh{padding:7px 10px;max-width:156px;font-size:.86rem}
- .tomspel{display:none}
- .sektion{margin-top:22px}.sekhuvud{margin-bottom:8px}.sekhuvud h2{font-size:1.15rem}.sekhuvud .sub{font-size:.8rem;margin-top:2px}
- .blkh{margin:24px 0 10px}.blkrub{font-size:1.2rem}
- .pagrid,.tkgrid{gap:10px}.tkgrid{margin-top:8px}
- .pk{padding:11px 13px;border-radius:14px}.pkh{margin-bottom:4px}.pkn{font-size:.98rem}.pkm{font-size:.8rem;margin-top:3px}
- .pkl{padding-top:8px}.pkben{margin-top:8px;padding-top:8px}
- .tk{padding:12px 13px}.tkh{margin-bottom:8px}.tkn{font-size:1.02rem}.tksek{margin-top:10px}.tkf{margin-top:8px}.tke{margin-top:8px;padding-top:8px}
- details.tkmer{margin-top:8px;padding-top:4px}
- /* 1X2: en kompakt rad per match, oddsen bredvid, inga staplar */
- .fliga .frad{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fm fodds" "ft fodds";column-gap:10px;row-gap:3px;padding:9px 0;align-items:center}
- .fliga .frad .fm{grid-area:fm;min-width:0}.fliga .frad .ft{grid-area:ft;font-size:.76rem}.fliga .frad .fodds{grid-area:fodds}
- .fbar,.fforkl{display:none}
- .fnamn{flex-direction:column;align-items:stretch;gap:3px;margin:0;font-size:.88rem}
- .fnamn span,.fnamn span.b{flex:none;justify-content:flex-start;flex-direction:row}.fnamn span.b .lm{order:-1}
- .fnamn span.b em{text-align:left}.fnamn .lm,.fnamn .lm.logga.nhl{--s:20px;margin:0}
- .fodds{gap:5px;justify-content:flex-end}.fo{flex:none;width:52px;min-width:0;padding:5px 2px;border-radius:9px}.fo.tom{display:none}
- .fo i{font-size:.64rem}.fo b{font-size:.9rem}.fo small{font-size:.66rem}
- .ft .kvlive{flex-direction:row;align-items:baseline;gap:6px}.ft .kvlive b{font-size:.9rem}.frad.kvpagar .kvlive{padding-left:6px}
- /* Att ladda upp, Unibet, sidfot */
- .al{padding:12px 13px;border-radius:12px}
- .panel{gap:8px;padding:12px 13px}.fliga.panel{padding:4px 13px}
- footer{margin-top:24px;padding-top:12px;font-size:.78rem;line-height:1.5}footer a{padding:6px 4px}
- /* Historik: bara utfallet */
- .kpi{gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
- .hlm .lm,.hlm .lm.logga.nhl{--s:20px}.hlm{vertical-align:-3px;margin-right:6px}.hrad b{line-height:1.35}
- .hrad{padding:9px 0;gap:10px}.hrad b{font-size:.9rem}.hrad .tkm{font-size:.8rem;margin-top:2px}
- .hho .uodds{font-size:1rem}.hvarde{font-size:.72rem}.hkr{font-size:.78rem}
- .hdag{margin:12px 0 0}
- /* Sammanfattning och statistik */
- .sfrad{padding:10px 11px;border-radius:12px}
- .kort{padding:12px 13px}
- .vk{padding:14px 14px;border-radius:14px}
- .match{padding:14px 14px 6px;margin:10px 0}.kvstat{margin-top:10px}
-}
-/* Lugnare uttryck (2026-12-07, användaren: "ser lite ut som AI slop"): inga toningar eller glöd bakom ytor, inga
-   versaler med spärrning, mindre storrubriker, och Dagens spel utan rubrik som upprepar statusraden. Ligger sist så att
-   den gäller över äldre regler. */
-.viz-root,.viz-root.viz-root{background:var(--page)}
-.kort,.panel,.pick,.match,.kompakt,.fmk,.nlk,article.tk{background:var(--surface-1)}
-.pick::before{background:var(--good)}
-.pbar .fyll,.slar .mater > div,.dygn .db i{background:var(--good)}
-.tlh.pagar{background:var(--surface-1)}
-article.tk.glod{animation:none;box-shadow:none;border-color:color-mix(in srgb,var(--good) 40%,var(--border))}
-@media (min-width:641px){.hero{margin:18px 0 6px}.hero h1{font-size:24px;font-weight:700;letter-spacing:-.01em}.herodag{margin-top:8px}}
-.herodag h1{display:none}
-.sportikon:empty{display:none}
-.sfrad{grid-template-columns:62px minmax(0,1fr) auto}.sfikon{font-size:.75rem;color:var(--text-secondary);text-align:left}
-.vkr{white-space:nowrap}
-/* fotbollens livekort: en ruta per statistik, hemma till vänster, ikonen i mitten, borta till höger (användarens förebild
-   2026-12-07): hörnflagga med hörnbåge, gult kort med avskurna hörn, boll */
-.fmlive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:1.05rem}
-.fmln b{display:block;max-width:100%}.fmlag{overflow:hidden}
-.fmst{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:10px 8px;border-radius:10px;
- background:#1a2a35;justify-items:center}
-.fmst b{font-weight:700;font-variant-numeric:tabular-nums}
-.fmik svg{width:24px;height:24px}
-.fmik svg.flagga{fill:none;stroke:var(--text-primary);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.fmik svg.gultkort{fill:#facc15;stroke:none}
-.mvs:empty{display:none}
-/* Att notera i Matchrapport (2026-12-07 kväll): lag mot lag, en rad per ämne, ämnet i mitten */
-.anot{display:flex;flex-direction:column;max-width:820px;margin:0 auto}
-.anh,.anr{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);gap:14px;align-items:start}
-.anh{padding:2px 0 10px;align-items:center}.anlag{display:flex;align-items:center;gap:8px;font-size:.95rem}.anlag.a{justify-content:flex-end}
-.anlag .lm{--s:24px}.anlag .lm.logga.nhl{--s:30px;margin:0}
-.anr{padding:10px 0;border-top:1px solid var(--border);font-size:.88rem;line-height:1.4}
-.anl{text-align:center;color:var(--text-secondary);font-size:.76rem;padding-top:2px}
-.anv{min-width:0;display:flex;flex-direction:column;gap:4px}.anv.a{align-items:flex-end;text-align:right}
-.anp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}.anv.a .anp{justify-content:flex-end}.anp.anfr{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:7px;row-gap:1px;margin-bottom:7px}.anv.a .anp.anfr{justify-content:end}.anp.anfr small{grid-column:1/-1}.anv.a .anp.anfr small{text-align:right}.anp.anfr:last-child{margin-bottom:0}
-.anv small{color:var(--text-secondary);font-size:.78rem;font-variant-numeric:tabular-nums}.anv b{font-weight:600}
-.anrd{display:block}.anfl{display:flex;flex-wrap:wrap;gap:4px}.anv.a .anfl{justify-content:flex-end}
-.anc{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:600;line-height:1.5;color:var(--text-secondary);background:var(--surface-2,#1b2430)}
-.anc.out,.anc.ir,.anc.ltir,.anc.suspended,.anc.rod{color:#fca5a5;background:rgba(239,68,68,.14)}
-.anc.dtd,.anc.gtd,.anc.gul{color:#fcd34d;background:rgba(250,204,21,.12)}.anc.ok{color:#86efac;background:rgba(34,197,94,.13)}
-.anlugn{color:var(--text-secondary)}
-@media (max-width:640px){.anh,.anr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
- .anr .anl{grid-column:1/-1;grid-row:1;padding:0 0 2px}.anh>span:nth-child(2){display:none}.anr{font-size:.85rem;padding:9px 0}}
-/* Fotbollens matchkort (2026-12-07): korten blir inte lika höga i en rad, lagnamnen bryts på två rader i stället för att kapas */
-.fmlista{align-items:start}
-.fmlag b{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;hyphens:manual}
-.fmk.igang .fmlag b{font-size:.92rem}.fmk.igang .fmlag .lm{--s:30px}
-/* Mobilen (2026-12-07 kväll): lagmärkena i historiken på egen rad över spelet, så att rubriken inte bryts runt dem */
-@media (max-width:640px){.marke .mdash{display:none}.hlm{display:flex;width:max-content;margin:0 0 5px}.hrad .hkr{white-space:nowrap}
- .hero:not(.herodag)+*{margin-top:8px}.hero:not(.herodag)+*>:first-child{margin-top:0}}
-/* Tidslinjen över hela bredden på datorn (2026-12-07): korten delar bredden lika, rullar bara när de inte får plats */
-@media (min-width:900px){.tl{gap:10px}.tlh{flex:1 1 0;min-width:148px;max-width:none;padding:12px 14px}
- .tlh b{font-size:1.15rem}.tlh>span{font-size:.8rem}.tlm{font-size:.84rem}}
-/* Momentum & Live bet i fotboll (2026-12-07, plan avsnitt 58): tre utfall, kurvan som ytor, bollar vid målen */
-.mmlag.fb3{grid-template-columns:1fr auto 1fr}.mmsida.x{align-items:center;text-align:center}.mmsida.x .mmpct{color:var(--text-secondary)}
-.mmlag.fb3 .mmlagn .lm{--s:28px;margin:0}.mmlag.fb3 .mmsplit{height:8px}.mmlag.fb3 .mmsplit i+i{margin-left:2px}
-.fbvboll{position:absolute;z-index:2;top:-8px;width:16px;height:16px;transform:translateX(-50%);border-radius:50%;background:#0b0f14;box-shadow:0 0 0 1.5px var(--lagf,#e8eef4)}
-.fbvboll.a{top:auto;bottom:-8px}.fbvboll svg{width:16px;height:16px;display:block}.fbvboll svg circle{fill:#f4f6f8}.fbvboll svg path{fill:#0b0f14}
-.fbmupd{display:flex;justify-content:flex-end;margin:0 0 6px;min-height:0}.fbmupd:has(.nlvupd:empty){display:none}
-.fbstat .rmeny{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fbstat .rmeny button{white-space:normal;line-height:1.2}
-.mmax.fbax{margin-top:14px}
-@media (max-width:640px){.mmlag.fb3{gap:6px}.mmlag.fb3 .mmpct{font-size:1.5rem}.mmlag.fb3 .mmodds{font-size:.72rem}.mmlag.fb3 .mmlagn b{font-size:.82rem}}
-/* Ingen vit list överst i telefonen (2026-12-07): sidan fyller statusfältet, sidhuvudet börjar under klockan */
-.topp{padding-top:env(safe-area-inset-top,0px)}
-/* Ingen vit ram runt nästa ruta i tidslinjen på mobilen (2026-12-07, användaren: "det vita ljuset högst uppe") */
-@media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}
-/* Fotbollens matchkort (2026-12-08, användaren: "ojämnt och snuskigt"): lagen på var sin rad med märket först, målen
-   till höger, alla kort i en rad lika höga och startelvan som en rad längst ned */
-.fmlista{align-items:stretch}
-.fmk{display:flex;flex-direction:column}
-.fmk .fmkl{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:12px}
-.fmk.igang .fmkl{gap:8px}
-.fmk .fmlag,.fmk .fmlag.b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-content:stretch;gap:10px;text-align:left;overflow:visible}
-.fmk .fmlag .lm,.fmk.igang .fmlag .lm{--s:28px}
-.fmk .fmlag b,.fmk.igang .fmlag b{font-size:.96rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset}
-.fmk .fmln,.fmk .fmlag.b .fmln{flex-direction:row;align-items:center;gap:6px}
-.fmk .fmvs{display:none}
-.fmm{font:800 1.25rem/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text-primary);min-width:1ch;text-align:right}
-.fmm:empty{display:none}.fmlag.fmfor b,.fmlag.fmfor .fmm{color:var(--text-secondary)}
-.fmk.hmal .fmm{color:#4ade80;transition:color .3s}
-.fmk .fmelva{margin-top:auto;padding-top:10px;border-top:0}
-.fmk .fmelva::before{content:'';display:block;border-top:1px solid var(--border);margin:0 0 8px}
-.fmk .f1x2+.fmelva,.fmk .fmkl+.fmlive+.fmelva{margin-top:auto}
-.fmk .fmkl{margin-bottom:2px}
-.fmk .fmelva .osaker{color:var(--warning)}
-.fmk .fmelva details.elva>div{font-size:.8rem}
-/* Tidslinjen: många matcher i samma ruta står i två eller tre kolumner (2026-12-08) */
-.tlh.k2 .tlms,.tlh.k3 .tlms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:3px}
-.tlh.k2 .tlm,.tlh.k3 .tlm{min-width:0}
-@media (max-width:899px){.tl .tlh.k2,.tl .tlh.k3{max-width:none;min-width:236px}}
-@media (min-width:900px){.tl .tlh.k2{flex-grow:2}.tl .tlh.k3{flex-grow:3}.tlh.k3 .tlms{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* Singlar och kombos lika höga i raden på datorn (2026-12-08, användarens önskemål): rubriken och tidsraden får två
-   raders höjd så att Chans hamnar i samma höjd, och nederdelen (köpvärde, Varför, startelva) står längst ned */
-@media (min-width:900px){
- .tkgrid.t3,.tkgrid.t2{align-items:stretch}
- .tkgrid.t3>.tk,.tkgrid.t2>.tk{display:flex;flex-direction:column}
- .tkgrid.t3>.tk>.tkf,.tkgrid.t2>.tk>.tkf,.tkgrid.t2>.tk>.ksum{margin-top:auto}
- .tkgrid.t3>.tk>.tkf{padding-top:12px}
- .tkgrid.t3 .tkn{min-height:2.6em}
- .tkgrid.t3 .tklag+.tkm{min-height:2.9em;line-height:1.45}
-}
-/* Utfällt "Varför" drog isär de andra korten i raden (2026-12-08, användaren: "det blir typ kaos"): korten sträcks inte
-   längre till radens höjd, och nederdelen står direkt under innehållet. Lika höjd när alla är stängda får korten av att
-   Senaste matcherna alltid tar samma plats (brickor eller bara en rad text); bara det utfällda kortet växer */
-@media (min-width:900px){
- .tkgrid.t3,.tkgrid.t2{align-items:start}
- .tkgrid.t3>.tk>.tkf,.tkgrid.t2>.tk>.tkf,.tkgrid.t2>.tk>.ksum{margin-top:0}
- .tkgrid.t3>.tk>.tksek+.tksek{min-height:82px}
-}
-/* Fotbollens Matcher putsad (2026-12-08, användaren: "inte rätt och dåligt"): statusraden räknar våra spel som pågår
-   ("1 spel live") och bryts aldrig mitt i, uppdateringsraden står under rubriken i stället för att sväva till höger,
-   och livekorten är tätare på mobilen */
-.tslive{white-space:nowrap}
-@media (max-width:640px){
- .fmk{padding:12px 13px;border-radius:14px}
- .fmk .fmkl{margin-top:8px;gap:6px}
- .fmlive{margin-top:10px;gap:6px}
- .fmst{padding:7px 6px}
- .fmk details.fbstat>summary{min-height:40px}
-}
-/* Fotbollens Matcher lugnare (2026-12-08, användaren: "fet markerat och AI på allt med storleken"): normal vikt på
-   lagnamn och siffror, mindre ställning, ikoner och rutor, mindre ligarubriker; ligaväljare överst ("Liga (x)") */
-.fmligval{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;padding-bottom:2px}.fmligval::-webkit-scrollbar{display:none}
-.fmlv{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);
- font:500 .86rem 'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
-.fmlv:hover{color:var(--text-primary)}.fmlv.vald{background:var(--surface-2,#1b2530);border-color:var(--text-secondary);color:var(--text-primary)}
-.fmlvn{color:var(--text-secondary);font-variant-numeric:tabular-nums}
-#fotbollmatch .fmk{padding:12px 14px;border-radius:12px;background:var(--surface-1)}
-#fotbollmatch .fmk.live{border-color:rgba(244,63,94,.22)}
-#fotbollmatch .fmk .kvpuls{width:6px;height:6px;top:17px;left:14px;box-shadow:none}
-#fotbollmatch .fmk.live .fmkt{padding-left:12px}
-#fotbollmatch .fmkt{font-size:.8rem;font-weight:500}
-#fotbollmatch .fmk .fmkl{gap:6px;margin-top:10px}
-/* samma typografi som hockeyns matchkort (användaren 2026-12-08: "titta skillnaden mot hockeyn"): lagnamn 650 i
-   brödtextens storlek, sekundär text .8rem i grått, siffror i fet Inter men inte större än tiden i hockeyns kort */
-#fotbollmatch .fmk .fmlag b,#fotbollmatch .fmk.igang .fmlag b{font-size:.95rem;font-weight:650;line-height:1.3;color:var(--text-primary)}
-#fotbollmatch .fmk .fmlag .lm,#fotbollmatch .fmk.igang .fmlag .lm{--s:26px}
-#fotbollmatch .fmk .fmlag{gap:10px}
-#fotbollmatch .fmm{font:700 1.1rem/1 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#fotbollmatch .fmlive{gap:6px;font-size:.85rem;margin-top:12px}
-#fotbollmatch .fmst{padding:6px;border-radius:8px;background:rgba(255,255,255,.035);gap:4px;color:var(--text-primary)}
-#fotbollmatch .fmst b{font-weight:600}
-#fotbollmatch .fmik svg{width:15px;height:15px}
-#fotbollmatch details.fbstat{margin-top:10px}
-#fotbollmatch details.fbstat>summary{font-size:.8rem;font-weight:500;padding:9px 0 2px;min-height:0}
-#fotbollmatch .fmliga .blkrub,#fotbollmatch .fmlivesek .blkrub{font-size:1.02rem;font-weight:600}
-#fotbollmatch .fmlivrub{font-size:.76rem;font-weight:500}
-#fotbollmatch .fmelva,#fotbollmatch .f1x2{font-size:.8rem}
-.fmtopp{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px}.fmtopp .fmligval{margin:0;min-width:0}
-.fmtopp:not(:has(.fmlv)):has(.nlvupd:empty){display:none}
-#fotbollmatch.envald .fmlivrub{display:none}
-#fotbollmatch .fmik svg.gultkort{width:18px;height:18px}
-@media (max-width:640px){#fotbollmatch .fmtopp{margin:0 0 12px}#fotbollmatch .fmligval{margin:0 -12px;padding:0 12px 2px;flex-basis:calc(100% + 24px)}}
-/* Fotbollens Matcher: två kort per rad och Matchstatistik omgjord (2026-12-08, användarens önskemål: "gör det enklare
-   att förstå varje del", startelvorna lag för lag, datorn först) */
-@media (min-width:900px){#fotbollmatch .fmlista{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
-#fotbollmatch .fmlista:has(details.fbstat[open]){align-items:start}
-#fotbollmatch .fbstat .rmeny{display:flex;gap:4px;padding:3px;margin:6px 0 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
-#fotbollmatch .fbstat .rmeny button{flex:1 1 0;min-height:32px;padding:0 6px;border:0;border-radius:7px;background:transparent;color:var(--text-secondary);
- font:500 .8rem 'Inter',sans-serif;white-space:nowrap;box-shadow:none}
-#fotbollmatch .fbstat .rmeny button:hover{color:var(--text-primary)}
-#fotbollmatch .fbstat .rmeny button.vald{background:rgba(255,255,255,.09);color:var(--text-primary)}
-.fbovtopp{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.fbovlag{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
-.fblagc{display:flex;align-items:center;gap:8px;min-width:0;font-size:.84rem}.fblagc b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fblagc .lm{--s:22px;flex:none}.fblagc.a{justify-content:flex-end}
-.fbovtopp .fbovlag{margin:0}
-.fbfilt{display:flex;gap:6px}
-.fbfk{min-height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:500 .76rem 'Inter',sans-serif;cursor:pointer}
-.fbfk span{margin-left:3px;opacity:.7;font-variant-numeric:tabular-nums}.fbfk:hover{color:var(--text-primary)}
-.fbfk.vald{background:rgba(255,255,255,.09);border-color:transparent;color:var(--text-primary)}
-.fbhl{margin-top:10px}
-.fbhlh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:7px;background:rgba(255,255,255,.04);
- font-size:.74rem;color:var(--text-secondary)}.fbhlh b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
-.fbhltom{margin:10px 0 4px;text-align:center;font-size:.8rem;color:var(--text-secondary)}
-.fbevl{display:flex;flex-direction:column}
-.fbev{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;min-height:40px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
-.fbev:last-child{border-bottom:0}
-.fbevt{justify-self:center;font-size:.76rem;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.fbevc{display:flex;align-items:center;gap:9px;min-width:0}.fbev.h .fbevc:first-child{justify-content:flex-end;text-align:right}
-.fbevx{min-width:0;display:flex;flex-direction:column;gap:2px}
-.fbevn{display:flex;align-items:center;gap:6px;font-size:.84rem;min-width:0}.fbev.h .fbevn{justify-content:flex-end}
-.fbevn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fbevs{font-size:.74rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fbevtag{font-size:.68rem;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--text-secondary);white-space:nowrap}
-.fbevtag.rod{background:rgba(239,68,68,.15);color:#fca5a5}
-.fbevi{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:26px;height:24px;padding:0 6px;border-radius:7px;
- background:rgba(255,255,255,.05);border:1px solid var(--border)}
-.fbevi svg{width:13px;height:13px;fill:var(--text-primary)}.fbevi svg path{fill:var(--surface-1)}
-.fbevi b{font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums}
-.fbev.t-mal .fbevi{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.35)}
-.fbevi .fbkk{width:10px;height:14px}.fbevi.byte{font-size:.8rem;color:var(--text-secondary)}
-.fbev.t-byte .fbevn b{font-weight:500}.fbev .fbin,.fbev .fbut{font-size:.66rem;margin-right:3px}
-.fbbol{margin:2px 0 14px}.fbbolt{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;color:var(--text-secondary)}
-.fbbolt b{font-size:.95rem;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
-.fbbolb{display:flex;gap:3px;height:8px;margin-top:6px}.fbbolb i{display:block;border-radius:4px;min-width:4px}
-.fblg{margin-top:14px}.fblg:first-of-type{margin-top:6px}
-.fblgh{margin:0 0 6px;font-size:.74rem;font-weight:600;color:var(--text-secondary)}
-.fblgt{margin-left:8px;font-weight:500;color:var(--text-secondary);opacity:.75}
-.fbelval{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.fbelk{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;
- color:var(--text-secondary);cursor:pointer;text-align:left;font:inherit}
-.fbelk .lm{--s:26px;flex:none}.fbelk:hover{color:var(--text-primary)}
-.fbelk.vald{background:rgba(255,255,255,.06);border-color:var(--text-secondary);color:var(--text-primary)}
-.fbelkn{display:flex;flex-direction:column;min-width:0}.fbelkn b{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fbelkn small{font-size:.72rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.fbplan{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:100/104;border-radius:10px;overflow:hidden;background:#123022}
-.fbplsvg{position:absolute;inset:0;width:100%;height:100%}
-.fbplsvg .gr{fill:#133325}.fbplsvg .rand{fill:#163a2a}
-.fbplsvg .lj{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.45;vector-effect:non-scaling-stroke}.fbplsvg .pk{fill:rgba(255,255,255,.3)}
-.fbspl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:88px}
-.fbtroj{position:relative;width:34px;height:34px;border-radius:50%;background:var(--lagf);display:grid;place-items:center;
- font:600 .8rem 'Inter',sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.fbspl.mv .fbtroj{background:#0e1a14;border:2px solid var(--lagf);color:#e8eef4}
-.fbspn{max-width:88px;font:500 .74rem 'Inter',sans-serif;color:#eef3f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.fbbd{position:absolute;display:inline-flex;align-items:center}
-.fbbm{top:-6px;right:-8px;gap:1px;padding:1px;border-radius:999px;background:#0e1a14}.fbbm svg{width:13px;height:13px;fill:#fff}.fbbm svg path{fill:#0e1a14}
-.fbbm small{font-size:.62rem;color:#fff;padding-right:3px}
-.fbbk{top:-5px;left:-5px;width:9px;height:12px;border-radius:2px;box-shadow:0 0 0 1.5px #0e1a14}
-.fbbb{bottom:-7px;right:-22px;padding:1px 5px;border-radius:999px;background:#0e1a14;color:#fca5a5;font-size:.6rem;font-weight:600;white-space:nowrap}
-.fbelfot{margin-top:16px}
-.fbavb{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
-.fbtr{margin:10px 0 0;font-size:.78rem;color:var(--text-secondary)}
-#fotbollmatch .mmpct{font-size:1.6rem;font-weight:600}
-.tlmf{display:inline-flex;align-items:center;gap:6px}.tlmf .lm{--s:18px}.tlmf em{font-style:normal;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
-.tlm:has(.tlmf){grid-template-columns:6px auto;row-gap:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Fotbollens Matcher i delarna Live, Kommande och Avslutade per liga (2026-12-08, användarens önskemål) */
-#fotbollmatch .fmliga{margin-top:26px}
-#fotbollmatch .fmliga>.blkh{padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:4px}
-.fmgrp{margin-top:28px}.fmgrp[hidden]{display:none}.fmgrp.forst{margin-top:12px}
-.fmgrub{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 .92rem 'Inter',sans-serif;color:var(--text-secondary)}
-.fmgrp.live .fmgrub{color:var(--text-primary)}
-.fmgn{font-weight:500;font-variant-numeric:tabular-nums;opacity:.7}.fmgn:not(:empty)::before{content:'· '}
-.fmpuls{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.5);animation:fmpuls 2s infinite}
-@keyframes fmpuls{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}70%{box-shadow:0 0 0 6px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
-@media (prefers-reduced-motion:reduce){.fmpuls{animation:none}}
-.fmgrp[data-g='slut'] .fmk:not(:has(details.fbstat[open])){opacity:.82}
-#fotbollmatch.envald .fmliga>.blkh{display:none}
-#fotbollmatch .fmalla{margin-top:18px}.fmligtag{display:none}
-#fotbollmatch .fmalla .fmligtag{display:inline;margin-left:8px;font-size:.78rem;color:var(--text-secondary)}#fotbollmatch.envald .fmliga{margin-top:6px}
-/* Lugnare tipskort (2026-12-12, användarens svar: kortare rubrik, lagen som märke och förkortning, utan spelstopp och
-   "100 kr ger"; singlarna fyller raden på datorn och kombona står under i samma bredd) */
-.tkrad{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}
-.lmkod{display:inline-flex;align-items:center;gap:8px}.lmkod .lmlag{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.lmkod b{font-weight:650;font-size:.95rem;letter-spacing:.02em;color:var(--text-primary)}
-.lmkod .lm{--s:24px;flex:0 0 auto}.lmkod .lm.logga.nhl{--s:28px;margin:0}
-.lmkod .lmsep{color:var(--text-secondary)}
-.tktid{color:var(--text-secondary);font-size:.85rem;margin-left:auto;font-variant-numeric:tabular-nums}
-.tkta{margin-top:12px;font-size:.82rem;color:var(--text-secondary)}.tkta b{color:var(--text-primary);font-variant-numeric:tabular-nums;margin-left:2px}
-.kben .tkrad{padding-left:32px;margin-top:6px}.kben .tktid{margin-left:0}
-.kombo .kbena{margin-top:12px}
-@media (min-width:900px){
-/* Fasta platser (användaren 2026-12-12): singlarna en rad med plats för tre, kombos en egen rad med plats för två,
-   oavsett hur många som visas; en ensam singel tar en tredjedel och en ensam kombo halva raden. */
- .tkgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tkgrid.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tkgrid.t3 .tkn{min-height:0}
-}
-.fodds .fo.dold{display:none}
-/* Jämn luft under statusraden (2026-12-15): Matcher börjar på samma avstånd som flikarna med rubrik */
-#matcher>.nlv>.blkh:first-child{margin-top:18px}
-@media (max-width:640px){#matcher>.nlv>.blkh:first-child{margin-top:10px}#matcher>.nlv.allarapport+#matcherna{margin-top:10px}}
-/* Veckokortet på hela bredden (2026-12-15): siffrorna till vänster, bäst, sämst och närmast till höger */
-@media (min-width:900px){.vkv{max-width:none}.vkv .vk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:start}
- .vkv .vk .vkh,.vkv .vk .vkmitt{grid-column:1}.vkv .vk .vkrader{grid-column:2;grid-row:1/span 2;margin-top:0}}
-/* Kompakta matchkort (2026-12-15, användarens val): mindre loggor och luft, lagens rader bredvid varandra på datorn */
-.match .tavla .lm.stor{--s:44px}
-.match .vvt{font-size:.72rem}
-.match .vvrad{margin-top:5px}
-.match .vvbar{height:10px}.match .vvrad+.vvrad .vvbar{height:7px}
-.match .lagrader{margin-top:12px}
-.match .lrad{padding:8px 0}
-.match details.rapport{margin-top:10px}
-@media (min-width:900px){
- .match{padding:16px 20px;margin:12px 0}
- .match .mrad{margin-top:12px;padding-top:10px}
- .match .lagrader{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;padding-top:2px}
- .match .lagrader .lrad{grid-template-columns:58px auto auto minmax(0,1fr);gap:12px;border-bottom:0}
- .match .lagrader .lrad:nth-child(2){padding-left:28px;border-left:1px solid var(--grid);margin-left:-28px}
- .match .lrm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-}
-@media (max-width:640px){
- .match{padding:12px 12px 4px;margin:8px 0}
- .match .tavla .lm.stor{--s:38px}
- .match .tavla .tid{font-size:1.25rem}
- .match .mrad{margin-top:10px;padding-top:8px}
- .match .lagrader{margin-top:8px}
- .match .lrad{padding:7px 0;row-gap:3px}
- .match details.rapport{margin-top:6px}
-}
-/* Mobil v3 (2026-12-16, användaren: bättre struktur och luft på mobilen, använd hela bredden; hockeyns Matcher först) */
-@media (max-width:640px){
- /* Kvällens matcher: en tät rad per match, status i lugn text ovanför ställningen */
- .nlv .nlk{padding:8px 12px 10px;border-radius:12px;background:var(--surface-1)}
- .nlv .nlkt{justify-content:center;font-size:.72rem}
- .nlv .nlst{padding:0;border:0;background:none;font-size:.72rem;font-weight:600;color:var(--text-secondary)}
- .nlv .nlk.live .nlst{background:none;border:0}
- .nlv .nlkm{margin-top:2px;gap:8px}
- .nlv .nll{gap:8px}.nlv .nll .lm.logga.nhl{--s:32px;margin:0}
- .nlv .nlln b{font-size:.95rem}.nlv .nlln small{font-size:.72rem}
- .nlv .nlres{font-size:1.65rem;gap:6px}
- /* Matchkort: knappen Matchrapport över hela bredden */
- .match details.rapport > summary{display:flex;justify-content:center;width:100%;box-sizing:border-box;padding:10px 12px}
- /* Matchrapportens och Matchstatistikens flikar: en jämn rad som i fotbollen */
- details.rapport .rmeny,.kvstat .rmeny{display:grid;gap:3px;padding:3px;margin:12px 0;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);overflow:visible}
- details.rapport .rmeny{grid-template-columns:repeat(5,minmax(0,1fr))}
- details.rapport .rmeny button,.kvstat .rmeny button{min-height:38px;min-width:0;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--text-secondary);
-  font-size:.8rem;line-height:1.1;text-align:center;white-space:nowrap}
- details.rapport .rmeny button.vald,.kvstat .rmeny button.vald{background:rgba(255,255,255,.1);color:var(--text-primary)}
- details.rapport .rmeny button small{font-size:.58rem;margin-top:1px}
- /* Lagval (Spelare i rapport och statistik): en tunn tvådelad rad i stället för två stora rutor */
- .nllagval{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:4px 0 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
- .nllv{flex-direction:row;justify-content:center;gap:8px;min-width:0;min-height:38px;padding:4px 8px;border:0;border-radius:7px;background:transparent}
- .nllv.vald{background:rgba(255,255,255,.1);box-shadow:none}
- .nllv:not(.vald){opacity:.6}
- .nllv .nllvi .lm.logga.nhl{--s:24px}
- /* Målvakt: inga ramar i ramar */
- .mvkort{padding:0;border:0;background:none;gap:10px}
- .mvlista{gap:6px}.mvrad{padding:8px 10px}.mvnamn{margin-bottom:4px}
- .mvtal small{font-size:.68rem}
- .mvkort+.mvkort{padding-top:14px;border-top:1px solid var(--border)}
- .nlvlista{gap:8px}
- /* Statusraden i linje med innehållet */
- .toppstatusin{padding:6px 12px}
- /* Kombons ben utan indrag */
- .pkben .pkm,.pkben .pkl{margin-left:0}
- /* Historik: märken, status och odds på första raden, spelet och utfallet över hela bredden */
- .hrad{grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;padding:10px 0}
- .hrad .hmid{display:contents}
- .hrad .hst{grid-column:1;grid-row:1;width:22px;height:22px;font-size:.68rem}
- .hrad .hlm{grid-column:2;grid-row:1;margin:0}
- .hrad .hho{grid-column:3;grid-row:1;flex-direction:row;align-items:baseline;gap:8px}
- .hrad .hmid > :not(.hlm){grid-column:1/-1}
- .hrad:not(:has(.hlm)) .hmid > b{grid-column:2;grid-row:1}
- /* Tidslinjen fyller bredden när korten ryms */
- .tl .tlh{flex:1 0 auto}
- /* Lag: växlarna över hela bredden */
- .lgseg{display:flex;width:100%;box-sizing:border-box}.lgseg button{flex:1 1 0;min-width:0}
- /* Statistik: tabellerna går ut till kortets kant */
- .stdel th:first-child,.stdel td:first-child{padding-left:0}.stdel th:last-child,.stdel td:last-child{padding-right:0}
-}
-/* Genomgången 2026-12-21: småfel på båda sporterna */
-.lnhalva.gammal .lnsp{display:none}.lnis.spelas .lnhalva.gammal .lnsp{display:flex}.lnis.spelas .lnhalva.gammal .lnejsl{display:none}.lngnot{margin-top:2px}
-.pvaxel{margin-top:28px}.hero+.pvaxel,.pvaxel:first-child{margin-top:0}
-.match .lrm{display:flex;align-items:center;gap:8px;overflow:visible}.match .lrm b{min-width:0;overflow:hidden;text-overflow:ellipsis}.match .lrm .mvs,.match .lrm small,.match .lrm .lrml{flex:none;margin:0}
-@media (min-width:900px){.match .lagrader .lrml,.match .lagrader .lrm small{display:none}.match .lagrader .lrad{gap:9px}.match .lagrader .lrv{font-size:.82rem}.pkm{font-size:.8rem}.pkm .lmrad{gap:4px 6px}}
-@media (min-width:641px){.nlv .nlk.kommer .nlkm{gap:4px;grid-template-columns:auto minmax(0,1fr) auto}.nlv .nlk.kommer .nlres{justify-content:center}.match .lrm b{white-space:nowrap}}
-/* adressens #flik får inte rulla ned innehållet under sidhuvudet när sidan öppnas */
-#idag,#matcher,#lag,#historik,#system{scroll-margin-top:400px}
-.fmk.okand .fmkt .nedr{display:none}
-@media (min-width:641px) and (max-width:899px){.match .lagrader .lrml,.match .lagrader .lrm small{display:none}}
-@media (max-width:640px){
- .ts.vis{column-gap:10px}.ts .tslive{margin-right:0}
- .pvaxel .lgseg,.wrap .lgseg{max-width:none}.pvaxel{margin-top:22px}
- .fbfk{min-height:36px}#fotbollmatch .fmk details.fbstat>summary{min-height:40px;padding:4px 0;display:flex;align-items:center}
- details.uladd.ett>summary{padding:10px 0;margin:-8px 0}
- table.nlsp{font-size:.8rem}table.nlsp th,table.nlsp td{padding-left:3px;padding-right:3px}table.nlsp td:first-child small{margin-left:4px}
-}
-"""
+
+def _stil() -> str:
+    """Stilen utan kommentarer och onödiga radbrytningar."""
+    return re.sub(r"\n\s*", "", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))
 
 
 def _read_json(p: Path):
@@ -1616,16 +102,16 @@ def _vardet(x: dict):
 
 
 def _vardechip(ev) -> str:
-    """Spelets värde (chansen × oddset − 1), väl synligt vid oddset (användarens önskemål 2026-12-06)."""
+    """Spelets värde (chansen × oddset − 1). Neutralt sedan 2026-12-30: bedömningen väger tyngst, och ett grönt värde
+    bredvid "Avvakta" sade emot den (användarens uppdrag)."""
     try:
         v = float(ev)
     except (TypeError, ValueError):
         return ""
     if v != v:
         return ""
-    klass = "pos" if round(v * 100) > 0 else "neg" if round(v * 100) < 0 else ""
-    return (f"<span class='vchip {klass}' title='{'Värde på den sammanvägda chansen: chansen gånger oddset minus 1' if JAN.PA else 'Värde enligt modellen: modellens chans gånger oddset minus 1'}'>"
-            f"{_pct(v)} <small>värde</small></span>")
+    return (f"<span class='vchip' title='{'Värde på den sammanvägda chansen: chansen gånger oddset minus 1' if JAN.PA else 'Värde enligt modellen: modellens chans gånger oddset minus 1'}'>"
+            f"Värde <b>{_pct(v)}</b></span>")
 
 
 # ------------------------------------------------------------------ dagens spel
@@ -2101,7 +587,7 @@ document.querySelectorAll('.ligaval .lv').forEach(b=>b.addEventListener('click',
 // Mjuka övergångar (plan avsnitt 49): höjden glider mellan delarna, och innehållet tonas in. Av för den som valt mindre rörelse.
 const RORELSE=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function glid(el,fore){if(!RORELSE||!el.animate)return;const efter=el.offsetHeight;if(Math.abs(efter-fore)<2)return;
- el.animate([{height:fore+'px'},{height:efter+'px'}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'});}
+ el.animate([{height:fore+'px'},{height:efter+'px'}],{duration:160,easing:'cubic-bezier(.2,.7,.2,1)'});}
 // Matchrapportens meny: en del i taget
 document.addEventListener('click',e=>{const b=e.target.closest('.rmeny button');if(!b||b.classList.contains('vald'))return;
  const r=b.closest('.rapport,.nlmer'),inn=r.querySelector('.rinnehall'),fore=inn?inn.offsetHeight:0;
@@ -2129,6 +615,7 @@ function tlAxel(tl,nu){const kort=[...tl.querySelectorAll('.tlh')];if(!kort.leng
  else{let i=0;while(i<n-1&&t[i+1]<=nu)i++;x=c[i]+(c[i+1]-c[i])*(nu-t[i])/Math.max(1,t[i+1]-t[i]);}
  c.forEach((v,i)=>{const s=el('i','tlstreck'+(t[i]<=nu?' forbi':''));s.style.left=(v-start)+'px';ax.append(s);});
  ax.style.left=start+'px';ax.style.width=(slut-start)+'px';ax.style.setProperty('--x',Math.round(x-start)+'px');}
+document.addEventListener('click',e=>{const h=e.target.closest('.tlh.tlmatch');if(h){location.hash='#matcher';window.scrollTo({top:0,behavior:'instant'});}});
 setInterval(ritaTidslinje,30000);window.addEventListener('resize',()=>ritaTidslinje());
 // Nedräkning till avspark (plan avsnitt 50)
 function ritaNedr(){const nu=Date.now();document.querySelectorAll('.nedr').forEach(e=>{const d=Date.parse(e.dataset.start)-nu;
@@ -2418,7 +905,7 @@ function benLage(d){const nu=Date.now(),st=Date.parse(d.start);
   const kl=klar?'Slut':g.paus?kvPaus(g):per+' '+g.klocka;let andel=null;
   if(!klar&&g.paus&&g.period>=1)andel=Math.min(1,g.period/3);
   else if(!klar&&g.period>=1&&g.period<=3){const [mm,ss]=String(g.klocka).split(':').map(Number);andel=((g.period-1)*20+(20-(mm+(ss||0)/60)))/60;}
-  return {klar,live:!klar,varde:v,klocka:kl,andel,res:d.typ==='res'?(g.ha+' '+(g.hm??0)+'–'+(g.am??0)+' '+g.aa):''};}
+  return {klar,live:!klar,varde:v,klocka:kl,andel,st:[g.hm??0,g.am??0],res:d.typ==='res'?(g.ha+' '+(g.hm??0)+'–'+(g.am??0)+' '+g.aa):''};}
  const o={hn:d.hn,an:d.an,hs:d.hs,as:d.as_,lid:FBLIG[d.liga]||'',start:st};
  const m=LV.fb.find(m=>fbMatchar(m,o,true))||LV.fb.find(m=>fbMatchar(m,o));if(!m)return null;
  const L=fbLage(m.status);if(L.kl==='kommer')return {ej:true};if(L.kl==='ej')return {ej:true,txt:L.txt};
@@ -2430,17 +917,19 @@ function benLage(d){const nu=Date.now(),st=Date.parse(d.start);
   if(g||r||gk){const gg=[0,1].map(i=>Math.max(g?g[i]:0,gk?gk[i]:0)),rr=[0,1].map(i=>Math.max(r?r[i]:0,rk?rk[i]:0));p=[gg[0]+2*rr[0],gg[1]+2*rr[1]];}}  /* rött kort = 2 kort, som hos Unibet */
  else if(d.typ==='mal')p=[Number(m.hm)||0,Number(m.am)||0];else p=par(d.typ);
  const v=p?(d.sida==='home'?p[0]:d.sida==='away'?p[1]:p[0]+p[1]):null;
- return {klar,live,varde:v,klocka:klar?'Slut':L.txt,andel:Number.isFinite(min)?Math.min(1,min/90):(L.kl==='paus'?.5:null)};}
+ return {klar,live,varde:v,klocka:klar?'Slut':L.txt,st:String(m.hm??'')===''?null:[Number(m.hm)||0,Number(m.am)||0],andel:Number.isFinite(min)?Math.min(1,min/90):(L.kl==='paus'?.5:null)};}
 function tal(v){return String(Math.round(v*10)/10).replace('.',',');}
 function ritaBen(el){const d=JSON.parse(el.dataset.live),l=benLage(d),k=el.closest('.pkben')||el.closest('.pk');
  if(!k||!['oppen'].includes(k.dataset.st))return null;const fel=k.closest('.pk');
- const klocka=el.querySelector('.pkklocka'),txt=el.querySelector('.pktxt'),ta=el.querySelector('.pktal'),fy=el.querySelector('.pkfyll');
+ const klocka=k.querySelector('.pkklocka'),stall=k.querySelector('.lmsep'),txt=el.querySelector('.pktxt'),ta=el.querySelector('.pktal'),fy=el.querySelector('.pkfyll');
  k.classList.remove('pagar','livein','liveut');benIkon(k,'');
- if(!l){klocka.textContent='';const slut=Date.now()>Date.parse(d.start)+(d.s==='nhl'?4:2.5)*36e5;
+ if(!l){klocka.textContent=klocka.dataset.tid||'';klocka.classList.remove('live');const slut=Date.now()>Date.parse(d.start)+(d.s==='nhl'?4:2.5)*36e5;
   txt.textContent=slut?'':d.s==='fb'&&!LIVEBAS?'Livesiffror för fotboll är inte påslagna':
   (d.s==='fb'?LV.fbt:LV.tid)?'Matchen syns inte i livekällan än':'Hämtar livesiffror …';return null;}
- if(l.ej){klocka.textContent=l.txt||'Inte startad';klocka.classList.remove('live');return null;}
- klocka.textContent=l.klocka;
+ if(l.ej){klocka.textContent=l.txt||klocka.dataset.tid||'Inte startad';klocka.classList.remove('live');return null;}
+ if(klocka.textContent!==l.klocka)klocka.textContent=l.klocka;
+ // ställningen i matchen mellan lagen på kortets andra rad (2026-12-30)
+ if(stall&&Array.isArray(l.st)&&stall.textContent!==l.st.join('–')){stall.textContent=l.st.join('–');stall.classList.add('stallning');}
  klocka.classList.toggle('live',l.live);
  if(d.typ==='res'){txt.textContent=l.res;if(l.live)k.classList.add('pagar');return l.live?'pagar':null;}
  if(l.varde==null){txt.textContent='Siffran finns inte i källan än';if(l.live)k.classList.add('pagar');return l.live?'pagar':null;}
@@ -2492,7 +981,15 @@ function ritaLage(){document.querySelectorAll('.tslage').forEach(t=>{const sp=t.
 // Ett spel vars match har börjat visas bara under Pågår, inte också bland dagens singlar och kombos (2026-12-30)
 function doljStartade(){const nu=Date.now();document.querySelectorAll('article.tk[data-start],.sfrad[data-start]').forEach(k=>{k.hidden=nu>=Date.parse(k.dataset.start);});
  document.querySelectorAll('.tkdel').forEach(d=>{const n=d.querySelectorAll('article.tk:not([hidden]),.sfrad:not([hidden])').length;d.hidden=!n;
-  const b=d.querySelector('.blkn');if(b)b.textContent=n;});}
+  const b=d.querySelector('.blkn');if(!b)return;const s=d.querySelectorAll('article.tk:not(.kombo):not([hidden])').length,k=d.querySelectorAll('article.tk.kombo:not([hidden])').length;
+  const t=s+k?antalSpel(s,k):String(n);if(b.textContent!==t)b.textContent=t;});
+ // tomt läge: visas när inget spel finns kvar att ta (2026-12-30)
+ document.querySelectorAll('.tomspel[data-sport]').forEach(t=>{const rot=t.parentElement;t.hidden=!!rot.querySelector('.tkdel article.tk:not([hidden])')||[...rot.querySelectorAll('.pick[data-start]')].some(k=>Date.parse(k.dataset.start)>nu);});
+ nastaHamtning();}
+function antalSpel(s,k){return [s?s+(s===1?' singel':' singlar'):'',k?k+(k===1?' kombo':' kombos'):''].filter(Boolean).join(' · ');}
+function nastaHamtning(){const n=new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Stockholm'}).split(':'),nu=+n[0]*60+ +n[1];
+ document.querySelectorAll('.nastahamt').forEach(e=>{const t=e.dataset.tider.split(',').map(Number),x=t.find(h=>h*60>nu);
+  const s='Nästa hämtning '+(x===undefined?'i morgon ':'')+String(x===undefined?t[0]:x).padStart(2,'0')+':00';if(e.textContent!==s)e.textContent=s;});}
 function aktivaBen(){const nu=Date.now();return [...document.querySelectorAll('.pk[data-st=oppen] .pkl[data-live]')].map(e=>JSON.parse(e.dataset.live))
  .filter(d=>{const t=Date.parse(d.start);return nu>=t-10*6e4&&nu<=t+(d.s==='nhl'?12:2.5)*36e5;});}
 async function hamtaJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
@@ -3380,7 +1877,8 @@ function fbOrdna(){const v=fbLigaVal(),visa=lig=>!v||lig===v;
    g.classList.toggle('forst',!!n&&!m);m+=n;g.hidden=!n;const c=g.querySelector('.fmgn');if(c&&c.textContent!==String(n))c.textContent=String(n);});
   s.hidden=!m||!visa(s.dataset.liga);const c=s.querySelector('.blkn');if(c)c.textContent=String(m);});
  document.querySelectorAll('#fotbollmatch .fmalla').forEach(s=>{let m=0;s.querySelectorAll('.fmgrp').forEach(g=>{const n=g.querySelectorAll('.fmk:not([hidden])').length;
-   g.classList.toggle('forst',!!n&&!m);m+=n;g.hidden=!n;const c=g.querySelector('.fmgn');if(c&&c.textContent!==String(n))c.textContent=String(n);});s.hidden=!m||!!v;});}
+   g.classList.toggle('forst',!!n&&!m);m+=n;g.hidden=!n;const c=g.querySelector('.fmgn');if(c&&c.textContent!==String(n))c.textContent=String(n);});s.hidden=!m||!!v;});
+ document.querySelectorAll('#fotbollmatch .ligadel').forEach(s=>{s.hidden=!visa(s.dataset.liga);});}
 // 1X2-raderna och tidslinjen i fotboll visar ställning och minut medan matchen pågår, som i hockeyn (2026-12-07)
 function fbPseudo(j){return {dataset:{hn:JSON.stringify(j[0]||[]),an:JSON.stringify(j[1]||[]),start:j[2]||'',
  hs:j[5]?JSON.stringify(j[5]):'',as:j[6]?JSON.stringify(j[6]):'',liga:j[7]||''}};}
@@ -3439,7 +1937,7 @@ function fbElvaRad(k,e){const rad=k.querySelector('.fmelva');let ord={};try{ord=
  document.querySelectorAll('.tke[data-match][data-start]').forEach(r=>{const t=Date.parse(r.dataset.start),h=String(r.dataset.match).split(' - ')[0].trim();
   if(Math.abs(t-st)<3*36e5&&h&&sammaLag(h,hn)){fyll(r);r.classList.toggle('varn',osaker);
    // för många ordinarie saknas i laget spelet gäller: "Spela inte" direkt (plan avsnitt 69)
-   const s=r.dataset.sida,ber=s==='home'?[lag[0]]:s==='away'?[lag[1]]:lag,kort=r.closest('.tk'),dom=kort&&kort.querySelector('.tkh .dom');
+   const s=r.dataset.sida,ber=s==='home'?[lag[0]]:s==='away'?[lag[1]]:lag,kort=r.closest('.tk'),dom=kort&&kort.querySelector('.dom');
    if(r.dataset.stopp&&dom&&ber.some(x=>x.ute&&x.n&&x.k/x.n<FBELVA_OSAKER)){dom.textContent='Spela inte';dom.className='dom rod';
     kort.classList.remove('gron','gul','glod');kort.classList.add('rod');}}});}
 async function fbElvorKoll(){if(!LIVEBAS||document.hidden)return;const nu=Date.now(),ligor=new Map();
@@ -3989,7 +2487,8 @@ def _elvarad(elva: str) -> str:
 
 
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
-    """Ett singelkort: bedömningen som färgad etikett överst, oddset till höger, sedan underlaget i bild och ord."""
+    """Ett singelkort (riktning A, användarens val 2026-12-30): spelet och oddset, matchen och tiden, bedömningen, lägsta
+    odds med dagens pris, chansen. Sist de senaste matcherna, startelvan och "Varför det här spelet"."""
     from .tips import i_ord, motivering, punkter, varfor
     ord_, bed = i_ord(x)
     elva = str(x.get("startelva") or "")
@@ -4000,88 +2499,81 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     skal = varfor(x, bed, elva.startswith("Osäker"))
     rader_ = punkter(x, bed, elva.startswith("Osäker")) if (ord_ or skal) else []
     farg = {"Spela inte": "rod", "Avvakta": "rod", "Jämnt underlag": "gron"}.get(bed, "gul")
-    # lagen som märke och förkortning på samma rad som starttiden (2026-12-12, användaren: lugnare kort)
-    under = _avspark(x.get("start"))
     stapel, brickor = _gapstapel(x), _brickor(x)
     mb = x.get("matchbild") or {}
     if mb.get("ph") is not None:       # matchbilden ur Unibets odds (plan avsnitt 51)
         hemma, _, borta = str(x.get("match", "")).partition(" - ")
         fav, pf = (hemma, mb["ph"]) if mb["ph"] >= mb["pa"] else (borta, mb["pa"])
-        matchbild_txt = (f"Matchbild: {fav} vinner {_p(pf, 0)} enligt oddset, över 2,5 mål {_p(float(mb['po']), 0)}. "
-                         "Modellen tar hänsyn till det.")
-    else:
-        matchbild_txt = ""
+        rader_.append(("Matchbild", f"Matchbild: {fav} vinner {_p(pf, 0)} enligt oddset, över 2,5 mål "
+                                    f"{_p(float(mb['po']), 0)}. Modellen tar hänsyn till det."))
     t, antal = int(x.get("traff") or 0), int(x.get("matcher") or 0)
-    if stapel:        # de tre talen: oddset och modellen på stapeln, träffen som text vid brickorna
-        traff = f"<div class='sub tkm'>{t} av {antal} senaste gick in{' · nyast till höger' if brickor else ''}</div>" if antal else ""
+    if stapel:        # de tre talen: oddset och modellen på stapeln, träffen vid brickorna
+        traff = f" · {t} av {antal} gick in" if antal else ""
         tal = (f"<div class='tksek'><div class='tkl'>Chans</div>{stapel}</div>"
-               + (f"<div class='tksek'><div class='tkl'>Senaste matcherna</div>{brickor}{traff}</div>" if brickor or traff else ""))
+               + (f"<div class='tksek'><div class='tkl'><span>Senaste matcherna{traff}</span>{'<span>Nyast till höger</span>' if brickor else ''}</div>{brickor}</div>"
+                  if brickor or traff else ""))
     else:
         tal = f"<div class='tksek'><div class='tkl'>Underlag</div>{brickor}<div class='sub tkm'>{E(motivering(x))}</div></div>"
-    if matchbild_txt:
-        rader_.append(("Matchbild", matchbild_txt))
     from .apifootball_ligor import har as api_har
     tke_attr = (f" data-start='{E(str(x.get('start') or ''))}' data-match='{E(str(x.get('match') or ''))}'"
                 + (f" data-sida='{E(str(x.get('sida') or ''))}' data-stopp=1" if JAN.PA else "")
                 if api_har(x.get("liga")) and x.get("start") else "")
-    utbet = f"{100 * float(x.get('odds', 0)):,.0f}".replace(",", " ")
-    glod = _glod(x) if farg == "gron" else ""      # grön glöd bara när bedömningen är grön (användaren 2026-12-07)
-    return (f"<article class='tk {farg}{glod}' data-start='{E(str(x.get('start') or ''))}'><div class='tkh'><span class='dom {farg}'>{E(bed)}</span>"
-            f"<span class='tko'>{_vardechip(_vardet(x))}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></span></div>"
-            f"<div class='tkn'><span class='rang'>{nr}</span><b>{E(_rubrik(x))}</b></div>"
-            f"<div class='tkrad'>{LM.matchkod(str(x.get('match', '')))}"
-            + (f"<span class='tktid'>{E(under)}</span>" if under else "") + f"</div>{tal}"
-            + _stoppdel(x, utbet)
+    return (f"<article class='tk {farg}' data-start='{E(str(x.get('start') or ''))}'>{_korthuvud(_rubrik(x), x.get('odds', 0))}"
+            f"{_kortmatch(x)}"
+            f"<div class='tkbed'><span class='dom {farg}'>{E(bed)}</span>{_vardechip(_vardet(x))}</div>"
+            f"{_stoppdel(x)}{tal}"
+            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'{tke_attr}>{_elvarad(elva)}</div>" if elva
+               else f"<div class='tke' hidden{tke_attr}></div>" if tke_attr else "")
             # en sak per rad med etikett (2026-12-08, användaren: "lite bättre struktur här")
             + (f"<details class='tkmer'><summary>Varför det här spelet</summary><dl class='tkdl'>"
                + "".join(f"<div><dt>{E(a)}</dt><dd>{E(b)}</dd></div>" for a, b in rader_)
                + "</dl></details>" if rader_ else "")
-            + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'{tke_attr}>{_elvarad(elva)}</div>" if elva
-               else f"<div class='tke' hidden{tke_attr}></div>" if tke_attr else "")
             + "</article>")
 
 
-def _stoppdel(x: dict, utbet: str) -> str:
-    """Spelstoppet på tipskortet (2026-12-10, användarens önskemål): lägsta odds att ta, nedräkning till nedsläpp eller
-    avspark och vad 100 kr ger; under dem Unibets pris nu om det ändrats sedan tipset gavs (linjens rörelse)."""
+def _korthuvud(titel: str, odds) -> str:
+    """Första raden på alla spelkort: spelet till vänster och oddset stort till höger."""
+    return f"<div class='kh'><b class='kspel'>{E(titel)}</b><span class='uodds'>{float(odds or 0):.2f}</span></div>"
+
+
+def _kortmatch(x: dict, klocka: bool = False) -> str:
+    """Andra raden: lagen och tiden. klocka: raden fylls med ställning och period i webbläsaren (kort under Pågår)."""
+    tid = E(_avspark(x.get("start")))
+    hoger = (f"<span class='pkklocka' data-tid='{tid}'>{tid}</span>" if klocka
+             else f"<span class='tktid'>{tid}{_nedr(x.get('start'))}</span>")
+    return f"<div class='tkrad'>{LM.matchkod(str(x.get('match', '')), 'liten')}{hoger}</div>"
+
+
+def _stoppdel(x: dict) -> str:
+    """Rutan om oddset (2026-12-30): lägsta odds att ta till vänster, och om Unibets senaste pris klarar gränsen till
+    höger. Har linjen flyttat sägs det i stället, eftersom gränsen bara gäller tipsets egen linje."""
     from .tips import _tal
     try:
         p = float(x.get("p") or 0)
         lagsta = float(x.get("lagsta_odds") or 0) or (1.05 / p if p > 0 else 0.0)
     except (TypeError, ValueError):
         lagsta = 0.0
-    # bara lägsta oddset kvar; spelstoppet och "100 kr ger" är borttagna (2026-12-12, användarens önskemål)
-    ut = f"<div class='tkta'>Ta inte under <b>{lagsta:.2f}</b></div>" if lagsta else ""
+    if not lagsta:
+        return ""
     nu = x.get("nu") or {}
     try:
-        nl, no, linje = float(nu["linje"]), float(nu["odds"]), float(x.get("linje"))
+        nl, no = float(nu["linje"]), float(nu["odds"])
+        flyttad = abs(nl - float(x.get("linje"))) > 1e-9
     except (KeyError, TypeError, ValueError):
-        return ut
+        nu, nl, flyttad, no = {}, 0.0, False, float(x.get("odds") or 0)
+    tid = nu.get("tid") or x.get("kollad") or ""
+    kl = f" kl. {_svensk(tid, '%H:%M')}" if tid else ""
     hall = str(nu.get("hall") or "samma")
-    ord_ = {"vart": "åt vårt håll", "mot": "mot oss", "samma": "oförändrat"}[hall] if hall in ("vart", "mot", "samma") else ""
-    pil = {"vart": "↑", "mot": "↓"}.get(hall, "")
-    varn = f" · under {lagsta:.2f}: inget värde kvar" if abs(nl - linje) < 1e-9 and lagsta and no < lagsta - 1e-9 else ""
-    flyttad = "Linjen har flyttat" if abs(nl - linje) > 1e-9 else "Oddset har ändrats"
-    return ut + (f"<div class='tklinje {hall}{' varn' if varn else ''}'><span class='tkl'>{flyttad}</span>"
-                 f"<span>Unibet nu <b>{E(_tal(nl))}</b> till <b>{no:.2f}</b></span>"
-                 f"<span class='tklh'>{pil} {E(ord_)}{E(varn)}</span></div>")
-
-
-GLOD_EV = 0.08        # svagt sken runt kort med högt värde (bara visning)
-
-
-def _glod(x: dict) -> str:
-    """" glod" när värdet är högt och modellen inte ligger långt över oddset (stora gap är oftare modellens fel)."""
-    from .tips import STORT_GAP
-    try:
-        ev = float(_vardet(x))
-    except (TypeError, ValueError):
-        return ""
-    try:
-        gap = float(x["p"]) - float(x["oddschans"])
-    except (KeyError, TypeError, ValueError):
-        gap = 0.0
-    return " glod" if ev >= GLOD_EV and gap < STORT_GAP else ""
+    if flyttad:
+        ord_ = {"vart": " ↑ åt vårt håll", "mot": " ↓ mot oss"}.get(hall, "")
+        lage, klass = f"Linjen har flyttat{ord_}", "flyttad"
+        under = f"Unibet nu <b>{E(_tal(nl))}</b> till <b>{no:.2f}</b>{kl}"
+    else:
+        ok = round(no, 2) >= round(lagsta, 2)
+        lage, klass = ("✓ Klarar gränsen", "ok") if ok else ("✕ Under gränsen", "nej")
+        under = f"Unibet <b>{no:.2f}</b>{kl}" + ("" if ok else " · inget värde kvar")
+    return (f"<div class='tkgrans {klass}'><div class='tkta'><small>Ta inte under</small><b>{lagsta:.2f}</b></div>"
+            f"<div class='tknu'><span class='tklage'>{lage}</span><small>{under}</small></div></div>")
 
 
 def _chansstapel(etikett: str, p, o=None) -> str:
@@ -4105,33 +2597,28 @@ def _forsta_start(ben: list) -> str:
 
 
 def _kombokort(c: dict) -> str:
-    """Kombon (2026-12-06, användarens önskemål: tydligare): varje ben i en egen ruta med nummer och eget odds, ett
-    gångertecken mellan benen, uträkningen av det sammanlagda oddset, chansen att båda går in och vad 100 kr ger."""
+    """Kombon: benen under varandra med eget odds, sedan bedömningen, uträkningen och chansen att båda går in."""
     ben_l = list(c.get("ben", []))
     rutor = []
-    for n, b in enumerate(ben_l, 1):
+    for b in ben_l:
         t, antal = int(b.get("traff") or 0), int(b.get("matcher") or 0)
-        tal = [f"modellen <b>{_p(float(b.get('p', 0)), 0)}</b>"]
-        if b.get("oddschans"):
-            tal.append(f"oddset <b>{_p(float(b['oddschans']), 0)}</b>")
+        tal = [f"<span>Modellen <b>{_p(float(b.get('p', 0)), 0)}</b></span>"]
         if b.get("p_vagd") or JAN.PA:
-            tal.append(f"sammanvägd <b>{_p(float(b['p_vagd']), 0) if b.get('p_vagd') else '–'}</b>")
+            tal.insert(0, f"<span>Sammanvägd <b>{_p(float(b['p_vagd']), 0) if b.get('p_vagd') else '–'}</b></span>")
+        if b.get("oddschans"):
+            tal.insert(0, f"<span>Oddset <b>{_p(float(b['oddschans']), 0)}</b></span>")
         if antal:
-            tal.append(f"<b>{t} av {antal}</b> senaste")
-        rutor.append(
-            f"<div class='kben'><div class='kbh'><span class='knr'>{n}</span><b class='kbt'>{E(_rubrik(b))}</b>"
-            f"<span class='kbo'>{float(b.get('odds', 0)):.2f}</span></div>"
-            f"<div class='tkrad'>{LM.matchkod(str(b.get('match', '')))}"
-            f"<span class='tktid'>{E(_avspark(b.get('start')))}</span></div>"
-            f"<div class='kbtal'>{' · '.join(tal)}</div></div>")
-    mellan = "<div class='kx' aria-hidden='true'><span>×</span></div>"
+            tal.append(f"<span><b>{t} av {antal}</b> senaste</span>")
+        rutor.append(f"<div class='kben'>{_korthuvud(_rubrik(b), b.get('odds', 0))}{_kortmatch(b)}"
+                     f"<div class='kbtal'>{''.join(tal)}</div></div>")
     odds = float(c.get("odds", 0))
     rakning = " × ".join(f"{float(b.get('odds', 0)):.2f}" for b in ben_l)
-    dom = "<span class='dom rod'>Spela inte · startelvan</span>" if c.get("stopp") else f"<span class='dom'>Kombo · {len(ben_l)} spel</span>"
-    return (f"<article class='tk kombo{' rod' if c.get('stopp') else _glod(c)}' data-start='{E(_forsta_start(ben_l))}'><div class='tkh'>{dom}"
-            f"<span class='tko'>{_vardechip(_vardet(c))}<span class='uodds'>{odds:.2f}</span></span></div>"
-            + f"<div class='kbena'>{mellan.join(rutor)}</div>"
-            + f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
+    stopp = "<span class='dom rod'>Spela inte · startelvan</span>" if c.get("stopp") else ""
+    return (f"<article class='tk kombo{' rod' if c.get('stopp') else ''}' data-start='{E(_forsta_start(ben_l))}'>"
+            f"{_korthuvud(f'Kombo · {len(ben_l)} spel', odds)}"
+            f"<div class='tkbed'>{stopp}{_vardechip(_vardet(c))}</div>"
+            f"<div class='kbena'>{''.join(rutor)}</div>"
+            f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
             + _chansstapel("Chans att båda går in", c.get("p"), 1 / odds if odds > 1 else None)
             + "</div></article>")
 
@@ -4155,12 +2642,12 @@ def _livedel(b: dict, liten: bool = False) -> str:
     fyll = f"width:{min(1.0, float(fakt) / mx):.1%}" if fakt is not None else "width:0%"
     stl = (f"<i class='pklinje' style='left:{float(linje) / mx:.1%}'></i>" if linje is not None else "")
     lin = "" if linje is None else "linje " + _komma(_tal(float(linje)))
-    if fakt is not None and b.get("enhet"):
-        lin = f"{b['enhet']}" + (f" · {lin}" if lin else "")    # "13 hörnor · linje 10,5", ingen upprepad mening
+    enhet = b.get("enhet") or (lv or {}).get("enhet") or ""
+    if enhet and (fakt is not None or lv):
+        lin = enhet + (f" · {lin}" if lin else "")    # "13 hörnor · linje 10,5", ingen upprepad mening
     return (f"<div class='pkl{' liten' if liten else ''}'{data} data-max='{mx:.2f}'>"
             f"<div class='pkrad'><span class='pktal'>{'' if fakt is None else E(_tal(fakt))}</span>"
-            f"<span class='pklin'>{E(lin)}</span>"
-            f"<span class='pkklocka'></span></div>"
+            f"<span class='pklin'>{E(lin)}</span></div>"
             f"<div class='pkbar'><i class='pkfyll' style='{fyll}'></i>{stl}</div>"
             + (f"<div class='pktxt'>{'' if lv else 'Ingen livedata · rättas efter matchen'}</div>" if b.get("status") == "oppen" else "")
             + "</div>")
@@ -4207,25 +2694,50 @@ def _kvspel(html_: str, poster: list[dict]) -> str:
     return re.sub(r"<article class='match' data-nhlmatch='([^']*)'[^>]*>", infoga, html_)
 
 
-def _pkkort(p: dict) -> str:
-    """Ett kort under "Pågår" eller "Avgjort": en singel eller en kombo, med antalet mot linjen (webbläsaren uppdaterar under matchen)."""
+def _pkkort(p: dict, nu=None) -> str:
+    """Ett spel vars match har börjat (webbläsaren uppdaterar det under matchen). Pågående: ett kort med antalet mot
+    linjen. Avgjort: en rad med utfallet och kronorna som öppnas till samma innehåll (2026-12-30)."""
     st = p["status"]
-    kr = (f"<span class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</span>"
-          if p.get("kr") is not None else "")
-    sist = max((str(b.get("start") or "") for b in (p.get("ben") or [p])), default="") or str(p["forst"])
-    huvud = (f"<div class='pkh'>{_pk_etikett(st, sist, p['sport'])}"
-             f"<span class='tko'>{kr}<span class='uodds'>{float(p['odds']):.2f}</span></span></div>")
+    ben = p.get("ben") if p["typ"] != "singel" else None
+    sist = max((str(b.get("start") or "") for b in (ben or [p])), default="") or str(p["forst"])
     attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sist='{E(sist)}' data-sport='{p['sport']}'"
-    if p.get("vantar"):
-        st += " vantar"
-    if p["typ"] == "singel":
-        return (f"<article class='pk {st}' {attr}>{huvud}<div class='pkn'><b>{E(p['titel'])}</b></div>"
-                f"<div class='pkm'>{LM.matchrad(str(p['match']), 'liten')}</div>{_livedel(p)}{_berdel(p)}</article>")
-    ben = "".join(
-        f"<div class='pkben {b['status']}' data-st='{b['status']}'><div class='pkbh'><i class='pkikon'>{PK_ETIKETT[b['status']][0]}</i>"
-        f"<b>{E(b['titel'])}</b><span class='kbo'>{float(b['odds']):.2f}</span></div>"
-        f"<div class='pkm'>{LM.matchrad(str(b['match']), 'liten')}</div>{_livedel(b, True)}{_berdel(b, True)}</div>" for b in p["ben"])
-    return f"<article class='pk kombo {st}' {attr}>{huvud}<div class='pkn'><b>Kombo · {len(p['ben'])} spel</b></div>{ben}</article>"
+    klass = f"pk{' kombo' if ben else ''} {st}{' vantar' if p.get('vantar') else ''}"
+    titel = f"Kombo · {len(ben)} spel" if ben else str(p["titel"])
+    if ben:
+        inre = "".join(
+            f"<div class='pkben {b['status']}' data-st='{b['status']}'><div class='kh pkbh'><i class='pkikon'>{PK_ETIKETT[b['status']][0]}</i>"
+            f"<b class='kspel'>{E(b['titel'])}</b><span class='uodds'>{float(b['odds']):.2f}</span></div>"
+            f"{_kortmatch(b, True)}{_livedel(b, True)}{_berdel(b, True)}</div>" for b in ben)
+    else:
+        inre = f"{_kortmatch(p, True)}{_livedel(p)}{_berdel(p)}"
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    slut = nu > (_ts(sist) or nu) + pd.Timedelta(hours=_pagar_h(p["sport"]))
+    if st == "oppen" and not slut:
+        return f"<article class='{klass}' {attr}>{_pk_etikett(st, sist, p['sport'])}{_korthuvud(titel, p['odds'])}{inre}</article>"
+    kr = (f"<b class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</b>"
+          if p.get("kr") is not None else "")
+    return (f"<details class='{klass} pkrad1' {attr}><summary>{_pk_etikett(st, sist, p['sport'])}"
+            f"<span class='pkmitt'><b class='kspel'>{E(titel)}</b><small>{E(_pk_under(p, ben))}</small></span>{kr}</summary>"
+            f"<div class='pkinne'>{inre}</div></details>")
+
+
+def _pagar_h(sport: str) -> float:
+    from .livelage import PAGAR_H
+    return PAGAR_H[sport]
+
+
+def _pk_under(p: dict, ben: list | None) -> str:
+    """Raden under ett avgjort spel: utfallet och oddset, till exempel "7 hörnor · odds 1.67" eller "1 av 2 inne"."""
+    from .tips import _tal
+    odds = f"odds {float(p['odds']):.2f}"
+    if p["status"] == "oppen":
+        return f"Väntar på rättning · {odds}"
+    if p["status"] == "ogiltigt":
+        return f"Ogiltigt, insatsen tillbaka · {odds}"
+    if ben:
+        return f"{sum(b['status'] == 'vann' for b in ben)} av {len(ben)} inne · {odds}"
+    fakt = p.get("faktiskt")
+    return (f"{_komma(_tal(float(fakt)))} {p.get('enhet') or ''}".strip() + f" · {odds}") if fakt is not None else odds
 
 
 def _berdel(b: dict, liten: bool = False) -> str:
@@ -4296,8 +2808,8 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", 
     ut = f"<section class='pa blk{' kompakt' if kompakt else ''}'{bara}{tom}>"
     if oppna or vantande:
         ut += (f"<div class='padel' data-pagar{'' if oppna else ' hidden'}>"
-               + _blockrub("Pågår just nu", f"<span class='blkn'>{len(oppna)}</span>", live=True)
-               + "<div class='pagrid'>" + "".join(_pkkort(p) for p in oppna + vantande) + "</div>"
+               + _blockrub("Pågår nu", f"<span class='blkn'>{len(oppna)}</span>", live=True)
+               + "<div class='pagrid'>" + "".join(_pkkort(p, _nu) for p in oppna + vantande) + "</div>"
                + ("<div class='blkmellan'></div>" if klara else "") + "</div>")
     if klara:
         vunna = sum(p["status"] == "vann" for p in klara)
@@ -4307,22 +2819,40 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", 
         krk = "pos" if summa > 0 else "neg" if summa < 0 else ""
         sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
               if avg else "")
-        ut += (_blockrub("Avgjort", sm) + "<div class='pagrid'>" + "".join(_pkkort(p) for p in klara) + "</div>")
+        ut += (_blockrub("Avgjort", sm) + "<div class='pklista'>" + "".join(_pkkort(p, _nu) for p in klara) + "</div>")
     return ut + "</section>"
 
 
 def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
-    """Dagens singlar (högst 3) och dagens kombos (högst 2) ur uppladdade filer (plan avsnitt 39–40)."""
+    """Spel att ta: dagens singlar och kombos ur filerna (plan avsnitt 39–40) under en rubrik (2026-12-30)."""
     tips, kombos = _visade(tips, kombos)
-    ut = ""
+    if not tips and not kombos:
+        return ""
+    ut = "<div class='tkdel'>" + _blockrub("Spel att ta", f"<span class='blkn'>{_antal_spel(len(tips), len(kombos))}</span>")
     # på datorn tre singlar och två kombos i bredd (användarens önskemål 2026-12-07); på mobilen under varandra
     if tips:
-        ut += "<div class='tkdel'>" + _blockrub("Dagens singlar", f"<span class='blkn'>{len(tips)}</span>")
-        ut += f"<div class='tkgrid t3 n{len(tips)}'>" + "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1)) + "</div></div>"
+        ut += f"<div class='tkgrid t3 n{len(tips)}'>" + "".join(_tipskort(nr, x, med_marknad) for nr, x in enumerate(tips, 1)) + "</div>"
     if kombos:
-        ut += "<div class='tkdel'>" + _blockrub("Dagens kombos", f"<span class='blkn'>{len(kombos)}</span>")
-        ut += f"<div class='tkgrid t2 n{len(kombos)}'>" + "".join(_kombokort(c) for c in kombos) + "</div></div>"
-    return ut
+        ut += f"<div class='tkgrid t2 n{len(kombos)}'>" + "".join(_kombokort(c) for c in kombos) + "</div>"
+    return ut + "</div>"
+
+
+def _kollade(tips: list, matcher, tid) -> list:
+    """Tipsen med tiden då Unibets odds senast lästes (kollad), bara för matcher som ingick i den senaste granskningen."""
+    med = {str(m.get("match") if isinstance(m, dict) else m) for m in matcher or []}
+    return [dict(x, kollad=tid) if tid and str(x.get("match")) in med else x for x in tips]
+
+
+def _antal_spel(singlar: int, kombos: int) -> str:
+    """"2 singlar · 1 kombo" (antalSpel i KASSA_JS räknar om när en match börjar)."""
+    return " · ".join(d for d in ((f"{singlar} {'singel' if singlar == 1 else 'singlar'}" if singlar else ""),
+                                  (f"{kombos} {'kombo' if kombos == 1 else 'kombos'}" if kombos else "")) if d)
+
+
+def _inga_spel(sport: str, dolt: bool = False) -> str:
+    """Tomt läge på Dagens spel, i samma ruta som spelen: nästa hämtning räknas i webbläsaren (nastaHamtning)."""
+    return (f"<div class='tkdel tomspel' data-sport='{sport}'{' hidden' if dolt else ''}>{_blockrub('Spel att ta')}"
+            f"<p class='tomlage'>Inga nya spel än.<span class='nastahamt' data-tider='{','.join(re.findall(r'[0-9]+', AUTO_TIDER['nhl' if sport == 'hockey' else 'fotboll']))}'></span></p></div>")
 
 
 def _uppladdare(repo: str) -> str:
@@ -4392,6 +2922,7 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
         tips = [dict(x, stopp=startelva_live.stopp(x, elvor)) for x in tips]
         fkombos = [dict(c, stopp=startelva_live.stopp(c, elvor)) for c in fkombos]
         tips, fkombos = _visade(tips, fkombos)
+        tips = _kollade(tips, last.get("matcher"), last.get("tid"))
         lasta = bool(last.get("matcher"))      # annars är alla siffror noll och säger inget (2026-12-21)
         res = "" if not lasta else (f"<div class='ures'>" + (f"<span class='pill ugransk'><i></i>Granskade <b>{E(gr_txt)}</b></span>" if gr_txt else "")
                + f"<span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
@@ -4517,6 +3048,7 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
     if inne:
         fel = last.get("felodds") or []
         tipsen, tkombos = _visade(last.get("tips") or [], last.get("tipskombos") or [])
+        tipsen = _kollade(tipsen, last.get("matcher"), granskad)
         from . import pinnacle_spelare as PS      # Pinnacles chans på spelartipsen (bara visning, 2026-12-19)
         tipsen = [dict(x, pinnacle=PS.for_tips(udata, x)) if x.get("familj") in PS.FAMILJ else x for x in tipsen]
         # en sammanfattning i raden i stället för sex brickor (användaren 2026-12-07: samma siffror stod tre gånger)
@@ -4982,19 +3514,36 @@ def _hockeyligor_html(udata: Path) -> tuple[str, pd.DataFrame]:
     return "".join(ut), _las_skanningar(dbp)
 
 
+def _fotboll_x12(jf: pd.DataFrame, liga_for: dict) -> str:
+    """Bolagens bästa 1X2-odds per liga, sist på fotbollens Matcher (flyttad från Dagens spel 2026-12-30). Ligaväljaren
+    överst på fliken gäller även här (fbOrdna)."""
+    from .fotboll import LIGOR
+    d = _ej_fardiga(jf, "fotboll")
+    if d is None or d.empty:
+        return ""
+    ut = ""
+    for k, (_, namn) in LIGOR.items():
+        x = d[d["event_id"].map(liga_for) == k]
+        if not x.empty:
+            ut += (f"<section class='sektion ligadel' data-liga='{E(FLIGA_TILL_KOD.get(k, k))}'><div class='sekhuvud'><h2>1X2 · {E(namn)}</h2>"
+                   f"<p class='sub'>{_antal_matcher(x['event_id'].nunique())}</p></div>"
+                   f"<div class='panel fliga'>{_x12_rader(x, fotboll=True)}</div></section>")
+    return ut + (X12_FORKLARING if ut else "")
+
+
 def _hockey_x12(jf: pd.DataFrame, ma: list) -> str:
     """NHL på samma sätt som fotbollen: 1X2 i ordinarie tid för kvällens matcher."""
     d = jf[jf["market"] == "h2h_3_way"] if not jf.empty else jf
     d = _ej_fardiga(d, "hockey")
     if d.empty:
-        return ("<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2></div><div class='panel'>"
+        return ("<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>1X2 · NHL</h2></div><div class='panel'>"
                 "<div class='sub'>Inga jämförpriser för kvällens matcher än.</div></div></section>")
     utan = len({m["event_id"] for m in ma} - set(d["event_id"]))
     under = _antal_matcher(d['event_id'].nunique())
     if utan:
         under += f" · {_antal_matcher(utan)} saknar jämförpris än"
-    return (f"<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>NHL</h2><p class='sub'>{E(under)}</p>"
-            f"</div><div class='panel fliga'>{_x12_rader(d, nhl=True)}</div></section>")
+    return (f"<section class='sektion ligadel' data-liga='nhl'><div class='sekhuvud'><h2>1X2 · NHL</h2><p class='sub'>{E(under)}</p>"
+            f"</div><div class='panel fliga'>{_x12_rader(d, nhl=True)}</div></section>{X12_FORKLARING}")
 
 
 # Kvällens NHL-matcher live (2026-12-06, användarens önskemål): fylls i webbläsaren från NHL:s öppna API (KASSA_JS, kvRita).
@@ -5078,7 +3627,7 @@ def _tidslinje(handelser: list) -> str:
 def _tlklass(n: int) -> str:
     """Nedsläpps-/avsparksrutan: matcherna i en, två eller tre kolumner (2026-12-08, användaren: listan blev superlång).
     På datorn blir rutan lika många gånger bredare som den har kolumner (CSS .tlh.k2/.k3)."""
-    return "tlmatch" + ("" if n <= 5 else " k2" if n <= 10 else " k3")
+    return "tlmatch" + ("" if n <= 2 else " mang") + ("" if n <= 5 else " k2" if n <= 10 else " k3")
 
 
 def _samlade_starter(starter: dict, ord_: str) -> list:
@@ -5139,7 +3688,7 @@ def _tidslinje_hockey(matcher: list, filer: dict, idag: str) -> str:
     for t, ms in grupper:
         rad = "".join(f"<div class='tlm' data-tlm='{E(ha)}|{E(aa)}|{E(st)}'><i></i><em>{E(ha)}–{E(aa)}</em><small></small></div>"
                       for ha, aa, st in ms)
-        h.append((t, "Nedsläpp" if len(ms) == 1 else f"Nedsläpp · {len(ms)} matcher", _tlklass(len(ms)), f"<div class='tlms'>{rad}</div>"))
+        h.append((t, "Nedsläpp" if len(ms) == 1 else f"{len(ms)} matcher", _tlklass(len(ms)), f"<div class='tlms'>{rad}</div>"))
     return _tidslinje(h)
 
 
@@ -5195,7 +3744,7 @@ def _tidslinje_fotboll(filer: dict, jf: pd.DataFrame) -> str:
                     f"<span class='tlmf'>{LM.marke(hemma, 'liten')}<em>–</em>{LM.marke(borta, 'liten')}"
                     f"<span class='sr'>{E(ha)}–{E(aa)}</span></span><small></small></div>")
         n = len(sedda)
-        h.append((t, "Avspark" if n == 1 else f"Avspark · {n} matcher", _tlklass(n), f"<div class='tlms'>{rad}</div>"))
+        h.append((t, "Avspark" if n == 1 else f"{n} matcher", _tlklass(n), f"<div class='tlms'>{rad}</div>"))
     return _tidslinje(h)
 
 
@@ -5852,7 +4401,7 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
     inne = ((gemensam("fmalla-live", (("live", "Live"), ("start", "Startade"))) + "".join(delar)
              + gemensam("fmalla-slut", (("slut", "Avslutade"),))) if delar else _nasta_matchdag(ko.get("fotboll_nasta")))
     return (f"<div id='fotbollmatch' hidden><div class='hero'><h1>Matcher</h1></div>"
-            f"<div class='fmtopp'>{val}<span class='nlvupd' id='fbmupd'></span></div>{inne}</div>")
+            f"<div class='fmtopp'>{val}<span class='nlvupd' id='fbmupd'></span></div>{inne}<!--x12--></div>")
 
 # Spelansvar och källa, längst ned under Teknik på båda sporternas Statistik (användarens val 2026-12-07: ingen sidfot)
 SPELANSVAR = "<p class='spelansvar'>18+ · Spelpaus.se · Stödlinjen 020-81 91 00 · Data: MoneyPuck.com</p>"
@@ -5942,26 +4491,12 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
         kort = [_spelkort(_pk(x), i).replace("<article class='pick'", "<article class='pick fpick'", 1)
                 for i, x in enumerate(spel, 1)]
         ut.append("<div class='picks'>" + "".join(kort) + "</div>")
-    elif an and not filer["spel"] and not _pagar_nu(f_poster):
-        ut.append("<p class='lugnrad tomspel'><i></i>Inga spel just nu</p>")
-    ut.append(filer["spel"])                 # 2. dagens spel: systemets spel, singlar och kombos
+    ut.append(filer["spel"])                 # 2. spel att ta: systemets spel, singlar och kombos
+    if an:
+        ut.append(_inga_spel("fotboll", bool(filer["tips"] or filer["kombos"] or spel)))
     sk_fot = _las_skanningar(dbp)
     ut.append(_just_nu_html(sk_fot))
     ut.append(_pagar_html(_efter_uppladdning(f_poster, udata, "fotboll"), delar="avgjort"))   # 3. avgjort
-    # ligaväljare: en del per liga
-    # bara ligor med matcher visas (användarens val, plan avsnitt 53); ligor som inte används finns inte i väljaren
-    jf_x = _ej_fardiga(jf, "fotboll")
-    med = [(k, n) for k, (_, n) in LIGOR.items() if not jf_x.empty and (jf_x["event_id"].map(liga_for) == k).any()]
-    if len(med) > 1:
-        ut.append("<div class='ligaval' data-grupp='fotboll'><button type='button' class='lv vald' data-liga='alla'>Alla</button>"
-                  + "".join(f"<button type='button' class='lv' data-liga='{E(k)}'>{E(n)}</button>" for k, n in med) + "</div>")
-    for liga, namn in med:
-        d = jf_x[jf_x["event_id"].map(liga_for) == liga]
-        ut.append(f"<section class='sektion ligadel' data-liga='{E(liga)}'><div class='sekhuvud'><h2>{E(namn)}</h2>"
-                  f"<p class='sub'>{_antal_matcher(d['event_id'].nunique())}</p></div>"
-                  f"<div class='panel fliga'>{_x12_rader(d, fotboll=True)}</div></section>")
-    if med:
-        ut.append(X12_FORKLARING)
     if not filer.get("ihop"):                                   # 4. att ladda upp, precis ovanför uppladdningen
         ut.append(al_fotboll)
     ut.append(filer["uppladdning"])                           # (en rad med listan bakom när inget saknas)
@@ -5982,7 +4517,7 @@ def _fotboll_html(udata: Path) -> tuple[str, list]:
     ut.append("</div>")
     ut.append("<div id='fotbollhist' hidden><div class='hero'><h1>Historik</h1></div>"
               f"{_historik_perioder(_historik_fotboll(udata, kassaspel))}</div>")
-    ut.append(_fotboll_matcher(udata, jf, liga_for, fler_1x2))
+    ut.append(_fotboll_matcher(udata, jf, liga_for, fler_1x2).replace("<!--x12-->", _fotboll_x12(jf, liga_for)))
     ut.append(_fotboll_statistik(udata))
     return "".join(ut), kassaspel
 
@@ -6047,7 +4582,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
          f"navigator.serviceWorker.register('sw.js').catch(function(){{}});</script>"
          f"<link rel='preconnect' href='https://fonts.googleapis.com'>"
          f"<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&"
-         f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{CSS}{LAGW.LAG_CSS}</style>"
+         f"family=Inter+Tight:wght@600;700;800&display=swap'><style>{_stil()}</style>"
          f"{_livemeta()}"
          f"<body><div class='viz-root'><header class='topp'><div class='toppin'><button type='button' class='laddaom' aria-label='Uppdatera sidan' title='Uppdatera'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20 12a8 8 0 1 1-2.34-5.66'/><polyline points='20 4 20 9 15 9'/></svg></button><div class='marke'>Betsystem<span class='mdash'>dashboard</span>"
          f"</div><nav>{nav}</nav>{SPORTVALJARE}</div>@@TOPPSTATUS@@</header><main class='wrap'>"]
@@ -6088,20 +4623,17 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag.append(_pagar_html(h_poster, delar="pagar"))          # 1. pågår just nu
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
-    elif an and not filer["spel"] and not _pagar_nu(h_poster):
-        idag.append("<p class='lugnrad tomspel'><i></i>Inga spel just nu</p>")
     elif not an:
         idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
     idag.append(filer["spel"])
+    if an:
+        idag.append(_inga_spel("hockey", bool(filer["tips"] or filer["kombos"] or idag_spel)))
     sk_nhl = _las_skanningar(udata / "felodds.db")
     hl_html, sk_hl = "", pd.DataFrame()       # SHL och Liiga är borttagna (plan avsnitt 42)
     sk_hockey = pd.concat([x for x in (sk_nhl, sk_hl) if not x.empty], ignore_index=True) if not (sk_nhl.empty and sk_hl.empty) else pd.DataFrame()
     idag.append(_just_nu_html(sk_nhl, sk_hl))
     idag.append(_pagar_html(_efter_uppladdning(h_poster, udata, "hockey"), delar="avgjort"))   # 3. avgjort
     # ligaväljaren (Alla/NHL) är borta: bara NHL finns i hockeyn just nu (användaren 2026-12-07)
-    idag.append(_hockey_x12(db["jamf"], db["matcher"]))
-    idag.append(hl_html)
-    idag.append(X12_FORKLARING)
     if not filer.get("ihop"):                                   # 4. att ladda upp, precis ovanför uppladdningen
         idag.append(al_hockey)
     idag.append(filer["uppladdning"])                           # (en rad med listan bakom när kvällens filer är inne)
@@ -6137,7 +4669,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     from .dashboard_matcher import matchkort
     kort_html = "".join(matchkort(m, jf) for m in ma) if ma else \
         "<p class='sub'>Visas efter första körningen av scripts/dagens.py.</p>"
-    matcher_flik = KVALL_HTML + _sektion("matcherna", "Matchrapporter", "", kort_html + grid)
+    # 1X2-listan flyttades hit från Dagens spel (användarens val 2026-12-30)
+    matcher_flik = KVALL_HTML + _sektion("matcherna", "Matchrapporter", "", kort_html + grid) + _hockey_x12(db["jamf"], db["matcher"])
     matcher_flik = _kvspel(matcher_flik, h_poster + LL.poster(udata, "hockey", nu=pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=12)))
 
     # ---- systemets kassa (alla föreslagna spel à 100 kr), resultat från 0

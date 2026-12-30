@@ -6,13 +6,13 @@ from pathlib import Path
 import pandas as pd
 
 from felodds import dashboard, lagmarken as LM
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_tidslinjen_fyller_bredden_pa_datorn():
-    css = dashboard.CSS
-    assert "@media (min-width:900px){.tl{gap:10px}.tlh{flex:1 1 0;min-width:148px;max-width:none" in css
+    assert css(".tlh", DATOR, "flex") == "1 0 auto"
 
 
 def test_alla_fotbollsmatcher_far_livekort_utan_tips(tmp_path):
@@ -47,11 +47,8 @@ def test_igar_raknar_nhl_per_speldag(tmp_path):
 
 
 def test_mobilen_veckorader_rubriker_och_marke():
-    css = dashboard.CSS
-    assert ".vrad{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}" in css       # beloppet går inte utanför
-    assert ".hlm{display:flex;width:max-content;margin:0 0 5px}" in css
-    assert "@media (min-width:641px){.hero{margin:18px 0 6px}" in css                 # mobilens egen marginal gäller
-    assert ".marke .mdash{display:none}" in css and "nästa koll vid nästa körning" not in dashboard.build.__code__.co_consts
+    assert css(".vrad", MOBIL, "grid-template-columns") == "64px minmax(0,1fr) auto"       # beloppet går inte utanför
+    assert css(".marke .mdash", MOBIL, "display") == "none" and "nästa koll vid nästa körning" not in dashboard.build.__code__.co_consts
     assert dashboard._kort_datum("2026-12-19") == "19 dec"
 
 

@@ -10,6 +10,7 @@ from felodds import dashboard as D
 from felodds import spelarlogg as SL
 from felodds import tips as T
 from felodds.flagging import Bet
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 
 def test_spelarloggen_ger_motstandare_i_samma_ordning():
@@ -81,7 +82,6 @@ def test_rad_for_matchens_total_ger_bada_lagen():
 def test_veckans_kronor_far_plats_i_kortet():
     # "+307 kr (+77 %)" rann ut över kortets kant när kolumnen var låst till 84 px (2026-12-09)
     from felodds import dashboard
-    css = dashboard.CSS
-    assert ".vrad{display:grid;grid-template-columns:84px 90px minmax(0,1fr) auto;" in css
-    assert ".vkr,.peru{text-align:right;font-weight:700;white-space:nowrap}" in css
-    assert "minmax(0,1fr) 64px 80px 84px" not in css
+    assert css(".vrad", "", "grid-template-columns") == "84px 90px minmax(0,1fr) auto"
+    assert css(".vkr", "", "white-space") == "nowrap"
+    assert "minmax(0,1fr) 64px 80px 84px" not in dashboard.CSS

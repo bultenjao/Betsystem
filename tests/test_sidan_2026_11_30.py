@@ -43,7 +43,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     assert [k for k, _ in varden].count("ut") == 2                        # 7 och 8 hörnor gick emot ett under 5,5
     assert "<dt>Bedömning</dt><dd>Minst 8 av 10 har gått in</dd>" in html and "Ta inte under" in html and "Spelstopp" not in html
     # de tre talen står kvar (plan avsnitt 39): oddset och modellen på en stapel, träffen som text vid brickorna
-    assert "Oddset <b>58 %</b>" in html and "Modellen <b>76 %</b>" in html and "8 av 10 senaste gick in · nyast till höger" in html
+    assert "Oddset <b>58 %</b>" in html and "Modellen <b>76 %</b>" in html and "8 av 10 gick in" in html and "Nyast till höger" in html
     assert "class='o' style='width:58.5%'" in html and "class='m' style='left:58.5%;width:17.5%'" in html
     utan_tal = dashboard._listor_html([tips(nu + timedelta(hours=3), oddschans=0.0)], [])
     assert "class='gap'" not in utan_tal and "8 av 10 senaste · modellen 76%" in utan_tal      # utan odds: talen som text
@@ -56,7 +56,7 @@ def test_singelkortet_visar_bedomning_brickor_och_text_pa_hela_bredden():
     utan = dashboard._listor_html([tips(nu + timedelta(hours=1), senaste=None)], [])
     assert "class='brickor'" not in utan and "AC Milan under 5,5 hörnor" in utan
     kombo = dict(odds=2.4, p=0.5, ev=0.2, ben=[tips(nu + timedelta(hours=2)), tips(nu + timedelta(hours=4), match="A - B")])
-    assert "<span class='dom'>Kombo · 2 spel</span>" in dashboard._listor_html([], [kombo])
+    assert "<b class='kspel'>Kombo · 2 spel</b>" in dashboard._listor_html([], [kombo])
     assert dashboard._listor_html([], [dict(kombo, ben=[tips(nu - timedelta(hours=1))])]) == ""
 
 
@@ -66,11 +66,11 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
         tid=nu.isoformat(), granskade=120, kombos=[], tips=[tips(nu + timedelta(hours=3))],
         matcher=[dict(match="Cagliari - AC Milan", start=(nu + timedelta(hours=3)).isoformat(), marknader=120)])), encoding="utf-8")
     d = dashboard._fotbollsfiler(tmp_path)
-    assert d["inne"] and len(d["tips"]) == 1 and "Dagens singlar" in d["spel"] and "Dagens singlar" not in d["uppladdning"]
+    assert d["inne"] and len(d["tips"]) == 1 and "Spel att ta" in d["spel"] and "Spel att ta" not in d["uppladdning"]
     assert "<details class='uladd'>" in d["uppladdning"] and "1 match granskade" in d["uppladdning"]
     assert "id='ulistaf'" in d["uppladdning"]                              # stegen finns kvar bakom raden
     hel = dashboard._fotbollsfiler_sektion(tmp_path)
-    assert hel.index("Dagens singlar") < hel.index("Hela marknaden från Unibet")
+    assert hel.index("Spel att ta") < hel.index("Hela marknaden från Unibet")
     # när alla analyserade matcher har startat visas stegen öppet igen
     (tmp_path / "fotboll_marknad.json").write_text(json.dumps(dict(
         tid=nu.isoformat(), granskade=120, kombos=[], tips=[],

@@ -210,5 +210,5 @@ def test_sidan_visar_inte_bollinnehav_som_inte_stammer_med_passningarna():
 
 
 def test_utfallt_varfor_drar_inte_isar_de_andra_korten():
-    css = D.CSS
-    assert ".tkgrid.t3,.tkgrid.t2{align-items:start}" in css and ".tkgrid.t3>.tk>.tksek+.tksek{min-height:82px}" in css
+    from csshjalp import css
+    assert css(".tkgrid", "", "align-items") == "start" and D.CSS

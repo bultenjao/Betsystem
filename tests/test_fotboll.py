@@ -122,8 +122,8 @@ def test_fotbollssidan_har_en_del_per_liga(api, tmp_path, monkeypatch):
     html = dashboard.build(ROOT, user_dir=tmp_path)
     fot = html[html.index("id='fotboll'"):]
     for namn in ("Championship", "Ligue 1"):
-        assert f"<h2>{namn}</h2>" in fot
-    assert "<h2>La Liga</h2>" not in fot                                   # ligor utan match döljs (plan avsnitt 53)
+        assert f"<h2>1X2 · {namn}</h2>" in fot[fot.index("id='fotbollmatch'"):]      # på Matcher sedan 2026-12-30
+    assert "1X2 · La Liga" not in fot                                   # ligor utan match döljs (plan avsnitt 53)
     assert "1 spel att ta" in fot and "Egen modell som kontroll" not in fot and "fo bra" in fot
     assert "fbar modell" in fot                                           # modellens stapel visas under marknadens
     kort = fot[fot.index("fpick"):fot.index("</article>", fot.index("fpick"))]

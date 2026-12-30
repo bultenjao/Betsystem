@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from felodds import dashboard
 from felodds import dashboard_matcher as DM
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 
 def test_procent_skrivs_svenskt_men_odds_med_punkt():
@@ -58,7 +59,7 @@ def test_matchrapportens_flikar_i_anvandarens_ordning():
     assert ordning == ["lagen", "uppstallning", "spelare", "malvakter", "notera"]
     for namn in (">Lag<", ">Line up", ">Spelare<", ">Målvakt<", ">Notera<"):
         assert namn in meny
-    assert "details.rapport .rmeny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))" in dashboard.CSS
+    assert css("details.rapport .rmeny", MOBIL, "grid-template-columns") == "repeat(5,minmax(0,1fr))"
 
 
 def test_lagfliken_har_lagens_loggor_och_namn_overst():
@@ -91,14 +92,13 @@ def test_fotbollens_livematcher_star_overst_liga_for_liga():
 
 
 def test_ingen_vit_ram_overst_pa_mobilen():
-    assert "@media (max-width:640px){.tl .tlh.nasta{border-color:rgba(255,255,255,.16);box-shadow:none}}" in dashboard.CSS
+    assert css(".tlh.nasta", "", "border-color") == "var(--axis)" and not css(".tlh.nasta", "", "box-shadow")
 
 
 def test_ingen_vit_list_i_telefonens_statusfalt():
     from felodds import dashboard
-    css = dashboard.CSS
-    assert "html,body{background:#0a0e13" in css
-    assert "env(safe-area-inset-top" in css
+    assert css("html", "", "background") == css("body", "", "background") == "var(--page)"
+    assert "env(safe-area-inset-top" in dashboard.CSS
     import inspect
     src = inspect.getsource(dashboard.build)
     assert "viewport-fit=cover" in src and "name='color-scheme' content='dark'" in src

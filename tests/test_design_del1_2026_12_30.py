@@ -11,6 +11,7 @@ import pytest
 
 from felodds import dashboard as D
 from felodds import januari as JAN
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 ROT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROT / "scripts"))
@@ -82,9 +83,9 @@ def _tips(**kw):
 
 def test_startade_spel_doljs_bland_dagens_singlar():
     html = D._listor_html([_tips()], [dict(odds=2.4, p=.5, ev=.2, ben=[_tips(), _tips(match="A - B")])])
-    assert html.count("<div class='tkdel'>") == 2 and html.count("data-start='20") == 2
+    assert html.count("<div class='tkdel'>") == 1 and "1 singel · 1 kombo" in html and html.count("<article class='tk") == len(__import__("re").findall("<article class=.tk[^>]*data-start=.20", html)) == 2
     assert "article.tk[data-start]" in _funk("doljStartade") and "doljStartade()" in _funk("ritaLive")
-    assert "article.tk[hidden]" in D.CSS
+    assert css(".tk[hidden]", "", "display") == "none"
 
 
 def test_statusraden_har_samma_ord_i_python_och_webblasaren():
@@ -98,8 +99,8 @@ def test_statusraden_har_samma_ord_i_python_och_webblasaren():
 
 
 def test_vunnet_ben_i_forlorad_kombo_ar_gront():
-    i, j = D.CSS.index(".pk.forlorade .pkfyll"), D.CSS.index(".pk.kombo .pkben.vann .pkfyll")
-    assert i < j and "background:var(--good)" in D.CSS[j:j + 120]
+    assert css(".pk.forlorade:not(.kombo) .pkfyll", "", "background") == css(".pkben.forlorade .pkfyll", "", "background") == "var(--neg)"
+    assert css(".pkben.vann .pkfyll", "", "background") == "var(--good)" and ".pk.forlorade .pkfyll" not in D.CSS
 
 
 def test_lagens_forkortningar_pa_mobilens_matchkort():
@@ -110,7 +111,7 @@ def test_lagens_forkortningar_pa_mobilens_matchkort():
              rapport=dict(hemma={}, borta={}))
     html = DM.matchkort(m, pd.DataFrame())
     assert "<div class='lagab'>TBL</div>" in html and "<div class='lagab'>CBJ</div>" in html
-    assert ".lagnamn{display:none}.lagab{display:block}" in D.CSS
+    assert css(".lagnamn", MOBIL, "display") == "none" and css(".lagab", MOBIL, "display") == "block"
 
 
 def test_sammanvagd_visas_alltid_i_januari(monkeypatch):

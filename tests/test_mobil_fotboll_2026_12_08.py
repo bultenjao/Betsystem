@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 from felodds import dashboard
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 
 def _marknad(tmp_path, nu):
@@ -59,11 +60,12 @@ def test_tidslinjen_staplar_manga_matcher_i_kolumner_utan_dubbletter():
     """2026-12-08: 20:45-rutan listade 14 rader (7 matcher två gånger) i en lång kolumn."""
     import pandas as pd
     from felodds import dashboard as D
-    assert D._tlklass(3) == "tlmatch" and D._tlklass(8) == "tlmatch k2" and D._tlklass(14) == "tlmatch k3"
+    assert D._tlklass(2) == "tlmatch" and D._tlklass(8) == "tlmatch mang k2" and D._tlklass(14) == "tlmatch mang k3"
     t = (pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=3)).isoformat()
     lag = [("Queens Park Rangers", "Wolves"), ("Swansea", "Bolton"), ("West Bromwich", "Cardiff City"),
            ("Wrexham", "Charlton"), ("Birmingham", "Watford"), ("West Ham", "Middlesbrough"), ("Blackburn", "Norwich")]
     matcher = [dict(match=f"{h} - {a}", start=t) for h, a in lag] + [dict(match=f"{h} - {a} ", start=t) for h, a in lag]
     html = D._tidslinje_fotboll(dict(matcher=matcher), pd.DataFrame())
-    assert html.count("class='tlm'") == 7 and "Avspark · 7 matcher" in html and "tlmatch k2" in html
-    assert ".tl .tlh.k2{flex-grow:2}" in D.CSS
+    assert html.count("class='tlm'") == 7 and "7 matcher" in html and "tlmatch mang k2" in html
+    assert css(".tlh.k2", DATOR, "flex-grow") == "2"
+    assert css(".tlh.mang .tlms", "(max-width:899px)", "display") == "none"      # på mobilen räcker antalet

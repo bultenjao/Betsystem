@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from felodds import spelarstats as SP
 from felodds import lagsidor_webb as LW
+from csshjalp import DATOR, MOBIL, css  # noqa: F401
 
 NU = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
 
@@ -98,12 +99,12 @@ def test_vara_spel_per_spelare(tmp_path):
 
 
 def test_fliken_lag_har_vaxeln_lag_spelare_och_alla_listor():
-    js, css = LW.LAG_JS, LW.LAG_CSS
+    js = LW.LAG_JS
     for bit in ("data-lvy='spelare'", "Utespelare", "Backar", "Rookies", "Målvakter", "fetch('spelare.json'",
                 "/player/${id}/game-log/", "data-ssort", "Visa fler", "Sök spelare"):
         assert bit in js, bit
     # dator: alla kolumner; mobil: grupper att välja mellan
-    assert "--n:" in js and "--nm:" in js and ".spr .c:not(.vis){display:none}" in css
+    assert "--n:" in js and "--nm:" in js and css(".spr .c:not(.vis)", MOBIL, "display") == "none"
     for rub in ("'Istid'", "'Tackl'", "'Block'", "'PP-P'", "'Sk %'", "'Rädd %'", "'GAA'", "'Nollor'"):
         assert rub in js, rub
 

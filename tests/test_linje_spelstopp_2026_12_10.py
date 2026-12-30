@@ -58,14 +58,16 @@ def test_spegla_linjer_till_boken_och_statistiken():
 def test_tipskortet_har_lagsta_odds_och_unibets_pris_nu():
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=28.5, odds=1.87, hall="vart", tid="t")))
-    assert "<div class='tkta'>Ta inte under <b>1.56</b></div>" in html
+    assert "<div class='tkta'><small>Ta inte under</small><b>1.56</b></div>" in html
     assert "nedr stopp" not in html and "100 kr ger" not in html      # spelstopp och utbetalning borta (2026-12-12)
     assert "Linjen har flyttat" in html and "Unibet nu <b>28,5</b> till <b>1.87</b>" in html and "åt vårt håll" in html
     # samma linje men under gränsen: varning
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=27.5, odds=1.50, hall="vart", tid="t")))
-    assert "Oddset har ändrats" in html and "under 1.56: inget värde kvar" in html and "tklinje vart varn" in html
-    assert "tklinje" not in D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87))
+    assert "✕ Under gränsen" in html and "Unibet <b>1.50</b>" in html and "inget värde kvar" in html and "tkgrans nej" in html
+    # utan ändring: tipsets odds klarar gränsen
+    html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87))
+    assert "✓ Klarar gränsen" in html and "Unibet <b>1.87</b>" in html and "kl." not in html
 
 
 def test_notisen_linjen_har_flyttat_en_gang_per_linje(tmp_path):

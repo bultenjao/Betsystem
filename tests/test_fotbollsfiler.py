@@ -199,8 +199,8 @@ def test_fotbollssidans_uppladdning_visar_lankar_resultat_och_forbehall(tmp_path
     html = dashboard._fotbollsfiler_sektion(tmp_path)
     assert "the_championship" in html and "ligue_1" in html and "la_liga" in html and "id='ulistaf'" in html
     assert "betoffer/event/5.json" not in html and "betoffer/event/6.json" not in html      # länkarna står i Att ladda upp (2026-12-12)
-    assert "Dagens singlar" in html and "inte mot spelbolaget" not in html and "Inga marknader kändes igen" not in html
-    assert "senaste gick in" in html and "Modellen <b>" in html and "<b>1</b> singlar" in html
+    assert "Spel att ta" in html and "inte mot spelbolaget" not in html and "Inga marknader kändes igen" not in html
+    assert " av 10 gick in" in html and "Modellen <b>" in html and "<b>1</b> singlar" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
     tom = dashboard._fotbollsfiler_sektion(tmp_path / "saknas")
     assert "id='ulistaf'" in tom and "matcher lästa" not in tom
@@ -278,18 +278,18 @@ def test_jamforelselistan_visar_bara_fynd_och_filernas_tips(tmp_path):
                    matcher=10, oddschans=1 / 1.65)])), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
     assert "Fyndet" in html and "Nästan" not in html and "Minus" not in html
-    assert "Pastrnak över 2,5 skott" in html and "Oddset <b>61 %</b>" in html and "Modellen <b>68 %</b>" in html and "8 av 10 senaste gick in" in html
-    assert "1\u00a0tips" in html and "kombo" not in html.split("Unibet</span>")[1][:200] and "Dagens singlar" in html
-    assert "<span class='rang'>1</span><b>Pastrnak över 2,5 skott</b>" in html and "Ta inte under <b>1.54</b>" in html
+    assert "Pastrnak över 2,5 skott" in html and "Oddset <b>61 %</b>" in html and "Modellen <b>68 %</b>" in html and "8 av 10 gick in" in html
+    assert "1\u00a0tips" in html and "kombo" not in html.split("Unibet</span>")[1][:200] and "1 singel" in html
+    assert "<b class='kspel'>Pastrnak över 2,5 skott</b>" in html and "<small>Ta inte under</small><b>1.54</b>" in html
     assert "<dt>Bedömning</dt><dd>Minst 8 av 10 har gått in</dd>" in html and "Jämnt underlag" in html
-    assert "Dagens kombos" not in html and "Inget speltips i filerna" not in html
+    assert "tk kombo" not in html and "Inget speltips i filerna" not in html
     d = json.loads((tmp_path / "senaste_matchdag.json").read_text(encoding="utf-8"))
     ben = [dict(match="A - B", val="Pastrnak över 2.5 skott", odds=1.50, p=0.72, traff=8, matcher=10, oddschans=1 / 1.5),
            dict(match="C - D", val="Under 27.5", odds=1.55, p=0.70, traff=7, matcher=10, oddschans=1 / 1.55)]
     d["tipskombos"] = [dict(odds=2.325, p=0.504, ev=0.172, ben=ben)]
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(d), encoding="utf-8")
     html = dashboard._unibet_sektion(tmp_path, idag)
-    assert "Dagens kombos" in html and "2.33" in html and "Modellen <b>50 %</b>" in html and "1\u00a0kombo" in html
+    assert "1 singel · 1 kombo" in html and "2.33" in html and "Modellen <b>50 %</b>" in html and "1\u00a0kombo" in html
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(datum=idag, antal_filer=2, antal_granskade=377, felodds=[])),
                                                     encoding="utf-8")
     assert "0\u00a0tips" in dashboard._unibet_sektion(tmp_path, idag)   # raden säger antalet (2026-12-07)
