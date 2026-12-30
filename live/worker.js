@@ -139,7 +139,7 @@ function fotbollDetalj(e) {
 
 function fotbollNorm(lista) {
   const namn = {'Corners': 'hornor', 'Yellow Cards': 'gula', 'Red Cards': 'roda', 'Shots Total': 'skott', 'Shots On Goal': 'sot',
-                'Dangerous Attacks': 'farliga', 'Attacks': 'anfall'};
+                'Dangerous Attacks': 'farliga', 'Attacks': 'anfall', 'Saves': 'raddn'};
   return (Array.isArray(lista) ? lista : []).map(e => {
     const stat = {};
     for (const x of e.statistics || []) {

@@ -1013,6 +1013,14 @@ const NHLBASER=['/nhl'].concat(LIVEBAS?[LIVEBAS+'/nhl']:[]);let nhlBas=0;
 async function nhlJson(vag){let fel;for(let i=0;i<NHLBASER.length;i++){const j=(nhlBas+i)%NHLBASER.length;
  try{const v=await hamtaJson(NHLBASER[j]+vag);nhlBas=j;return v;}catch(e){fel=e;}}throw fel;}
 let livePagar=false;
+// Målvaktsräddningarna saknas i livelistan från tjänsten men finns i matchens statistik (samma väg som Matchstatistik, inget extra
+// anrop mot källan). Hämtas bara för matcher där vi har ett räddningsspel (2026-12-30). Senaste kända siffran ligger kvar vid avbrott.
+const FBRD={};
+async function fbRaddn(lista,ben){for(const d of ben.filter(d=>d.typ==='raddn')){const o={hn:d.hn,an:d.an,hs:d.hs,as:d.as_,lid:FBLIG[d.liga]||'',start:Date.parse(d.start)};
+  const m=lista.find(m=>fbMatchar(m,o,true))||lista.find(m=>fbMatchar(m,o));if(!m||!m.id||(m.stat||{}).raddn)continue;
+  try{const r=((await hamtaJson(LIVEBAS+'/fotboll/'+encodeURIComponent(m.id))).stat||[]).find(x=>x[0]==='Saves'),v=r&&[parseFloat(r[1]),parseFloat(r[2])];
+   if(v&&v.every(Number.isFinite))FBRD[m.id]=v;}catch(e){}
+  if(FBRD[m.id])m.stat=Object.assign({},m.stat,{raddn:FBRD[m.id]});}return lista;}
 async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=aktivaBen(),fbm=typeof fbAktiva==='function'&&fbAktiva();
  if(!ben.length&&!fbm){ritaLive();if(typeof fbRita==='function')fbRita();return;}
  livePagar=true;let ny=false;
@@ -1023,7 +1031,7 @@ async function uppdateraLive(){if(livePagar||document.hidden)return;const ben=ak
     for(const g of lista){if(g.state==='FUT'||g.state==='PRE')continue;
      if(nhl.some(d=>d.typ.startsWith('p_')&&d.ha===g.ha&&d.aa===g.aa))LV.box[g.id]=boxNorm(await nhlJson('/gamecenter/'+g.id+'/boxscore'));}
    }catch(e){LV.nhlFel=nu+6e4;}}
-  if((fb.length||fbm)&&LIVEBAS&&nu>=LV.fbFel&&nu-LV.fbTid>=2e4){LV.fbTid=nu;try{LV.fb=await hamtaJson(LIVEBAS+'/fotboll');ny=true;LV.fbk='live';LV.fbt=Date.now();fbSparaLista(LV.fb);}catch(e){LV.fbFel=nu+6e4;}}
+  if((fb.length||fbm)&&LIVEBAS&&nu>=LV.fbFel&&nu-LV.fbTid>=2e4){LV.fbTid=nu;try{LV.fb=await fbRaddn(await hamtaJson(LIVEBAS+'/fotboll'),fb);ny=true;LV.fbk='live';LV.fbt=Date.now();fbSparaLista(LV.fb);}catch(e){LV.fbFel=nu+6e4;}}
  }finally{livePagar=false;ritaLive();if(typeof fbRita==='function')fbRita();}}
 // ögonblicksbilden från senaste molnkörningen först, sedan livekällorna medan en match pågår: NHL var 10:e sekund
 // (NHL:s egen källa uppdateras ungefär var 15:e sekund), fotbollen var 20:e (tjänsten frågar apifootball högst var 30:e)

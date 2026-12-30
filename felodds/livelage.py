@@ -33,7 +33,8 @@ HOCKEYTYP = {"shots_team": "sog", "shots_total": "sog", "total_ot": "mal", "play
              "player_points": "p_points", "player_assists": "p_assists", "player_goal": "p_goals",
              "ml": "res", "reg_1x2": "res", "dnb_reg": "res"}
 ENHET = {"sog": "skott på mål", "mal": "mål", "p_sog": "skott på mål", "p_points": "poäng", "p_assists": "assist",
-         "p_goals": "mål", "hornor": "hörnor", "kort": "kort", "skott": "skott", "sot": "skott på mål"}
+         "p_goals": "mål", "hornor": "hörnor", "kort": "kort", "skott": "skott", "sot": "skott på mål",
+         "raddn": "räddningar"}
 
 
 def _utc(x) -> pd.Timestamp | None:
@@ -113,7 +114,7 @@ def beskrivning(x: dict, sport: str) -> dict | None:
                 return None
     else:
         stat = str(x.get("stat") or "")
-        if stat not in ("hornor", "kort", "skott", "sot", "mal") or str(x.get("familj")) == "fb_mal_btts":
+        if stat not in ("hornor", "kort", "skott", "sot", "mal", "raddn") or str(x.get("familj")) == "fb_mal_btts":
             return None
         from .lagmarken import skilj
         d.update(typ=stat, sida=x.get("sida") if x.get("sida") in ("home", "away") else None,
@@ -248,7 +249,7 @@ def fotboll_norm(events) -> list[dict]:
     """apifootball.coms get_events i sidans form (samma som Cloudflare-tjänsten ger)."""
     from .antalsmodell import kort_ur_lista
     from .snabbrattning import STAT
-    namn = {"hc": "hornor", "hy": "gula", "hr": "roda", "hs": "skott", "hst": "sot"}
+    namn = {"hc": "hornor", "hy": "gula", "hr": "roda", "hs": "skott", "hst": "sot", "rd_h": "raddn"}
     ut = []
     for e in events if isinstance(events, list) else []:
         if not isinstance(e, dict):
@@ -256,7 +257,7 @@ def fotboll_norm(events) -> list[dict]:
         s = {}
         for x in e.get("statistics") or []:
             kol = STAT.get(x.get("type"))
-            if kol and namn[kol[0]] not in s:
+            if kol and kol[0] in namn and namn[kol[0]] not in s:
                 try:
                     s[namn[kol[0]]] = [float(x.get("home")), float(x.get("away"))]
                 except (TypeError, ValueError):
