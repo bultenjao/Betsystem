@@ -1460,3 +1460,16 @@ Användarens uppdrag: kontrollera, kalibrera och räkna antalet; bara skärpning
 4. **Låset är 300 avgjorda spel som klarat alla krav:** visade singlar, kombos och bakgrunden, det vill säga spel som klarade alla krav men inte visades på grund av dagsgränsen (märkta `kvalad` i böckerna, ett per match, bara matcher utan visat tips; `tips.marka_kvalade`, `statistik.lasraknare`). Rutan "Låset" på Statistik visar läget. Övriga spel med värde samlas som förut i böckerna men räknas inte mot 300.
 
 Starten ligger fast: 2026-12-30 kl. 08:00 svensk tid. Inga nya varianter är prövade. Nästa variant är 173, nästa planavsnitt 72.
+
+## 72. Marknadskollen efter driftfelen (2026-12-30 kl. 15:45 svensk tid; användaren öppnar låset för detta: "finslipa alla marknader vi har inne, jämföra data")
+
+Skrivet innan något räknats. Prov 150–172 räknas inte om. Det nya är att varje marknad kontrolleras var för sig med **exakt den modell som körs** (version 5, tre säsongers spelardata, domaren), mot två facit.
+
+**Kontroll 1, årets matcher:** alla matcher 2026/27 till och med 29 december, per marknad. Mått: utfall minus väntat antal per lag och match (nivåfel) och hur ofta "över" gick in mot modellens chans på de godkända linjerna, med 95 % intervall (bootstrap per match).
+
+**Kontroll 2, Unibets linjer 2–29 december:** per marknad och håll, odds 1,20–2,29: modellen, den sammanvägda chansen, Unibet utan marginal och utfallet, för alla linjer och för dem som klarar januarikraven.
+
+**Förregistrering, varianterna 173–175 (bara skärpningar kan införas; decembers linjer är redan använda många gånger):**
+- **173, nivåfel per marknad:** visar kontroll 1 att en marknads nivåfel har ett 95 % intervall helt på ena sidan om noll, och klarar det BH (FDR 0,20) över alla marknader, ska tips åt det håll som modellen gynnar även klara alla krav när modellens väntade antal flyttas med det uppmätta felet. Samma regel som redan gäller hockeyns skott under (avsnitt 71). Räknas per marknad (alla ligor ihop), aldrig per liga.
+- **174, självrättande marknader:** en förskjutning per marknad och håll av den sammanvägda chansen (logit), skattad bara på tidigare dagar och krympt mot noll (normalfördelad förhandsgissning med spridning 0,15, vald nu). Prövas dag för dag från och med 9 december. Krav: lägre log loss än den sammanvägda chansen med 95 % intervall helt på rätt sida.
+- **175, marknader där Unibet bara visar "över"** (fotbollens skott, skott på mål, räddningar): stoppas som tips om den sammanvägda chansen överskattar linjerna som klarar januarikraven med minst 5 procentenheter i båda halvorna av december (före och från 15 december) och modellens log loss inte är bättre än Unibets.
