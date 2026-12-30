@@ -444,14 +444,26 @@ def hall(over: bool, linje: float, odds: float, ny_linje: float, nya_odds: float
     return "samma"
 
 
-def linjelage(tips: list[dict] | None, bets: list, nu=None) -> list[dict]:
+def last_tid(udata, sport: str) -> str | None:
+    """När sportens odds senast lästes hos Unibet (hockey eller fotboll). En ombyggnad räknar om gamla filer och får inte
+    se ut som en ny avläsning (2026-12-30: korten sade 18:42 om priser från 17:13)."""
+    import json
+    from pathlib import Path
+    try:
+        d = json.loads((Path(udata) / "inkorg_status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return d.get(f"{sport}_last") or d.get("tid")
+
+
+def linjelage(tips: list[dict] | None, bets: list, nu=None, last: str | None = None) -> list[dict]:
     """Unibets nuvarande linje och odds på samma marknad och sida som varje visat tips, ur en ny analys (bara visning).
 
     Finns tipsets linje kvar jämförs oddset där; annars tas den linje vars odds ligger närmast 1,90 (huvudlinjen).
     Fältet "nu" sätts bara när något ändrats sedan tipset gavs, eller om det redan fanns; matcher som inte ingick i
-    analysen behåller sitt tidigare läge."""
+    analysen behåller sitt tidigare läge. last: när priserna lästes hos Unibet (last_tid), annars nu."""
     from datetime import datetime, timezone
-    tid = (nu or datetime.now(timezone.utc)).isoformat(timespec="minutes")
+    tid = last or (nu or datetime.now(timezone.utc)).isoformat(timespec="minutes")
     ut = []
     for t in tips or []:
         t = dict(t)

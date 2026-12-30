@@ -93,3 +93,15 @@ def test_vara_spel_syns_pa_matchkortet_och_samma_spel_star_en_gang():
 def test_inga_glodande_eller_for_sma_texter_i_komponenterna():
     block = D.CSS.split("==== Gemensamma komponenter")[1]
     assert "gradient" not in block and "uppercase" not in block and not re.search(r"font-size:\d", block.replace("font-size:0", ""))
+
+
+def test_klockslaget_ar_nar_unibets_pris_lastes_inte_nar_sidan_byggdes(tmp_path):
+    import json
+    from types import SimpleNamespace
+    from felodds import tips as T
+    b = SimpleNamespace(match=_tips()["match"], marknad=_tips()["marknad"], odds=1.70, meta=dict(marknadslinje=32.5, utfallstyp="OT_OVER"))
+    assert T.last_tid(tmp_path, "hockey") is None
+    (tmp_path / "inkorg_status.json").write_text(json.dumps(dict(tid="2026-12-30T18:00+00:00", hockey_last="2026-12-30T16:14+00:00")))
+    x = T.linjelage([_tips()], [b], last=T.last_tid(tmp_path, "hockey"))[0]
+    assert x["nu"]["tid"] == "2026-12-30T16:14+00:00" and "kl. 17:14" in D._stoppdel(x)
+    assert T.last_tid(tmp_path, "fotboll") == "2026-12-30T18:00+00:00"        # äldre statusfil utan fältet

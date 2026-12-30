@@ -168,7 +168,11 @@ def behandla(inkorg: Path, lage: Path, now: datetime | None = None, auto: bool =
             gammal = json.loads((data / "inkorg_status.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             gammal = {}
-        senast = {k: gammal.get(k) for k in ("hockey_tid", "fotboll_tid") if gammal.get(k)}
+        senast = {k: gammal.get(k) for k in ("hockey_tid", "fotboll_tid", "hockey_last", "fotboll_last") if gammal.get(k)}
+        if res["matchfiler"]:                   # när oddsen senast lästes per sport, även automatiskt (tips.last_tid, 2026-12-30)
+            senast["hockey_last"] = now.isoformat(timespec="minutes")
+        if res["fotbollsfiler"]:
+            senast["fotboll_last"] = now.isoformat(timespec="minutes")
         if res["matchfiler"] and not auto:      # när matchfiler senast kom per sport: Avgjort töms då på sidan (2026-12-12)
             senast["hockey_tid"] = now.isoformat(timespec="minutes")
         if res["fotbollsfiler"] and not auto:

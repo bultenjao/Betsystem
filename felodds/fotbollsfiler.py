@@ -672,9 +672,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         spara_bok(udata, spel)
     if synka_bokflagga(spel, ut["tips"], now):     # bara de tre visade singlarna räknas som tips (2026-12-20)
         spara_bok(udata, spel)
-    from .tips import linjelage, spegla_linjer
+    from .tips import last_tid, linjelage, spegla_linjer
     ut["tips"] = uppdatera_underlag(ut["tips"], bets)      # chansen, värdet och gränsen ur samma räkning
-    ut["tips"] = linjelage(ut["tips"], bets, now)          # Unibets pris nu på samma marknad (bara visning)
+    ut["tips"] = linjelage(ut["tips"], bets, now, last_tid(udata, "fotboll"))          # Unibets pris nu på samma marknad (bara visning)
     foljt = JAN.folj_pris(spel, bets, now) if lagg_i_bok else False       # Unibets pris efter tipset (mätning)
     if lagg_i_bok and spegla_linjer(spel, ut["tips"]) or foljt:
         spara_bok(udata, spel)
