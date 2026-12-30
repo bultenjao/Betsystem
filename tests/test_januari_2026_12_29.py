@@ -97,5 +97,7 @@ def test_priset_foljs_till_start(jan):
 
 def test_kortet_visar_sammanvagd_chans():
     h = D._gapstapel(dict(oddschans=0.55, p=0.70, p_vagd=0.62))
-    assert "Sammanvägd <b>62 %</b>" in h and "Modellen <b>70 %</b>" in h
-    assert "Sammanvägd" not in D._gapstapel(dict(oddschans=0.55, p=0.70))
+    # kortet visar oddset och modellen; den sammanvägda chansen står under "Varför" (2026-12-30, enklare kort)
+    assert "Modellen <b>70 %</b>" in h and "Sammanvägd" not in h
+    kort = D._tipskort(1, dict(match="A - B", val="Över 2.5", odds=1.9, oddschans=0.55, p=0.70, p_vagd=0.62))
+    assert "<dt>Sammanvägd</dt><dd>62 %, mitt emellan modellen och Unibets pris." in kort.split("Varför det här spelet")[1]

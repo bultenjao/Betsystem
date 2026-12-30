@@ -114,12 +114,11 @@ def test_matchkortet_visar_hela_lagnamnet_pa_egen_rad():
     assert css(".fmln b", "", "text-overflow") == "ellipsis"
 
 
-def test_sammanvagd_visas_alltid_i_januari(monkeypatch):
+def test_sammanvagd_star_under_varfor(monkeypatch):
     monkeypatch.setattr(JAN, "PA", True)
-    assert "Sammanvägd <b>58 %</b>" in D._gapstapel(_tips(p_vagd=.58))
-    assert "Sammanvägd <b>–</b>" in D._gapstapel(_tips())       # inget räknas fram i efterhand
-    monkeypatch.setattr(JAN, "PA", False)
-    assert "Sammanvägd" not in D._gapstapel(_tips())
+    fore, efter = D._tipskort(1, _tips(p_vagd=.58)).split("Varför det här spelet")
+    assert "Sammanvägd" not in fore and "<dd>58 %, mitt emellan" in efter
+    assert "Sammanvägd" not in D._tipskort(1, _tips())          # inget räknas fram i efterhand
 
 
 def test_gammal_sparad_nhl_data_anvands_inte(tmp_path):

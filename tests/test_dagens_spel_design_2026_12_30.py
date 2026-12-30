@@ -22,8 +22,9 @@ def _tips(**kw):
 
 def test_kortets_ordning():
     h = D._tipskort(1, _tips())
-    delar = ["class='kspel'", "class='uodds'", "class='tkrad'", "class='dom ", "Värde <b>", "Ta inte under", "Klarar gränsen",
-             ">Chans<", "Senaste matcherna", "Varför det här spelet"]
+    # som före designlyftet (2026-12-30, användaren: "massa krusiduller som vi inte hade innan")
+    delar = ["class='dom ", "Värde <b>", "class='uodds'", "class='kspel'", "class='tkrad'", ">Chans<", "Senaste matcherna",
+             "Ta inte under", "Varför det här spelet"]
     pos = [h.index(d) for d in delar]
     assert pos == sorted(pos)
 
@@ -34,15 +35,15 @@ def test_bedomningen_vager_tyngst_och_har_tecken():
 
 
 def test_gransen_mot_dagens_odds():
-    assert "✓ Klarar gränsen" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.65, hall="mot", tid=_iso(-1))))
-    assert "✕ Under gränsen" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.64, hall="mot", tid=_iso(-1))))
+    assert "För lågt" not in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.65, hall="mot", tid=_iso(-1))))
+    assert "För lågt" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.64, hall="mot", tid=_iso(-1))))
     # flyttad linje: gränsen gäller inte den nya linjen, så inget "klarar" sägs
     h = D._stoppdel(_tips(nu=dict(linje=30.5, odds=1.9, hall="mot", tid=_iso(-1))))
-    assert "Linjen har flyttat ↓ mot oss" in h and "Klarar" not in h
-    # tiden visas bara när matchen ingick i den senaste granskningen
+    assert "över 30,5 till <b>1.90</b>" in h and "Ny linje" in h and "på 32,5" in h and "För lågt" not in h
+    # Unibets pris skrivs alltid med linje och klockslag, och bara när det skiljer från tipset
     t = "2026-12-29T22:05+00:00"
-    med, utan = D._kollade([_tips(), _tips(match="A - B")], ["Colorado Avalanche - St Louis Blues"], t)
-    assert "kl. 23:05" in D._stoppdel(med) and "kl." not in D._stoppdel(utan)
+    assert "Unibet kl. 23:05: över 32,5 till <b>1.70</b>" in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.70, hall="vart", tid=t)))
+    assert "Unibet" not in D._stoppdel(_tips()) and "Unibet" not in D._stoppdel(_tips(nu=dict(linje=32.5, odds=1.81, hall="samma", tid=t)))
 
 
 def _post(status, **kw):

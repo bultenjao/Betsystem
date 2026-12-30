@@ -164,15 +164,14 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
                 from .tips import FLYTT_ODDS, _tal as tal
                 flyttad = abs(nl - linje) > 1e-9
                 if flyttad or abs(no - odds) >= FLYTT_ODDS:
-                    vart = nuet["hall"] == "vart"
+                    vart, sida = nuet["hall"] == "vart", "Över" if x.get("over") else "Under"
                     under = (not flyttad and x.get("lagsta_odds") and no < float(x["lagsta_odds"]) - 1e-9)
                     # en notis per ny linje, och för oddset på samma linje en per riktning (annars blir det tjatigt)
                     ut.append(dict(nyckel=(f"linje|{x.get('match')}|{x.get('val')}|{nl:g}" if flyttad
                                            else f"odds|{x.get('match')}|{x.get('val')}|{nuet['hall']}"),
-                                   titel=f"{'Linjen har flyttat' if flyttad else 'Oddset har ändrats'} · {_rubrik(x)}",
-                                   text=f"Unibet nu {tal(nl)} till {_tal(no)} · {'åt vårt håll' if vart else 'mot oss'}"
-                                        + (f" · under {_tal(x.get('lagsta_odds'))}, inget värde kvar" if under else
-                                           f" · tipset gavs på {tal(linje)} till {_tal(odds)}"),
+                                   titel=f"{'Ny linje hos Unibet' if flyttad else 'Nytt odds hos Unibet'} · {_rubrik(x)}",
+                                   text=f"{sida} {tal(nl)} till {_tal(no)} · tipset gavs på {tal(linje)} till {_tal(odds)}"
+                                        + (f" · för lågt, ta inte under {_tal(x.get('lagsta_odds'))}" if under else ""),
                                    taggar=("chart_with_upwards_trend" if vart else "chart_with_downwards_trend") + f",{ikon}"))
         for c in d.get(kombonyckel) or []:
             ben = c.get("ben") or []

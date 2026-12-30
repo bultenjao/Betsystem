@@ -58,25 +58,24 @@ def test_spegla_linjer_till_boken_och_statistiken():
 def test_tipskortet_har_lagsta_odds_och_unibets_pris_nu():
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=28.5, odds=1.87, hall="vart", tid="t")))
-    assert "<div class='tkta'><small>Ta inte under</small><b>1.56</b></div>" in html
+    assert "Ta inte under <b>1.56</b> på 27,5</span>" in html      # gränsen gäller tipsets egen linje
     assert "nedr stopp" not in html and "100 kr ger" not in html      # spelstopp och utbetalning borta (2026-12-12)
-    assert "Linjen har flyttat" in html and "Unibet nu <b>28,5</b> till <b>1.87</b>" in html and "åt vårt håll" in html
+    assert "över 28,5 till <b>1.87</b>" in html and "Ny linje" in html and "åt vårt håll" not in html and "Värde" not in html
     # samma linje men under gränsen: varning
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87,
                                nu=dict(linje=27.5, odds=1.50, hall="vart", tid="t")))
-    assert "✕ Under gränsen" in html and "Unibet <b>1.50</b>" in html and "inget värde kvar" in html and "tkgrans nej" in html
-    # utan ändring: tipsets odds klarar gränsen
+    assert "över 27,5 till <b>1.50</b>" in html and "För lågt" in html and "Ny linje" not in html
+    # utan ändring sägs inget om Unibets pris
     html = D._tipskort(1, dict(TIPS, traff=8, matcher=10, oddschans=1 / 1.87))
-    assert "✓ Klarar gränsen" in html and "Unibet <b>1.87</b>" in html and "kl." not in html
+    assert "Ta inte under <b>1.56</b>" in html and "Unibet" not in html and "Värde" in html
 
 
 def test_notisen_linjen_har_flyttat_en_gang_per_linje(tmp_path):
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[dict(
         TIPS, nu=dict(linje=28.5, odds=1.87, hall="vart", tid="t"))], tipskombos=[])), encoding="utf-8")
     h = [x for x in notiser.handelser(tmp_path, NU) if x["nyckel"].startswith("linje|")]
-    assert len(h) == 1 and h[0]["titel"] == "Linjen har flyttat · New Jersey Devils över 27,5 skott på mål" or \
-        h[0]["titel"].startswith("Linjen har flyttat · ")
-    assert h[0]["text"] == "Unibet nu 28,5 till 1.87 · åt vårt håll · tipset gavs på 27,5 till 1.87"
+    assert len(h) == 1 and h[0]["titel"].startswith("Ny linje hos Unibet · ")
+    assert h[0]["text"] == "Över 28,5 till 1.87 · tipset gavs på 27,5 till 1.87"
     assert h[0]["taggar"].startswith("chart_with_upwards_trend")
     # liten oddsändring på samma linje: ingen notis
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(tips=[dict(

@@ -104,7 +104,7 @@ def test_sidan_rubriker_elva_ligor_och_morgonrad(tmp_path):
     assert dashboard._rubrik(dict(val="Över 58.5", marknad="Antal skott på mål - Inklusive förlängning")) == "Över 58,5 skott på mål i matchen"
     assert dashboard._rubrik(dict(val="Ipswich Town under 4.5 hörnor")) == "Ipswich Town under 4,5 hörnor"
     elva = dashboard._elvarad("Ipswich: startelvan inte ute än. Brukar starta: A, B, C")
-    assert "brukar starta <b>3 spelare</b>" in elva and "<details class='elva'>" in elva and "A, B, C" in elva
+    assert "startelvan inte ute än</summary>" in elva and "Brukar starta: A, B, C" in elva and "<details class='elva'>" in elva and "A, B, C" in elva
     assert dashboard._elvarad("Osäker: bara 7 av 11 ordinarie startar") == "<div>Osäker: bara 7 av 11 ordinarie startar</div>"
     nu = datetime.now(timezone.utc)
     rader = [dashboard._historikrad("singel", "X", "A - B", 1.7, "vann", 70.0, nu - timedelta(days=1)),

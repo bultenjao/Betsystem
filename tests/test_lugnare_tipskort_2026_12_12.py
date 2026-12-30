@@ -31,7 +31,7 @@ def test_tipskortet_ar_lugnare():
              val="Över 27.5", odds=1.82, p=0.62, ev=0.13, oddschans=0.55, traff=8, matcher=10, start=start)
     html = D._tipskort(1, x)
     assert "class='tkrad'" in html and "<b>COL</b>" in html and "class='tktid'" in html
-    assert "Spelstopp" not in html and "100 kr ger" not in html and "<div class='tkta'><small>Ta inte under</small>" in html
+    assert "Spelstopp" not in html and "100 kr ger" not in html and "<div class='tkta'><span>Ta inte under <b>" in html
 
 
 def test_singlar_tre_platser_och_kombos_tva_platser_oavsett_antal():

@@ -2430,14 +2430,6 @@ def _brickor(x: dict) -> str:
     return "".join(rader) if len(rader) == 2 else ""
 
 
-def _vagd_txt(x: dict) -> str:
-    """Sammanvägda chansen. Ett tips som hittades innan talet fanns ligger kvar med sina ursprungliga tal och visar ett
-    streck i stället för att raden saknas (2026-12-30); inget räknas fram i efterhand."""
-    if x.get("p_vagd"):
-        return f"<span class='gvagd'>Sammanvägd <b>{_p(float(x['p_vagd']), 0)}</b></span>"
-    return "<span class='gvagd' title='Fanns inte när tipset gavs'>Sammanvägd <b>–</b></span>"
-
-
 def _gapstapel(x: dict) -> str:
     """Oddsets chans och modellens chans på samma stapel, så att gapet mellan dem syns (användarens val, plan avsnitt 47)."""
     try:
@@ -2449,30 +2441,29 @@ def _gapstapel(x: dict) -> str:
     lag, hog = min(o, m), max(o, m)
     pin = (x.get("pinnacle") or {}).get("p")
     pin_txt = f"<span>Pinnacle <b>{_p(float(pin), 0)}</b></span>" if pin is not None else ""
-    if x.get("p_vagd") or JAN.PA:     # hälften modellen, hälften Unibet utan marginal (plan avsnitt 68)
-        pin_txt += _vagd_txt(x)
     return (f"<div class='gap'><div class='gapt'><span>Oddset <b>{_p(o, 0)}</b></span>{pin_txt}<span>Modellen <b>{_p(m, 0)}</b></span></div>"
             f"<div class='gaps' role='img' aria-label='Oddset {_p(o, 0)}, modellen {_p(m, 0)}'><i class='o' style='width:{lag:.1%}'></i>"
             f"<i class='m{'' if m >= o else ' under'}' style='left:{lag:.1%};width:{hog - lag:.1%}'></i></div></div>")
 
 
 def _elvarad(elva: str) -> str:
-    """Startelvans rad: listan "Brukar starta" fälls ihop till antalet spelare och visas vid tryck (plan avsnitt 53)."""
+    """Startelvans rad: vilka som brukar starta visas vid tryck (plan avsnitt 53)."""
     delar = []
     for d in str(elva).split(" · "):
         m = re.fullmatch(r"(.*?): startelvan inte ute än\. Brukar starta: (.+)", d)
         if m:
             namn = [n.strip() for n in m.group(2).split(",") if n.strip()]
-            delar.append(f"<details class='elva'><summary>{E(m.group(1))}: startelvan inte ute än · brukar starta "
-                         f"<b>{len(namn)} spelare</b></summary><div>{E(', '.join(namn))}</div></details>")
+            delar.append(f"<details class='elva'><summary>{E(m.group(1))}: startelvan inte ute än</summary>"
+                         f"<div>Brukar starta: {E(', '.join(namn))}</div></details>")
         else:
             delar.append(f"<div>{E(d)}</div>")
     return "".join(delar)
 
 
 def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
-    """Ett singelkort (riktning A, användarens val 2026-12-30): spelet och oddset, matchen och tiden, bedömningen, lägsta
-    odds med dagens pris, chansen. Sist de senaste matcherna, startelvan och "Varför det här spelet"."""
+    """Ett singelkort, i samma upplägg som före 2026-12-30 (användaren: "massa krusiduller som vi inte hade innan"):
+    bedömningen, värdet och oddset, spelet, matchen, oddsets och modellens chans, de senaste matcherna, lägsta odds och
+    Unibets pris om det skiljer. Den sammanvägda chansen, som värdet räknas på, står under "Varför det här spelet"."""
     from .tips import i_ord, motivering, punkter, varfor
     ord_, bed = i_ord(x)
     elva = str(x.get("startelva") or "")
@@ -2488,13 +2479,15 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     if mb.get("ph") is not None:       # matchbilden ur Unibets odds (plan avsnitt 51)
         hemma, _, borta = str(x.get("match", "")).partition(" - ")
         fav, pf = (hemma, mb["ph"]) if mb["ph"] >= mb["pa"] else (borta, mb["pa"])
-        rader_.append(("Matchbild", f"Matchbild: {fav} vinner {_p(pf, 0)} enligt oddset, över 2,5 mål "
+        rader_.append(("Matchbild", f"{fav} vinner {_p(pf, 0)} enligt oddset, över 2,5 mål "
                                     f"{_p(float(mb['po']), 0)}. Modellen tar hänsyn till det."))
+    if x.get("p_vagd"):       # hälften modellen, hälften Unibet utan marginal (plan avsnitt 68)
+        rader_.append(("Sammanvägd", f"{_p(float(x['p_vagd']), 0)}, mitt emellan modellen och Unibets pris. Värdet räknas på den."))
     t, antal = int(x.get("traff") or 0), int(x.get("matcher") or 0)
     if stapel:        # de tre talen: oddset och modellen på stapeln, träffen vid brickorna
-        traff = f" · {t} av {antal} gick in" if antal else ""
+        traff = (f"<div class='sub tkm'>{t} av {antal} senaste gick in{' · nyast till höger' if brickor else ''}</div>" if antal else "")
         tal = (f"<div class='tksek'><div class='tkl'>Chans</div>{stapel}</div>"
-               + (f"<div class='tksek'><div class='tkl'><span>Senaste matcherna{traff}</span>{'<span>Nyast till höger</span>' if brickor else ''}</div>{brickor}</div>"
+               + (f"<div class='tksek'><div class='tkl'>Senaste matcherna</div>{brickor}{traff}</div>"
                   if brickor or traff else ""))
     else:
         tal = f"<div class='tksek'><div class='tkl'>Underlag</div>{brickor}<div class='sub tkm'>{E(motivering(x))}</div></div>"
@@ -2502,10 +2495,9 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
     tke_attr = (f" data-start='{E(str(x.get('start') or ''))}' data-match='{E(str(x.get('match') or ''))}'"
                 + (f" data-sida='{E(str(x.get('sida') or ''))}' data-stopp=1" if JAN.PA else "")
                 if api_har(x.get("liga")) and x.get("start") else "")
-    return (f"<article class='tk {farg}' data-start='{E(str(x.get('start') or ''))}'>{_korthuvud(_rubrik(x), x.get('odds', 0))}"
-            f"{_kortmatch(x)}"
-            f"<div class='tkbed'><span class='dom {farg}'>{E(bed)}</span>{_vardechip(_vardet(x))}</div>"
-            f"{_stoppdel(x)}{tal}"
+    return (f"<article class='tk {farg}' data-start='{E(str(x.get('start') or ''))}'>"
+            f"{_tkhuvud(bed, farg, _rubrik(x), x.get('odds', 0), '' if _unibet_nu(x)['borta'] else _vardechip(_vardet(x)))}"
+            f"{_kortmatch(x, nedr=False)}{tal}{_stoppdel(x)}"
             + (f"<div class='tke{' varn' if elva.startswith('Osäker') else ''}'{tke_attr}>{_elvarad(elva)}</div>" if elva
                else f"<div class='tke' hidden{tke_attr}></div>" if tke_attr else "")
             # en sak per rad med etikett (2026-12-08, användaren: "lite bättre struktur här")
@@ -2515,49 +2507,62 @@ def _tipskort(nr: int, x: dict, med_marknad: bool = False) -> str:
             + "</article>")
 
 
+def _tkhuvud(etikett: str, farg: str, titel: str, odds, varde: str = "") -> str:
+    """Tipskortets två första rader: bedömningen till vänster, värdet och oddset till höger, och spelet under dem."""
+    return (f"<div class='tkh'><span class='dom {farg}'>{E(etikett)}</span><span class='tko'>{varde}"
+            f"<span class='uodds'>{float(odds or 0):.2f}</span></span></div>" + (f"<b class='kspel'>{E(titel)}</b>" if titel else ""))
+
+
 def _korthuvud(titel: str, odds) -> str:
     """Första raden på alla spelkort: spelet till vänster och oddset stort till höger."""
     return f"<div class='kh'><b class='kspel'>{E(titel)}</b><span class='uodds'>{float(odds or 0):.2f}</span></div>"
 
 
-def _kortmatch(x: dict, klocka: bool = False) -> str:
+def _kortmatch(x: dict, klocka: bool = False, nedr: bool = True) -> str:
     """Andra raden: lagen och tiden. klocka: raden fylls med ställning och period i webbläsaren (kort under Pågår)."""
     tid = E(_avspark(x.get("start")))
     hoger = (f"<span class='pkklocka' data-tid='{tid}'>{tid}</span>" if klocka
-             else f"<span class='tktid'>{tid}{_nedr(x.get('start'))}</span>")
+             else f"<span class='tktid'>{tid}{_nedr(x.get('start')) if nedr else ''}</span>")
     return f"<div class='tkrad'>{LM.matchkod(str(x.get('match', '')), 'liten')}{hoger}</div>"
 
 
-def _stoppdel(x: dict) -> str:
-    """Rutan om oddset (2026-12-30): lägsta odds att ta till vänster, och om Unibets senaste pris klarar gränsen till
-    höger. Har linjen flyttat sägs det i stället, eftersom gränsen bara gäller tipsets egen linje."""
-    from .tips import _tal
+def _unibet_nu(x: dict) -> dict:
+    """Unibets pris vid senaste hämtningen mot tipset: lagsta (odds att ta), linje, odds, flyttad, lagt (under gränsen på
+    samma linje), borta (det går inte att ta tipset som det gavs) och tid. linje är None när inget skiljer från tipset."""
     try:
         p = float(x.get("p") or 0)
         lagsta = float(x.get("lagsta_odds") or 0) or (1.05 / p if p > 0 else 0.0)
     except (TypeError, ValueError):
         lagsta = 0.0
-    if not lagsta:
-        return ""
+    ut = dict(lagsta=lagsta, linje=None, odds=None, flyttad=False, lagt=False, borta=False, tid="")
     nu = x.get("nu") or {}
     try:
-        nl, no = float(nu["linje"]), float(nu["odds"])
-        flyttad = abs(nl - float(x.get("linje"))) > 1e-9
+        nl, no, linje = float(nu["linje"]), float(nu["odds"]), float(x["linje"])
     except (KeyError, TypeError, ValueError):
-        nu, nl, flyttad, no = {}, 0.0, False, float(x.get("odds") or 0)
-    tid = nu.get("tid") or x.get("kollad") or ""
-    kl = f" kl. {_svensk(tid, '%H:%M')}" if tid else ""
-    hall = str(nu.get("hall") or "samma")
-    if flyttad:
-        ord_ = {"vart": " ↑ åt vårt håll", "mot": " ↓ mot oss"}.get(hall, "")
-        lage, klass = f"Linjen har flyttat{ord_}", "flyttad"
-        under = f"Unibet nu <b>{E(_tal(nl))}</b> till <b>{no:.2f}</b>{kl}"
-    else:
-        ok = round(no, 2) >= round(lagsta, 2)
-        lage, klass = ("✓ Klarar gränsen", "ok") if ok else ("✕ Under gränsen", "nej")
-        under = f"Unibet <b>{no:.2f}</b>{kl}" + ("" if ok else " · inget värde kvar")
-    return (f"<div class='tkgrans {klass}'><div class='tkta'><small>Ta inte under</small><b>{lagsta:.2f}</b></div>"
-            f"<div class='tknu'><span class='tklage'>{lage}</span><small>{under}</small></div></div>")
+        return ut
+    flyttad = abs(nl - linje) > 1e-9
+    if not flyttad and abs(no - float(x.get("odds") or 0)) < 1e-9:
+        return ut
+    lagt = not flyttad and bool(lagsta) and round(no, 2) < round(lagsta, 2)
+    return dict(ut, linje=nl, odds=no, flyttad=flyttad, lagt=lagt, borta=flyttad or lagt, tid=str(nu.get("tid") or ""))
+
+
+def _stoppdel(x: dict) -> str:
+    """Lägsta odds att ta och, när det skiljer från tipset, Unibets linje och odds med klockslaget de lästes. Linjen skrivs
+    alltid ut: ett nytt odds kan höra till en annan linje, och Unibet kan ha ändrat den efter senaste hämtningen
+    (2026-12-30, användaren: "vi kan ju inte säga att oddsen är ändrad när det faktiskt är linan")."""
+    from .tips import _tal
+    u = _unibet_nu(x)
+    if not u["lagsta"]:
+        return ""
+    pa = f" på {_tal(float(x['linje']))}" if u["flyttad"] else ""       # gränsen gäller bara tipsets egen linje
+    ta = f"<span>Ta inte under <b>{u['lagsta']:.2f}</b>{pa}</span>"
+    if u["linje"] is None:
+        return f"<div class='tkta'>{ta}</div>"
+    kl = f" kl. {_svensk(u['tid'], '%H:%M')}" if u["tid"] else ""
+    linje = f"{'över' if x.get('over') else 'under'} {_tal(u['linje'])} till "
+    slut = "<b class='tkslut'>Ny linje</b>" if u["flyttad"] else "<b class='tkslut'>För lågt</b>" if u["lagt"] else ""
+    return (f"<div class='tkta'>{ta}<span>Unibet{kl}: {linje}<b>{u['odds']:.2f}</b></span>{slut}</div>")
 
 
 def _chansstapel(etikett: str, p, o=None) -> str:
@@ -2587,20 +2592,19 @@ def _kombokort(c: dict) -> str:
     for b in ben_l:
         t, antal = int(b.get("traff") or 0), int(b.get("matcher") or 0)
         tal = [f"<span>Modellen <b>{_p(float(b.get('p', 0)), 0)}</b></span>"]
-        if b.get("p_vagd") or JAN.PA:
-            tal.insert(0, f"<span>Sammanvägd <b>{_p(float(b['p_vagd']), 0) if b.get('p_vagd') else '–'}</b></span>")
         if b.get("oddschans"):
             tal.insert(0, f"<span>Oddset <b>{_p(float(b['oddschans']), 0)}</b></span>")
         if antal:
             tal.append(f"<span><b>{t} av {antal}</b> senaste</span>")
-        rutor.append(f"<div class='kben'>{_korthuvud(_rubrik(b), b.get('odds', 0))}{_kortmatch(b)}"
+        rutor.append(f"<div class='kben'>{_korthuvud(_rubrik(b), b.get('odds', 0))}{_kortmatch(b, nedr=False)}"
                      f"<div class='kbtal'>{''.join(tal)}</div></div>")
     odds = float(c.get("odds", 0))
     rakning = " × ".join(f"{float(b.get('odds', 0)):.2f}" for b in ben_l)
-    stopp = "<span class='dom rod'>Spela inte · startelvan</span>" if c.get("stopp") else ""
+    namn = f"Kombo · {len(ben_l)} spel"
+    huvud = (_tkhuvud("Spela inte · startelvan", "rod", namn, odds, _vardechip(_vardet(c))) if c.get("stopp")
+             else _tkhuvud(namn, "", "", odds, _vardechip(_vardet(c))))
     return (f"<article class='tk kombo{' rod' if c.get('stopp') else ''}' data-start='{E(_forsta_start(ben_l))}'>"
-            f"{_korthuvud(f'Kombo · {len(ben_l)} spel', odds)}"
-            f"<div class='tkbed'>{stopp}{_vardechip(_vardet(c))}</div>"
+            f"{huvud}"
             f"<div class='kbena'>{''.join(rutor)}</div>"
             f"<div class='ksum'><div class='kratt'><span>{E(rakning)}</span><span>=</span><b>{odds:.2f}</b></div>"
             + _chansstapel("Chans att båda går in", c.get("p"), 1 / odds if odds > 1 else None)
@@ -2850,12 +2854,6 @@ def _listor_html(tips: list, kombos: list, med_marknad: bool = False) -> str:
     return ut + "</div>"
 
 
-def _kollade(tips: list, matcher, tid) -> list:
-    """Tipsen med tiden då Unibets odds senast lästes (kollad), bara för matcher som ingick i den senaste granskningen."""
-    med = {str(m.get("match") if isinstance(m, dict) else m) for m in matcher or []}
-    return [dict(x, kollad=tid) if tid and str(x.get("match")) in med else x for x in tips]
-
-
 def _antal_spel(singlar: int, kombos: int) -> str:
     """"2 singlar · 1 kombo" (antalSpel i KASSA_JS räknar om när en match börjar)."""
     return " · ".join(d for d in ((f"{singlar} {'singel' if singlar == 1 else 'singlar'}" if singlar else ""),
@@ -2953,7 +2951,6 @@ def _fotbollsfiler(udata: Path, al: str = "") -> dict:
         tips = [dict(x, stopp=startelva_live.stopp(x, elvor)) for x in tips]
         fkombos = [dict(c, stopp=startelva_live.stopp(c, elvor)) for c in fkombos]
         tips, fkombos = _visade(tips, fkombos)
-        tips = _kollade(tips, last.get("matcher"), last.get("tid"))
         lasta = bool(last.get("matcher"))      # annars är alla siffror noll och säger inget (2026-12-21)
         res = "" if not lasta else (f"<div class='ures'>" + (f"<span class='pill ugransk'><i></i>Granskade <b>{E(gr_txt)}</b></span>" if gr_txt else "")
                + f"<span class='pill gron'><i></i><b>{len(last.get('matcher') or [])}</b> matcher lästa</span>"
@@ -3067,7 +3064,6 @@ def _hockeyfiler(udata: Path, idag: str, al: str = "") -> dict:
     if inne:
         fel = last.get("felodds") or []
         tipsen, tkombos = _visade(last.get("tips") or [], last.get("tipskombos") or [])
-        tipsen = _kollade(tipsen, last.get("matcher"), granskad)
         from . import pinnacle_spelare as PS      # Pinnacles chans på spelartipsen (bara visning, 2026-12-19)
         tipsen = [dict(x, pinnacle=PS.for_tips(udata, x)) if x.get("familj") in PS.FAMILJ else x for x in tipsen]
         # en sammanfattning i raden i stället för sex brickor (användaren 2026-12-07: samma siffror stod tre gånger)
