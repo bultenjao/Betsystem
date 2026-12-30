@@ -76,3 +76,61 @@ def test_ombyggnad_visar_inga_tips_som_inte_finns_i_boken(jan, monkeypatch, tmp_
     assert len(FF.analysera(tmp_path, tmp_path, [tmp_path / "1.json"], None, now, lagg_i_bok=True)["tips"]) == 1
     assert len(FF.analysera(tmp_path, tmp_path, [tmp_path / "1.json"], None, now, lagg_i_bok=False)["tips"]) == 1
     assert [x["tips"] for x in json.loads((tmp_path / FF.BOK).read_text())["spel"]] == [True]
+
+
+# ---- användarens beslut 2026-12-30: skott under ska tåla nivåfelet, och bakgrunden räknas mot låset
+def _bet(p_hojd, odds=1.85, utfall="OT_UNDER", familj="shots_team", p=.66):
+    from felodds.flagging import Bet
+    m = dict(familj=familj, utfallstyp=utfall, p_unibet=.52, traff=[8, 10], event_id=1, start="2026-12-31T00:00:00Z")
+    m["p_vagd"] = JAN.vag(p, .52)
+    if p_hojd is not None:
+        m["p_hojd"] = p_hojd
+    return Bet("A - B", "m", "Under 27.5", odds, p, .05, meta=m)
+
+
+def test_hockeyns_skott_under_maste_tala_att_modellen_hojs(jan):
+    assert TIPS.ar_tips(_bet(.635))
+    assert not TIPS.ar_tips(_bet(.59))                       # under 60 % med höjd modell
+    assert not TIPS.ar_tips(_bet(None))                      # saknas räkningen: inget tips
+    assert TIPS.ar_tips(_bet(None, utfall="OT_OVER"))        # över-spel påverkas inte
+    assert TIPS.ar_tips(_bet(None, familj="fb_kort_lag"))    # inte heller fotbollen
+    assert not JAN.far_bli_komboben(_bet(.635)) and JAN.far_bli_komboben(_bet(.70, p=.72))
+    r = TIPS.rad(_bet(.635))
+    assert r["p"] == .66 and r["lagsta_odds"] == pytest.approx(max(1.05 / .635, 1.02 / JAN.vag(.635, .52)))
+
+
+def test_utan_januari_galler_inte_kravet(monkeypatch):
+    monkeypatch.setattr(JAN, "PA", False)
+    assert TIPS.ar_tips(_bet(None))
+
+
+def test_p_hojd_raknas_med_hojd_modell():
+    from felodds import skottmodell as SM
+    from felodds.live import GameInput, evaluate_game
+    rader = [dict(offer_id=1, utfallstyp=u, deltagare="", linje=27.5, event_id=9, start="2026-12-31T00:00:00Z", val=v, val_sv=v,
+                  kriterium="k", kriterium_en="Total Shots on Goal by Boston Bruins - Including Overtime", odds=1.85)
+             for u, v in (("OT_OVER", "Över"), ("OT_UNDER", "Under"))]
+    g = GameInput("Boston Bruins", "Detroit Red Wings", 3.0, 2.8, shots_h=27.0, shots_a=26.0)
+    ut = {b.meta["utfallstyp"]: b for b in evaluate_game(g, pd.DataFrame(rader))}
+    b = ut["OT_UNDER"]
+    assert b.meta["p_hojd"] == pytest.approx(1 - SM.p_over(27.0 + JAN.SKOTTLYFT / 2, 60.0, 27.5), abs=1e-3) and b.meta["p_hojd"] < b.p
+    assert "p_hojd" not in ut["OT_OVER"].meta
+
+
+def test_bakgrunden_marks_och_raknas_mot_laset(jan, tmp_path):
+    from felodds import statistik as ST
+    reg = "2026-12-30T09:00:00+00:00"
+    bok = [dict(RAD, registrerad=reg, status="oppen"), dict(RAD, match="C - D", tips=True, registrerad=reg, status="oppen"),
+           dict(RAD, match="E - F", registrerad="2026-12-29T09:00:00+00:00", status="oppen")]
+    rader = [dict(RAD, odds=1.9), dict(RAD, match="C - D"), dict(RAD, match="E - F")]
+    assert TIPS.marka_kvalade(bok, rader, "2026-12-30T11:00:00Z") and not TIPS.marka_kvalade(bok, rader, "2026-12-30T12:00:00Z")
+    assert [bool(x.get("kvalad")) for x in bok] == [True, True, False] and bok[0]["odds"] == 1.9 and not bok[0]["tips"]
+    for x in bok:
+        x["status"], x["vinst"] = "vann", 90.0
+    bok.append(dict(bok[0], val="Under 28.5"))                                  # samma match räknas en gång
+    bok.append(dict(bok[0], val="Under 28.5", match="C - D"))                   # matchen har redan ett visat tips
+    bok.append(dict(match="K", niva="kombo", status="forlorade", registrerad=reg, ben=[], start=RAD["start"]))
+    FF.spara_bok(tmp_path, bok)
+    r = ST.lasraknare(tmp_path)
+    assert (r["singlar"], r["kombos"], r["bakgrund"], r["totalt"]) == (1, 1, 1, 3)
+    assert "<b>3</b> av 300 avgjorda" in ST.las_html(tmp_path)

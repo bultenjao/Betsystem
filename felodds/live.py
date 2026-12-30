@@ -144,6 +144,11 @@ def evaluate_game(g: GameInput, offers: pd.DataFrame) -> list[Bet]:
             if g.shots_version:
                 meta["modellversion"] = g.shots_version
             p = po if r.utfallstyp == "OT_OVER" else 1 - po
+            if r.utfallstyp == "OT_UNDER":        # chansen om modellen höjs (kravet för skott under, plan avsnitt 71)
+                from .januari import SKOTTLYFT
+                h = SKOTTLYFT / 2
+                meta["p_hojd"] = round(float(1 - (SM.p_over_total(g.shots_h + h, g.shots_a + h, g.shots_k, g.shots_rho, line)
+                                                  if key == "shots_total" else SM.p_over(mu + h, g.shots_k, line))), 4)
             from .tips import traff as _traff                 # stöd i statistiken (plan avsnitt 39)
             sen = g.shots_senaste or {}
             meta["vantat"] = float(mu)

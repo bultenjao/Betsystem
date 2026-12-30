@@ -148,13 +148,36 @@ def synka_bokflagga(spel: list, visade: list, nu=None) -> bool:
     return andrat
 
 
+def marka_kvalade(spel: list, kand: list, nu=None) -> bool:
+    """Bokens öppna spel som klarar alla krav för tips (det bästa per match) märks "kvalad", även när dagsgränsen gör att
+    de inte visas: bakgrundens spel räknas mot låset (användarens beslut 2026-12-30, plan avsnitt 71). kand = rader."""
+    import pandas as pd
+    from . import pappersbok as PB
+    if not JAN.PA:
+        return False
+    nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
+    nu = nu.tz_localize("UTC") if nu.tzinfo is None else nu
+    per, andrat = {_spel(r): r for r in kand}, False
+    for x in spel:
+        r = per.get(_spel(x))
+        if (r is None or x.get("niva") == "kombo" or x.get("kvalad") or x.get("utfall") is not None
+                or (x.get("status") or "oppen") != "oppen" or PB.fore_test(x.get("registrerad") or x.get("tid"))):
+            continue
+        if not x.get("tips") and abs(float(x.get("odds") or 0) - float(r["odds"])) > 1e-9:
+            _blev_tips(x, r, nu)
+        x["kvalad"] = andrat = True
+    return andrat
+
+
 def _blev_tips(x: dict, kort: dict, nu) -> None:
     """Ett spel som låg i boken utan att visas blir tips vid en senare hämtning: resultatet räknas på oddset och chansen
     som står på kortet, inte på dem från den första hämtningen (fel som rättats 2026-12-30, plan avsnitt 71)."""
     if kort.get("odds") is None:
         return
     p = "p_modell" if "p_modell" in x else "p"
-    x["odds_forst"], x["p_forst"], x["tips_sedan"] = x.get("odds"), x.get(p), nu.isoformat(timespec="minutes")
+    x["tips_sedan"] = nu.isoformat(timespec="minutes")
+    x.setdefault("odds_forst", x.get("odds"))
+    x.setdefault("p_forst", x.get(p))
     if kort.get("p") is not None:
         x[p] = float(kort["p"])
     for k in ("odds", "ev", "ev_lag", "oddschans", "p_unibet", "p_vagd", "lagsta_odds"):
@@ -222,7 +245,7 @@ def rad(b: Bet) -> dict:
                 deltagare=b.meta.get("deltagare") or "", familj=b.meta.get("familj") or "",
                 grans=b.meta.get("grans", b.meta.get("marknadslinje")), over=b.meta.get("utfallstyp") in ("OT_OVER", "OT_YES"),
                 p_unibet=b.meta.get("p_unibet"), p_vagd=b.meta.get("p_vagd"),
-                lagsta_odds=JAN.lagsta_odds(float(b.p), b.meta.get("p_vagd"), FELODDS_EV),       # under det oddset finns inget värde kvar enligt modellen
+                lagsta_odds=JAN.lagsta_odds(*(JAN.forsiktig(b) if JAN.forsiktig(b)[0] else (float(b.p), b.meta.get("p_vagd"))), FELODDS_EV),       # under det oddset finns inget värde kvar enligt modellen
                 ev_lag=float(b.ev_lag))                           # nedre gränsen: rangordningen (rang)
 
 

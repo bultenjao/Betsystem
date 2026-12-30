@@ -5767,7 +5767,7 @@ def _fotboll_statistik(udata: Path) -> str:
     fynd = _fynd_sektion(_las_skanningar(udata / DB_NAMN)) if (udata / DB_NAMN).exists() else ""
     from . import vecka as VK
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
-            + VK.veckoval(alla) + ST.traff_html(rader)
+            + VK.veckoval(alla) + ST.traff_html(rader) + ST.las_html(udata)
             + ST.uppdelning_html(rader) + _provperiod_html(udata, sport="fotboll")
             + _tidigare_perioder(udata, "fotboll")
             + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{fynd}{SPELANSVAR}</details>"
@@ -6006,7 +6006,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     # Statistik (2026-12-06): veckan och träffar modellen först, tekniken hopfälld längst ned
     system.append("<div class='hero'><h1>Statistik</h1></div>")
     system.append(VK.veckoval(ST.hockeyrader(udata, "alla")))
-    system.append(ST.traff_html(hrader) + ST.uppdelning_html(hrader))
+    system.append(ST.traff_html(hrader) + ST.las_html(udata) + ST.uppdelning_html(hrader))
     teknik = [_korlogg(udata)]
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar

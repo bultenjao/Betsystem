@@ -9,6 +9,7 @@ sig och vinner ofta ihop, så den verkliga osäkerheten är större än interval
 """
 from __future__ import annotations
 
+import json
 import math
 from html import escape as E
 from pathlib import Path
@@ -269,6 +270,46 @@ def traff_html(rader: list[dict]) -> str:
                       f"<th class='num'>Oddset</th></tr>{rad}</table></details>")
     ut.append("</div></section>")
     return "".join(ut)
+
+
+def lasraknare(udata: Path) -> dict:
+    """Avgjorda spel i Januari mot låset (plan avsnitt 71): visade singlar, kombos och bakgrunden, det vill säga spel som
+    klarade alla krav men inte visades på grund av dagsgränsen (ett per match, bara matcher utan visat tips)."""
+    from . import fotbollsfiler as FF
+    from .januari import speldag
+    try:
+        hockey = json.loads((Path(udata) / "spelbok_mojliga.json").read_text(encoding="utf-8")).get("spel") or []
+    except (OSError, ValueError, AttributeError):
+        hockey = []
+    ut = dict(singlar=0, kombos=0, bakgrund=0, bakgrund_in=0)
+    for spel in (hockey, FF.las_bok(udata)):
+        spel = [x for x in spel if _med(x, _utc(x.get("registrerad") or x.get("tid")), "jan")]
+        nyckel = lambda x: (x.get("match"), speldag(x.get("start")))      # noqa: E731
+        klar = lambda x: x.get("status") in ("vann", "forlorade")          # noqa: E731
+        ut["kombos"] += sum(klar(x) for x in spel if x.get("niva") == "kombo")
+        tips = [x for x in spel if x.get("tips") and x.get("niva") != "kombo"]
+        ut["singlar"] += sum(map(klar, tips))
+        sedda = {nyckel(x) for x in tips}
+        for x in spel:
+            if x.get("kvalad") and not x.get("tips") and nyckel(x) not in sedda:
+                sedda.add(nyckel(x))
+                ut["bakgrund"] += klar(x)
+                ut["bakgrund_in"] += x.get("status") == "vann"
+    ut["totalt"] = ut["singlar"] + ut["kombos"] + ut["bakgrund"]
+    return ut
+
+
+def las_html(udata: Path) -> str:
+    """Rutan om låset på Statistik (båda sporterna ihop). Tom före januaristarten."""
+    from . import januari as JAN
+    if not JAN.PA:
+        return ""
+    r = lasraknare(udata)
+    bakgrund = f"i bakgrunden {r['bakgrund']}" + (f" ({r['bakgrund_in']} gick in)" if r["bakgrund"] else "")
+    return ("<section class='sektion'><div class='sekhuvud'><h2>Låset</h2></div><div class='panel sttraff'>"
+            f"<div class='sttopp'><div class='sttal'><b>{r['totalt']}</b> av {JAN.LASMAL} avgjorda</div></div>"
+            f"{_stapel('Båda sporterna', r['totalt'] / JAN.LASMAL, 'fakt')}"
+            f"<p class='sub'>Singlar {r['singlar']} · kombos {r['kombos']} · {bakgrund}</p></div></section>")
 
 
 def _tabell(titel: str, grupper: list[dict], namn=lambda g: str(g)) -> str:

@@ -333,6 +333,7 @@ def main(argv=None):
     if (udata / FILBOK).exists():
         fbl = Spelbok.load(udata / FILBOK)
         andrat = TIPS.spegla_linjer(fbl.spel, last["tips"])
+        andrat = TIPS.marka_kvalade(fbl.spel, [TIPS.rad(b) for b in TIPS.kandidater(kand)]) or andrat   # även de som inte visas
         andrat = TIPS.synka_bokflagga(fbl.spel, last["tips"]) or andrat   # bara de tre visade singlarna (2026-12-20)
         andrat = JAN.folj_pris(fbl.spel, all_bets) or andrat              # Unibets pris efter tipset (mätning)
         if andrat:

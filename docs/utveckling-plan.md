@@ -1448,4 +1448,15 @@ Användarens uppdrag: kontrollera, kalibrera och räkna antalet; bara skärpning
 3. Ett hockeyspel som registrerats före starten registrerades inte på nytt i Januari (fotbollen gjorde det). Nu gör båda det.
 4. En öppen kombo från en tidigare period spärrade en ny i Januari, och hockeyn kunde visa en kombo som inte fanns i boken.
 
-Inga nya varianter är prövade. Nästa variant är 173.
+**Kalibrering på decemberfilerna (alla linjer, odds 1,20–2,29).** Hockey, 179 matcher: modellen 56,1 %, sammanvägd 55,8 %, Unibet 55,5 %, utfall 56,3 %; log loss 0,6613 / 0,6592 / 0,6605. Fotboll, 160 matcher: 57,5 / 58,1 / 58,6 / 59,1 %; log loss 0,6499 / 0,6486 / 0,6524. Marginalen på tvåsidiga marknader är 8–9 %; på dem som bara har över gick 97 % av summan 1/odds in, så antagandet 0,95 behålls. Hockeyns lag- och matchskott över: modellen 46,5 %, sammanvägd 47,7 %, Unibet 49,0 %, utfall 53,8 % (utfall minus sammanvägd +1 till +11 procentenheter, bootstrap per match): sammanvägningen räcker inte mot den låga nivån. För visade tips per marknad är det för lite data.
+
+**Antal i uppspelningen av december med januarireglerna:** 52 singlar (hockey 35, fotboll 17) och 6 kombos på 24 dagar, en dag utan tips. Alla 6 kombos återanvände minst en av dagens singlar.
+
+**Användarens beslut (2026-12-30 kl. 01:05 svensk tid):**
+
+1. Antalet är lagom: högst två singlar och en kombo per sport och speldag står kvar.
+2. **Försiktighetsregel, inte en variant:** hockeyns lag- och matchskott under blir tips bara om de klarar alla krav även när modellen höjs med 0,85 skott per match (`JAN.SKOTTLYFT`, `forsiktig`, `tal_nivafelet`, `p_hojd` från `live.py`; även kombobenen och "Ta inte under"). Ungefär 8 i stället för 15 sådana singlar på december. Sannolikheten på kortet är oförändrad.
+3. Kombon får som förut återanvända dagens singlar (samma risk två gånger, användaren vet det).
+4. **Låset är 300 avgjorda spel som klarat alla krav:** visade singlar, kombos och bakgrunden, det vill säga spel som klarade alla krav men inte visades på grund av dagsgränsen (märkta `kvalad` i böckerna, ett per match, bara matcher utan visat tips; `tips.marka_kvalade`, `statistik.lasraknare`). Rutan "Låset" på Statistik visar läget. Övriga spel med värde samlas som förut i böckerna men räknas inte mot 300.
+
+Starten ligger fast: 2026-12-30 kl. 08:00 svensk tid. Inga nya varianter är prövade. Nästa variant är 173, nästa planavsnitt 72.

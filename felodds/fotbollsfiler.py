@@ -595,7 +595,9 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     g_kombos = [c for c in gammal.get("kombos") or [] if all(i_dag(b) for b in c.get("ben") or [c])]
     ut["tips"], ut["kombos"] = behall_visade(g_tips, ut["tips"], g_kombos, ut["kombos"], now)
     ut["kombos"] = [c for c in ut["kombos"] if c.get("id") in finns]    # en visad kombo finns alltid i boken
-    from .tips import synka_bokflagga
+    from .tips import kandidater, marka_kvalade, synka_bokflagga
+    if lagg_i_bok and marka_kvalade(spel, [_rad(b, "") for b in kandidater(cl["felodds"] + cl["mojliga"])], now):
+        spara_bok(udata, spel)
     if synka_bokflagga(spel, ut["tips"], now):     # bara de tre visade singlarna räknas som tips (2026-12-20)
         spara_bok(udata, spel)
     from .tips import linjelage, spegla_linjer

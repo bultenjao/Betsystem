@@ -12,13 +12,15 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-START = os.environ.get("FELODDS_JANUARI_START") or "2026-12-31T07:00:00+00:00"      # variabeln används bara av testerna; uppskjuten ett dygn tills användaren svarat (plan avsnitt 71)
+START = os.environ.get("FELODDS_JANUARI_START") or "2026-12-30T07:00:00+00:00"      # variabeln används bara av testerna
 PA = pd.Timestamp.now(tz="UTC") >= pd.Timestamp(START)
 MIN_VARDE = 0.02            # lägsta värde på den sammanvägda chansen (variant 158)
 MIN_KOMBOBEN = 0.60         # lägsta sammanvägda chans för kombons ben (användarens önskemål)
 MAX_SAMMA_TYP = 1           # singlar per sport och speldag på samma typ av spel (plan avsnitt 69, skärpt i avsnitt 70)
 MAX_KOMBOS = 1              # per sport och speldag
 MAX_SINGLAR = 2             # per sport och speldag, över alla hämtningar (plan avsnitt 70)
+SKOTTLYFT = 0.85            # skott per match som hockeymodellen ligger för lågt 2026/27 (plan avsnitt 70 och 71)
+LASMAL = 300                # avgjorda spel innan låset öppnas (användarens beslut, plan avsnitt 71)
 ENSIDIG = 0.95              # bara ena sidan hos Unibet: antagen marginal 5 %
 SENARE = timedelta(minutes=30)       # så lång tid efter registreringen räknas en analys som en senare hämtning
 _PAR = ({"OT_OVER", "OT_UNDER"}, {"OT_YES", "OT_NO"})
@@ -46,17 +48,45 @@ def satt_pris(bets: list) -> list:
     return bets
 
 
+def ar_skott_under(m: dict) -> bool:
+    """Hockeylagets eller matchens skott på mål, under."""
+    return m.get("familj") in ("shots_team", "shots_total") and m.get("utfallstyp") == "OT_UNDER"
+
+
+def forsiktig(b) -> tuple[float, float | None]:
+    """(chans, sammanvägd chans) som kraven räknas på. Hockeyns skott under räknas med modellen höjd SKOTTLYFT skott per
+    match (p_hojd sätts i live.py), eftersom modellen ligger för lågt. En försiktighetsregel (användaren 2026-12-30)."""
+    m = b.meta
+    u, v = m.get("p_unibet"), m.get("p_vagd")
+    if not PA or not ar_skott_under(m):
+        return float(b.p), v
+    p = float(m.get("p_hojd") or 0.0)            # saknas räkningen blir spelet inte tips
+    return p, vag(p, u) if u is not None and p else None
+
+
+def tal_nivafelet(b) -> bool:
+    """Hockeyns skott under måste klara alla krav även när modellen höjs."""
+    from .dagens import MIN_CHANS
+    from .flagging import FELODDS_EV, Z80
+    if not ar_skott_under(b.meta):
+        return True
+    p, _ = forsiktig(b)
+    return p >= MIN_CHANS and p * b.odds - 1 >= FELODDS_EV and (p - Z80 * b.se) * b.odds - 1 > 0
+
+
 def far_bli_tips(b) -> bool:
-    """De två nya kraven (varianterna 151 och 158). Saknas Unibets pris blir spelet inte tips."""
+    """Kraven från januari (varianterna 151 och 158, avsnitt 71). Saknas Unibets pris blir spelet inte tips."""
     m = b.meta
     if m.get("familj") == "player_shots" and m.get("utfallstyp") == "OT_UNDER":
         return False
-    v = m.get("p_vagd")
+    if not tal_nivafelet(b):
+        return False
+    v = forsiktig(b)[1]
     return v is not None and v * b.odds - 1 >= MIN_VARDE
 
 
 def far_bli_komboben(b) -> bool:
-    return (b.meta.get("p_vagd") or 0) >= MIN_KOMBOBEN
+    return (forsiktig(b)[1] or 0) >= MIN_KOMBOBEN
 
 
 def vagt_varde(b) -> float:
