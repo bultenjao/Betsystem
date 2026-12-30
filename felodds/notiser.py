@@ -97,10 +97,11 @@ def _historia(x: dict, sport: str) -> str:
 
 def _bocker(udata: Path) -> list[dict]:
     """Tips och kombos ur filböckerna (hockey och fotboll) som avgjorts: (id, titel, status, kr, avgjord, detalj)."""
+    from .pappersbok import dold
     ut = []
     for sport, fil, krfalt in (("fotboll", "spelbok_fotboll.json", "vinst"), ("hockey", "spelbok_mojliga.json", "utfall")):
         for x in (_json(udata / fil) or {}).get("spel") or []:
-            if x.get("aterstalld"):        # återställda i efterhand (2026-12-30): ingen notis
+            if x.get("aterstalld") or dold(x):        # återställda i efterhand och dolda från en tidigare period: ingen notis
                 continue
             if not ((x.get("tips") or x.get("niva") == "kombo") and x.get("status") in ("vann", "forlorade")):
                 continue

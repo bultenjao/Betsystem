@@ -253,13 +253,14 @@ def spel_per_spelare(udata: Path, data: dict) -> dict:
     """NHL:s spelar-id -> våra visade spelarspel (singlar och kombos med spelarben), nyast först, högst 10."""
     from .dashboard import _rubrik
     from .lagsidor import _nhl_nyckel
+    from .pappersbok import dold
     alla = (data.get("ut") or []) + [[r[0], r[1], r[2]] for r in data.get("mv") or []]
     ut: dict = {}
     for namn in ("spelbok_mojliga.json", "spelbok.json"):
         bok = _las(Path(udata) / namn) or {}
         for x in (bok.get("spel") or []) if isinstance(bok, dict) else []:
             kombo = x.get("niva") == "kombo"
-            if not (kombo or x.get("tips") or namn == "spelbok.json"):
+            if not (kombo or x.get("tips") or namn == "spelbok.json") or dold(x):
                 continue
             for b in (x.get("ben") or []) if kombo else [x]:
                 if not str(b.get("familj") or "").startswith("player") or not b.get("deltagare"):

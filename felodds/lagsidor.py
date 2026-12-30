@@ -107,11 +107,14 @@ def _spel_rad(x: dict, sport: str) -> dict:
 
 def _bocker(udata: Path, sport: str) -> list[dict]:
     """Visade tips (singlar och kombos) i pappersböckerna, som (home, away, rad)."""
+    from .pappersbok import dold
     namn = ("spelbok_mojliga.json",) if sport == "hockey" else ("spelbok_fotboll.json",)
     ut = []
     for n in namn:
         bok = _las(Path(udata) / n) or {}
         for x in bok.get("spel") or [] if isinstance(bok, dict) else []:
+            if dold(x):
+                continue
             if x.get("niva") == "kombo":
                 ben = x.get("ben") or []
                 for b in ben:

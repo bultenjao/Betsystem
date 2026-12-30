@@ -90,6 +90,16 @@ def period_av(x: dict, tid) -> str:
     return next((n for n in ("jan", "test") if i_period(x, tid, n)), "prov")
 
 
+def dold(x: dict) -> bool:
+    """Ett spel från en tidigare period vars (sista) match spelas efter januaristarten: visas inte och ger ingen notis
+    (användaren 2026-12-30 om kombon från dagen före). Boken är orörd; dashboard.VISA_TIDIGARE = True visar det igen."""
+    from . import dashboard
+    if AKTIV != "jan" or dashboard.VISA_TIDIGARE or period_av(x, x.get("registrerad") or x.get("tid")) == "jan":
+        return False
+    tider = [t for t in (pd.to_datetime(b.get("start"), utc=True, errors="coerce") for b in x.get("ben") or [x]) if t is not pd.NaT]
+    return bool(tider) and max(tider) >= granser("jan")[0]
+
+
 def provperiod(nu=None, namn: str = "prov") -> dict:
     """Start, slut och om perioden pågår (provperioden eller testperioden)."""
     start, slut = granser(namn)

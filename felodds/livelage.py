@@ -165,12 +165,13 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
                 f = hockey_faktiskt(x.get("forklaring"))
                 if f is not None:
                     kanda_h[(str(x.get("match")), str(x.get("val")), str(x.get("start"))[:10])] = (f, x["status"])
+    from .pappersbok import dold
     from .tips import raknas_ej, tackta_singlar
     singlar = tackta_singlar(bok)
     ut = []
     for x in bok:
         kombo = x.get("niva") == "kombo"
-        if not (kombo or x.get("tips")):
+        if not (kombo or x.get("tips")) or dold(x):
             continue
         ben = list(x.get("ben") or []) if kombo else [x]
         starter = [t for t in (_utc(b.get("start")) for b in ben) if t is not None]
