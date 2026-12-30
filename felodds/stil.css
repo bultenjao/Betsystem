@@ -347,7 +347,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
  .status-rad{gap:8px}
  .pill{font-size:var(--t1);padding:4px 12px}
  .pill.info{display:none}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--page);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--page);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px) + var(--appluft))}
  nav a{flex-direction:column;gap:4px;padding:8px 0;white-space:nowrap;border-radius:var(--r3);font-size:var(--t1);text-align:center}
  nav svg{width:22px;height:22px}
 }
@@ -803,7 +803,9 @@ section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
 @media (max-width:640px){
  html{font-size:var(--t3)}
  body{font-size:var(--t3)}
- .wrap{padding:8px 12px 88px}
+ .wrap{padding:8px 12px calc(96px + env(safe-area-inset-bottom,0px) + var(--appluft))}
+ /* sidhuvudet följer med upp vid rullning; en remsa bakom klockan så att innehållet inte syns igenom */
+ body::before{content:'';position:fixed;left:0;right:0;top:0;z-index:29;height:env(safe-area-inset-top,0px);background:var(--page)}
  .hero{margin:12px 0 0}
  .hero h1{display:none}
  .hero .status-rad{margin-top:0}
@@ -902,7 +904,10 @@ section.blk.kompakt{background:none;border:0;border-radius:0;overflow:visible}
  .mmlag.fb3 .mmlagn b{font-size:var(--t1)}
 }
 /* Ingen vit list överst i telefonen (2026-12-07): sidan fyller statusfältet, sidhuvudet börjar under klockan */
-.topp{padding-top:env(safe-area-inset-top,0px)}
+/* --appluft: några pixlar extra under klockan och över hemstrecket när sidan körs som app (2026-12-30) */
+:root{--appluft:0px}
+@media (display-mode:standalone){:root{--appluft:8px}}
+.topp{padding-top:calc(env(safe-area-inset-top,0px) + var(--appluft))}
 /* Ingen vit ram runt nästa ruta i tidslinjen på mobilen (2026-12-07, användaren: "det vita ljuset högst uppe") */
 /* Fotbollens matchkort (2026-12-08, användaren: "ojämnt och snuskigt"): lagen på var sin rad med märket först, målen
    till höger, alla kort i en rad lika höga och startelvan som en rad längst ned */
