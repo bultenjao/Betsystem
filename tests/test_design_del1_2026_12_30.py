@@ -136,3 +136,9 @@ def test_gammal_sparad_nhl_data_anvands_inte(tmp_path):
     assert not moln.nhl_data_gammal(raw, date(2026, 12, 30))
     flode = (ROT / ".github" / "workflows" / "dagens.yml").read_text(encoding="utf-8")
     assert "actions/cache/save@v4" in flode and "steps.kor.outputs.nhl == 'ja'" in flode and "uses: actions/cache@v4" not in flode
+
+
+def test_brentford_och_brest_ar_olika_lag():
+    # samma färg och kod gav Brentford Brests klubbmärke (2026-12-30)
+    from felodds import lagmarken as LM
+    assert LM._nyckel("Brentford") != LM._nyckel("Brest")

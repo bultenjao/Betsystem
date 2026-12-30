@@ -67,7 +67,7 @@ FOTBOLL = {
     "real madrid": ("#FEBE10", "RMA"), "real sociedad": ("#0067B1", "RSO"), "sevilla": ("#D81E05", "SEV"),
     "valencia": ("#EE3524", "VAL"), "villarreal": ("#FFE667", "VIL"),
     # Ligue 1
-    "angers": ("#231F20", "ANG"), "auxerre": ("#0E4C92", "AUX"), "brest": ("#E30613", "BRE"),
+    "angers": ("#231F20", "ANG"), "auxerre": ("#0E4C92", "AUX"), "brest": ("#E30613", "BRS"),
     "le havre": ("#5DA9DD", "HAC"), "lens": ("#FFD700", "RCL"), "lille": ("#E01E13", "LIL"),
     "lorient": ("#F58113", "LOR"), "lyon": ("#1A3E8C", "OL"), "marseille": ("#2FAEE0", "OM"),
     "metz": ("#82012E", "MET"), "monaco": ("#E7202E", "ASM"), "nantes": ("#FCD405", "NAN"),
