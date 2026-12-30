@@ -28,7 +28,7 @@ def test_tomma_diagram_visar_text():
 
 
 def test_formatering():
-    assert G._fmt(0.0, "pct+") == "0%" and G._fmt(0.123, "pct+") == "+12%" and G._fmt(12345, "kr") == "12 345"
+    assert G._fmt(0.0, "pct+") == "0 %" and G._fmt(0.123, "pct+") == "+12 %" and G._fmt(12345, "kr") == "12 345" and G._fmt(-200, "kr") == "−200"
     lo, hi, ticks = G._ticks(-3.2, 17.0)
     assert lo <= -3.2 and hi >= 17.0 and ticks[0] == lo and ticks[-1] == hi
 

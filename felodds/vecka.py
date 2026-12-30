@@ -80,13 +80,13 @@ def kort_html(s: dict, titel: str, sport: str = "", klass: str = "") -> str:
     under = f"v. {vecka} · {datum}" + (f" · {E(sport[:1].upper() + sport[1:])}" if sport else "")
     if s["n"]:
         andel, mod = s["vunna"] / s["n"], s["modell"] / s["n"]
-        tal = (f"<div class='vktal'><b class='rakna'>{s['vunna']}</b> av {s['n']} gick in</div>"
-               f"<div class='vkbar' role='img' aria-label='{andel:.0%} gick in, modellen väntade {mod:.0%}'>"
+        tal = (f"<div class='sttal'><b>{s['vunna']}</b> av {s['n']} gick in</div>"
+               f"<div class='kbar vkbar' role='img' aria-label='{andel:.0%} gick in, modellen väntade {mod:.0%}'>"
                f"<i style='width:{andel:.1%}'></i><s style='left:{mod:.1%}'></s></div>"
                f"<div class='vkleg'><span>Modellen väntade <b>{_tal(round(s['modell'], 1))}</b></span>"
                + (f"<span>Dagens singlar: <b>{s['tips_vunna']} av {s['tips_n']}</b></span>" if s["tips_n"] else "") + "</div>")
     else:
-        tal = "<div class='vktal'>Inga avgjorda singlar</div>"
+        tal = "<div class='sttal'>Inga avgjorda singlar</div>"
     krk = "pos" if s["kr"] > 0 else "neg" if s["kr"] < 0 else ""
     rader = []
     if s["basta"]:
@@ -100,9 +100,9 @@ def kort_html(s: dict, titel: str, sport: str = "", klass: str = "") -> str:
     elif s["narmast_traff"]:
         rader.append(f"<div class='vknara'><span>Närmast</span><p>{_nara(s['narmast_traff'], False)}</p></div>")
     oppna = f" · {s['oppna']} väntar" if s["oppna"] else ""
-    return (f"<article class='vk {E(klass)}'><div class='vkh'><span class='vkt'>{E(titel)}</span><span class='vkd'>{under}</span></div>"
-            f"<div class='vkmitt'><div>{tal}</div><div class='vkkr {krk}'><b class='rakna'>{_kr(s['kr'])}</b>"
-            f"<small>{s['avgjorda']} avgjorda{oppna}</small></div></div><div class='vkrader'>{''.join(rader)}</div></article>")
+    return (f"<article class='vk {E(klass)}'><div class='vkh'><h3>{E(titel)}</h3><span class='sub'>{under}</span></div>"
+            f"<div class='vkmitt'><div>{tal}</div><div class='vkkr {krk}'><b>{_kr(s['kr'])}</b>"
+            f"<small>{s['avgjorda']} avgjorda{oppna}</small></div></div>{"<div class='vkrader'>" + ''.join(rader) + "</div>" if rader else ""}</article>")
 
 
 def veckokort(rader: list[dict], sport: str = "", nu: datetime | None = None, bada: bool = False) -> str:
@@ -146,5 +146,5 @@ def veckoval(rader: list[dict], sport: str = "", nu: datetime | None = None, fra
                        f"aria-pressed='{'true' if ar else 'false'}'>v. {nr}</button>")
         k = kort_html(s, titel, sport, "hittills" if titel == "Veckan hittills" else "")
         kort.append(k.replace("<article class='vk", f"<article data-v='{nr}'{'' if ar else ' hidden'} class='vk", 1))
-    return (f"<div class='vkv'><div class='vkval' role='group' aria-label='Välj vecka'>{''.join(knappar)}</div>"
-            f"{''.join(kort)}</div>")
+    val = f"<div class='vkval' role='group' aria-label='Välj vecka'>{''.join(knappar)}</div>" if len(knappar) > 1 else ""
+    return f"<div class='vkv'>{val}{''.join(kort)}</div>"

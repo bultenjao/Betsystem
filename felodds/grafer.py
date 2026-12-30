@@ -30,14 +30,19 @@ def _ticks(lo: float, hi: float, n: int = 4) -> tuple[float, float, list[float]]
     return a, b, [a + step * k for k in range(int(round((b - a) / step)) + 1)]
 
 
+def _sv(t: str) -> str:
+    """Procent på svenska: "−4,5 %"."""
+    return t.replace("%", " %").replace(".", ",").replace("-", "−")
+
+
 def _fmt(v: float, fmt: str) -> str:
     if fmt in ("pct", "pct+") and abs(v) < 1e-12:
-        return "0%"
+        return "0 %"
     if fmt == "pct":
-        return f"{v:.0%}" if abs(v) >= 0.1 or v == 0 else f"{v:.1%}"
+        return _sv(f"{v:.0%}" if abs(v) >= 0.1 or v == 0 else f"{v:.1%}")
     if fmt == "pct+":
-        return f"{v:+.0%}" if abs(v) >= 0.1 else f"{v:+.1%}"
-    return f"{v:,.0f}".replace(",", " ")
+        return _sv(f"{v:+.0%}" if abs(v) >= 0.1 else f"{v:+.1%}")
+    return f"{v:,.0f}".replace(",", " ").replace("-", "−")
 
 
 def _yaxis(lo, hi, ticks, x0, x1, y, fmt) -> str:
@@ -176,7 +181,7 @@ def hantel(rader: list[tuple[str, float, float]], namn=("Vår modell", "Pinnacle
          f"stroke-linecap='round'/><text x='{L + 172}' y='16' class='lbl'>{E(namn[1])}</text></g>"]
     for t in (0, .25, .5, .75, 1):
         g.append(f"<line x1='{x(t):.1f}' x2='{x(t):.1f}' y1='{T - 6}' y2='{hojd - 24}' stroke='var(--grid)'/>"
-                 f"<text x='{x(t):.1f}' y='{hojd - 8}' text-anchor='middle' class='ax'>{t:.0%}</text>")
+                 f"<text x='{x(t):.1f}' y='{hojd - 8}' text-anchor='middle' class='ax'>{_sv(f'{t:.0%}')}</text>")
     for i, (lab, a, b) in enumerate(rader):
         cy = T + rad * i + rad / 2
         g.append(f"<text x='{L - 10}' y='{cy + 4:.1f}' text-anchor='end' class='lbl'>{E(lab)}</text>")
@@ -234,8 +239,8 @@ def kalibrering(rader: list[dict], hojd: int = 380, tom: str = "Ingen kalibrerin
     g = []
     for t in (0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8):
         g.append(f"<line x1='{L}' x2='{L + sz}' y1='{y(t):.1f}' y2='{y(t):.1f}' stroke='var(--grid)'/>"
-                 f"<text x='{L - 8}' y='{y(t) + 4:.1f}' text-anchor='end' class='ax'>{t:.0%}</text>"
-                 f"<text x='{x(t):.1f}' y='{T + sz + 16:.1f}' text-anchor='middle' class='ax'>{t:.0%}</text>")
+                 f"<text x='{L - 8}' y='{y(t) + 4:.1f}' text-anchor='end' class='ax'>{_sv(f'{t:.0%}')}</text>"
+                 f"<text x='{x(t):.1f}' y='{T + sz + 16:.1f}' text-anchor='middle' class='ax'>{_sv(f'{t:.0%}')}</text>")
     g.append(f"<line x1='{x(lo):.1f}' y1='{y(lo):.1f}' x2='{x(hi):.1f}' y2='{y(hi):.1f}' stroke='var(--axis)' "
              f"stroke-dasharray='4 3'/><text x='{x(hi) - 4:.1f}' y='{y(hi) + 14:.1f}' text-anchor='end' class='ax'>"
              "perfekt kalibrering</text>")

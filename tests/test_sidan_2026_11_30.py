@@ -134,10 +134,10 @@ def test_historiken_visar_hur_singlar_och_kombos_gick(tmp_path):
     rader = dashboard._historik_fotboll(tmp_path, [])
     assert sorted(r["typ"] for r in rader) == ["kombo", "singel", "singel"]          # bara det som visats som tips
     html = dashboard._historik_html(rader)
-    assert ">3 hörnor<" in html and "Kombo · 7 hörnor · 2 hörnor" in html and "slutade" not in html
+    assert "3 hörnor · odds" in html and "Kombo · 2 spel" in html and "<span>7 hörnor</span>" in html and "<span>2 hörnor</span>" in html and "slutade" not in html
     assert "Visas" not in html and html.index("Ipswich Town") < html.index("AC Milan under 5,5 hörnor")   # nyast först
-    assert "<div class='tal'>1 av 1</div>" in html and "1 väntar" in html and "+71 kr" in html and "−100 kr" in html.replace("-", "−")
-    assert "För få avgjorda spel" not in html and "class='hrad vann'" in html and "class='hrad oppen'" in html
+    assert "1 av 1 gick in" in html and "0 av 1 gick in" in html and "+71 kr" in html and "−100 kr" in html.replace("-", "−")
+    assert "För få avgjorda spel" not in html and "class='hrad pkrad1 vann'" in html and "class='hrad pkrad1 oppen'" in html
     assert "säkra" not in html.lower() and "garant" not in html.lower()
     assert "Ingen historik än" in dashboard._historik_html([])
     # systemets spel räknas med 100 kr per spel
@@ -313,11 +313,13 @@ def test_historiken_har_filter_och_veckor_och_nedrakning_pa_korten():
     rader = [dashboard._historikrad("singel", "A under 5.5 hörnor", "X - Y", 1.7, "vann", 70.0, nu - timedelta(days=1)),
              dashboard._historikrad("kombo", "B + C", "Z - W", 2.4, "oppen", None, nu + timedelta(hours=2))]
     html = dashboard._historik_html(rader)
-    assert "<div class='hlada'>" in html and "class='hfilter'" in html and "data-hf='singel'>Singlar" in html
+    assert "<div class='hlada'>" in html and "class='lgseg htyp'" in html and "data-hf='singel'>Singlar" in html
+    assert "data-hu='vann'>Vunna" in html and "data-hu='oppen'>Väntar" in html and "data-hu='forlorade'" not in html
     assert "data-hf='kombo'>Kombos" in html and "data-hf='system'" not in html and "class='hveckor'" in html
     assert "data-typ='singel' data-st='vann'" in html and "data-kr='70.0'" in html and "data-typ='kombo' data-st='oppen'" in html
     assert re.search(r"data-v='\d{4}-\d{2}'", html)
-    assert "class='hfilter'" not in dashboard._historik_html(rader[:1])                    # en enda sort: inget filter
+    en = dashboard._historik_html(rader[:1])
+    assert "class='hfilter'" not in en and "htyp" not in en                    # en enda sort: inget filter
     kort = dashboard._listor_html([tips(nu + timedelta(hours=3))], [])
     assert "nedr stopp" not in kort and "class='tktid'" in kort    # spelstoppet borttaget, tiden står på lagraden (2026-12-12)
 

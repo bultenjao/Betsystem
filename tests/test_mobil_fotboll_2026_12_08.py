@@ -40,7 +40,7 @@ def test_fotbollen_har_en_statusrad_utan_egna_tider_och_morgonrad():
 
 
 def test_historikens_sammanfattning_en_hel_rad_per_typ_pa_mobilen():
-    assert ".hlada .kpi{gap:8px;grid-template-columns:minmax(0,1fr)}" in dashboard.CSS
+    assert css(".hsrad", "", "grid-template-columns") == "88px minmax(0,1fr) auto"
 
 
 def test_fotbollens_matchkort_lag_pa_var_sin_rad_och_jamna_kort():

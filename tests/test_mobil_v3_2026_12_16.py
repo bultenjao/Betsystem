@@ -15,15 +15,19 @@ def _mobil_v3() -> str:
 def test_mobil_v3_finns_och_galler_bara_mobilen():
     v3 = _mobil_v3()
     assert v3.lstrip().splitlines()[1].startswith("@media (max-width:640px)")
-    for regel in (".mvkort{", ".hrad .hmid{display:contents}"):
+    for regel in (".mvkort{",):
         assert regel in v3, regel
 
 
-def test_historikraden_har_marken_utanfor_rubriken():
-    import inspect
-    kod = inspect.getsource(dashboard)
-    assert "<div class='hmid'>{_hmarken(r)}<b>{E(r['titel'])}</b>" in kod
-
+def test_historikraden_ar_kort_och_oppnas_till_match_och_berattelse():
+    r = dashboard._historikrad("singel", "A under 4,5 hörnor", "Milan - Inter", 1.7, "vann", 70.0, "2026-12-30T19:00:00Z", "slutade 3 hörnor",
+                               ev=.12, ber="<div class='ber'></div>")
+    h = dashboard._historik_html([r])
+    rad = h[h.index("<details class='hrad"):]
+    stangd = rad[:rad.index("</summary>")]
+    assert "A under 4,5 hörnor" in stangd and "3 hörnor · odds 1.70" in stangd and "+70 kr" in stangd
+    assert "MIL" not in stangd and "värde" not in stangd and "class='ber'" not in stangd
+    assert "+12 % värde" in rad and "class='ber'" in rad and "Start 20:00" in rad
 
 def test_kombobenen_far_antal_och_lage_fran_singeln(tmp_path):
     ben1 = dict(match="Pittsburgh Penguins - Tampa Bay Lightning", home="Pittsburgh Penguins", away="Tampa Bay Lightning",

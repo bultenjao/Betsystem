@@ -252,7 +252,7 @@ def datakontroll(root: Path, udata: Path, idag: datetime | None = None) -> list[
 
 def _datakontroll_html(root: Path, udata: Path) -> str:
     rows = "".join(f"<tr><td>{E(d)}</td><td>{_ikon(n)}</td><td>{E(t)}</td></tr>" for d, n, t in datakontroll(root, udata))
-    return ("<h2 id='data'>Datakontroll</h2><div class='panel'><table><tr><th>Underlag</th><th>Status</th>"
+    return ("<h2 id='data'>Datakontroll</h2><div class='panel'><table class='radtab'><tr><th>Underlag</th><th>Status</th>"
             f"<th>Detaljer</th></tr>{rows}</table></div>")
 
 
@@ -528,9 +528,8 @@ KASSA_JS = """<script>{
 const FBMV={farliga:['Dangerous Attacks',1],sot:['Shots On Goal',3],skott:['Shots Total',1],hornor:['Corners',1]};
 const pm=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('sv-SE')+' kr';
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e;}
-let KG=0;
 function ritaKurva(box,kurva,tom){box.replaceChildren();if(kurva.length<2){box.append(el('div','tomt',
- tom||'Kurvan visas när ditt första spel är avgjort.'));return;}const gid='kg'+(++KG);
+ tom||'Kurvan visas när ditt första spel är avgjort.'));return;}
  // ritas i skärmens egen bredd så att texten blir läsbar på telefonen; jämna steg på axeln (2026-12-06)
  const W=Math.max(300,Math.round(box.clientWidth||680)),H=W<520?190:240,L=48,R=58,T=14,B=14,vals=kurva.map(k=>k[1]).concat([0]);
  let lo=Math.min(...vals),hi=Math.max(...vals);const sp=(hi-lo)||100,rå=sp/3,mag=Math.pow(10,Math.floor(Math.log10(rå)));
@@ -540,13 +539,10 @@ function ritaKurva(box,kurva,tom){box.replaceChildren();if(kurva.length<2){box.a
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);
  const add=(n,a,t)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.append(e);return e;};
  const sist=kurva[kurva.length-1],farg=sist[1]>=0?'var(--good)':'var(--neg)';
- const defs=add('defs',{});defs.innerHTML="<linearGradient id='"+gid+"' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='"+
-  (sist[1]>=0?'#22c55e':'#f43f5e')+"' stop-opacity='.35'/><stop offset='1' stop-color='"+(sist[1]>=0?'#22c55e':'#f43f5e')+
-  "' stop-opacity='0'/></linearGradient>";
  for(let v=lo;v<=hi+1e-9;v+=steg){if(Math.abs(v)<1e-9)continue;add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'});
   add('text',{x:L-8,y:y(v)+4,'text-anchor':'end',class:'ax'},Math.round(v).toLocaleString('sv-SE'));}
  const pts=kurva.map((k,i)=>x(i)+','+y(k[1])).join(' ');
- add('polygon',{points:x(0)+','+y(0)+' '+pts+' '+x(kurva.length-1)+','+y(0),fill:'url(#'+gid+')'});
+ add('polygon',{points:x(0)+','+y(0)+' '+pts+' '+x(kurva.length-1)+','+y(0),fill:farg,'fill-opacity':.12});
  add('line',{x1:L,x2:W-R,y1:y(0),y2:y(0),stroke:'var(--axis)','stroke-dasharray':'4 3'});
  add('text',{x:W-R+6,y:y(0)+4,class:'ax'},'0 kr');
  add('polyline',{points:pts,fill:'none',stroke:farg,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
@@ -634,28 +630,30 @@ function ritaFelodds(){const nu=Date.now();document.querySelectorAll('.ufel[data
  document.querySelectorAll('.ufelblk').forEach(b=>{b.hidden=!b.querySelector('.ufel:not([hidden])');});}
 ritaFelodds();setInterval(ritaFelodds,6e4);
 // Historiken: filter och en rad per vecka
-function ritaHist(w){const f=w.dataset.filter||'alla';let dag=null,synligaIDag=0;const veckor={};
+function ritaHist(w){const f=w.dataset.filter||'alla',u=w.dataset.utfall||'alla';let dag=null,synligaIDag=0,syns=0;const veckor={},ku=[];
  const slutaDag=()=>{if(dag)dag.hidden=!synligaIDag;};
  w.querySelectorAll('.hist > *').forEach(e=>{if(e.classList.contains('hdag')){slutaDag();dag=e;synligaIDag=0;return;}
-  const vis=f==='alla'||e.dataset.typ===f;e.hidden=!vis;if(!vis)return;synligaIDag++;
-  if(f==='alla'&&e.dataset.dubbel)return;   // singel som ingår i en visad kombo av två singlar: kombon räknas i stället (2026-12-19)
+  if(!e.classList.contains('hrad'))return;
+  const typ=f==='alla'||e.dataset.typ===f,vis=typ&&(u==='alla'||e.dataset.st===u);e.hidden=!vis;if(vis){synligaIDag++;syns++;}
+  if(!typ||f==='alla'&&e.dataset.dubbel)return;   // singel som ingår i en visad kombo av två singlar: kombon räknas i stället (2026-12-19)
   const v=e.dataset.v||'';const x=veckor[v]||(veckor[v]={n:0,in:0,vant:0,kr:0});
-  if(e.dataset.st==='oppen')x.vant++;else if(e.dataset.st!=='ogiltigt'){x.n++;if(e.dataset.st==='vann')x.in++;x.kr+=parseFloat(e.dataset.kr)||0;}});
- slutaDag();const kb=w.querySelector('.hkurva');if(kb){let s=0;const ku=[['start',0]];
-  [...w.querySelectorAll('.hist .hrad')].reverse().forEach(e=>{if(e.hidden||e.dataset.st==='oppen'||e.dataset.st==='ogiltigt'||(f==='alla'&&e.dataset.dubbel))return;
-   s+=parseFloat(e.dataset.kr)||0;ku.push([e.dataset.v||'',s]);});
-  ritaKurva(kb,ku,'Kurvan visas när det första tipset är avgjort.');}
+  if(e.dataset.st==='oppen')x.vant++;else if(e.dataset.st!=='ogiltigt'){x.n++;if(e.dataset.st==='vann')x.in++;const kr=parseFloat(e.dataset.kr)||0;x.kr+=kr;ku.unshift([v,kr]);}});
+ slutaDag();const ing=w.querySelector('.hingen');if(ing)ing.hidden=syns>0;
+ // summan, kurvan och veckorna följer typen, aldrig utfallet
+ w.querySelectorAll('.hsum').forEach(e=>{e.hidden=e.dataset.hs!==f&&w.querySelectorAll('.hsum').length>1;});
+ const kb=w.querySelector('.hkurva');if(kb){let s=0;ritaKurva(kb,[['start',0]].concat(ku.map(k=>[k[0],s+=k[1]])),'Kurvan visas när det första spelet är avgjort.');}
  const box=w.querySelector('.hveckor');if(!box)return;box.replaceChildren();
  const lista=Object.entries(veckor).filter(([v])=>v).sort((a,b)=>b[0].localeCompare(a[0]));if(!lista.length)return;
  box.append(el('div','dtitel','Per vecka'));
  for(const [v,x] of lista){const r=el('div','vrad');const bar=el('span','vbar');const fy=el('i');
   fy.style.width=((x.n?x.in/x.n:0)*100)+'%';bar.append(fy);
-  r.append(el('span','vnamn','Vecka '+Number(v.split('-')[1])),bar,
-   el('span','vtxt',(x.n?x.in+' av '+x.n+' gick in':'inga avgjorda')+(x.vant?' · '+x.vant+' väntar':'')),
+  r.append(el('span','vnamn','v. '+Number(v.split('-')[1])),bar,
+   el('span','vtxt',x.n?x.in+' av '+x.n+' gick in':x.vant+' väntar'),
    el('span','vkr '+(x.kr>0?'pos':x.kr<0?'neg':''),x.n?pm(x.kr)+' ('+pc(x.kr/(100*x.n))+')':''));box.append(r);}}
 function pc(a){const v=Math.round(a*100);return v===0?'0 %':(v>0?'+':'−')+Math.abs(v)+' %';}
-document.addEventListener('click',e=>{const b=e.target.closest('.hfilter button');if(!b)return;const w=b.closest('.hlada');
- w.dataset.filter=b.dataset.hf;w.querySelectorAll('.hfilter button').forEach(x=>x.classList.toggle('vald',x===b));ritaHist(w);});
+document.addEventListener('click',e=>{const b=e.target.closest('.hlada [data-hf],.hlada [data-hu]');if(!b)return;const w=b.closest('.hlada');
+ if(b.dataset.hf)w.dataset.filter=b.dataset.hf;else w.dataset.utfall=b.dataset.hu;
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('vald',x===b);x.setAttribute('aria-pressed',String(x===b));});ritaHist(w);});
 document.querySelectorAll('.hlada').forEach(ritaHist);
 // Provperioden | Testperioden (2026-12-19): en del i taget, valet sparas per flik
 {const PV='betsystem-period-'+(document.querySelector('.pseg [data-pv=jan]')?'jan':'test');const visa=(w,v)=>{w.querySelectorAll(':scope>.pseg button').forEach(b=>b.classList.toggle('vald',b.dataset.pv===v));
@@ -2604,6 +2602,12 @@ def _skala(linje, fakt) -> float:
     return max(l * 1.5, l + 3, float(fakt or 0) * 1.1, 1.0)
 
 
+def _har_startat(start) -> bool:
+    """Har matchen börjat? Okänd tid räknas som startad."""
+    t = pd.to_datetime(str(start or ""), utc=True, errors="coerce")
+    return pd.isna(t) or t <= pd.Timestamp.now(tz="UTC")
+
+
 def _livedel(b: dict, liten: bool = False) -> str:
     """Räknaren mot linjen: antal, linje, stapel och en rad text. Webbläsaren uppdaterar den under matchen."""
     from .tips import _tal
@@ -2619,11 +2623,13 @@ def _livedel(b: dict, liten: bool = False) -> str:
     enhet = b.get("enhet") or (lv or {}).get("enhet") or ""
     if enhet and (fakt is not None or lv):
         lin = enhet + (f" · {lin}" if lin else "")    # "13 hörnor · linje 10,5", ingen upprepad mening
+    # utan livedata sägs det först när matchen har börjat; före start finns inget att säga
+    utan = "" if lv or not _har_startat(b.get("start")) else "Ingen livedata · rättas efter matchen"
     return (f"<div class='pkl{' liten' if liten else ''}'{data} data-max='{mx:.2f}'>"
             f"<div class='pkrad'><span class='pktal'>{'' if fakt is None else E(_tal(fakt))}</span>"
             f"<span class='pklin'>{E(lin)}</span></div>"
             f"<div class='pkbar'><i class='pkfyll' style='{fyll}'></i>{stl}</div>"
-            + (f"<div class='pktxt'>{'' if lv else 'Ingen livedata · rättas efter matchen'}</div>" if b.get("status") == "oppen" else "")
+            + (f"<div class='pktxt'>{utan}</div>" if b.get("status") == "oppen" else "")
             + "</div>")
 
 
@@ -2708,7 +2714,7 @@ def _pkkort(p: dict, nu=None) -> str:
     if st == "oppen" and not slut:
         return f"<article class='{klass}' {attr}>{_pk_etikett(st, sist, p['sport'])}{_korthuvud(titel, p['odds'])}{inre}</article>"
     kr = (f"<b class='pkkr {'pos' if p['kr'] > 0 else 'neg' if p['kr'] < 0 else ''}'>{_fmt_kr(p['kr'])} kr</b>"
-          if p.get("kr") is not None else "")
+          if p.get("kr") is not None else "<span></span>")
     return (f"<details class='{klass} pkrad1' {attr}><summary>{_pk_etikett(st, sist, p['sport'])}"
             f"<span class='pkmitt'><b class='kspel'>{E(titel)}</b><small>{E(_pk_under(p, ben))}</small></span>{kr}</summary>"
             f"<div class='pkinne'>{inre}</div></details>")
@@ -2783,7 +2789,9 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", 
         return ""
     vantande = sorted((p for p in poster if p.get("vantar")), key=lambda p: p["forst"]) if delar != "avgjort" else []
     poster = [p for p in poster if not p.get("vantar")]
-    if kompakt:
+    if kompakt and delar == "avgjort":
+        poster = [p for p in poster if p["status"] != "oppen"][:8] + [p for p in poster if p["status"] == "oppen"]
+    elif kompakt:
         poster = sorted(poster, key=lambda p: p["status"] != "oppen")[:8]
     # spel vars match är slut men inte rättad står under Avgjort, märkta "Väntar på rättning" (2026-12-14, användarens val)
     _nu = pd.Timestamp(nu) if nu is not None else pd.Timestamp.now(tz="UTC")
@@ -3696,31 +3704,18 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
     return rader + _historik_system(picks)
 
 
-def _hmarken(r: dict) -> str:
-    """Lagmärken framför raden i historiken: båda lagen per match (kombon: en grupp per match)."""
-    grupper = []
-    for match in str(r.get("under") or "").split(" · "):
-        hemma, sep, borta = match.partition(" - ")
-        if sep:
-            grupper.append(f"{LM.marke(hemma, 'liten')}{LM.marke(borta, 'liten')}")
-    if not grupper or (r.get("typ") == "singel" and len(grupper) != 1):
-        return ""
-    return "<span class='hlm'>" + "<i class='hlmsep'></i>".join(grupper) + "</span>"
-
-
-def _hutfall(r: dict, typnamn: dict, ord_: dict) -> str:
+def _hutfall(r: dict, ord_: dict) -> str:
     """Raden under rubriken i historiken: bara utfallet ("39 skott på mål", "13 hörnor"), utan matchnamn och
-    rättningens förklaring (2026-12-07, användarens val); kombo och systemspel märks med typen."""
+    rättningens förklaring (2026-12-07, användarens val)."""
     delar = []
     for d in str(r.get("detalj") or "").split(" · "):
         d = re.sub(r"\s*\(.*$", "", d).strip()
         d = re.sub(r"^slutade\s+", "", d)
         if d:
             delar.append(d)
-    typ = "" if r.get("typ") == "singel" else typnamn.get(r.get("typ"), "")
     if not delar:
         delar = [ord_.get(r.get("status"), "")] if r.get("status") in ("oppen", "ogiltigt") else []
-    return " · ".join(x for x in [typ] + delar if x)
+    return " · ".join(x for x in delar if x)
 
 
 def _hvarde(ev) -> str:
@@ -3751,43 +3746,70 @@ def _historik_perioder(rader: list[dict]) -> str:
     prov = [r for r in rader if r.get("period") not in ("test", "jan")]
     jan = [r for r in rader if r.get("period") == "jan"]
     pt = pappersbok.provperiod(namn="test")
-    tom = ("<div class='tomt stort'><b>Inga tips i testperioden än</b>"
-           f"Testperioden {E(_kort_datum(pt['start']))}–{E(_kort_datum(pt['slut']))}.</div>")
-    tom_jan = "<div class='tomt stort'><b>Inga spel med Januarimodellen än</b>De visas här så fort de har visats på Dagens spel.</div>"
+    tom = ("<p class='tomlage'><b>Inga tips i testperioden än</b>"
+           f"Testperioden {E(_kort_datum(pt['start']))}–{E(_kort_datum(pt['slut']))}.</p>")
+    tom_jan = "<p class='tomlage'><b>Inga spel med Januarimodellen än</b>De visas här så fort de har visats på Dagens spel.</p>"
     if not _visa_tidigare():
         return _historik_html(jan) if jan else tom_jan
     return _periodvaxel(_historik_html(test) if test else tom, _historik_html(prov),
                         (_historik_html(jan) if jan else tom_jan) if pappersbok.AKTIV == "jan" else "")
 
 
+TYPNAMN = {"singel": "Singlar", "kombo": "Kombos", "system": "Systemspel"}
+
+
+def _hsumma(rader: list[dict], typ: str = "") -> dict:
+    """Resultatet i historiken, 100 kr per spel: ogiltiga räknas inte, och en singel som ingår i en visad kombo av två
+    singlar räknas bara när singlarna visas för sig (användarens beslut 2026-12-19)."""
+    d = [r for r in rader if (r["typ"] == typ if typ else not r.get("dubbel"))]
+    klara = [r for r in d if r["status"] in ("vann", "forlorade")]
+    kr = sum(float(r["kr"] or 0) for r in klara)
+    return dict(n=len(klara), inne=sum(r["status"] == "vann" for r in klara), kr=kr,
+                roi=kr / (100 * len(klara)) if klara else None, vantar=sum(r["status"] == "oppen" for r in d))
+
+
+def _tecken(kr: float) -> str:
+    return "pos" if kr > 0 else "neg" if kr < 0 else ""
+
+
+def _hsammanfattning(rader: list[dict], typer: list[str]) -> str:
+    """Resultat, antal, träff och avkastning högst upp i Historik; en ruta per typ som växlar med filtret."""
+    ut = ""
+    for t in ["alla"] + (typer if len(typer) > 1 else []):
+        x = _hsumma(rader, "" if t == "alla" else t)
+        celler = "".join(f"<div><small>{n}</small><b class='{k}'>{v}</b></div>" for n, v, k in (
+            ("Avgjorda", str(x["n"]), ""), ("Gick in", f"{x['inne']} <i>{_p(x['inne'] / x['n'], 0)}</i>" if x["n"] else "–", ""),
+            ("Avkastning", _pct(x["roi"]) if x["n"] else "–", _tecken(x["kr"]) if x["n"] else ""), ("Väntar", str(x["vantar"]), "")))
+        delar = ""
+        if t == "alla" and len(typer) > 1:
+            for u in typer:
+                y = _hsumma(rader, u)
+                delar += (f"<div class='hsrad'><span>{TYPNAMN[u]}</span><span>{str(y['inne']) + ' av ' + str(y['n']) + ' gick in' if y['n'] else 'inga avgjorda'}</span>"
+                          f"<b class='{_tecken(y['kr'])}'>{_fmt_kr(y['kr']) + ' kr (' + _pct(y['roi']) + ')' if y['n'] else '–'}</b></div>")
+        ut += (f"<div class='hsum' data-hs='{t}'{'' if t == 'alla' else ' hidden'}><div class='hstal'><small>Resultat</small>"
+               f"<b class='{_tecken(x['kr'])}'>{_fmt_kr(x['kr'])} kr</b></div><div class='hsceller'>{celler}</div>{delar}</div>")
+    return ut
+
+
 def _historik_html(rader: list[dict]) -> str:
-    """Historik: hur singlarna, kombosarna och systemets spel gick. Nyast först. Papperspengar, 100 kr per spel."""
+    """Historik: hur singlarna, kombosarna och systemets spel gick. Nyast först. Papperspengar, 100 kr per spel.
+
+    Sammanfattningen överst, filter för typ och utfall, och en kort rad per spel som öppnas till matchen, värdet och
+    berättelsen (2026-12-30)."""
     from .dashboard_matcher import DAGAR, MAN, STHLM
     if not rader:
-        return ("<div class='tomt stort'><b>Ingen historik än</b>"
-                "Singlar och kombos hamnar här så fort de har visats på sidan.</div>")
-    kort, avgjorda = "", 0
-    for typ, namn in (("singel", "Singlar"), ("kombo", "Kombos"), ("system", "Systemets spel")):
-        d = [r for r in rader if r["typ"] == typ]
-        if not d:
-            continue
-        klara = [r for r in d if r["status"] in ("vann", "forlorade")]
-        avgjorda += len(klara)
-        kr = sum(float(r["kr"] or 0) for r in klara)
-        vantar = sum(r["status"] == "oppen" for r in d)
-        roi = kr / (100 * len(klara)) if klara else 0.0          # 100 kr per spel; ogiltiga räknas inte
-        under = " · ".join(t for t in ((f"<span class='{'pos' if kr > 0 else 'neg' if kr < 0 else ''}'>{_fmt_kr(kr)} kr "
-                                         f"({_pct(roi)})</span>" if klara else ""), f"{vantar} väntar" if vantar else "") if t)
-        kort += _kort(namn, f"{sum(r['status'] == 'vann' for r in klara)} av {len(klara)}" if klara else "–",
-                      "gick in" if klara else "inga avgjorda än", f"<div class='sub'>{under}</div>" if under else "")
-    typer = [t for t in ("singel", "kombo", "system") if any(r["typ"] == t for r in rader)]
-    filter_ = ("<div class='hfilter' role='tablist'>" + "".join(
-        f"<button type='button' role='tab' class='{'vald' if k == 'alla' else ''}' data-hf='{k}'>{n}</button>"
-        for k, n in [("alla", "Alla")] + [(t, {"singel": "Singlar", "kombo": "Kombos", "system": "Systemspel"}[t]) for t in typer])
-        + "</div>") if len(typer) > 1 else ""
-    tecken = {"vann": "✓", "forlorade": "✕", "ogiltigt": "–", "oppen": "…"}
-    ord_ = {"vann": "gick in", "forlorade": "gick inte in", "ogiltigt": "ogiltigt", "oppen": "väntar"}
-    typnamn = {"singel": "Singel", "kombo": "Kombo", "system": "Systemspel"}
+        return "<p class='tomlage'><b>Ingen historik än</b>Singlar och kombos hamnar här så fort de har visats på sidan.</p>"
+    typer = [t for t in TYPNAMN if any(r["typ"] == t for r in rader)]
+    filter_ = ("<div class='lgseg htyp' role='group' aria-label='Typ'>" + "".join(
+        f"<button type='button' class='{'vald' if k == 'alla' else ''}' aria-pressed='{'true' if k == 'alla' else 'false'}' data-hf='{k}'>{n}</button>"
+        for k, n in [("alla", "Alla")] + [(t, TYPNAMN[t]) for t in typer]) + "</div>") if len(typer) > 1 else ""
+    lagen = [(k, n) for k, n in (("vann", "Vunna"), ("forlorade", "Förlorade"), ("oppen", "Väntar"), ("ogiltigt", "Ogiltiga"))
+             if any(r["status"] == k for r in rader)]
+    if len(lagen) > 1:
+        filter_ += ("<div class='hfilter' role='group' aria-label='Utfall'>" + "".join(
+            f"<button type='button' class='{'vald' if k == 'alla' else ''}' aria-pressed='{'true' if k == 'alla' else 'false'}' data-hu='{k}'>{n}</button>"
+            for k, n in [("alla", "Alla")] + lagen) + "</div>")
+    ord_ = {"vann": "gick in", "forlorade": "gick inte in", "ogiltigt": "ogiltigt, insatsen tillbaka", "oppen": "väntar"}
     ut, dag_nu = [], None
     forst = pd.Timestamp("1970-01-01", tz="UTC")
     for r in sorted(rader, key=lambda r: r["tid"] if r["tid"] is not None else forst, reverse=True):
@@ -3797,18 +3819,33 @@ def _historik_html(rader: list[dict]) -> str:
             ut.append(f"<div class='hdag'>{E(dag or 'Okänd dag')}</div>")
             dag_nu = dag
         vecka = "" if t is None else f"{t.isocalendar()[0]}-{t.isocalendar()[1]:02d}"
-        kr = "" if r["kr"] is None or r["status"] == "oppen" else \
-            f"<span class='hkr {'pos' if r['kr'] > 0 else 'neg' if r['kr'] < 0 else ''}'>{_fmt_kr(float(r['kr']))} kr</span>"
-        under = _hutfall(r, typnamn, ord_)
-        ut.append(f"<div class='hrad {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
-                  f"data-kr='{'' if r['kr'] is None or r['status'] == 'oppen' else round(float(r['kr']), 2)}'"
-                  f"{' data-dubbel=1' if r.get('dubbel') else ''}>"
-                  f"<span class='hst' aria-hidden='true'>{tecken[r['status']]}</span>"
-                  f"<div class='hmid'>{_hmarken(r)}<b>{E(r['titel'])}</b><div class='sub tkm'>{E(under)}</div>{r.get('ber') or ''}</div>"
-                  f"<div class='hho'><span class='uodds'>{r['odds']:.2f}</span>{_hvarde(r.get('ev'))}{kr}</div></div>")
-    kurva = "<div class='panel diagram hkurvbox'><div class='dtitel'>Resultat över tid</div><div class='hkurva'></div></div>"
-    return (f"<div class='hlada'><div class='kpi'>{kort}</div>{filter_}{kurva}"
-            f"<div class='hveckor'></div><div class='panel hist'>{''.join(ut)}</div></div>")
+        oppen = r["kr"] is None or r["status"] == "oppen"
+        kr = "<span></span>" if oppen else f"<b class='pkkr hkr {_tecken(r['kr'])}'>{_fmt_kr(float(r['kr']))} kr</b>"
+        ben = str(r["titel"]).split(" + ") if r["typ"] != "singel" else []
+        utfall = _hutfall(r, ord_)
+        titel = f"{'Kombo' if r['typ'] == 'kombo' else 'Systemspel'} · {len(ben)} spel" if len(ben) > 1 else str(r["titel"])
+        under = str(r["titel"]) if len(ben) > 1 else utfall
+        matcher = [m for m in str(r.get("under") or "").split(" · ") if m]
+        rad = [f"<div class='tkrad'>{LM.matchkod(m)}</div>" for m in matcher]
+        fakta_ben = [x for x in utfall.split(" · ") if x]
+        if len(ben) > 1:            # benen var för sig, med sin match och sitt utfall när källan har dem
+            par = len(ben) == len(matcher)
+            inre = "".join(f"<div class='hben'>{E(b)}<span>{E(fakta_ben[i]) if len(fakta_ben) == len(ben) else ''}</span></div>"
+                           + (rad[i] if par else "") for i, b in enumerate(ben)) + ("" if par else "".join(rad))
+            inre += f"<div class='sub'>{E(utfall)}</div>" if utfall and len(fakta_ben) != len(ben) else ""
+        else:
+            inre = "".join(rad)
+        fakta = [_hvarde(r.get("ev")), "" if t is None else f"Start {t:%H:%M}"]
+        inre += f"<div class='sub'>{' · '.join(x for x in fakta if x)}</div>{r.get('ber') or ''}"
+        ut.append(f"<details class='hrad pkrad1 {r['status']}' data-typ='{r['typ']}' data-st='{r['status']}' data-v='{vecka}' "
+                  f"data-kr='{'' if oppen else round(float(r['kr']), 2)}'{' data-dubbel=1' if r.get('dubbel') else ''}><summary>"
+                  f"<i class='pkikon'>{PK_ETIKETT.get(r['status'], ('', ''))[0]}</i><span class='pkmitt'><b class='kspel'>{E(titel)}</b>"
+                  f"<small>{E(' · '.join(x for x in (under, f"odds {r['odds']:.2f}") if x))}</small></span>{kr}</summary>"
+                  f"<div class='pkinne'>{inre}</div></details>")
+    kurva = ("<div class='htva'><div class='panel diagram hkurvbox'><div class='dtitel'>Resultat över tid</div><div class='hkurva'></div></div>"
+             "<div class='hveckor'></div></div>") if any(r["status"] in ("vann", "forlorade") for r in rader) else ""
+    return (f"<div class='hlada'>{_hsammanfattning(rader, typer)}{kurva}{filter_}<div class='pklista hist'>{''.join(ut)}"
+            "<p class='hingen' hidden>Inga spel med det valet.</p></div></div>")
 
 
 # ------------------------------------------------------------------ statusrad, måndagskort och Sammanfattning (2026-12-06)
@@ -3863,29 +3900,27 @@ def _bedomning(x: dict) -> tuple[str, str]:
 
 
 def _sfrad(x: dict, sport: str, kombo: bool = False) -> str:
-    """En rad under "Idag" på Sammanfattning: sport, spelet, lagen med märken, tid, bedömning och odds. Ett tryck
+    """En rad under "Spel att ta" på Sammanfattning: spelet, sporten, matchen och tiden, bedömning och odds. Ett tryck
     leder till sportens Dagens spel, där hela kortet finns."""
-    ikon = "Hockey" if sport == "hockey" else "Fotboll"
+    ben = list(x.get("ben") or []) if kombo else [x]
     if kombo:
-        ben = list(x.get("ben") or [])
-        mitt = "".join(f"<div class='sfben'><b>{E(_rubrik(b))}</b><span class='sfm'>{LM.matchrad(str(b.get('match', '')), 'liten')}"
-                       f"<i>{E(_avspark(b.get('start')))}</i></span></div>" for b in ben)
-        mitt = f"<div class='sft'>Kombo · {len(ben)} spel</div>{mitt}"
-        dom = "<span class='dom rod'>Spela inte</span>" if x.get("stopp") else "<span class='dom'>Kombo</span>"
+        titel = " + ".join(_rubrik(b) for b in ben)
+        dom = "<span class='dom rod'>Spela inte</span>" if x.get("stopp") else f"<span class='dom'>Kombo · {len(ben)} spel</span>"
     else:
         bed, farg = _bedomning(x)
-        mitt = (f"<div class='sft'>{E(_rubrik(x))}</div><span class='sfm'>{LM.matchrad(str(x.get('match', '')), 'liten')}"
-                f"<i>{E(_avspark(x.get('start')))}</i></span>")
-        dom = f"<span class='dom {farg}'>{E(bed)}</span>"
-    start = _forsta_start(x.get("ben") or []) if kombo else str(x.get("start") or "")
-    return (f"<div class='sfrad' role='button' tabindex='0' data-tillsport='{sport}' data-start='{E(start)}'><span class='sfikon' aria-hidden='true'>{ikon}</span>"
-            f"<div class='sfmitt'>{mitt}</div><div class='sfh'>{dom}<span class='uodds'>{float(x.get('odds', 0)):.2f}</span></div></div>")
+        titel, dom = _rubrik(x), f"<span class='dom {farg}'>{E(bed)}</span>"
+    start = _forsta_start(ben) if kombo else str(x.get("start") or "")
+    matcher = "".join(LM.matchkod(m) for m in dict.fromkeys(str(b.get("match", "")) for b in ben))
+    return (f"<div class='sfrad' role='button' tabindex='0' data-tillsport='{sport}' data-start='{E(start)}'>"
+            f"<div class='kh'><b class='kspel'>{E(titel)}</b><span class='uodds'>{float(x.get('odds', 0)):.2f}</span></div>"
+            f"<div class='tkrad'>{matcher}<span class='tktid'>{E(_avspark(start))}</span></div>"
+            f"<div class='sfh'>{dom}<small>{'Hockey' if sport == 'hockey' else 'Fotboll'}</small></div></div>")
 
 
 def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list,
                          h_tips: list | None = None, h_kombos: list | None = None) -> str:
     """Sammanfattning (2026-12-07, användarens val "Idag först"): båda sporterna på en sida, i den här ordningen:
-    dagens singlar och kombos, pågår och avgjort, träff och kronor per sport sedan testperiodens start, veckan."""
+    pågår, spel att ta, avgjort, träff och kronor per sport sedan testperiodens start, veckan."""
     from . import livelage as LL
     from . import statistik as ST
     from . import vecka as VK
@@ -3896,9 +3931,9 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
              + [(min(str(b.get("start") or "") for b in c["ben"]), _sfrad(c, "hockey", True)) for c in hk]
              + [(min(str(b.get("start") or "") for b in c["ben"]), _sfrad(c, "fotboll", True)) for c in ff["kombos"]])
     rader.sort(key=lambda r: str(r[0]))
-    idag = (_blockrub("Idag", f"<span class='blkn'>{len(rader)}</span>")
-            + ("<div class='sflista'>" + "".join(r[1] for r in rader) + "</div>" if rader
-               else "<p class='lugnrad'><i></i>Inga spel just nu</p>"))
+    idag = (_blockrub("Spel att ta", f"<span class='blkn'>{len(rader)}</span>")
+            + ("<div class='pagrid sflista'>" + "".join(r[1] for r in rader) + "</div>" if rader
+               else "<p class='tomlage'>Inga spel just nu</p>"))
     alla = sorted(h_poster + LL.poster(udata, "fotboll", framat_h=LL.FRAMAT_H), key=lambda p: p["forst"], reverse=True)
     if not rader and _pagar_nu(alla):
         idag = ""
@@ -3917,14 +3952,15 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
     else:
         perioder = _periodvaxel(del_(hrader, frader, "Sedan testperiodens start"), prov)
     return ("<div id='sammanfattning' hidden><div class='hero'><h1>Sammanfattning</h1></div>"
+            + _pagar_html(alla, kompakt=True, delar="pagar")
             + (f"<section class='blk{' tkdel' if rader else ''}'>{idag}</section>" if idag else "")
-            + _pagar_html(alla, kompakt=True)
+            + _pagar_html(alla, kompakt=True, delar="avgjort")
             + perioder
             + "</div>")
 
 
-FOTBOLL_TOM = ("<div class='tomt stort'><b>Här kommer fotbollen</b>"
-               "Första hämtningen görs vid nästa körning.</div>")
+FOTBOLL_TOM = ("<p class='tomlage'><b>Här kommer fotbollen</b>"
+               "Första hämtningen görs vid nästa körning.</p>")
 
 
 
@@ -4009,9 +4045,9 @@ def _nasta_matchdag(start) -> str:
     """Tom Matcher-flik: bara när nästa matchdag är, inga lag (användarens val 2026-12-15)."""
     t = _ts(start)
     if t is None:
-        return "<p class='lugnrad fmnasta'><i></i>Inga matcher det närmaste dygnet</p>"
+        return "<p class='tomlage fmnasta'>Inga matcher det närmaste dygnet</p>"
     sv = t.tz_convert("Europe/Stockholm")
-    return (f"<p class='lugnrad fmnasta'><i></i>Nästa matchdag<span>{VECKODAGAR[sv.weekday()]} {sv.day} "
+    return (f"<p class='tomlage fmnasta'>Nästa matchdag <span>{VECKODAGAR[sv.weekday()]} {sv.day} "
             f"{MANADER[sv.month - 1]}</span></p>")
 
 
@@ -4234,6 +4270,15 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
 SPELANSVAR = "<p class='spelansvar'>18+ · Spelpaus.se · Stödlinjen 020-81 91 00 · Data: MoneyPuck.com</p>"
 
 
+def _statistik_topp(rader: list, alla: list, udata: Path) -> str:
+    """Statistik i samma ordning i båda sporterna: Träffar modellen? (med låset bredvid på datorn), veckan, uppdelat."""
+    from . import statistik as ST
+    from . import vecka as VK
+    vecka = VK.veckoval(alla)
+    return (f"<div class='sttva'>{ST.traff_html(rader)}{ST.las_html(udata)}</div>"
+            + (f"<section class='blk'>{_blockrub('Veckan')}{vecka}</section>" if vecka else "") + ST.uppdelning_html(rader))
+
+
 def _fotboll_statistik(udata: Path) -> str:
     """Fotbollens Statistik (2026-12-06, användarens val: en per sport): träffar modellen, uppdelat, provperioden."""
     from . import statistik as ST
@@ -4241,10 +4286,8 @@ def _fotboll_statistik(udata: Path) -> str:
     rader = ST.fotbollsrader(udata)
     alla = ST.fotbollsrader(udata, "alla") if _visa_tidigare() else rader
     fynd = _fynd_sektion(_fran_perioden(_las_skanningar(udata / DB_NAMN))) if (udata / DB_NAMN).exists() else ""
-    from . import vecka as VK
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
-            + VK.veckoval(alla) + ST.traff_html(rader) + ST.las_html(udata)
-            + ST.uppdelning_html(rader) + _provperiod_html(udata, sport="fotboll")
+            + _statistik_topp(rader, alla, udata) + _provperiod_html(udata, sport="fotboll")
             + _tidigare_perioder(udata, "fotboll")
             + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{fynd}{SPELANSVAR}</details>"
             + "</div>")
@@ -4449,7 +4492,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     if idag_spel:                                               # 2. dagens spel: systemets spel, singlar och kombos
         idag.append("<div class='picks'>" + "".join(_spelkort(x, i) for i, x in enumerate(idag_spel, 1)) + "</div>")
     elif not an:
-        idag.append("<div class='tomt stort'>Ingen analys körd än: python3 scripts/dagens.py</div>")
+        idag.append("<p class='tomlage'>Ingen analys körd än: python3 scripts/dagens.py</p>")
     idag.append(filer["spel"])
     if an:
         idag.append(_inga_spel("hockey", bool(filer["tips"] or filer["kombos"] or idag_spel)))
@@ -4462,8 +4505,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag.append(filer["uppladdning"])                           # 4. en rad, med Att ladda upp och stegen bakom
     # Statistik (2026-12-06): veckan och träffar modellen först, tekniken hopfälld längst ned
     system.append("<div class='hero'><h1>Statistik</h1></div>")
-    system.append(VK.veckoval(ST.hockeyrader(udata, "alla") if _visa_tidigare() else hrader))
-    system.append(ST.traff_html(hrader) + ST.las_html(udata) + ST.uppdelning_html(hrader))
+    system.append(_statistik_topp(hrader, ST.hockeyrader(udata, "alla") if _visa_tidigare() else hrader, udata))
     teknik = [_korlogg(udata)]
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar
@@ -4513,10 +4555,10 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
             stt = {"vann": "vann", "forlorade": "förlorade", "ogiltigt": "ogiltigt"}.get(x.get("status") or "", "öppet")
             ut = "" if x.get("utfall") is None else _fmt_kr(x["utfall"])
             kl = "pos" if (x.get("utfall") or 0) > 0 else "neg" if (x.get("utfall") or 0) < 0 else ""
-            rows.append(f"<tr><td>{E(_svensk(x.get('tid', ''), '%m-%d'))}</td><td>{E(str(x.get('beskrivning', '')))}</td>"
+            rows.append(f"<tr><td>{E(_kort_datum(_svensk(x.get('tid', ''), '%Y-%m-%d')))}</td><td>{E(str(x.get('beskrivning', '')))}</td>"
                         f"<td class='num'>{x['odds']:.2f}</td><td><span class='bricka {E(stt)}'>{E(stt)}</span></td>"
                         f"<td class='num {kl}'>{ut}</td></tr>")
-        senaste = ("<div class='panel'><table><tr><th>Dag</th><th>Spel</th><th class='num'>Odds</th><th>Status</th>"
+        senaste = ("<div class='panel'><table class='radtab spelrad'><tr><th>Dag</th><th>Spel</th><th class='num'>Odds</th><th>Status</th>"
                    "<th class='num'>Resultat</th></tr>" + "".join(rows) + "</table></div>")
     if sb.spel:          # tomma kurvor visas inte förrän systemet har haft ett spel
         teknik.append(_sektion("systemkassa", "Systemets spel", "Alla föreslagna spel à 100 kr.",

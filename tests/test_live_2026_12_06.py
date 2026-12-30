@@ -122,7 +122,7 @@ def test_veckan_summeras_med_basta_och_samsta_marknad_och_narmaste_missen():
     assert s["basta"]["namn"] == "Hörnor för laget" and s["samsta"]["namn"] == "Kort i matchen"
     assert s["narmast_miss"]["faktiskt"] == 6.0
     html = VK.kort_html(s, "Veckan hittills")
-    assert "30 nov–6 dec" in html and "en från att gå in" in html and "<b class='rakna'>2</b> av 5 gick in" in html
+    assert "30 nov–6 dec" in html and "en från att gå in" in html and "<b>2</b> av 5 gick in" in html
     assert VK.kort_html(VK.sammanfatta([], VK.veckostart(NU, 1), VK.veckostart(NU, 0)), "Förra veckan") == ""
 
 

@@ -207,6 +207,7 @@ def uppdelning(rader: list[dict], nyckel) -> list[dict]:
 
 # ---- visning -----------------------------------------------------------------------------------------------------------
 
+FA_SPEL = 10           # färre avgjorda än så tonas ned i tabellerna: 1 av 1 är inget resultat (2026-12-30)
 MIN_FOR_DOM = 30       # färre avgjorda singlar än så: ingen dom, bara siffrorna
 SIDA = {True: "Över", False: "Under"}
 
@@ -216,15 +217,15 @@ def _pct(x: float) -> str:
 
 
 def _kr(x: float) -> str:
-    return f"{x:+,.0f}".replace(",", " ").replace("-", "−")
+    return "0" if abs(x) < 0.5 else f"{x:+,.0f}".replace(",", " ").replace("-", "−")
 
 
 def _stapel(namn: str, andel: float, klass: str, band: tuple[float, float] | None = None) -> str:
     b = "" if band is None else (f"<i class='stband' style='left:{band[0] * 100:.1f}%;width:{(band[1] - band[0]) * 100:.1f}%'>"
                                  "</i>")
-    return (f"<div class='strad'><span class='stnamn'>{E(namn)}</span><div class='stbar'>{b}"
+    return (f"<div class='strad'><span>{E(namn)}</span><div class='kbar stbar'>{b}"
             f"<i class='stfyll {klass}' style='width:{min(max(andel, 0), 1) * 100:.1f}%'></i></div>"
-            f"<b class='stpct'>{_pct(andel)}</b></div>")
+            f"<b>{_pct(andel)}</b></div>")
 
 
 def dom(t: dict) -> tuple[str, str, str]:
@@ -245,10 +246,9 @@ def dom(t: dict) -> tuple[str, str, str]:
 def traff_html(rader: list[dict]) -> str:
     t = traffbild(rader)
     etikett, farg, mening = dom(t)
-    ut = ["<section class='sektion sttraffar'><div class='sekhuvud'><h2>Träffar modellen?</h2></div>"
-          "<div class='panel sttraff'>"]
+    ut = ["<section class='blk'><div class='blkh'><h2 class='blkrub'>Träffar modellen?</h2></div><div class='panel sttraff'>"]
     ut.append(f"<div class='sttopp'><div class='sttal'><b>{t['vunna']}</b> av {t['n']} gick in</div>"
-              f"<span class='dom {farg}'>{E(etikett)}</span></div>")
+              f"<span class='dom {farg}'>{E(etikett)}</span></div>" if t["n"] else "<p class='sub'>Inga avgjorda spel än.</p>")
     if t["n"]:
         n = t["n"]
         ut.append(_stapel("Gick in", t["vunna"] / n, "fakt", (t["lag"], t["hog"]))
@@ -256,16 +256,16 @@ def traff_html(rader: list[dict]) -> str:
                   + (_stapel("Sammanvägt", t["vagd"] / n, "mod") if t["vagd"] else "")
                   + _stapel("Oddset väntade", t["odds"] / n, "odds"))
         if mening:
-            ut.append(f"<p class='stdom'>{E(mening)}</p>")
+            ut.append(f"<p class='sub'>{E(mening)}</p>")
         tips = traffbild([r for r in rader if r["tips"]])
         if tips["n"]:
             vantat = f"{tips['modell']:.1f}".replace(".", ",")
             ut.append(f"<p class='sub'>Dagens singlar: {tips['vunna']} av {tips['n']} (modellen {vantat})</p>")
         if t["klasser"]:
-            rad = "".join(f"<tr><td>{E(k['namn'])}</td><td class='num'>{k['n']}</td>"
+            rad = "".join(f"<tr{'' if k['n'] >= FA_SPEL else ' class=fa'}><td>{E(k['namn'])}</td><td class='num'>{k['n']}</td>"
                           f"<td class='num'><b>{_pct(k['vunna'] / k['n'])}</b></td><td class='num'>{_pct(k['modell'])}</td>"
                           f"<td class='num'>{_pct(k['odds'])}</td></tr>" for k in t["klasser"])
-            ut.append("<details class='stklass'><summary>Per chans enligt modellen</summary><table><tr><th>Modellens chans</th>"
+            ut.append("<details class='tkmer stklass'><summary>Per chans enligt modellen</summary><table><tr><th>Modellens chans</th>"
                       "<th class='num'>Spel</th><th class='num'>Gick in</th><th class='num'>Modellen</th>"
                       f"<th class='num'>Oddset</th></tr>{rad}</table></details>")
     ut.append("</div></section>")
@@ -306,7 +306,7 @@ def las_html(udata: Path) -> str:
         return ""
     r = lasraknare(udata)
     bakgrund = f"i bakgrunden {r['bakgrund']}" + (f" ({r['bakgrund_in']} gick in)" if r["bakgrund"] else "")
-    return ("<section class='sektion'><div class='sekhuvud'><h2>Låset</h2></div><div class='panel sttraff'>"
+    return ("<section class='blk'><div class='blkh'><h2 class='blkrub'>Låset</h2></div><div class='panel sttraff'>"
             f"<div class='sttopp'><div class='sttal'><b>{r['totalt']}</b> av {JAN.LASMAL} avgjorda</div></div>"
             f"{_stapel('Båda sporterna', r['totalt'] / JAN.LASMAL, 'fakt')}"
             f"<p class='sub'>Singlar {r['singlar']} · kombos {r['kombos']} · {bakgrund}</p></div></section>")
@@ -316,19 +316,21 @@ def _tabell(titel: str, grupper: list[dict], namn=lambda g: str(g)) -> str:
     if not grupper:
         return ""
     rad = []
-    for g in grupper:
-        kl = "pos" if g["kr"] > 0 else "neg" if g["kr"] < 0 else ""
-        traff = f"{g['vunna']} av {g['avgjorda']}" if g["avgjorda"] else "–"
-        roi = "" if g["roi"] is None else f"{g['roi'] * 100:+.0f} %".replace("-", "−")
-        rad.append(f"<tr><td>{E(namn(g['namn']))}<div class='stspel'>{g['spel']} spel"
-                   + (f" · {g['spel'] - g['avgjorda']} öppna" if g["spel"] > g["avgjorda"] else "") + "</div></td>"
-                   f"<td class='num'>{traff}</td>"
+    for g in (g for g in grupper if g["avgjorda"]):
+        n, fa = g["avgjorda"], g["avgjorda"] < FA_SPEL
+        kl = "" if fa else "pos" if g["kr"] > 0 else "neg" if g["kr"] < 0 else ""
+        roi = "få spel" if fa else f"{g['roi'] * 100:+.0f} %".replace("-", "−")
+        oppna = f"<small>{g['spel'] - n} öppna</small>" if g["spel"] > n else ""
+        rad.append(f"<tr{' class=fa' if fa else ''}><td>{E(namn(g['namn']))}{oppna}</td>"
+                   f"<td class='num'>{g['vunna']} av {n}<small>{'' if fa else _pct(g['vunna'] / n)}</small></td>"
                    f"<td class='num'>{'–' if g['modell'] is None else _pct(g['modell'])}</td>"
-                   f"<td class='num {kl}'>{_kr(g['kr']) + ' kr' if g['avgjorda'] else '–'}"
-                   f"<div class='stspel'>{roi}"
-                   "</div></td></tr>")
+                   f"<td class='num {kl}'>{_kr(g['kr'])} kr<small>{roi}</small></td></tr>")
+    oavgjorda = ", ".join(f"{namn(g['namn'])} ({g['spel']})" for g in grupper if not g["avgjorda"])
+    fot = f"<p class='sub'>Väntar: {E(oavgjorda)}</p>" if oavgjorda else ""
+    if not rad:
+        return f"<div class='panel stdel'><h3>{E(titel)}</h3>{fot}</div>"
     return (f"<div class='panel stdel'><h3>{E(titel)}</h3><table><tr><th></th><th class='num'>Gick in</th>"
-            f"<th class='num'>Modellen</th><th class='num'>Resultat</th></tr>{''.join(rad)}</table></div>")
+            f"<th class='num'>Modellen</th><th class='num'>Resultat</th></tr>{''.join(rad)}</table>{fot}</div>")
 
 
 FLYTT = {"vart": "Åt vårt håll", "mot": "Mot oss", "samma": "Oförändrad"}
@@ -350,7 +352,7 @@ def uppdelning_html(rader: list[dict]) -> str:
     ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
     if len(ligor) > 1:
         delar.append(_tabell("Per liga", ligor))
-    return ("<section class='sektion'><div class='sekhuvud'><h2>Uppdelat</h2></div>"
+    return ("<section class='blk'><div class='blkh'><h2 class='blkrub'>Uppdelat</h2></div>"
             f"<div class='stgrid'>{''.join(delar)}</div></section>")
 
 
@@ -362,16 +364,16 @@ def kompakt_html(rader: list[dict], namn: str, ikon: str, sport: str) -> str:
     etikett, farg, _ = dom(t)
     kl = "pos" if kr > 0 else "neg" if kr < 0 else ""
     if t["n"]:
-        stapel = (f"<div class='vkbar' role='img' aria-label='{t['vunna'] / t['n']:.0%} gick in, modellen väntade "
+        stapel = (f"<div class='kbar vkbar' role='img' aria-label='{t['vunna'] / t['n']:.0%} gick in, modellen väntade "
                   f"{t['modell'] / t['n']:.0%}'><i style='width:{t['vunna'] / t['n']:.1%}'></i>"
                   f"<s style='left:{t['modell'] / t['n']:.1%}'></s></div>"
                   f"<div class='vkleg'><span>Modellen väntade <b>{_tal1(t['modell'])}</b></span></div>")
     else:
         stapel = ""
-    return (f"<div class='panel skomp'><div class='skh'><b>{E((ikon + ' ') if ikon else '')}{E(namn)}</b><span class='dom {farg}'>{E(etikett)}</span></div>"
-            f"<div class='vkmitt'><div><div class='vktal'><b class='rakna'>{t['vunna']}</b> av {t['n']} gick in</div>{stapel}</div>"
-            f"<div class='vkkr {kl}'><b class='rakna'>{_kr(kr)} kr</b><small>{len(klara)} avgjorda</small></div></div>"
-            f"<button type='button' class='tillsport' data-tillsport='{E(sport)}'>Visa {E(namn.lower())} →</button></div>")
+    return (f"<div class='panel skomp'><div class='skh'><h3>{E((ikon + ' ') if ikon else '')}{E(namn)}</h3><span class='dom {farg}'>{E(etikett)}</span></div>"
+            f"<div class='vkmitt'><div><div class='sttal'>{'<b>' + str(t['vunna']) + '</b> av ' + str(t['n']) + ' gick in' if t['n'] else 'Inga avgjorda singlar'}</div>{stapel}</div>"
+            f"<div class='vkkr {kl}'><b>{_kr(kr)} kr</b><small>{len(klara)} avgjorda</small></div></div>"
+            f"<button type='button' class='tillsport' data-tillsport='{E(sport)}'>Visa {E(namn.lower())}</button></div>")
 
 
 def _tal1(x: float) -> str:

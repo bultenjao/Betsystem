@@ -47,7 +47,7 @@ def test_igar_raknar_nhl_per_speldag(tmp_path):
 
 
 def test_mobilen_veckorader_rubriker_och_marke():
-    assert css(".vrad", MOBIL, "grid-template-columns") == "64px minmax(0,1fr) auto"       # beloppet går inte utanför
+    assert css(".vrad", MOBIL, "grid-template-columns") == "40px 48px minmax(0,1fr) auto"       # beloppet går inte utanför
     assert css(".marke .mdash", MOBIL, "display") == "none" and "nästa koll vid nästa körning" not in dashboard.build.__code__.co_consts
     assert dashboard._kort_datum("2026-12-19") == "19 dec"
 

@@ -43,14 +43,13 @@ def test_sammanfattningens_pagar_far_ingen_ram():
 
 
 def test_historiken_visar_bara_utfallet():
-    typ = {"kombo": "Kombo", "system": "Systemets spel"}
     ord_ = {"oppen": "väntar", "ogiltigt": "ogiltigt"}
     r = {"typ": "singel", "status": "vann", "detalj": "slutade 39 skott på mål (MIN 21, PHI 18; NHL)"}
-    assert dashboard._hutfall(r, typ, ord_) == "39 skott på mål"
+    assert dashboard._hutfall(r, ord_) == "39 skott på mål"
     k = {"typ": "kombo", "status": "forlorade", "detalj": "slutade 7 hörnor · slutade 2 hörnor"}
-    assert dashboard._hutfall(k, typ, ord_) == "Kombo · 7 hörnor · 2 hörnor"
-    assert dashboard._hutfall({"typ": "singel", "status": "oppen", "detalj": ""}, typ, ord_) == "väntar"
-    assert dashboard._hutfall({"typ": "singel", "status": "vann", "detalj": ""}, typ, ord_) == ""
+    assert dashboard._hutfall(k, ord_) == "7 hörnor · 2 hörnor"
+    assert dashboard._hutfall({"typ": "singel", "status": "oppen", "detalj": ""}, ord_) == "väntar"
+    assert dashboard._hutfall({"typ": "singel", "status": "vann", "detalj": ""}, ord_) == ""
 
 
 def test_takten_raknar_pausen_som_spelade_perioder():

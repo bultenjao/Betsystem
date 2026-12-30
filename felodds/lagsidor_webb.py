@@ -32,8 +32,8 @@ function lgHuvud(fb){return `<div class='ltr lth' aria-hidden='true'><span>#</sp
 // ---- hockey
 const NHLDIV={Eastern:['Atlantic','Metropolitan'],Western:['Central','Pacific']};
 function lgNhlRad(t,pos,klass){return `<button type='button' class='ltr${klass?' '+klass:''}' data-nab='${lgE(t.ab)}'><span>${pos}</span><span class='ll'>${lgNhl(t.ab)}<b>${lgE(t.kort||t.namn)}</b>${lgOppen(LAGD.nhl.spel[t.ab])?"<i class='lspel' title='Vi har ett öppet spel i lagets match'></i>":''}</span><span>${t.m}</span><span>${t.gm}</span><span>${t.im}</span><span class='ld'>${lgPm(t.gm-t.im)}</span><span class='lpo'>${t.p}</span></button>`;}
-function lgNhlTabell(){const D=LAGD.nhl.lag||[];if(!D.length)return "<p class='lgtom'>Tabellen har inte hämtats än.</p>";
- let h=`<div class='lgseg'>`+[['div','Division'],['wc','Wildcard'],['liga','Liga']].map(([k,t])=>`<button type='button' data-nvy='${k}' class='${LS.nvy===k?'vald':''}'>${t}</button>`).join('')+`</div>`;
+function lgNhlTabell(){const D=LAGD.nhl.lag||[];if(!D.length)return lgToppVal()+"<p class='lgtom'>Tabellen har inte hämtats än.</p>";
+ let h=`<div class='lgval'>${lgToppVal()}<div class='hfilter'>`+[['div','Division'],['wc','Wildcard'],['liga','Liga']].map(([k,t])=>`<button type='button' data-nvy='${k}' class='${LS.nvy===k?'vald':''}' aria-pressed='${LS.nvy===k}'>${t}</button>`).join('')+`</div></div>`;
  const kort=(rub,rader,grans,klass)=>`<section class='lgkort${klass?' '+klass:''}'><h3>${rub}</h3>${lgHuvud()}${rader.map((t,i)=>lgNhlRad(t,i+1,i===grans?'grans':'')).join('')}</section>`;
  if(LS.nvy==='liga')h+=kort('NHL',D.slice().sort((a,b)=>a.ligapos-b.ligapos),-1);
  else for(const [konf,divs] of Object.entries(NHLDIV)){h+=`<div class='lgkonf'><h2>${konf}</h2><div class='lggrid'>`;
@@ -43,6 +43,7 @@ function lgNhlTabell(){const D=LAGD.nhl.lag||[];if(!D.length)return "<p class='l
  const tid=LAGD.nhl.tid?new Date(LAGD.nhl.tid).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace(/\./g,''):'';
  return h+(tid?`<p class='lgnot'>Uppdaterad ${tid}</p>`:'');}
 function lgNhlNamn(ab,reserv){const t=(LAGD.nhl.lag||[]).find(x=>x.ab===ab);return t?t.namn:reserv||ab;}
+function lgNhlKort(ab){const t=(LAGD.nhl.lag||[]).find(x=>x.ab===ab);return t?t.kort||t.namn:ab;}
 function lgNhlSida(ab){const t=(LAGD.nhl.lag||[]).find(x=>x.ab===ab);if(!t){LS.nlag=null;lsSpara();return lgNhlTabell();}
  const l10=t.l10||[0,0,0],form=`<span class='lgformr' data-lgform></span>`;
  lgNhlHamta(ab).then(c=>{if(LS.nlag===ab)lgNhlFyll(ab,c);});
@@ -70,7 +71,7 @@ function lgNhlFyll(ab,c){const g=((c.sch&&c.sch.games)||[]).filter(x=>x.gameType
  const sen=klar.slice(-10);
  const f=document.querySelector('[data-lgform]');if(f)f.innerHTML=sen.map(x=>{const u=lgNhlUtfall(ab,x);return `<i class='${u.r}' title='${u.r}'></i>`;}).join('');
  if(s)s.innerHTML=`<h3>Senaste 10</h3>`+(sen.length?`<div class='lglista'>`+sen.slice().reverse().map(x=>{const u=lgNhlUtfall(ab,x);
-   return `<div class='lgm'><span class='lgd'>${lgDag(x.startTimeUTC)}</span><span class='lgmot'><em>${u.h?'mot':'@'}</em>${lgNhl(u.mo.abbrev)}<b>${lgE(lgNhlNamn(u.mo.abbrev))}</b></span><span class='lgres'>${u.eg.score}–${u.mo.score}${u.ex&&u.ex!=='REG'?` <small>${u.ex==='OT'?'förl.':'str.'}</small>`:''}</span><span class='lgr ${u.r}'>${u.r}</span></div>`;}).join('')+`</div>`:(c.sch?"<p class='lgtom'>Inga spelade matcher än.</p>":fel));
+   return `<div class='lgm'><span class='lgd'>${lgDag(x.startTimeUTC)}</span><span class='lgmot'><em>${u.h?'hemma':'borta'}</em>${lgNhl(u.mo.abbrev)}<b>${lgE(lgNhlKort(u.mo.abbrev))}</b></span><span class='lgres'>${u.eg.score}–${u.mo.score}${u.ex&&u.ex!=='REG'?` <small>${u.ex==='OT'?'förl.':'str.'}</small>`:''}</span><span class='lgr ${u.r}'>${u.r}</span></div>`;}).join('')+`</div>`:(c.sch?"<p class='lgtom'>Inga spelade matcher än.</p>":fel));
  if(sp){const sk=((c.st&&c.st.skaters)||[]).slice().sort((a,b)=>b.points-a.points||b.goals-a.goals).slice(0,5);
   const gk=((c.st&&c.st.goalies)||[]).filter(x=>x.gamesStarted>0).sort((a,b)=>b.gamesStarted-a.gamesStarted).slice(0,2);
   const foto=u=>/^https:\/\/assets\.nhle\.com\//.test(u||'')?`<img class='lgfoto' src='${lgE(u)}' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.style.visibility="hidden"'>`:`<span class='lgfoto'></span>`;
@@ -91,9 +92,9 @@ async function lgFarsk(){if(Date.now()-lgSt<10*6e4||location.protocol.indexOf('h
 function lgNhlRita(anim){const box=document.getElementById('nhllag');if(!box)return;
  let inre,smal=false;
  if(SPS.pid){inre=spSida(SPS.pid,SPS.ptyp);smal=true;}
- else if(SPS.lvy==='spelare')inre=lgToppVal()+spLista();
+ else if(SPS.lvy==='spelare')inre=spLista();
  else if(LS.nlag){inre=lgNhlSida(LS.nlag);smal=true;}
- else inre=lgToppVal()+lgNhlTabell();
+ else inre=lgNhlTabell();
  box.innerHTML=`<div class='${anim?'lgin':''}${smal?' lgsmal':''}'>${inre}</div>`;
  if(typeof ritaNedr==='function')ritaNedr();}
 // ---- Spelare (2026-12-15): Lag | Spelare, listor med sortering, spelarsida med de tio senaste matcherna
@@ -147,7 +148,7 @@ function spRader(){if(!SPD)return [];const mv=SPS.lista==='mv';let r=mv?SPD.mv:S
   for(const k of sek)if(a[k]!==b[k])return (b[k]||0)-(a[k]||0);return a.namn.localeCompare(b.namn,'sv');});}
 function spKlassKol(c,grp){return 'c'+(c.g===grp?' vis':'')+(c.k===SPS.sort?' ss':'');}
 function spRubrik(kol,grp){return `<div class='spr sph' style='--n:${kol.length};--nm:${kol.filter(c=>c.g===grp).length}'><span>#</span><span></span>`+
- kol.map(c=>`<button type='button' class='${spKlassKol(c,grp)}' data-ssort='${c.k}' title='${lgE(c.t||c.r)}'>${c.r}${c.k===SPS.sort?`<i>${SPS.dir<0?'▼':'▲'}</i>`:''}</button>`).join('')+`</div>`;}
+ kol.map(c=>`<button type='button' class='${spKlassKol(c,grp)}' data-ssort='${c.k}' aria-label='Sortera efter ${lgE(c.t||c.r)}${c.k===SPS.sort?(SPS.dir<0?', högst först':', lägst först'):''}' title='${lgE(c.t||c.r)}'>${c.r}${c.k===SPS.sort?`<i>${SPS.dir<0?'▼':'▲'}</i>`:''}</button>`).join('')+`</div>`;}
 function spRad(x,i,kol,grp){const mv=SPS.lista==='mv';
  return `<button type='button' class='spr' style='--n:${kol.length};--nm:${kol.filter(c=>c.g===grp).length}' data-spid='${+x.id}' data-sptyp='${mv?'mv':'ut'}'><span>${i+1}</span>`+
   `<span class='spn'>${spFoto(x.id,x.lag)}<span><b>${lgE(x.namn)}</b><small>${lgNhl(x.lag)}${lgE(x.lag)}${mv?'':' · '+lgE(x.pos==='D'?'B':x.pos)}${x.rookie&&SPS.lista!=='rook'?" <span class='sprk' title='Rookie'>R</span>":''}</small></span></span>`+
@@ -159,13 +160,13 @@ function spBody(){const kol=spKol(),mv=SPS.lista==='mv',grupper=SPGRP[mv?'mv':'u
   (r.length>visa.length?`<button type='button' class='spmer' data-svis='1'>Visa fler · ${visa.length} av ${r.length}</button>`:'')+`</div>`+
   (c&&c.kv?`<p class='spnot'>${lgE(c.t)}: minst ${spKval()} matcher.</p>`:'');}
 function spLista(){if(!SPD){spHamta().then(()=>{if(SPS.lvy==='spelare')lgNhlRita(false);}).catch(()=>{if(SPS.lvy==='spelare')lgNhlRita(false);});
-  return spFel?"<p class='lgtom'>Spelarstatistiken kunde inte hämtas. Ladda om sidan om en stund.</p>":"<p class='lgtom'>Hämtar spelarna …</p>";}
+  return lgToppVal()+(spFel?"<p class='lgtom'>Spelarstatistiken kunde inte hämtas. Ladda om sidan om en stund.</p>":"<p class='lgtom'>Hämtar spelarna …</p>");}
  const mv=SPS.lista==='mv';
  const tid=SPD.tid?new Date(SPD.tid).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace(/\./g,''):'';
- return `<div class='sphuvud'><div class='lgseg'>`+SPLISTOR.map(([k,t])=>`<button type='button' data-slista='${k}' class='${SPS.lista===k?'vald':''}'>${t}</button>`).join('')+`</div>`+
+ return `<div class='lgval'>${lgToppVal()}<div class='hfilter'>`+SPLISTOR.map(([k,t])=>`<button type='button' data-slista='${k}' class='${SPS.lista===k?'vald':''}' aria-pressed='${SPS.lista===k}'>${t}</button>`).join('')+`</div></div>`+
   `<div class='spfilter'>${spLagVal(false)}`+
-  `<input id='spsok' type='search' placeholder='Sök spelare' autocomplete='off' value='${lgE(SPS.sok)}' aria-label='Sök spelare'></div></div>`+
-  `<div class='spgrp'>`+SPGRP[mv?'mv':'ut'].map(([k,t])=>`<button type='button' data-sgrp='${k}' class='${SPS.grp===k?'vald':''}'>${t}</button>`).join('')+`</div>`+
+  `<input id='spsok' type='search' placeholder='Sök spelare' autocomplete='off' value='${lgE(SPS.sok)}' aria-label='Sök spelare'></div>`+
+  `<div class='spgrp'>`+SPGRP[mv?'mv':'ut'].map(([k,t])=>`<button type='button' data-sgrp='${k}' class='${SPS.grp===k?'vald':''}' aria-pressed='${SPS.grp===k}'>${t}</button>`).join('')+`</div>`+
   `<div id='spbody'>${spBody()}</div>`+(tid?`<p class='lgnot'>Säsongen ${lgE(String(SPD.sasong||'').replace(/^(\d{4})\d{2}(\d{2})$/,'$1/$2'))} · grundserien · uppdaterad ${tid}</p>`:'');}
 function spBodyRita(){const b=document.getElementById('spbody');if(b)b.innerHTML=spBody();}
 const SPC={};
@@ -204,7 +205,7 @@ function spFyll(id,typ,c){const la=c.la||{},mv=typ==='mv'||la.position==='G';
  const box=document.getElementById('spsenaste');if(!box)return;
  const log=((c.lo&&c.lo.gameLog)||[]).slice(0,10);
  if(!log.length){box.innerHTML=`<h3>Senaste 10 matcherna</h3><p class='lgtom'>${c.lo?'Inga matcher än i grundserien.':'NHL svarade inte just nu.'}</p>`;return;}
- const dag=x=>lgDag(x.gameDate),mot=x=>`<span class='lgmot'><em>${x.homeRoadFlag==='H'?'mot':'@'}</em>${lgNhl(x.opponentAbbrev)}<b>${lgE(x.opponentAbbrev)}</b></span>`;
+ const dag=x=>lgDag(x.gameDate),mot=x=>`<span class='lgmot'><em>${x.homeRoadFlag==='H'?'hemma':'borta'}</em>${lgNhl(x.opponentAbbrev)}<b>${lgE(x.opponentAbbrev)}</b></span>`;
  let h=`<h3>Senaste ${log.length} matcherna</h3>`;
  if(!mv){const mx=Math.max(1,...log.map(x=>x.shots||0)),snS=log.reduce((a,x)=>a+(x.shots||0),0)/log.length,snP=log.reduce((a,x)=>a+(x.points||0),0)/log.length;
   const sx=SPD&&SPD.ut.find(y=>y.id===+id);
