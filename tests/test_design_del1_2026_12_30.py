@@ -50,7 +50,7 @@ def test_kombon_ar_inne_forst_nar_alla_ben_ar_inne():
     const K=[kort([['oppen','livein'],['oppen',null]]),kort([['oppen','livein'],['vann',null]]),kort([['oppen','livein'],['forlorade',null]]),
              kort([['oppen','pagar'],['oppen','livein']])];
     const document={querySelectorAll:q=>q==='.pk'?K:[]};
-    function ritaBen(e){return e.live} function visaStartade(){} function doljStartade(){} function ritaLage(){}
+    function ritaBen(e){return e.live} function visaStartade(){} function rensaAvgjort(){} function doljStartade(){} function ritaLage(){}
     """ + _funk("pkSlut") + "\n" + _funk("ritaLive") + "\nritaLive();console.log(JSON.stringify(K.map(k=>[k.ord.textContent,k.classList.contains('livein')])));"
     assert _js(kod) == [["Pågår · 1 av 2 inne", False], ["Alla ben inne", True], ["Gick emot", False], ["Live · 1 av 2 inne", False]]
 

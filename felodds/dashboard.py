@@ -961,7 +961,15 @@ function benIkon(k,lage){if(!k.classList.contains('pkben'))return;const i=k.quer
 function visaStartade(){const nu=Date.now();document.querySelectorAll('.pk.vantar').forEach(k=>{if(nu>=Date.parse(k.dataset.start))k.classList.remove('vantar');});
  document.querySelectorAll('.padel[data-pagar]').forEach(d=>{const n=d.querySelectorAll('.pk:not(.vantar)').length;d.hidden=!n;
   const b=d.querySelector('.blkn');if(b)b.textContent=n;const s=d.closest('section.pa');if(s&&s.dataset.bara==='pagar')s.hidden=!n;});}
-function ritaLive(){visaStartade();doljStartade();document.querySelectorAll('.pk').forEach(k=>{if(k.dataset.st!=='oppen'||k.classList.contains('vantar'))return;
+// Ett rättat spel försvinner från Avgjort 12 timmar efter att matchen är klar; summan räknas på dem som är kvar (2026-12-30)
+function rensaAvgjort(){const nu=Date.now();document.querySelectorAll('.klardel').forEach(d=>{let andrat=false;
+  d.querySelectorAll('.pk[data-bort]:not([hidden])').forEach(k=>{if(nu>=Date.parse(k.dataset.bort)){k.hidden=true;andrat=true;}});if(!andrat)return;
+  const kvar=[...d.querySelectorAll('.pk:not([hidden])')],avg=kvar.filter(k=>(k.dataset.st==='vann'||k.dataset.st==='forlorade')&&k.dataset.dubbel===undefined);
+  const s=d.querySelector('.parsum');if(s){s.hidden=!avg.length;const kr=avg.reduce((x,k)=>x+(parseFloat(k.dataset.kr)||0),0),b=document.createElement('b');
+   b.className=kr>0?'pos':kr<0?'neg':'';b.textContent=(kr>0?'+':kr<0?'−':'')+Math.abs(Math.round(kr)).toLocaleString('sv-SE')+' kr';
+   s.replaceChildren(avg.filter(k=>k.dataset.st==='vann').length+' av '+avg.length+' gick in · ',b);}
+  if(!kvar.length){d.hidden=true;const p=d.closest('section.pa');if(p&&!p.querySelector('.padel:not([hidden])'))p.hidden=true;}});}
+function ritaLive(){visaStartade();rensaAvgjort();doljStartade();document.querySelectorAll('.pk').forEach(k=>{if(k.dataset.st!=='oppen'||k.classList.contains('vantar'))return;
   // alla ben räknas, även de utan livesiffror: en kombo är inne först när varje ben har gått in (2026-12-30)
   const lagen=(k.classList.contains('kombo')?[...k.querySelectorAll('.pkben')]:[k]).map(b=>{const e=b.querySelector('.pkl[data-live]');
    return b.dataset.st==='vann'?'livein':b.dataset.st==='forlorade'?'liveut':e?ritaBen(e):null;});
@@ -2722,6 +2730,8 @@ def _pkkort(p: dict, nu=None) -> str:
     ben = p.get("ben") if p["typ"] != "singel" else None
     sist = max((str(b.get("start") or "") for b in (ben or [p])), default="") or str(p["forst"])
     attr = f"data-id='{E(p['id'])}' data-st='{st}' data-start='{E(p['forst'])}' data-sist='{E(sist)}' data-sport='{p['sport']}'"
+    if st != "oppen":
+        attr += f" data-bort='{_bort(p).isoformat()}' data-kr='{float(p.get('kr') or 0):g}'{' data-dubbel' if p.get('dubbel') else ''}"
     klass = f"pk{' kombo' if ben else ''} {st}{' vantar' if p.get('vantar') else ''}"
     titel = f"Kombo · {len(ben)} spel" if ben else str(p["titel"])
     if ben:
@@ -2740,6 +2750,14 @@ def _pkkort(p: dict, nu=None) -> str:
     return (f"<details class='{klass} pkrad1' {attr}><summary>{_pk_etikett(st, sist, p['sport'])}"
             f"<span class='pkmitt'><b class='kspel'>{E(titel)}</b><small>{E(_pk_under(p, ben))}</small></span>{kr}</summary>"
             f"<div class='pkinne'>{inre}</div></details>")
+
+
+def _bort(p: dict) -> pd.Timestamp:
+    """När ett rättat spel försvinner från Avgjort: 12 timmar efter att sista matchen är klar (användarens önskemål
+    2026-12-30). Det ligger kvar i Historik. Webbläsaren gör samma sak (`rensaAvgjort`) mellan ombyggnaderna."""
+    from .livelage import AVGJORT_H, MATCH_H
+    t = [x for x in (_ts(b.get("start")) for b in (p.get("ben") or [p])) if x is not None] or [_ts(p["forst"])]
+    return max(t) + pd.Timedelta(hours=MATCH_H[p.get("sport") or "hockey"] + AVGJORT_H)
 
 
 def _pagar_h(sport: str) -> float:
@@ -2823,7 +2841,7 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", 
         t = [x for x in t if x is not None]
         return bool(t) and _nu > max(t) + pd.Timedelta(hours=PAGAR_H[p.get("sport") or "hockey"])
     oppna = [p for p in poster if p["status"] == "oppen" and not slut(p)] if delar != "avgjort" else []
-    klara = [p for p in poster if p["status"] != "oppen" or slut(p)] if delar != "pagar" else []
+    klara = [p for p in poster if p["status"] != "oppen" and _bort(p) > _nu or p["status"] == "oppen" and slut(p)] if delar != "pagar" else []
     if not oppna and not klara and not vantande:
         return ""
     bara = " data-bara='pagar'" if delar == "pagar" else ""
@@ -2842,7 +2860,8 @@ def _pagar_html(poster: list[dict], kompakt: bool = False, delar: str = "bada", 
         krk = "pos" if summa > 0 else "neg" if summa < 0 else ""
         sm = (f"<span class='parsum'>{vunna} av {len(avg)} gick in · <b class='{krk}'>{_fmt_kr(summa)} kr</b></span>"
               if avg else "")
-        ut += (_blockrub("Avgjort", sm) + "<div class='pklista'>" + "".join(_pkkort(p, _nu) for p in klara) + "</div>")
+        ut += ("<div class='klardel'>" + _blockrub("Avgjort", sm) + "<div class='pklista'>"
+               + "".join(_pkkort(p, _nu) for p in klara) + "</div></div>")
     return ut + "</section>"
 
 

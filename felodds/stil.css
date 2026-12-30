@@ -1517,7 +1517,7 @@ details.elva>div{margin-top:8px;color:var(--text-secondary);line-height:1.5}
 }
 /* spelkortet */
 .tk,article.pk{min-width:0;padding:16px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r3)}
-.tkdel[hidden],.tk[hidden],.pk.vantar,.padel[hidden],.pa[hidden],.tomspel[hidden]{display:none}
+.tkdel[hidden],.tk[hidden],.pk[hidden],.klardel[hidden],.parsum[hidden],.pk.vantar,.padel[hidden],.pa[hidden],.tomspel[hidden]{display:none}
 .tkgrid,.pagrid{display:grid;gap:12px;align-items:start}
 .tkgrid+.tkgrid{margin-top:12px}
 .kh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}

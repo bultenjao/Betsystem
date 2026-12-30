@@ -156,13 +156,13 @@ def test_pagar_och_avgjort_ar_egna_delar_med_samma_kort():
     rad = dict(typ="singel", status="vann", kr=97.0, odds=1.97, titel="Över 10,5 hörnor i matchen", match="Elversberg - Stuttgart",
                linje=10.5, faktiskt=13.0, enhet="hörnor", id="a", forst="2026-12-06T14:30:00Z", sport="fotboll")
     oppen = dict(rad, status="oppen", kr=None, faktiskt=None, id="b", live=None)
-    html = dashboard._pagar_html([oppen, rad])
+    html = dashboard._pagar_html([oppen, rad], nu="2026-12-06T15:30:00Z")
     assert "Pågår nu</h2>" in html and "Avgjort</h2>" in html
     assert "1 av 1 gick in" in html and "<span class='pklin'>hörnor · linje 10,5</span>" in html and "<details class='pk vann pkrad1'" in html and "13 hörnor · odds 1.97" in html
     assert "linjen var" not in html                                           # ingen upprepad mening på avgjorda kort
-    assert "Avgjort</h2>" not in dashboard._pagar_html([oppen])
-    assert "Pågår nu" not in dashboard._pagar_html([oppen, rad], delar="avgjort")
-    assert "Avgjort</h2>" not in dashboard._pagar_html([oppen, rad], delar="pagar")
+    assert "Avgjort</h2>" not in dashboard._pagar_html([oppen], nu="2026-12-06T15:30:00Z")
+    assert "Pågår nu" not in dashboard._pagar_html([oppen, rad], delar="avgjort", nu="2026-12-06T15:30:00Z")
+    assert "Avgjort</h2>" not in dashboard._pagar_html([oppen, rad], delar="pagar", nu="2026-12-06T15:30:00Z")
 
 
 def test_dagens_spel_ordning_pagar_spel_avgjort_ladda_upp(tmp_path):

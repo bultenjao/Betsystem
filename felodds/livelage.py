@@ -23,6 +23,8 @@ import pandas as pd
 
 FONSTER_H = 20                  # pågående och avgjorda tips visas så länge efter start
 PAGAR_H = {"hockey": 4.0, "fotboll": 2.5}     # så länge efter start kan matchen pågå
+MATCH_H = {"hockey": 2.75, "fotboll": 2.0}    # så länge en match brukar vara: då är spelet klart
+AVGJORT_H = 12.0                               # ett rättat spel ligger under Avgjort så länge efter att det är klart (2026-12-30)
 LIVEFIL = "live.json"
 FRAMAT_H = 14.0                                # kommande tips som ligger dolda på sidan tills nedsläpp
 NHL_BAS = "https://api-web.nhle.com/v1"
@@ -178,7 +180,7 @@ def poster(udata: Path, sport: str, nu: datetime | None = None, framat_h: float 
         if not starter:
             continue
         forst = min(starter)
-        if not (nu - pd.Timedelta(hours=FONSTER_H) <= forst <= nu + pd.Timedelta(hours=framat_h)):
+        if not (nu - pd.Timedelta(hours=FONSTER_H) <= max(starter) and forst <= nu + pd.Timedelta(hours=framat_h)):
             continue
         kr = x.get("utfall") if sport == "hockey" else x.get("vinst")
 

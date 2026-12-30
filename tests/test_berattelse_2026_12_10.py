@@ -149,7 +149,7 @@ def test_avgjort_kortet_och_historiken_visar_kurvan(tmp_path):
                  marknad="Antal skott på mål av Carolina Hurricanes - Inklusive förlängning")]
     (tmp_path / "spelbok_mojliga.json").write_text(json.dumps({"spel": spel}), encoding="utf-8")
     p = LL.poster(tmp_path, "hockey", nu=datetime(2026, 12, 10, 6, 0, tzinfo=timezone.utc))
-    html_ = D._pagar_html(p)
+    html_ = D._pagar_html(p, nu=datetime(2026, 12, 10, 6, 0, tzinfo=timezone.utc))
     assert "class='berk vann'" in html_ and "Linjen passerades med 28:e skottet" in html_
     rader = D._historik_hockey(tmp_path, [])
     assert "Linjen passerades med 28:e skottet" in D._historik_html(rader)
