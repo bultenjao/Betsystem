@@ -728,12 +728,15 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                 if eff in ("analys", "uppdatering"):
                     print(f"Dagens {eff} görs vid nästa körning; nu loggas bara oddsen.")
                     eff = "skanning" if har_nyckel else "inkorg"
+        from felodds import modellkoll
         saknas = saknade_spelarfiler(Path(root) / "data" / "raw") if (res["matchfiler"] or vantar) and nhl_filer_ok else []
         if saknas:
             nhl_filer_ok = False
             print(f"Spelarfiler saknas ({', '.join(saknas)}): NHL-filerna analyseras inte förrän underlaget är komplett.")
         if (res["matchfiler"] or vantar) and not nhl_filer_ok:
             print("Unibet-filerna är sparade och analyseras automatiskt vid nästa körning när NHL-datan går att hämta.")
+            modellkoll.spara(lage / "data", "hockey", [modellkoll.punkt("Analysen", False, "väntar: NHL-datan är inte komplett"
+                                                                       + (f", saknar {', '.join(saknas)}" if saknas else ""))])
         if (res["matchfiler"] or vantar) and nhl_filer_ok:
             dagar = {d: [] for d in vantar}
             for f in res["matchfiler"]:
@@ -741,8 +744,9 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
             for dag in sorted(dagar):
                 try:   # Unibet-filerna: hela marknaden (inga anrop); nya filer sparas som ögonblicksbild
                     inkorg.analysera(lage, dict(res, datum=dag, matchfiler=dagar[dag] or vantar.get(dag, [])))
-                except Exception as e:   # får aldrig stoppa dagens spel
+                except Exception as e:   # får aldrig stoppa dagens spel, men ska synas (notis via modellkoll)
                     print(f"Analysen av Unibet-filerna ({dag}) misslyckades: {type(e).__name__}: {str(e)[:200]}")
+                    modellkoll.spara(lage / "data", "hockey", [modellkoll.punkt("Analysen", False, f"misslyckades ({type(e).__name__})")])
         # fotbollsfilerna från de senaste dagarna körs om när sidan byggs om (startade matcher hoppas över)
         om_fotboll = lage_namn == "inkorg" and bool(inkorg.fotbollsfiler(lage))
         if res.get("fotbollsfiler") or om_fotboll:
@@ -750,6 +754,7 @@ def main(argv=None, root: Path = ROOT, lage: Path = LAGE) -> int:
                 inkorg.analysera_fotboll(lage, lagg_i_bok=bool(res.get("fotbollsfiler")))   # ombyggnad lägger inget i boken
             except Exception as e:
                 print(f"Analysen av fotbollsfilerna misslyckades: {type(e).__name__}: {str(e)[:200]}")
+                modellkoll.spara(lage / "data", "fotboll", [modellkoll.punkt("Analysen", False, f"misslyckades ({type(e).__name__})")])
         if tat:   # fotboll, SHL och Liiga i samma runda; bara ligor med match inom några timmar
             import fotboll
             from felodds.budget import TAT_HORISONT_H

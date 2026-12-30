@@ -29,7 +29,7 @@ SLUT_MIN = 110              # så länge efter avspark är matchen normalt slut 
 FONSTER_H = 48              # äldre matcher väntar på football-data
 FIL = "fotboll_snabbresultat.json"
 STAT = {"Corners": ("hc", "ac"), "Yellow Cards": ("hy", "ay"), "Red Cards": ("hr", "ar"), "Shots Total": ("hs", "as_"),
-        "Shots On Goal": ("hst", "ast")}
+        "Shots On Goal": ("hst", "ast"), "Saves": ("rd_h", "rd_a")}
 EJ_SPELAD = re.compile(r"postp|cancel|canc\.|abandon|aband\.|awarded", re.I)   # apifootball.coms match_status
 
 

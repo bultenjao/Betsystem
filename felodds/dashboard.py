@@ -250,6 +250,18 @@ def datakontroll(root: Path, udata: Path, idag: datetime | None = None) -> list[
     return out
 
 
+def _modellkoll_html(udata: Path, sport: str) -> str:
+    """Vad den senaste analysen faktiskt räknade med (felodds/modellkoll.py). Bara visning."""
+    from . import modellkoll
+    s = modellkoll.las(udata).get(sport)
+    if not s:
+        return ""
+    rows = "".join(f"<tr><td>{E(p['namn'])}</td><td>{_ikon('ok' if p['ok'] else 'saknas')}</td><td>{E(p['text'])}</td></tr>"
+                   for p in s.get("punkter") or [])
+    return (f"<h2>Modellkoll</h2><p class='sub'>Vad analysen {E(_svensk(s.get('tid')))} räknade med.</p><div class='panel'>"
+            f"<table class='radtab'><tr><th>Underlag</th><th>Status</th><th>Detaljer</th></tr>{rows}</table></div>")
+
+
 def _datakontroll_html(root: Path, udata: Path) -> str:
     rows = "".join(f"<tr><td>{E(d)}</td><td>{_ikon(n)}</td><td>{E(t)}</td></tr>" for d, n, t in datakontroll(root, udata))
     return ("<h2 id='data'>Datakontroll</h2><div class='panel'><table class='radtab'><tr><th>Underlag</th><th>Status</th>"
@@ -4289,7 +4301,7 @@ def _fotboll_statistik(udata: Path) -> str:
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
             + _statistik_topp(rader, alla, udata) + _provperiod_html(udata, sport="fotboll")
             + _tidigare_perioder(udata, "fotboll")
-            + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{fynd}{SPELANSVAR}</details>"
+            + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{fynd}{_modellkoll_html(udata, 'fotboll')}{SPELANSVAR}</details>"
             + "</div>")
 
 
@@ -4574,7 +4586,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
                 + _diagram("Fördelning av CLV per ben", "", G.histogram(list(alla_clv["clv"]))) + "</div>")
     system_mer.append(_sektion("matning", "Mätning i detalj", "", mat))
 
-    # ---- datakontroll
+    # ---- modellkoll och datakontroll
+    system_mer.append(_modellkoll_html(udata, "hockey"))
     system_mer.append(_datakontroll_html(root, udata).replace("<h2 id='data'>Datakontroll</h2>",
                                                      "<section id='data' class='sektion'><div class='sekhuvud'>"
                                                      "<h2>Datakontroll</h2><p class='sub'>Är dagens underlag färskt och "

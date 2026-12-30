@@ -141,6 +141,8 @@ def handelser(udata: Path, now: datetime | None = None) -> list[dict]:
     from scripts import unibet_hamta
     pa = os.environ.get("UNIBET_HAMTNING", "").strip().lower() != "nej"
     ut = [dict(x, taggar="warning") for x in unibet_hamta.problem(unibet_hamta.las_logg(udata), now, pa)]
+    from . import modellkoll       # modellen räknade utan något av det den är prövad med (2026-12-30)
+    ut += modellkoll.handelser(udata, now)
     # nya singlar och kombos ur de uppladdade filerna (bara matcher som inte har startat)
     for sport, fil, kombonyckel in (("Hockey", "senaste_matchdag.json", "tipskombos"), ("Fotboll", "fotboll_marknad.json", "kombos")):
         d = _json(udata / fil) or {}

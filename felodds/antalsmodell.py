@@ -45,7 +45,10 @@ def las_statistik(d: pd.DataFrame) -> pd.DataFrame:
     d["kort_h"], d["kort_a"] = d["hy"] + KORT_ROTT * d["hr"], d["ay"] + KORT_ROTT * d["ar"]
     # målvaktens räddningar ≈ motståndarens skott på mål minus motståndarens mål (football-data saknar räddningar)
     if {"ast", "ag", "hst", "hg"} <= set(d.columns):
-        d["rd_h"], d["rd_a"] = (d["ast"] - d["ag"]).clip(lower=0), (d["hst"] - d["hg"]).clip(lower=0)
+        egna = {"rd_h", "rd_a"} <= set(d.columns)        # källans egna räddningar (snabbrättningen) går före uträkningen
+        for kol, skott, mal in (("rd_h", "ast", "ag"), ("rd_a", "hst", "hg")):
+            raknat = (d[skott] - d[mal]).clip(lower=0)
+            d[kol] = d[kol].astype(float).fillna(raknat) if egna else raknat
     return d
 
 

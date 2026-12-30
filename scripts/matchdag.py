@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from backtest_nhl import load_games  # noqa: E402
 from felodds import dashboard, report  # noqa: E402
 from felodds import januari as JAN  # noqa: E402
+from felodds import modellkoll as MK  # noqa: E402
 from felodds.avgorande import load_results  # noqa: E402
 from felodds.clv import register_flags  # noqa: E402
 from felodds.dailyfaceoff import galler_match, malvakts_indata, offensiv_roll, read_files, rollregel, spelar_ej  # noqa: E402
@@ -111,6 +112,7 @@ def main(argv=None):
     udata = out_root / "data"
     from felodds import kalibrering as _KAL
     _KAL.las_omladdade(udata)          # matcher som laddats upp på nytt efter testperiodens start (2026-12-19)
+    MK.nolla()
     goalies = json.loads(Path(a.malvakter).read_text()) if a.malvakter else {}
     inj = json.loads(Path(a.skador).read_text()) if a.skador else {}
     today = datetime.now().strftime("%Y-%m-%d")
@@ -143,12 +145,13 @@ def main(argv=None):
         try:
             pp_lage = ppmodell.ladda_lage(ROOT, ROOT / "data" / "raw", [f"{y0 - 1}{y0}", f"{y0}{y0 + 1}"], fore=today)
         except Exception as e:      # utan läget granskas inte marknaden; inget annat påverkas
-            print(f"PP-poäng: läget kunde inte byggas ({type(e).__name__}).")
+            MK.fel("PP-poängens läge", e)
     dfo = read_files(a.dailyfaceoff) if a.dailyfaceoff else None
     goalie_rows = load_goalie_rows() if dfo else []
     uppst = dict(filer=len(a.dailyfaceoff), malvakter={}, uteslutna=[], rollregel=[])
 
     all_bets = []
+    koll = dict(pp=[], lag=set(), kedjor=set(), dagar=set())       # vad som faktiskt användes (felodds/modellkoll.py)
     for f in a.oddsfiler:
         try:
             offers = read_kambi(f)
@@ -163,6 +166,9 @@ def main(argv=None):
         home, away = offers["home"].iloc[0], offers["away"].iloc[0]
         h_ab, a_ab = FULLNAME_TO_ABBR.get(home, home), FULLNAME_TO_ABBR.get(away, away)
         goalie_txt = []
+        koll["lag"] |= {h_ab, a_ab}
+        koll["dagar"].add(JAN.speldag(offers["start"].iloc[0]))
+        koll["kedjor"] |= {t for t in (h_ab, a_ab) if dfo is not None and dfo.har_lag(t)}
         for full, ab in ((home, h_ab), (away, a_ab)):
             if full in goalies or dfo is None:
                 continue
@@ -191,6 +197,7 @@ def main(argv=None):
             for o, (i, mp) in match_names_tva_lag(odds_names, per_lag[0], per_lag[1]).items():
                 team = lagen[i]
                 pins, roll = per_lag[i][mp]
+                koll["pp"].append(float(getattr(pins.get("skott"), "pp_x", 0.0) or 0.0))
                 if dfo is not None and dfo.har_lag(team):
                     df_name = match_names([o], list(dfo.spelare(team))).get(o, o)
                     why = spelar_ej(dfo, team, df_name)
@@ -238,6 +245,13 @@ def main(argv=None):
                 b.skal.append("målvakter: " + "; ".join(goalie_txt) + " (målvaktsjusteringen är inte testad bakåt)")
         all_bets += bets
 
+    if all_bets:
+        dagen = min((d for d in koll["dagar"] if d), default=None)
+        igar_res = {t for r in games[pd.to_datetime(games["date"]) == pd.Timestamp(dagen) - pd.Timedelta(days=1)].itertuples()
+                    for t in (r.home, r.away)} if dagen else set()
+        MK.spara(udata, "hockey", MK.hockey(logs, skott_T.n if skott_T is not None else 0, koll["pp"], pp_lage is not None,
+                                            (len(lag_igar(dagen)), len(igar_res)) if dagen == today else None,
+                                            len(koll["lag"]), len(koll["kedjor"]), len(uppst["malvakter"]), all_bets))
     cl = classify(all_bets)
     combo_stats = {}
     combos = find_combos(all_bets, stats=combo_stats)

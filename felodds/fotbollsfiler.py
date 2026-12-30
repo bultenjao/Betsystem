@@ -18,6 +18,7 @@ from . import antalsmodell as A
 from . import kalibrering as KAL
 from . import fotbollsmodell as M
 from . import januari as JAN
+from . import modellkoll as MK
 from .flagging import Bet, classify
 from .fynd import inom_odds
 from .tips import kombos as tipskombos, traff, valj
@@ -300,7 +301,8 @@ def granska(fil: dict, mod: Modeller, okanda: dict | None = None) -> tuple[list[
                             meta["motst"] = []
                     meta["vantat"] = float(mu)
                 bets.append(Bet(match, str(krit.get("label")), val, x["odds"] / 1000, float(p), A.SE, list(skal), meta=meta))
-        except Exception:      # en trasig marknad får aldrig stoppa resten
+        except Exception as e:      # en trasig marknad får aldrig stoppa resten, men felet ska synas (modellkoll)
+            MK.fel("fotbollens marknader", e)
             continue
     return JAN.satt_pris(bets), None
 
@@ -351,8 +353,19 @@ def _matchvarden(rad: dict, historik: pd.DataFrame) -> tuple[float, float] | Non
     return float(yh), float(ya)
 
 
+def _raknade_raddningar(rad: dict, historik: pd.DataFrame) -> bool:
+    """Har källan själv räknat matchens räddningar (apifootball)? football-data saknar dem: där räknas de som skott på
+    mål minus mål, vilket skiljer med en räddning i ungefär var femte match (kontrollerat 2026-12-30)."""
+    if not {"rd_h", "rd_a"} <= set(historik.columns):
+        return False
+    d = historik[(historik["liga"] == rad["liga"]) & (historik["home"] == rad["home"]) & (historik["away"] == rad["away"])]
+    return bool(len(d) and d.iloc[-1][["rd_h", "rd_a"]].notna().all())
+
+
 def faktiskt(rad: dict, historik: pd.DataFrame) -> float | None:
     """Det faktiska antalet som spelet gällde (lagets eller matchens); bara för visning i historiken."""
+    if rad.get("raddn_raknade") and rad.get("faktiskt") is not None:      # den riktiga räkningen gäller före uträkningen
+        return float(rad["faktiskt"])
     v = _matchvarden(rad, historik)
     if v is None or rad["familj"] == "fb_mal_btts":
         return None
@@ -361,6 +374,8 @@ def faktiskt(rad: dict, historik: pd.DataFrame) -> float | None:
 
 def utfall(rad: dict, historik: pd.DataFrame) -> bool | None:
     """Om spelet gick in enligt football-datas matchstatistik; None om matchen eller statistiken saknas än."""
+    if rad.get("raddn_raknade") and rad.get("faktiskt") is not None:
+        return (float(rad["faktiskt"]) > rad["linje"]) == (rad["utfallstyp"] in ("OT_OVER", "OT_YES"))
     v = _matchvarden(rad, historik)
     if v is None:
         return None
@@ -475,6 +490,9 @@ def avgor(udata: Path, historik: pd.DataFrame, nu: datetime | None = None, kalla
             s["omrattad"] = tid    # football-data gav ett annat utfall än den snabba rättningen
         else:
             s["kalla"] = kalla
+            for b in s.get("ben") or [s]:
+                if b.get("stat") == "raddn" and b.get("faktiskt") is not None and _raknade_raddningar(b, historik):
+                    b["raddn_raknade"] = True
         s["status"] = status
         s["vinst"] = s["insats"] * (odds - 1) if res else -s["insats"]
         s["avgjord"] = tid
@@ -490,6 +508,20 @@ def svensk_dag(t: datetime) -> str:
     return t.astimezone(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d")
 
 
+def _saknad_historik(udata: Path, historik: pd.DataFrame, now: datetime) -> list[str]:
+    """Matcher vi själva rättat för minst fyra dygn sedan som football-datas filer borde ha men saknar."""
+    try:
+        rader = json.loads((Path(udata) / "fotboll_snabbresultat.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    grans = (now - timedelta(days=4)).strftime("%Y-%m-%d")
+    if historik is None or historik.empty:
+        return []
+    finns = set(zip(historik["liga"], historik["home"], historik["away"], historik["datum"].dt.strftime("%Y")))
+    return [f"{r.get('home')} - {r.get('away')}" for r in rader if str(r.get("datum")) < grans
+            and not {(r.get("liga"), r.get("home"), r.get("away"), str(r.get("datum"))[:4])} & finns]
+
+
 def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame, now: datetime | None = None,
               lagg_i_bok: bool = True) -> dict:
     """Granskar filerna, lägger nya spel i pappersboken och skriver resultatet för dashboarden.
@@ -499,10 +531,11 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     now = now or datetime.now(timezone.utc)
     KAL.las_omladdade(udata)       # matcher som laddats upp på nytt efter testperiodens start (2026-12-19)
     mod = Modeller(root, historik)
+    MK.nolla()
     try:     # domaren i Premier League och Championship (variant 133); saknas den räknas korten utan domare
         mod.domare = KAL.Domare(Path(udata) / "fotboll_historik")
-    except Exception:
-        pass
+    except Exception as e:
+        MK.fel("domaren", e)
     bets, avvisade, okanda, matcher, annan_dag = [], [], {}, [], 0
     for f in filer:
         fil = las_fil(f)
@@ -524,6 +557,13 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
         bets += b
     if annan_dag:
         avvisade.append(f"{annan_dag} {'match' if annan_dag == 1 else 'matcher'} en annan dag: granskas på matchdagen.")
+    if matcher:      # vad som faktiskt räknades in, läst ur spelen själva
+        kort = [b for b in bets if b.meta.get("stat") == "kort" and b.meta.get("liga") in KAL.DOMARLIGOR]
+        MK.spara(udata, "fotboll", MK.fotboll(matcher, len({b.match for b in kort}),
+                                              len({b.match for b in kort if b.meta.get("domare")}), _saknad_historik(udata, historik, now),
+                                              str(historik["datum"].max())[:10] if historik is not None and len(historik) else "–", bets,
+                                              [A.NAMN[s] for s in ("hornor", "kort", "skott", "sot", "raddn")
+                                               if s not in {b.meta.get("stat") for b in bets}]), now)
     cl = classify(bets)
     valda = {id(b) for b in valj(cl["felodds"] + cl["mojliga"], las_bok(udata))}     # högst ett tips per match och fem per uppladdning
     nya_rader = [_rad(b, niva, id(b) in valda) for niva, lista in (("felodds", cl["felodds"]), ("mojligt", cl["mojliga"]))

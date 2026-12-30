@@ -20,6 +20,8 @@ import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import modellkoll as MK
+
 VERSION = "v2"
 INFORD = "2026-12-19"
 FOTBOLL = {'fb_kort_total': (0.07487, 0.99506), 'fb_skott_lag': (0.00975, 0.95955)}
@@ -180,7 +182,8 @@ class Domare:
                     if "Referee" not in x.columns:
                         continue
                     kort = x["HY"] + x["HR"] + x["AY"] + x["AR"]
-                except Exception:
+                except Exception as e:
+                    MK.fel(f"domarens historik {fil.name}", e)
                     continue
                 for dom, k in zip(x["Referee"].astype(str).str.strip(), kort):
                     if k != k:
@@ -196,8 +199,8 @@ class Domare:
             for r in fx.itertuples():
                 if r.Div in DOMARLIGOR and isinstance(r.Referee, str) and len(r.Referee.strip()) > 1:
                     self.kommande[(r.Div, str(r.HomeTeam).strip(), str(r.AwayTeam).strip())] = r.Referee.strip()
-        except Exception:
-            pass
+        except Exception as e:
+            MK.fel("domarlistan", e)
 
     def faktor(self, liga: str, home: str, away: str) -> tuple[float, str] | None:
         """(faktor, domare) eller None om domaren inte är känd."""
