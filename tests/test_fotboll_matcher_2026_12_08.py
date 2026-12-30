@@ -163,6 +163,7 @@ def test_ligavaljaren_overst_med_antal_idag(tmp_path):
 
 
 def test_matchstatistik_omgjord_startelvor_lag_for_lag():
+    from csshjalp import DATOR, css
     from felodds import dashboard as D
     js = D.KASSA_JS
     # startelvorna: ett lag i taget på en ritad planhalva, lista som reserv
@@ -174,7 +175,7 @@ def test_matchstatistik_omgjord_startelvor_lag_for_lag():
     assert "const FBGRUPP=" in js and "fbbol" in js
     assert js.count("function fbSamma(") == 1
     # två kort per rad på datorn
-    assert "#fotbollmatch .fmlista{grid-template-columns:repeat(2,minmax(0,1fr))" in D.CSS
+    assert css(".fmlista", DATOR, "grid-template-columns") == "repeat(2,minmax(0,1fr))"
 
 
 def test_tidslinjen_har_lagmarken_i_stallet_for_koder():

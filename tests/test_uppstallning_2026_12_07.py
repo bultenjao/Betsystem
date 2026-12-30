@@ -102,7 +102,7 @@ def test_matchrapportens_spelare_ett_lag_i_taget_pa_mobilen():
     assert ".rspval{display:none}" in D.CSS and ".rsptva[data-vald=h] .rspl.a" in D.CSS
     js = D._kassa_js()
     assert ".rspval .nllv" in js and "t.dataset.vald=b.dataset.sida" in js
-    assert ".kvstat .rmeny{max-width:none" in D.CSS            # Matchstatistikens flikar på en rad på datorn
+    assert ".rmeny,.nllagval{display:flex" in D.CSS            # Matchstatistikens flikar på en rad på datorn
 
 
 def test_malvakter_i_matchrapporten_ett_kort_per_lag():

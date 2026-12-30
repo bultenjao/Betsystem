@@ -18,16 +18,6 @@ def _jf(start):
                               ev=0.0, godkand=False, market="h2h_3_way") for o in ("Arsenal", "Draw", "Chelsea")])
 
 
-def test_fardiga_matcher_doljs_i_1x2():
-    nu = pd.Timestamp.now(tz="UTC")
-    gammal = _jf((nu - pd.Timedelta(hours=6)).isoformat())
-    ny = _jf((nu + pd.Timedelta(hours=2)).isoformat())
-    assert D._ej_fardiga(gammal, "fotboll").empty and len(D._ej_fardiga(ny, "fotboll")) == 3
-    assert len(D._ej_fardiga(_jf((nu - pd.Timedelta(hours=5.2)).isoformat()), "hockey")) == 3     # hockeyn 5,5 h
-    rad = D._x12_rader(ny, fotboll=True)
-    assert "data-x12slut=" in rad and "function ritaX12()" in D.KASSA_JS and ".ligadel.x12tom" in D.CSS
-
-
 def test_vantar_pa_rattning_ligger_under_avgjort():
     nu = datetime.now(timezone.utc)
     bas = dict(typ="singel", titel="Hull under 4,5 hörnor", match="Hull City - Tottenham Hotspur", odds=1.7, linje=4.5,

@@ -11,8 +11,8 @@ from csshjalp import DATOR, MOBIL, css  # noqa: F401
 def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
     html = dashboard.build(tmp_path, user_dir=tmp_path)
     flik = html.split("<div class='flik' id='matcher'>", 1)[1]
-    assert flik.index("Kvällens matcher</h2>") < flik.index("Matchrapporter")
-    assert "id='nlvlista'" in flik
+    # en lista med delarna Live, Kommande och Avslutade (2026-12-30)
+    assert flik.index("data-g='live'") < flik.index("data-g='kom'") < flik.index("data-g='slut'") and "Matchrapporter" not in flik
     js = dashboard._kassa_js()
     assert "@@NHLF@@" not in js and '"PIT": "#FCB514"' in js
     for bit in ("'/score/'+dag", "'right-rail','landing','boxscore','play-by-play'", "kvRitaAndra", "'Matchstatistik'",
@@ -28,19 +28,13 @@ def test_fliken_matcher_har_kvallens_matcher_overst(tmp_path):
     assert "i.innerHTML=ikon;" in del_ and "['Shots On Goal',BOLL," in del_     # ikonerna är fasta konstanter
 
 
-def test_1x2_rader_och_matchkort_far_matchnyckel_for_stallningen():
-    d = pd.DataFrame([dict(event_id="e1", match="Pittsburgh Penguins - San Jose Sharks", start="2026-12-06T20:00:00Z",
-                           outcome=o, odds=od, p_fair=p, ev=-0.02, godkand=False)
-                      for o, od, p in (("Pittsburgh Penguins", 2.2, .44), ("Draw", 4.0, .22), ("San Jose Sharks", 2.85, .34))])
-    rad = dashboard._x12_rader(d, nhl=True)
-    assert "data-nhlmatch='PIT|SJS|2026-12-06T20:00:00Z'" in rad and "class='kvlive' hidden" in rad
-    assert "data-nhlmatch" not in dashboard._x12_rader(d)        # fotbollens rader är oförändrade
+def test_matchkortet_far_matchnyckel_for_stallningen():
     m = dict(event_id="e1", home="Pittsburgh Penguins", away="San Jose Sharks", start="2026-12-06T20:00:00Z",
              lh=3.1, la=2.8, p_goal=.6, p_elo=.6, p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4,
              p_marknad=.56, malvakter={}, rapport=dict(hemma={}, borta={}))
     kort = matchkort(m, pd.DataFrame())
-    assert "data-nhlmatch='PIT|SJS|2026-12-06T20:00:00Z'" in kort and "<div hidden class='kvlive'>" in kort
-    assert kort.count("<div class='kvsog'></div>") == 2 and "<span class='kvpuls' aria-hidden='true'></span>" in kort
+    assert "data-nhlmatch='PIT|SJS|2026-12-06T20:00:00Z'" in kort and "class='mkb' hidden" in kort
+    assert kort.count("<span class='mksog'></span>") == 2 and kort.count("<span class='fmm'></span>") == 2 and "class='kvpuls'" in kort
 
 
 def test_cloudflare_tjansten_slapper_igenom_lagstatistik_och_utvisningar():
@@ -68,7 +62,7 @@ def test_farlig_chans_mal_minnet_och_engelska_utvisningar():
     assert "function kvSedan(t)" in js and "' % räddningar'" in js
     # utvisningarna med engelska namn
     assert "'cross-checking':'Cross-checking'" in js and "Fällning" not in js and "Hög klubba" not in js
-    assert ".hmal .nlhand" in D.CSS and ".laddaom{position:relative;flex:none;width:34px;height:34px;border:0;" in dashboard.CSS
+    assert css(".hchans .fmhand", "", "color") == "var(--warning)" and "class='laddaom'" in open(D.__file__, encoding="utf-8").read()
 
 
 def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
@@ -77,7 +71,7 @@ def test_sortering_tv_timeout_tidslinje_och_klickbara_kommande_matcher():
     assert "st.k===k)st.dir=-st.dir;else{st.k=k;st.dir=k==='namn'?1:-1;}" in js      # mest först, sedan minst först
     assert "KVSORT[nyck]||(KVSORT[nyck]=mv?{k:'',dir:-1}:{k:'p',dir:-1})" in js     # standard: poäng, mest först
     assert "const TVPAUS=120," in js and "' · TV-timeout'" in js and "dd.secondaryReason==='tv-timeout'" in js
-    assert "function kvTidslinje()" in js and "k.classList.toggle('harrapport',!!kvArtikel(g))" in js
+    assert "function kvTidslinje()" in js and "if(!kvArtikel(g))" in js
     assert "'Live · uppdaterad '+kvSedan(t)" in js and "' s sedan'" in js
     assert ".sp-fotboll nav a[href='#matcher']{display:none}" not in dashboard.CSS
     assert "'historik','system','matcher','lag'].includes(f)" in js
@@ -98,7 +92,7 @@ def test_fotbollens_matchflik_visar_matcher_per_liga_med_1x2_och_kommande(tmp_pa
         "SP1": [{"home": "Getafe", "away": "Valencia", "start": start}]}}), encoding="utf-8")
     html = D._fotboll_matcher(tmp_path, jf, {"e1": "laliga"})
     assert html.startswith("<div id='fotbollmatch' hidden>") and "La Liga" in html and "Bundesliga" in html and "Serie A" not in html
-    assert html.count("class='fmk'") == 2           # Getafe–Valencia en gång trots att den finns i båda källorna
+    assert html.count("class='fmk mk'") == 2           # Getafe–Valencia en gång trots att den finns i båda källorna
     assert "41 %" in html and "38 %" in html and "Vår modell" in html and "Marknaden" in html
     assert "Venezia" in html and "Sassuolo" in html
 
@@ -110,7 +104,7 @@ def test_spelare_ett_lag_i_taget_och_mobilblocket():
     assert "const KVLAG={};" in js and "el('div','nllagval')" in js and "el('button','nllv'+(sida===vald?' vald':''))" in js
     assert "sidor=sidor.filter(x=>x[0]===vald)" in js and "KVLAG[g.id]||'homeTeam'" in js
     assert css(".nllagval", "", "display") == "flex"
-    assert css(".fnamn em", MOBIL, "white-space") == "normal" and css(".vvp", MOBIL, "white-space") == "nowrap"
+    assert css(".vvp", "", "white-space") == "nowrap"
     assert css(".kvstat .rmeny", MOBIL, "display") == "grid" and css(".alh", MOBIL, "flex-wrap") == "wrap"
     assert css(".tkmer summary", "", "min-height") == "44px"
 
@@ -122,7 +116,6 @@ def test_tidslinje_med_prick_tata_rader_och_borttaget_fran_dagens_spel(tmp_path)
     assert "function tlAxel(tl,nu)" in js and "el('i','tlpunkt')" in js and "tlnu" not in js and "tlnu" not in dashboard.CSS
     assert css(".tlpunkt", "", "position") == "absolute"
     assert "const pers=el('div','nlpers');p.append(pers);" in js   # inte bredvid varandra
-    assert D.X12_FORKLARING == "<p class='sub fforkl'>Övre stapeln = marknaden · Tunna stapeln = vår modell</p>"
     html = D.build(tmp_path, user_dir=tmp_path)
     assert "class='mandag'" not in html and "anrop kvar</span>" not in html
 
@@ -153,10 +146,10 @@ def test_hockeyn_har_ingen_ligavaljare_och_ingen_text_om_godkanda_ben(tmp_path):
     assert "data-grupp='hockey'" not in html and "1X2 i ordinarie tid</p>" not in html
 
 
-def test_rutnatet_doljs_pa_mobilen_nar_matchkortet_finns():
-    """Användarens önskemål 2026-12-07: på mobilen är rutnätet en dubblett av matchkorten."""
-    assert ".nlk.harrapport,.nlv.allarapport{display:none}" in dashboard.CSS
-    assert "classList.toggle('allarapport'" in dashboard._kassa_js()
+def test_varje_match_star_en_gang_i_listan():
+    """Rutnätet Kvällens matcher är borta (2026-12-30): matcher utan rapport får samma kort ur NHL:s matchlista."""
+    js = dashboard._kassa_js()
+    assert "nlk" not in js and "for(const {g} of lista)if(!kvArtikel(g)){const k=kvKort(g);" in js and "k.dataset.enkel='1'" in js
 
 
 def test_oversikten_har_inramad_utvisningsruta():
@@ -168,11 +161,11 @@ def test_oversikten_har_inramad_utvisningsruta():
 def test_powerplay_och_tom_kasse_pa_livekortet():
     js = dashboard._kassa_js()
     assert "sit:kvSitNorm(g.situation)" in js and "m.d.includes('PP')" in js and "m.d.includes('EN')" in js
-    assert "kvSattSit(e,g)" in js and "function kvSattTid(" in js
+    assert "kvSattSit(e,g)" in js 
     m = dict(event_id="e1", home="Montréal Canadiens", away="Ottawa Senators", start="2026-12-07T00:00:00+00:00", lh=3.1, la=2.8,
              p_goal=.6, p_elo=.6, p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, p_marknad=.56, malvakter={})
     kort = matchkort(m, pd.DataFrame())
-    assert "<div hidden class='kvsit' data-sida='h'></div>" in kort and "<div hidden class='kvsit' data-sida='a'></div>" in kort
+    assert "<span hidden class='kvsit' data-sida='h'></span>" in kort and "<span hidden class='kvsit' data-sida='a'></span>" in kort
 
 
 def test_momentum_v2_visar_powerplay_farliga_chanser_och_minut():

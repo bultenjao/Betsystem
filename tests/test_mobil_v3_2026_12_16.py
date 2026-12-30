@@ -15,8 +15,7 @@ def _mobil_v3() -> str:
 def test_mobil_v3_finns_och_galler_bara_mobilen():
     v3 = _mobil_v3()
     assert v3.lstrip().splitlines()[1].startswith("@media (max-width:640px)")
-    for regel in (".nlv .nlk{", "details.rapport .rmeny,.kvstat .rmeny{", ".nllagval{", ".mvkort{",
-                  ".hrad .hmid{display:contents}", ".lgseg button{flex:1 1 0"):
+    for regel in (".mvkort{", ".hrad .hmid{display:contents}"):
         assert regel in v3, regel
 
 

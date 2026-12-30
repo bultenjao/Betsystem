@@ -62,13 +62,13 @@ def test_fotbollsskriptet_anropar_hamtningen():
 
 def test_nhl_visar_bara_1_och_2():
     import pandas as pd
-    from felodds import dashboard as D
+    from felodds.dashboard_matcher import oddsceller
     d = pd.DataFrame([dict(event_id="e", match="Minnesota Wild - Toronto Maple Leafs", start="2026-12-16T01:00:00Z",
                            outcome=u, odds=o, p_fair=p, ev=0.01, godkand=False, market="h2h_3_way")
                       for u, o, p in (("Minnesota Wild", 1.92, .48), ("Draw", 4.6, .21), ("Toronto Maple Leafs", 3.65, .31))])
-    h = D._x12_rader(d, nhl=True)
+    h = oddsceller(d, "Minnesota Wild", "Toronto Maple Leafs", nhl=True)
     assert "<i>X</i>" not in h and "<i>1</i>" in h and "<i>2</i>" in h
-    assert "<i>X</i>" in D._x12_rader(d, fotboll=True)
+    assert "<i>X</i>" in oddsceller(d, "Minnesota Wild", "Toronto Maple Leafs")
 
 
 def test_tom_matcherflik_visar_nasta_matchdag():

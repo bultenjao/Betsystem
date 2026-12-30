@@ -80,7 +80,7 @@ def test_matcher_ger_enkla_kort_utanfor_championship(tmp_path, monkeypatch):
     html = D._fotboll_matcher(tmp_path, None, {}, fler)
     pl = html[html.index("fmliga' data-liga='E0'"):]
     pl = pl[pl.index("<article"):pl.index("</article>")]
-    assert "fmk utan" in pl and "data-utan='1'" in pl and "data-hn" not in pl and "fbstat" not in pl and "fmelva" not in pl
+    assert "fmk mk utan" in pl and "data-utan='1'" in pl and "data-hn" not in pl and "fbstat" not in pl and "fmelva" not in pl
     assert "50 %" in pl and "Arsenal" in pl                                                  # 1X2 och lagen står kvar
     ch = html[html.index("fmliga' data-liga='E1'"):]
     ch = ch[ch.index("<article"):ch.index("</article>")]

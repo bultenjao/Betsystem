@@ -95,7 +95,7 @@ def test_inkorg_sorterar_filer_och_visar_lankar(tmp_path):
     assert inkorg.lag_i_filer(res["matchfiler"]) == {"Boston Bruins", "Toronto Maple Leafs"}
     (lage / "data" / "repo.txt").write_text("agare/repo")
     html = dashboard.build(ROOT, user_dir=lage)
-    assert "Hela marknaden från Unibet" in html and "github.com/agare/repo/upload/main/inkorg" in html
+    assert "class='uladd ett'" in html and "github.com/agare/repo/upload/main/inkorg" in html
     assert "betoffer/event/111.json" not in html                                     # matchen är redan uppladdad
     (lage / "data" / "repo.txt").write_text("<script>")                             # ogiltigt namn ger ingen länk
     assert "<script>/upload" not in dashboard.build(ROOT, user_dir=lage)

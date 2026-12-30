@@ -13,8 +13,7 @@ def test_mobilblocket_finns_och_ar_tatare():
     m = _mobilblock()
     assert "@media (max-width:640px)" in m
     assert css(".hero h1", MOBIL, "display") == "none"                     # rubriken upprepar statusraden
-    assert css(".fbar", MOBIL, "display") == css(".fforkl", MOBIL, "display") == css(".fo.tom", MOBIL, "display") == "none"   # 1X2 utan staplar
-    assert '"fm fodds" "ft fodds"' in m                      # oddsen bredvid lagen
+    assert css(".mkrad", "", "display") == "flex" and css(".mko", "", "flex") == "none"      # oddsen bredvid lagen
     assert css("html", MOBIL, "font-size") == "var(--t3)"
 
 

@@ -67,16 +67,16 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
         matcher=[dict(match="Cagliari - AC Milan", start=(nu + timedelta(hours=3)).isoformat(), marknader=120)])), encoding="utf-8")
     d = dashboard._fotbollsfiler(tmp_path)
     assert d["inne"] and len(d["tips"]) == 1 and "Spel att ta" in d["spel"] and "Spel att ta" not in d["uppladdning"]
-    assert "<details class='uladd'>" in d["uppladdning"] and "1 match granskade" in d["uppladdning"]
+    assert "<details class='uladd ett'" in d["uppladdning"] and "1 match granskade" in d["uppladdning"]
     assert "id='ulistaf'" in d["uppladdning"]                              # stegen finns kvar bakom raden
     hel = dashboard._fotbollsfiler_sektion(tmp_path)
-    assert hel.index("Spel att ta") < hel.index("Hela marknaden från Unibet")
-    # när alla analyserade matcher har startat visas stegen öppet igen
+    assert hel.index("Spel att ta") < hel.index("id='fotbollsfiler'")
+    # när alla analyserade matcher har startat finns samma rad kvar, utan spel
     (tmp_path / "fotboll_marknad.json").write_text(json.dumps(dict(
         tid=nu.isoformat(), granskade=120, kombos=[], tips=[],
         matcher=[dict(match="Cagliari - AC Milan", start=(nu - timedelta(hours=1)).isoformat(), marknader=120)])), encoding="utf-8")
     d = dashboard._fotbollsfiler(tmp_path)
-    assert not d["inne"] and "<details" not in d["uppladdning"] and d["spel"] == ""
+    assert not d["inne"] and "class='uladd ett'" in d["uppladdning"] and "Spel att ta" not in d["spel"]
     # hockeyn: samma uppdelning
     idag = "2026-12-01"
     (tmp_path / "senaste_matchdag.json").write_text(json.dumps(dict(
@@ -85,7 +85,7 @@ def test_spelen_ligger_fore_uppladdningen_som_falls_ihop_nar_filerna_ar_inne(tmp
                    oddschans=1 / 1.65)])), encoding="utf-8")
     h = dashboard._hockeyfiler(tmp_path, idag)
     assert h["inne"] and len(h["tips"]) == 1 and "Pastrnak" in h["spel"] and "Pastrnak" not in h["uppladdning"]
-    assert "<details class='uladd'>" in h["uppladdning"] and "6 matcher granskade" in h["uppladdning"] and "1\u00a0tips" in h["uppladdning"]
+    assert "class='uladd ett'" in h["uppladdning"] and "6 matcher granskade" in h["uppladdning"] and "1\u00a0tips" in h["uppladdning"]
     assert not dashboard._hockeyfiler(tmp_path, "2026-12-02")["inne"]      # ny speldag: stegen visas öppet
 
 
@@ -233,10 +233,10 @@ def test_matchkortet_visar_modell_och_marknad_som_tva_staplar_och_en_ruta_per_la
     # ordning 2026-12-07 kväll (användarens önskemål): Lag, Line up, Spelare, Målvakt, Notera (ej släppta kedjor: tonad knapp)
     assert re.findall(r"data-rd='(\w+)'>", html.split("role='tablist'", 1)[1])[:5] == ["lagen", "uppstallning", "spelare", "malvakter", "notera"]
     assert "class=' ejsl' data-rd='uppstallning'>Line up<small>ej släppt</small>" in html
-    assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and html.count("' hidden>") == 4
+    assert html.count("class='rdel'") == 5 and html.count("class='rdel' data-rd='lagen'>") == 1 and len(re.findall(r"class='rdel' data-rd='\w+' hidden>", html)) == 4
     assert "<summary>Matchrapport</summary>" in html and "<div class='rinnehall'>" in html and "role='tablist'" in html and "Inbördes i år" in html and "Så räknade vi" not in html and "data-rd='odds'" not in html
     nara = matchkort(dict(m, p_marknad=0.465, start=(nu - timedelta(hours=1)).isoformat()), pd.DataFrame())
-    assert "nästan överens" not in nara and "· startad" in nara
+    assert "nästan överens" not in nara and "class='nedr' data-start=" in nara
     utan = matchkort(dict(m, p_marknad=None, malvakter={}, rapport=dict(hemma={}, borta={})), pd.DataFrame())
     assert utan.count("class='vvrad'") == 1 and "Marknadens pris saknas." in utan and "class='lrad'" not in utan
     b2b = matchkort(dict(m, rapport=dict(m["rapport"], hemma=dict(m["rapport"]["hemma"], back_to_back=True, signaler=[],
@@ -291,9 +291,9 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     assert K.samma_nhl_lag("NY Rangers", "New York Rangers") and not K.samma_nhl_lag("NY Rangers", "New York Islanders")
     hockey = dashboard._att_ladda_upp(data, "hockey")
     assert "Att ladda upp" in hockey and "data-tillmal='unibet'" in hockey and hockey.count("class='alc") == 2
-    assert hockey.count("class='alc klar'") == 1 and "<span>NYR</span>" in hockey and "<span>CAR</span>" in hockey and ("NHL ikväll" in hockey or "NHL i morgon" in hockey)
+    assert hockey.count("class='alc klar'") == 1 and ">NYR</span>" in hockey and ">CAR</span>" in hockey and ("NHL ikväll" in hockey or "NHL i morgon" in hockey)
     fot = dashboard._att_ladda_upp(data, "fotboll")
-    assert "La Liga" in fot and "<span>Cagliari</span>" in fot and "<span>AC Milan</span>" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
+    assert "La Liga" in fot and ">Cagliari</span>" in fot and ">AC Milan</span>" in fot and "data-tillmal='fotbollsfiler'" in fot and "Premier League" not in fot
     assert dashboard._att_ladda_upp(tmp_path / "saknas", "hockey") == ""
     # matchlänkarna ur den sparade Unibet-översikten står på raderna som saknas (2026-12-12; listan i uppladdningen är borta)
     (data / "unibet_matcher.json").write_text(json.dumps(dict(matcher=[

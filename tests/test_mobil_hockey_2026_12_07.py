@@ -13,8 +13,6 @@ def test_procent_skrivs_svenskt_men_odds_med_punkt():
     assert dashboard._p(0.015, 1, True) == "+1,5 %"
     assert dashboard._p(0.62) == "62 %"
     assert dashboard._p(0.0004, 1, True) == "0,0 %"          # noll får inget tecken
-    src = open(dashboard.__file__, encoding="utf-8").read()
-    assert "_p(r.ev, 1, True) if pd.notna(r.ev) and float(r.ev) > 0" in src and "<b>{r.odds:.2f}</b>" in src     # 1X2-rutorna (bara plusvärde sedan 2026-12-15)
 
 def test_en_statusrad_med_uppdaterad_och_nasta():
     tider = "<span class='tsm'><span class='tsupp' data-uppd='2026-12-07T19:05:00+00:00'>uppdaterad <b>20:05</b></span> · nästa <b>20:30</b></span>"
@@ -32,15 +30,15 @@ def test_unibet_blir_en_rad_nar_kvallens_filer_ar_inne(tmp_path):
                                                                     felodds=[], granskad=nu.isoformat())), encoding="utf-8")
     al = "<section class='sektion attladda'><div class='al' data-sport='hockey'>LISTAN</div></section>"
     h = dashboard._hockeyfiler(tmp_path, speldag, al)       # ingen kommande-lista: inget saknas
-    assert h["ihop"] and "details class='uladd ett'" in h["uppladdning"] and "LISTAN" in h["uppladdning"]
+    assert "details class='uladd ett'" in h["uppladdning"] and "LISTAN" in h["uppladdning"]
     assert "4 matcher granskade" in h["uppladdning"] and "0\u00a0tips" in h["uppladdning"]
     assert "matcher lästa" not in h["uppladdning"] and "Hela marknaden från Unibet" not in h["uppladdning"]
-    # en av kvällens matcher saknar fil: uppladdningen visas som förut, med listan för sig
+    # en av kvällens matcher saknar fil: samma rad, med antalet som är kvar (en rad i båda fallen sedan 2026-12-30)
     (tmp_path / "kommande.json").write_text(json.dumps(dict(nhl=[dict(home="Boston Bruins", away="Buffalo Sabres",
                                                                        start=(nu + timedelta(hours=1)).isoformat())])), encoding="utf-8")
     if (nu + timedelta(hours=1) - timedelta(hours=10)).strftime("%Y-%m-%d") == speldag:
         h = dashboard._hockeyfiler(tmp_path, speldag, al)
-        assert not h["ihop"] and "LISTAN" not in h["uppladdning"] and "Hela marknaden från Unibet" in h["uppladdning"]
+        assert "LISTAN" in h["uppladdning"] and "1\u00a0match kvar" in h["uppladdning"].replace("1 match kvar", "1\u00a0match kvar")
 
 
 def test_morgondagens_matcher_lyser_inte_gult_forran_deras_kvall():
@@ -59,7 +57,7 @@ def test_matchrapportens_flikar_i_anvandarens_ordning():
     assert ordning == ["lagen", "uppstallning", "spelare", "malvakter", "notera"]
     for namn in (">Lag<", ">Line up", ">Spelare<", ">Målvakt<", ">Notera<"):
         assert namn in meny
-    assert css("details.rapport .rmeny", MOBIL, "grid-template-columns") == "repeat(5,minmax(0,1fr))"
+    assert css(".rmeny", "", "display") == "flex" and css(".rmeny button", "", "flex") == "1 1 0"      # fem lika breda flikar
 
 
 def test_lagfliken_har_lagens_loggor_och_namn_overst():

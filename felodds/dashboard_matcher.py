@@ -48,19 +48,6 @@ def _v(x, fmt: str) -> str:
     return f"{x:.{fmt[1]}f}".replace(".", ",")
 
 
-def _rekord(b: dict) -> str:
-    if not b:
-        return ""
-    return f"{b['v']}–{b['f']}–{b['fo']} · {_v(b['poang_pct'], 'pct')} av poängen"
-
-
-def _rekord_html(b: dict) -> str:
-    """Rekordet i kortets huvud: vinster–förluster–förlängningsförluster, och andelen poäng (döljs på smal skärm)."""
-    if not b:
-        return ""
-    return f"{E(str(b['v']))}–{E(str(b['f']))}–{E(str(b['fo']))}<span class='rp'> · {E(_v(b['poang_pct'], 'pct'))} av poängen</span>"
-
-
 def _form(form: list[dict]) -> str:
     cells = []
     for f in form:
@@ -545,6 +532,46 @@ def _uppstallning_inre(th: dict, ta: dict, home: str, away: str, start) -> tuple
     return (isen, True) if sh or sa else (f"{ej}<div class='lnforra' hidden>{isen}</div>", False)
 
 
+def oddsceller(d: pd.DataFrame, hemma: str, borta: str, nhl: bool = False) -> str:
+    """Bolagens bästa 1X2-odds till höger på matchkortet (förr en egen lista, 2026-12-30). NHL visar bara 1 och 2
+    (användarens val 2026-12-15). Färg bara inom användarens odds (avsnitt 36): grönt fynd, gult möjligt fynd (allt utom BH).
+    Värdet i procent bara när det är plus."""
+    from .dashboard import BARA_BH
+    from .fynd import inom_odds
+    if d is None or d.empty:
+        return ""
+    celler = []
+    for utfall, etikett in ((hemma, "1"), ("Draw", "X"), (borta, "2")):
+        if nhl and utfall == "Draw":
+            continue
+        r = d[d["outcome"] == utfall]
+        r = {} if r.empty else r.iloc[0]
+        if pd.isna(r.get("odds", float("nan"))):
+            celler.append(f"<span class='fo tom'><i>{etikett}</i><b>–</b></span>")
+            continue
+        godkand, ev = bool(r.get("godkand")), r.get("ev")
+        mojlig = godkand or str(r.get("skal") or "") == BARA_BH
+        farg = (" bra" if godkand else " nara" if mojlig else "") if inom_odds(float(r.odds)) else ""
+        ev = f"<small>+{_komma(float(ev) * 100)} %</small>" if pd.notna(ev) and float(ev) > 0 else ""
+        celler.append(f"<span class='fo{farg}'><i>{etikett}</i><b>{r.odds:.2f}</b>{ev}</span>")
+    return f"<div class='mko'>{''.join(celler)}</div>"
+
+
+def matchhuvud(hemma: str, borta: str, start: str, odds: str = "", tagg: str = "", nhl: bool = False, spel: str = "") -> str:
+    """Matchkortets huvud, samma i båda sporterna: tid, lagen under varandra och målen (under matchen) eller oddsen till
+    höger, och våra spel i matchen. Ett tryck öppnar kortets kropp (mkOppna i webbläsaren)."""
+    kl, dag = _tid(start)
+
+    def lag(namn: str, sida: str) -> str:
+        extra = f"<span hidden class='kvsit' data-sida='{sida}'></span><span class='mksog'></span>" if nhl else ""
+        return (f"<div class='fmlag'>{LM.marke(namn)}<span class='fmln'><b>{E(namn.strip())}</b><small class='fmrk'></small></span>"
+                f"{extra}<span class='fmm'></span></div>")
+    return (f"<div class='mkh' role='button' tabindex='0' aria-expanded='false'><div class='fmkt'><i class='kvpuls' aria-hidden='true'></i>"
+            f"<span class='fmtid'>{E(dag[:3])} {E(kl)}</span>{tagg}<span class='nedr' data-start='{E(start)}'></span><i class='mkpil' aria-hidden='true'></i></div>"
+            f"<div class='mkrad'><div class='fmkl'>{lag(hemma, 'h')}{lag(borta, 'a')}</div>{odds}</div>"
+            f"<div class='fmlive' hidden></div>{spel}</div>")
+
+
 def matchkort(m: dict, jf: pd.DataFrame) -> str:
     from .livemodel import FULLNAME_TO_ABBR
     h, a = FULLNAME_TO_ABBR.get(m["home"], m["home"]), FULLNAME_TO_ABBR.get(m["away"], m["away"])
@@ -559,24 +586,11 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         pin = m["p_marknad"]
     from . import nhl_tider as NT     # NHL:s officiella tid, som Unibet (2026-12-14)
     start_s = NT.officiell(m.get("start", ""), m.get("home", ""), m.get("away", "")) if m.get("start") else ""
-    kl, dag = _tid(start_s)
-    try:      # en match som har börjat ska inte se ut som en kommande
-        t0 = pd.Timestamp(start_s)
-        if (t0.tz_localize("UTC") if t0.tzinfo is None else t0) <= pd.Timestamp.now(tz="UTC"):
-            dag += " · startad"
-    except (ValueError, TypeError):
-        pass
-    godk = int(j["godkand"].sum()) if not j.empty else 0
-    huvud = (f"<div class='tavla'><div class='lag'>{LM.marke(m['home'], 'stor')}<div><div class='lagnamn'>"
-             f"{E(m['home'])}</div><div class='lagab'>{E(h)}</div><div class='rekord'>{_rekord_html(th.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='h'></div></div></div>"
-             f"<div class='mitt'><div class='tid'>{E(kl)}</div><div class='datum'>{E(dag)}</div>"
-             "<div hidden class='kvlive'><b></b><small></small></div></div>"
-             f"<div class='lag b'><div><div class='lagnamn'>{E(m['away'])}</div><div class='lagab'>{E(a)}</div><div class='rekord'>"
-             f"{_rekord_html(ta.get('sasong') or {})}</div><div class='kvsog'></div><div hidden class='kvsit' data-sida='a'></div></div>{LM.marke(m['away'], 'stor')}</div></div>")
+    j3 = j[j["market"] == "h2h_3_way"] if not j.empty else j
+    # våra spel i matchen fylls i av dashboard._kvspel
+    huvud = matchhuvud(m["home"], m["away"], start_s, oddsceller(j3, m["home"], m["away"], nhl=True), nhl=True, spel="<!--spel-->")
     mv = m.get("malvakter") or {}
     lagen = (f"<div class='lagkol lagrader'>{_lagruta(th, h, 'h', mv.get(h))}{_lagruta(ta, a, 'a', mv.get(a))}</div>") if th or ta else ""
-    # chipet "bästa värde hos bolagen" är borttaget (användarens val 2026-12-14); godkända ben visas som förut
-    status = f"<span class='bricka ok'>{godk} godkända ben</span>" if godk else ""
     # oddstabellen och "Så räknade vi" är borttagna ur matchrapporten (användarens önskemål 2026-12-07)
     inb = r.get("inbordes") or []
     inb_txt = " · ".join(f"{_kort_dag(x['datum'])}: {E(h)} {x['gm']}–{x['im']}" for x in inb) or "inga möten tidigare i säsongen"
@@ -601,8 +615,6 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
                    for i, (k, n, _) in enumerate(delar))
     rutor = "".join(f"<div class='rdel' data-rd='{k}'{'' if i == 0 else ' hidden'}>{inre}</div>" for i, (k, _, inre) in enumerate(delar))
     detalj = (f"<details class='rapport'><summary>Matchrapport</summary><div class='rmeny' role='tablist'>{meny}</div><div class='rinnehall'>{rutor}</div></details>")
-    # Notera ligger sist i Matchrapport: Lag, Line up, Spelare, Målvakt, Notera (användarens önskemål 2026-12-07 kväll)
-    notera = ""
     nyckel = E(f"{h}|{a}|{m.get('start', '')}")
     # modellen före start till fliken Momentum & Live bet (2026-12-07): väntade mål och vinstchans inkl. förlängning
     try:
@@ -610,5 +622,5 @@ def matchkort(m: dict, jf: pd.DataFrame) -> str:
         modell = f" data-modell='{modell}'"
     except (KeyError, TypeError, ValueError):
         modell = ""
-    return (f"<article class='match' data-nhlmatch='{nyckel}'{modell}><span class='kvpuls' aria-hidden='true'></span>{huvud}<div class='mrad'>{_sannolikhet(m, pin, h, a)}<div class='mstatus'>{status}"
-            f"</div></div>{lagen}{notera}{detalj}</article>")
+    return (f"<article class='match mk' data-nhlmatch='{nyckel}' data-start='{E(start_s)}'{modell}>{huvud}<div class='mkb' hidden>"
+            f"<div class='mrad'>{_sannolikhet(m, pin, h, a)}</div>{lagen}{detalj}</div></article>")

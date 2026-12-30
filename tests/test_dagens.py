@@ -626,8 +626,9 @@ def test_harledd_1x2_kalibreras_mot_pinnacles_direkta_pris(tmp_path):
     # 1X2-raderna markerar bara fynd och möjliga fynd inom användarens odds; plusvärde hos en underdog markeras inte
     rad = lambda utfall, odds, ev, godk, skal: dict(event_id="e", match="A - B", start="2026-12-02T00:00:00Z", outcome=utfall,
                                                     odds=odds, p_fair=(1 + ev) / odds, ev=ev, godkand=godk, skal=skal, p_modell=np.nan)
-    html = dashboard._x12_rader(pd.DataFrame([rad("A", 1.90, 0.05, 0, dashboard.BARA_BH), rad("Draw", 4.3, -0.05, 0, "EV under 3%"),
-                                              rad("B", 3.60, 0.06, 0, dashboard.BARA_BH)]))
+    from felodds.dashboard_matcher import oddsceller
+    html = oddsceller(pd.DataFrame([rad("A", 1.90, 0.05, 0, dashboard.BARA_BH), rad("Draw", 4.3, -0.05, 0, "EV under 3%"),
+                                              rad("B", 3.60, 0.06, 0, dashboard.BARA_BH)]), "A", "B")
     assert html.count("fo nara") == 1 and "fo nara'><i>1</i>" in html and "fo bra" not in html
 
 

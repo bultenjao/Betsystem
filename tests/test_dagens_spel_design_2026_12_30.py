@@ -65,14 +65,28 @@ def test_stallningen_visas_pa_matchraden_under_matchen():
     assert "class='pkklocka' data-tid='" in D._pkkort(_post("oppen"))
 
 
-def test_1x2_listan_ligger_pa_matcher():
-    r = [dict(event_id="e", match="Leeds - Hull", start=_iso(4), outcome=o, odds=2.0, p_fair=p, ev=0.0, godkand=False, skal="")
-         for o, p in (("Leeds", .5), ("Draw", .2), ("Hull", .3))]
-    h = D._fotboll_x12(pd.DataFrame(r), {"e": "championship"})
-    assert "<h2>1X2 · Championship</h2>" in h and "data-liga='E1'" in h
+def test_oddsen_star_pa_matchkorten_i_stallet_for_en_egen_lista():
+    """Matcher har en lista per sport (2026-12-30): oddsen på kortet, ingen egen 1X2-lista och inget rutnät."""
+    from felodds import dashboard_matcher as DM
+    d = pd.DataFrame([dict(event_id="e", match="Leeds - Hull", start=_iso(4), outcome=o, odds=odds, p_fair=.4, ev=ev, godkand=g, skal=skal)
+                      for o, odds, ev, g, skal in (("Leeds", 2.0, .04, True, ""), ("Draw", 3.4, -.05, False, "EV under 3%"),
+                                                   ("Hull", 3.6, .06, False, D.BARA_BH))])
+    h = DM.oddsceller(d, "Leeds", "Hull")
+    assert "<span class='fo bra'><i>1</i><b>2.00</b><small>+4,0 %</small>" in h and "<i>X</i><b>3.40</b></span>" in h
+    assert "fo nara" not in h                                   # 3.60 ligger utanför användarens odds
+    assert DM.oddsceller(pd.DataFrame(), "Leeds", "Hull") == ""
     src = open(D.__file__, encoding="utf-8").read()
-    assert "_hockey_x12(" not in src.split("    idag = [f\"<div class='hero herodag'>")[1].split("# Statistik (2026-12-06)")[0]
-    assert re.search(r"matcher_flik = .*_hockey_x12\(", src)
+    assert "_x12_rader" not in src and "nlvlista" not in src
+    huvud = DM.matchhuvud("Leeds", "Hull", _iso(4), h, spel="<div class='mkspel'></div>")
+    assert huvud.startswith("<div class='mkh' role='button' tabindex='0' aria-expanded='false'>") and "class='mkspel'" in huvud
+
+
+def test_vara_spel_syns_pa_matchkortet_och_samma_spel_star_en_gang():
+    singel = dict(id="1", typ="singel", status="oppen", odds=1.47, titel="Birmingham under 2,5 kort")
+    kombo = dict(id="2", typ="kombo", status="oppen", odds=2.4, ben=[dict(singel)])
+    h = D._spelrader([(singel, singel), (kombo, kombo["ben"][0])])
+    assert h.count("class='mkspel") == 1 and "Birmingham under 2,5 kort" in h and "1.47 · även kombo" in h
+    assert "1.47 · i kombo" in D._spelrader([(kombo, kombo["ben"][0])])
 
 
 def test_inga_glodande_eller_for_sma_texter_i_komponenterna():

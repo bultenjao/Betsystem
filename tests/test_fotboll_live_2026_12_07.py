@@ -75,7 +75,7 @@ def _bygg(tmp_path, minuter_sedan=50, status="52"):
 
 def test_tipsmatchen_far_livekort_och_matchstatistik(tmp_path):
     html = _bygg(tmp_path)
-    assert "<article class='fmk tipmatch'" in html and "data-kort='WRE|POR'" in html
+    assert "<article class='fmk mk tipmatch'" in html and "data-kort='WRE|POR'" in html
     assert "class='nlmer fbstat' hidden" in html and "data-rd='elva'" in html
     fbdet = html.split("id='fbdet'>", 1)[1].split("</script>", 1)[0]
     assert json.loads(fbdet)["812313"]["mal"][0]["n"] == "C. Doyle"

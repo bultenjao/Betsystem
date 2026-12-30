@@ -23,7 +23,7 @@ def test_alla_fotbollsmatcher_far_livekort_utan_tips(tmp_path):
         "E1": [dict(home="Swansea City", away="Bolton Wanderers", start=start, inne=False)]})), encoding="utf-8")
     html = dashboard.build(ROOT, user_dir=tmp_path)
     kort = html.split("id='fotbollmatch'", 1)[1].split("</article>", 1)[0]
-    assert "<article class='fmk' data-start=" in kort                       # inget tips, men följs live
+    assert "<article class='fmk mk' data-start=" in kort                       # inget tips, men följs live
     assert "data-hn='[&quot;swansea&quot;]'" in kort and "data-kort='SWA|BOL'" in kort
     assert "class='fmlive' hidden" in kort and "class='nlmer fbstat' hidden" in kort
     js = dashboard.KASSA_JS
@@ -54,6 +54,5 @@ def test_mobilen_veckorader_rubriker_och_marke():
 
 def test_kvallens_matcher_visar_nedrakning_matchrapporten_starttid():
     js = dashboard.KASSA_JS
-    assert "return 'Nedsläpp om '+(h?h+' h '+(m%60)+' min':m+' min');" in js
-    assert "k.querySelector('.nlst').textContent=kvRutTxt(g,l)" in js
+    assert "n=el('span','nedr');n.dataset.start=g.start;" in js
     assert "txt:'Nedsläpp '+new Date(g.start).toLocaleTimeString" in js              # kvLage oförändrad för övriga

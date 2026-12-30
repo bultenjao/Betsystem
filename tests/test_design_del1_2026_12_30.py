@@ -103,15 +103,15 @@ def test_vunnet_ben_i_forlorad_kombo_ar_gront():
     assert css(".pkben.vann .pkfyll", "", "background") == "var(--good)" and ".pk.forlorade .pkfyll" not in D.CSS
 
 
-def test_lagens_forkortningar_pa_mobilens_matchkort():
+def test_matchkortet_visar_hela_lagnamnet_pa_egen_rad():
     import pandas as pd
     from felodds import dashboard_matcher as DM
     m = dict(event_id="e1", home="Tampa Bay Lightning", away="Columbus Blue Jackets", start="2026-12-08T00:10:00Z", lh=3.0, la=2.6,
              p_goal=.6, p_elo=.6, p_cal=.6, reg_1x2={"1": .45, "X": .22, "2": .33}, over_55=.5, over_65=.4, malvakter={},
              rapport=dict(hemma={}, borta={}))
     html = DM.matchkort(m, pd.DataFrame())
-    assert "<div class='lagab'>TBL</div>" in html and "<div class='lagab'>CBJ</div>" in html
-    assert css(".lagnamn", MOBIL, "display") == "none" and css(".lagab", MOBIL, "display") == "block"
+    assert "<b>Tampa Bay Lightning</b>" in html and "<b>Columbus Blue Jackets</b>" in html and html.count("class='fmlag'") == 2
+    assert css(".fmln b", "", "text-overflow") == "ellipsis"
 
 
 def test_sammanvagd_visas_alltid_i_januari(monkeypatch):
