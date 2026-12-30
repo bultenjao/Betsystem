@@ -343,7 +343,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .fmnasta span{font-size:var(--t3);opacity:1;color:var(--text)}
 @media (max-width:640px){
  .topp,.viz-root .topp{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;border-bottom:none}
- .toppin{justify-content:center;padding:12px 12px 0}
+ .toppin{justify-content:center;padding:8px 12px}
  .status-rad{gap:8px}
  .pill{font-size:var(--t1);padding:4px 12px}
  .pill.info{display:none}
@@ -1688,7 +1688,7 @@ details.pk,details.hrad{margin:0;padding:0;border:0}
 .panel h3,.vk h3{margin:0;font-size:var(--t4);font-weight:600}
 .panel>.sub,.vk .sub{margin:0;font-size:var(--t2)}
 .sttva{display:grid;gap:0 12px}
-.sttva>.blk:first-child>.blkh{margin-top:16px}
+@media (min-width:641px){.sttva>.blk:first-child>.blkh{margin-top:16px}}
 .sttraff{display:flex;flex-direction:column;gap:12px}
 .sttopp,.skh{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .sttal{font-size:var(--t3);color:var(--text-secondary)}
@@ -1748,16 +1748,19 @@ tr.fa td{color:var(--text-secondary)}
  .sttva:has(>:nth-child(2)){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
  .sttva>.blk{display:flex;flex-direction:column}
  .sttva>.blk>.panel{flex:1}
+ .sttva>.blk>.blkh{margin-top:16px}
  .stgrid{display:block;columns:2;column-gap:12px}
  .stdel{break-inside:avoid;margin-bottom:12px}
  .skgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .vk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+ .vk:not(:has(.vkrader)){grid-template-columns:minmax(0,1fr)}
  .vkh,.vkmitt{grid-column:1}
  .vkrader{grid-column:2;grid-row:1/span 2;margin:0}
  .vkrader>:first-child{border-top:0}
 }
 @media (max-width:640px){
  .vk,.sfrad{padding:12px}
+ .sttva>.blk:first-child,.sttva>.blk:first-child>.blkh{margin-top:0}
  .strad{grid-template-columns:116px minmax(0,1fr) 40px;gap:8px}
  .stklass table{margin:0 12px 8px;width:calc(100% - 24px)}
  .diagram>svg .ax,.diagram>svg .lbl{font-size:var(--t5)}
