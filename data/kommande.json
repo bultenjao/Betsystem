@@ -1,0 +1,109 @@
+{
+ "tid": "2026-12-31T00:33+00:00",
+ "nhl": [
+  {
+   "home": "Boston Bruins",
+   "away": "Edmonton Oilers",
+   "start": "2026-12-31T00:40:00Z"
+  },
+  {
+   "home": "Vancouver Canucks",
+   "away": "Seattle Kraken",
+   "start": "2026-12-31T02:40:00Z"
+  },
+  {
+   "home": "Los Angeles Kings",
+   "away": "Toronto Maple Leafs",
+   "start": "2026-12-31T03:10:00Z"
+  },
+  {
+   "home": "Detroit Red Wings",
+   "away": "Carolina Hurricanes",
+   "start": "2026-12-31T19:10:00Z"
+  },
+  {
+   "home": "Columbus Blue Jackets",
+   "away": "Washington Capitals",
+   "start": "2026-12-31T19:10:00Z"
+  },
+  {
+   "home": "Tampa Bay Lightning",
+   "away": "Montréal Canadiens",
+   "start": "2026-12-31T19:10:00Z"
+  },
+  {
+   "home": "Ottawa Senators",
+   "away": "Pittsburgh Penguins",
+   "start": "2026-12-31T19:10:00Z"
+  },
+  {
+   "home": "Vegas Golden Knights",
+   "away": "St Louis Blues",
+   "start": "2026-12-31T20:10:00Z"
+  },
+  {
+   "home": "Utah Mammoth",
+   "away": "Colorado Avalanche",
+   "start": "2026-12-31T23:10:00Z"
+  },
+  {
+   "home": "Calgary Flames",
+   "away": "Winnipeg Jets",
+   "start": "2027-01-01T01:10:00Z"
+  },
+  {
+   "home": "Dallas Stars",
+   "away": "New York Rangers",
+   "start": "2027-01-01T02:10:00Z"
+  }
+ ],
+ "fotboll": {
+  "E1": [
+   {
+    "home": "Millwall",
+    "away": "Wolverhampton Wanderers",
+    "start": "2027-01-01T12:30:00Z"
+   }
+  ]
+ },
+ "fotboll_nasta": "2027-01-01T12:30:00Z",
+ "fotboll_startade": {
+  "E0": [
+   {
+    "home": "Aston Villa",
+    "away": "Liverpool",
+    "start": "2026-12-30T20:15:00Z"
+   },
+   {
+    "home": "Ipswich Town",
+    "away": "Chelsea",
+    "start": "2026-12-30T20:15:00Z"
+   },
+   {
+    "home": "Fulham",
+    "away": "Arsenal",
+    "start": "2026-12-30T19:30:00Z"
+   },
+   {
+    "home": "Crystal Palace",
+    "away": "Bournemouth",
+    "start": "2026-12-30T19:30:00Z"
+   },
+   {
+    "home": "Coventry City",
+    "away": "Brentford",
+    "start": "2026-12-30T19:30:00Z"
+   },
+   {
+    "home": "Manchester United",
+    "away": "Sunderland",
+    "start": "2026-12-30T19:30:00Z"
+   },
+   {
+    "home": "Newcastle United",
+    "away": "Nottingham Forest",
+    "start": "2026-12-30T19:30:00Z"
+   }
+  ]
+ }
+}

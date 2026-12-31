@@ -1,0 +1,302 @@
+{
+ "tid": "2026-12-30T20:04+00:00",
+ "spel": {
+  "1028072674|fb_kort_total|4.5||OT_OVER": {
+   "lag": [
+    {
+     "lag": "Ipswich",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Abdul Fatawu Issahaku",
+      "Emersonn",
+      "Florentino Luís"
+     ]
+    },
+    {
+     "lag": "Chelsea",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 8,
+     "saknas": [
+      "Josh Acheampong"
+     ]
+    }
+   ],
+   "start": "2026-12-30T20:15:00Z",
+   "hemma": "Ipswich Town",
+   "borta": "Chelsea"
+  },
+  "match|E0|2026-12-30T20:15:00Z|Aston Villa|Liverpool": {
+   "lag": [
+    {
+     "lag": "Aston Villa",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Alysson",
+      "Victor Lindelöf"
+     ]
+    },
+    {
+     "lag": "Liverpool",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Miloš Kerkez",
+      "Virgil van Dijk"
+     ]
+    }
+   ],
+   "start": "2026-12-30T20:15:00Z",
+   "hemma": "Aston Villa",
+   "borta": "Liverpool"
+  },
+  "1028072771|fb_raddn_lag|2.5|away|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Brentford",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 9,
+     "saknas": [
+      "Dango Ouattara",
+      "Mamadou Sangare"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Coventry City",
+   "borta": "Brentford"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Fulham|Arsenal": {
+   "lag": [
+    {
+     "lag": "Fulham",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 9,
+     "saknas": []
+    },
+    {
+     "lag": "Arsenal",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Ezri Konsa",
+      "Riccardo Calafiori"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Fulham",
+   "borta": "Arsenal"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Crystal Palace|Bournemouth": {
+   "lag": [
+    {
+     "lag": "Crystal Palace",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "Tyrick Mitchell",
+      "Óscar Mingueza"
+     ]
+    },
+    {
+     "lag": "Bournemouth",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 7,
+     "saknas": [
+      "Adam Smith",
+      "Adrien Truffert",
+      "Alex Scott",
+      "Marcus Tavernier"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Crystal Palace",
+   "borta": "Bournemouth"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Coventry City|Brentford": {
+   "lag": [
+    {
+     "lag": "Coventry",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 8,
+     "saknas": [
+      "Victor Torp"
+     ]
+    },
+    {
+     "lag": "Brentford",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 9,
+     "saknas": [
+      "Dango Ouattara",
+      "Mamadou Sangare"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Coventry City",
+   "borta": "Brentford"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Manchester United|Sunderland": {
+   "lag": [
+    {
+     "lag": "Manchester Utd",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 7,
+     "saknas": [
+      "Diogo Dalot",
+      "Leny Yoro"
+     ]
+    },
+    {
+     "lag": "Sunderland",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 9,
+     "saknas": [
+      "Chemsdine Talbi"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Manchester United",
+   "borta": "Sunderland"
+  },
+  "match|E0|2026-12-30T19:30:00Z|Newcastle United|Nottingham Forest": {
+   "lag": [
+    {
+     "lag": "Newcastle",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 8,
+     "saknas": [
+      "William Osula"
+     ]
+    },
+    {
+     "lag": "Nottingham",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 7,
+     "saknas": [
+      "Daniel Muñoz",
+      "Ousmane Diomande",
+      "Ryan Yates",
+      "Xaver Schlager"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Newcastle United",
+   "borta": "Nottingham Forest"
+  },
+  "1028072674|fb_kort_total|4.5||OT_OVER#j": {
+   "lag": [
+    {
+     "lag": "Ipswich",
+     "ute": false,
+     "brukar": [
+      "Abdoul Ouattara",
+      "Abdul Fatawu Issahaku",
+      "Christian Walton",
+      "Dara O'Shea",
+      "Emersonn",
+      "Florentino Luís",
+      "Issa Diop",
+      "Julio Enciso",
+      "Leif Davis",
+      "Saša Lukić"
+     ]
+    },
+    {
+     "lag": "Chelsea",
+     "ute": false,
+     "brukar": [
+      "Cole Palmer",
+      "Emiliano Martínez",
+      "Josh Acheampong",
+      "Levi Colwill",
+      "Moisés Caicedo",
+      "Morgan Rogers",
+      "Pedro Neto",
+      "Pep Chavarría",
+      "Roméo Lavia"
+     ]
+    }
+   ],
+   "start": "2026-12-30T20:15:00Z",
+   "hemma": "Ipswich Town",
+   "borta": "Chelsea"
+  },
+  "1028072771|fb_raddn_lag|2.5|away|OT_OVER#j": {
+   "lag": [
+    {
+     "lag": "Brentford",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 9,
+     "saknas": [
+      "Dango Ouattara",
+      "Mamadou Sangare"
+     ]
+    }
+   ],
+   "start": "2026-12-30T19:30:00Z",
+   "hemma": "Coventry City",
+   "borta": "Brentford"
+  },
+  "match|E0|2026-12-30T20:15:00Z|Ipswich Town|Chelsea": {
+   "lag": [
+    {
+     "lag": "Ipswich",
+     "ute": false,
+     "brukar": [
+      "Abdoul Ouattara",
+      "Abdul Fatawu Issahaku",
+      "Christian Walton",
+      "Dara O'Shea",
+      "Emersonn",
+      "Florentino Luís",
+      "Issa Diop",
+      "Julio Enciso",
+      "Leif Davis",
+      "Saša Lukić"
+     ]
+    },
+    {
+     "lag": "Chelsea",
+     "ute": false,
+     "brukar": [
+      "Cole Palmer",
+      "Emiliano Martínez",
+      "Josh Acheampong",
+      "Levi Colwill",
+      "Moisés Caicedo",
+      "Morgan Rogers",
+      "Pedro Neto",
+      "Pep Chavarría",
+      "Roméo Lavia"
+     ]
+    }
+   ],
+   "start": "2026-12-30T20:15:00Z",
+   "hemma": "Ipswich Town",
+   "borta": "Chelsea"
+  }
+ }
+}

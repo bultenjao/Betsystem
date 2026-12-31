@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-30",
+ "tid": "2026-12-30T12:55:24+00:00",
+ "jamforda": 14,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "New York Islanders - Washington Capitals",
+   "val": "Washington Capitals vinner (inkl. förlängning)",
+   "odds": 1.74,
+   "rattvist": 1.75,
+   "ev": -0.006374425817464724,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (51.9%)"
+  },
+  {
+   "match": "Florida Panthers - Buffalo Sabres",
+   "val": "Florida Panthers vinner (inkl. förlängning)",
+   "odds": 1.6,
+   "rattvist": 1.65,
+   "ev": -0.028433267830030307,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (54.0%)"
+  },
+  {
+   "match": "Florida Panthers - Buffalo Sabres",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 1.94,
+   "rattvist": 2.0,
+   "ev": -0.028704663212435255,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Boston Bruins - Edmonton Oilers",
+   "val": "Boston Bruins +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.44,
+   "rattvist": 1.49,
+   "ev": -0.03213599774043219,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Boston Bruins - Edmonton Oilers",
+   "val": "Edmonton Oilers vinner (inkl. förlängning)",
+   "odds": 1.75,
+   "rattvist": 1.82,
+   "ev": -0.0389107086236794,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (49.9%)"
+  },
+  {
+   "match": "Boston Bruins - Edmonton Oilers",
+   "val": "Boston Bruins vinner (inkl. förlängning)",
+   "odds": 2.12,
+   "rattvist": 2.22,
+   "ev": -0.04429102726731382,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Florida Panthers - Buffalo Sabres",
+   "val": "Florida Panthers -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.48,
+   "rattvist": 2.6,
+   "ev": -0.04534618627363507,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Florida Panthers - Buffalo Sabres",
+   "val": "Buffalo Sabres +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.55,
+   "rattvist": 1.63,
+   "ev": -0.04665863357897804,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New York Islanders - Washington Capitals",
+   "val": "New York Islanders +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.43,
+   "rattvist": 1.51,
+   "ev": -0.05082964146512703,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Florida Panthers - Buffalo Sabres",
+   "val": "Buffalo Sabres vinner (inkl. förlängning)",
+   "odds": 2.4,
+   "rattvist": 2.55,
+   "ev": -0.05735009825495463,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "New York Islanders - Washington Capitals",
+   "val": "Washington Capitals -1.5 (handikapp inkl. förlängning)",
+   "odds": 2.8,
+   "rattvist": 2.97,
+   "ev": -0.05851538734101025,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Florida Panthers - Buffalo Sabres",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.86,
+   "rattvist": 2.0,
+   "ev": -0.07124192083756209,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}
