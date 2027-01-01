@@ -1,0 +1,29 @@
+{
+ "tid": "2026-11-28T12:58+00:00",
+ "sasong": 2026,
+ "steg": [
+  {
+   "steg": "status",
+   "antal": 0,
+   "fel": null,
+   "kvar_idag": "100",
+   "plan": "Free",
+   "anrop": {
+    "current": 0,
+    "limit_day": 100
+   }
+  },
+  {
+   "steg": "kommande matcher säsong 2026",
+   "antal": 0,
+   "fel": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+   "kvar_idag": null
+  },
+  {
+   "steg": "senaste matcher säsong 2023",
+   "antal": 0,
+   "fel": "{\"plan\": \"Free plans do not have access to the Last parameter.\"}",
+   "kvar_idag": null
+  }
+ ]
+}

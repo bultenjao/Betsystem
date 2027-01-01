@@ -1,0 +1,116 @@
+{
+ "datum": "2026-12-31",
+ "tid": "2026-12-31T10:38:22+00:00",
+ "jamforda": 42,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Detroit Red Wings - Carolina Hurricanes",
+   "val": "Carolina Hurricanes vinner (inkl. förlängning)",
+   "odds": 1.38,
+   "rattvist": 1.38,
+   "ev": -0.003070140464880411,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (67.0%)"
+  },
+  {
+   "match": "Tampa Bay Lightning - Montréal Canadiens",
+   "val": "Montréal Canadiens vinner (inkl. förlängning)",
+   "odds": 1.92,
+   "rattvist": 1.95,
+   "ev": -0.01783137096965237,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (45.6%)"
+  },
+  {
+   "match": "Vegas Golden Knights - St Louis Blues",
+   "val": "St Louis Blues +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.54,
+   "rattvist": 1.57,
+   "ev": -0.01783969728242163,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Columbus Blue Jackets - Washington Capitals",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.88,
+   "rattvist": 1.92,
+   "ev": -0.021469058191489254,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Dallas Stars - New York Rangers",
+   "val": "New York Rangers +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.52,
+   "rattvist": 1.55,
+   "ev": -0.021942254458810595,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Vegas Golden Knights - St Louis Blues",
+   "val": "St Louis Blues vinner (inkl. förlängning)",
+   "odds": 2.38,
+   "rattvist": 2.44,
+   "ev": -0.023383135723079485,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Detroit Red Wings - Carolina Hurricanes",
+   "val": "Carolina Hurricanes -1.5 (handikapp inkl. förlängning)",
+   "odds": 1.92,
+   "rattvist": 1.97,
+   "ev": -0.026013301084355733,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Columbus Blue Jackets - Washington Capitals",
+   "val": "Columbus Blue Jackets +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.4,
+   "rattvist": 1.44,
+   "ev": -0.027197403327936298,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Dallas Stars - New York Rangers",
+   "val": "New York Rangers vinner (inkl. förlängning)",
+   "odds": 2.35,
+   "rattvist": 2.42,
+   "ev": -0.03063874540296685,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Utah Mammoth - Colorado Avalanche",
+   "val": "Colorado Avalanche vinner (inkl. förlängning)",
+   "odds": 1.79,
+   "rattvist": 1.85,
+   "ev": -0.031487743399846835,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Calgary Flames - Winnipeg Jets",
+   "val": "Winnipeg Jets vinner (inkl. förlängning)",
+   "odds": 1.75,
+   "rattvist": 1.81,
+   "ev": -0.0315900516612615,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Ottawa Senators - Pittsburgh Penguins",
+   "val": "Ottawa Senators vinner (inkl. förlängning)",
+   "odds": 1.49,
+   "rattvist": 1.54,
+   "ev": -0.033337465730823745,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}

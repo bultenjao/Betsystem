@@ -1,0 +1,97 @@
+{
+ "hockey": {
+  "tid": "2026-12-31T20:08+00:00",
+  "punkter": [
+   {
+    "namn": "Spelarloggar",
+    "ok": true,
+    "text": "3 säsonger, till och med 2026-12-30"
+   },
+   {
+    "namn": "Lagens skott",
+    "ok": true,
+    "text": "3264 matcher i underlaget"
+   },
+   {
+    "namn": "Istid i powerplay",
+    "ok": true,
+    "text": "141 av 141 spelare"
+   },
+   {
+    "namn": "PP-poäng",
+    "ok": true,
+    "text": "läget byggt"
+   },
+   {
+    "namn": "Match dagen efter match",
+    "ok": true,
+    "text": "10 lag spelade i går"
+   },
+   {
+    "namn": "Kedjor",
+    "ok": true,
+    "text": "8 av 8 lag"
+   },
+   {
+    "namn": "Målvakter",
+    "ok": true,
+    "text": "6 av 8 lag klara"
+   },
+   {
+    "namn": "Skottmodellens version",
+    "ok": true,
+    "text": "version 5 på 24 av 24 linjer"
+   },
+   {
+    "namn": "Unibets pris",
+    "ok": true,
+    "text": "698 utfall"
+   },
+   {
+    "namn": "Fel under räkningen",
+    "ok": true,
+    "text": "inga"
+   }
+  ]
+ },
+ "fotboll": {
+  "tid": "2026-12-30T20:06+00:00",
+  "punkter": [
+   {
+    "namn": "Domaren",
+    "ok": true,
+    "text": "2 av 2 matcher i Premier League och Championship"
+   },
+   {
+    "namn": "Matchbilden",
+    "ok": true,
+    "text": "2 av 2 matcher"
+   },
+   {
+    "namn": "Resultat och statistik",
+    "ok": true,
+    "text": "till och med 2026-12-27"
+   },
+   {
+    "namn": "Kort under med höjt antal",
+    "ok": true,
+    "text": "19 av 19 linjer"
+   },
+   {
+    "namn": "Statistiker",
+    "ok": true,
+    "text": "alla"
+   },
+   {
+    "namn": "Unibets pris",
+    "ok": true,
+    "text": "277 utfall"
+   },
+   {
+    "namn": "Fel under räkningen",
+    "ok": true,
+    "text": "inga"
+   }
+  ]
+ }
+}

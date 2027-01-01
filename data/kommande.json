@@ -1,0 +1,118 @@
+{
+ "tid": "2027-01-01T00:51+00:00",
+ "nhl": [
+  {
+   "home": "Calgary Flames",
+   "away": "Winnipeg Jets",
+   "start": "2027-01-01T01:10:00Z"
+  },
+  {
+   "home": "Dallas Stars",
+   "away": "New York Rangers",
+   "start": "2027-01-01T02:10:00Z"
+  },
+  {
+   "home": "Nashville Predators",
+   "away": "Florida Panthers",
+   "start": "2027-01-01T19:10:00Z"
+  },
+  {
+   "home": "Chicago Blackhawks",
+   "away": "Boston Bruins",
+   "start": "2027-01-01T20:10:00Z"
+  },
+  {
+   "home": "Anaheim Ducks",
+   "away": "New Jersey Devils",
+   "start": "2027-01-01T21:10:00Z"
+  },
+  {
+   "home": "San Jose Sharks",
+   "away": "Philadelphia Flyers",
+   "start": "2027-01-01T21:10:00Z"
+  },
+  {
+   "home": "Pittsburgh Penguins",
+   "away": "Minnesota Wild",
+   "start": "2027-01-01T23:10:00Z"
+  }
+ ],
+ "fotboll": {
+  "E0": [
+   {
+    "home": "Leeds United",
+    "away": "Everton",
+    "start": "2027-01-01T20:00:00Z"
+   },
+   {
+    "home": "Brighton and Hove Albion",
+    "away": "Manchester United",
+    "start": "2027-01-02T12:30:00Z"
+   }
+  ],
+  "E1": [
+   {
+    "home": "Millwall",
+    "away": "Wolverhampton Wanderers",
+    "start": "2027-01-01T12:30:00Z"
+   },
+   {
+    "home": "Birmingham City",
+    "away": "Portsmouth",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Derby County",
+    "away": "Blackburn Rovers",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Wrexham AFC",
+    "away": "Bolton Wanderers",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Bristol City",
+    "away": "West Ham United",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Southampton",
+    "away": "Cardiff City",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Swansea City",
+    "away": "Charlton Athletic",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Norwich City",
+    "away": "Lincoln City",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Middlesbrough",
+    "away": "Preston North End",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Watford",
+    "away": "Queens Park Rangers",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "West Bromwich Albion",
+    "away": "Stoke City",
+    "start": "2027-01-01T15:00:00Z"
+   },
+   {
+    "home": "Burnley",
+    "away": "Sheffield United",
+    "start": "2027-01-01T17:30:00Z"
+   }
+  ]
+ },
+ "fotboll_nasta": "2027-01-01T12:30:00Z",
+ "fotboll_startade": {}
+}

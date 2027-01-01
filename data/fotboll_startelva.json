@@ -1,0 +1,507 @@
+{
+ "tid": "2026-12-31T11:07+00:00",
+ "spel": {
+  "match|E0|2027-01-01T20:00:00Z|Leeds United|Everton": {
+   "lag": [
+    {
+     "lag": "Leeds",
+     "ute": false,
+     "brukar": [
+      "Ao Tanaka",
+      "Dominic Calvert-Lewin",
+      "Ethan Ampadu",
+      "Gabriel Gudmundsson",
+      "James Justin",
+      "James Trafford",
+      "Jayden Bogle",
+      "Nico Elvedi",
+      "Noah Okafor",
+      "Sean Longstaff",
+      "Tarik Muharemović"
+     ]
+    },
+    {
+     "lag": "Everton",
+     "ute": false,
+     "brukar": [
+      "Hayden Hackney",
+      "Jack Grealish",
+      "James Garner",
+      "James Tarkowski",
+      "Jarrad Branthwaite",
+      "Jordan Pickford",
+      "Kiernan Dewsbury-Hall",
+      "Merlin Röhl",
+      "Thierno Barry",
+      "Tyler Dibling",
+      "Vitaliy Mykolenko"
+     ]
+    }
+   ],
+   "start": "2027-01-01T20:00:00Z",
+   "hemma": "Leeds United",
+   "borta": "Everton"
+  },
+  "match|E1|2027-01-01T17:30:00Z|Burnley|Sheffield United": {
+   "lag": [
+    {
+     "lag": "Burnley",
+     "ute": false,
+     "brukar": [
+      "Anel Ahmedhodžić",
+      "Jaydon Banel",
+      "Josh Cullen",
+      "Josh Laurent",
+      "Largie Ramazani",
+      "Lucas Pires",
+      "Max Weiss",
+      "Reo Hatate"
+     ]
+    },
+    {
+     "lag": "Sheffield Utd",
+     "ute": false,
+     "brukar": [
+      "Ben Brereton Díaz",
+      "Hamza Choudhury",
+      "Harrison Burrows",
+      "Japhet Tanganga",
+      "Jordan Ayew",
+      "Liam Kitching",
+      "Michael Cooper",
+      "Oliver Arblaster",
+      "Sydie Peck"
+     ]
+    }
+   ],
+   "start": "2027-01-01T17:30:00Z",
+   "hemma": "Burnley",
+   "borta": "Sheffield United"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Birmingham City|Portsmouth": {
+   "lag": [
+    {
+     "lag": "Birmingham",
+     "ute": false,
+     "brukar": [
+      "Alex Cochrane",
+      "August Priske",
+      "Bright Osayi-Samuel",
+      "Christoph Klarer",
+      "James Beadle",
+      "Jay Stansfield",
+      "Jhon Solís",
+      "Liam Millar",
+      "Phil Neumann",
+      "Tomoki Iwata"
+     ]
+    },
+    {
+     "lag": "Portsmouth",
+     "ute": false,
+     "brukar": [
+      "Abu Kamara",
+      "Ebou Adams",
+      "Iyad Mohamed",
+      "Madiodio Dia",
+      "Nicolas Schmid",
+      "Odin Bailey",
+      "Regan Poole",
+      "Terry Devlin",
+      "Tyrese Shade",
+      "Zak Swanson"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Birmingham City",
+   "borta": "Portsmouth"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Derby County|Blackburn Rovers": {
+   "lag": [
+    {
+     "lag": "Derby",
+     "ute": false,
+     "brukar": [
+      "Alex Mowatt",
+      "Bobby Clark",
+      "Carlton Morris",
+      "Dion Sanderson",
+      "Jacob Widell Zetterström",
+      "Joe Ward",
+      "Matt Clarke",
+      "Oscar Fraulo",
+      "Rhian Brewster",
+      "Ryan Hedges"
+     ]
+    },
+    {
+     "lag": "Blackburn",
+     "ute": false,
+     "brukar": [
+      "Andri Guðjohnsen",
+      "Aynsley Pears",
+      "Gady Beyuku",
+      "Harry Pickering",
+      "Jayden Fevrier",
+      "Kristi Montgomery",
+      "Moussa Baradji",
+      "Sean McLoughlin",
+      "Todd Cantwell",
+      "Yuri Ribeiro"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Derby County",
+   "borta": "Blackburn Rovers"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Wrexham AFC|Bolton Wanderers": {
+   "lag": [
+    {
+     "lag": "Wrexham",
+     "ute": false,
+     "brukar": [
+      "Anthony Patterson",
+      "Ben Whiteman",
+      "Callum Doyle",
+      "Daniel Imray",
+      "George Dobson",
+      "George Thomason",
+      "Jacques Ekomié",
+      "Joe Worrall",
+      "Kieffer Moore",
+      "Lewis O'Brien",
+      "Max Cleworth"
+     ]
+    },
+    {
+     "lag": "Bolton",
+     "ute": false,
+     "brukar": [
+      "Chris Forino",
+      "Gaizka Larrazabal",
+      "Gavin Bazunu",
+      "Josh Sheehan",
+      "Luca Stephenson",
+      "Max Conway",
+      "Rúben Rodrigues",
+      "Samuel Iling Junior",
+      "Xavier Simons"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Wrexham AFC",
+   "borta": "Bolton Wanderers"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Bristol City|West Ham United": {
+   "lag": [
+    {
+     "lag": "Bristol City",
+     "ute": false,
+     "brukar": [
+      "Brad Collins",
+      "Dominic Ballard",
+      "George Tanner",
+      "Jason Knight",
+      "Jed Wallace",
+      "Joe Williams",
+      "Noah Eile",
+      "Rio Cardines",
+      "Robert Atkinson",
+      "Scott Twine"
+     ]
+    },
+    {
+     "lag": "West Ham",
+     "ute": false,
+     "brukar": [
+      "Arne Engels",
+      "Divine Mukasa",
+      "Konstantinos Mavropanos",
+      "Mads Hermansen",
+      "Morato",
+      "Oliver Scarles",
+      "Soungoutou Magassa",
+      "Tomáš Souček"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Bristol City",
+   "borta": "West Ham United"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Southampton|Cardiff City": {
+   "lag": [
+    {
+     "lag": "Southampton",
+     "ute": false,
+     "brukar": [
+      "Cyle Larin",
+      "Daniel Peretz",
+      "Finn Azaz",
+      "Jack Stephens",
+      "James Ward-Prowse",
+      "Keven Schlotterbeck",
+      "Kuryu Matsuki",
+      "Lewis Dobbin",
+      "Ryan Manning"
+     ]
+    },
+    {
+     "lag": "Cardiff",
+     "ute": false,
+     "brukar": [
+      "Calum Scanlon",
+      "Chris Willock",
+      "Cian Ashford",
+      "David Turnbull",
+      "Jack Moylan",
+      "Joel Bagan",
+      "Joel Colwill",
+      "Krystian Bielik",
+      "Nathan Trott",
+      "Rubin Colwill",
+      "Yousef Salech"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Southampton",
+   "borta": "Cardiff City"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Swansea City|Charlton Athletic": {
+   "lag": [
+    {
+     "lag": "Swansea",
+     "ute": false,
+     "brukar": [
+      "Ben Cabango",
+      "Filip Lissah",
+      "Ji-sung Eom",
+      "Joseph Opoku",
+      "Josh Tymon",
+      "Lawrence Vigouroux",
+      "Melker Widell",
+      "Stephen Eustaquio",
+      "Stephen Welsh"
+     ]
+    },
+    {
+     "lag": "Charlton",
+     "ute": false,
+     "brukar": [
+      "Arthur Okonkwo",
+      "Billy Koumetio",
+      "Conor Coventry",
+      "Danny McNamara",
+      "Ivan Mesík",
+      "Joe Rankin-Costello",
+      "Karlan Grant",
+      "Matt Godden",
+      "Sonny Carey",
+      "Tyler Bindon",
+      "Tyreece Campbell"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Swansea City",
+   "borta": "Charlton Athletic"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Norwich City|Lincoln City": {
+   "lag": [
+    {
+     "lag": "Norwich",
+     "ute": false,
+     "brukar": [
+      "Andre Brooks",
+      "Anthony Musaba",
+      "Ben Chrisene",
+      "Daniel Grimshaw",
+      "Harry Darling",
+      "Jack Stacey",
+      "Jacob Wright",
+      "Kenny McLean",
+      "Mathias Kvistgaarden",
+      "Paris Maghoma",
+      "Sam Field"
+     ]
+    },
+    {
+     "lag": "Lincoln",
+     "ute": false,
+     "brukar": [
+      "Adam Reach",
+      "Andrei Coubiș",
+      "Ben House",
+      "Daniel Oyegoke",
+      "Freddie Draper",
+      "George Wickens",
+      "Ivan Varfolomeev",
+      "Reeco Hackett-Fairchild",
+      "Sonny Bradley",
+      "Tom Hamer"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Norwich City",
+   "borta": "Lincoln City"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Middlesbrough|Preston North End": {
+   "lag": [
+    {
+     "lag": "Middlesbrough",
+     "ute": false,
+     "brukar": [
+      "Adilson Malanda",
+      "Aidan Morris",
+      "Amario Cozier-Duberry",
+      "Ashley Phillips",
+      "Callum Brittain",
+      "Neto Borges",
+      "Radek Vitek",
+      "Sebastian Berhalter",
+      "Tommy Conway"
+     ]
+    },
+    {
+     "lag": "Preston",
+     "ute": false,
+     "brukar": [
+      "Alfie Devine",
+      "Andrew Hughes",
+      "Andrew Moran",
+      "Delano Burgzorg",
+      "Greg Docherty",
+      "Jordan Thompson",
+      "Lee Nicholls",
+      "Odeluga Offiah",
+      "Stanley Mills",
+      "Thierry Small"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Middlesbrough",
+   "borta": "Preston North End"
+  },
+  "match|E1|2027-01-01T15:00:00Z|Watford|Queens Park Rangers": {
+   "lag": [
+    {
+     "lag": "Watford",
+     "ute": false,
+     "brukar": [
+      "Branimir Mlačić",
+      "Edo Kayembe",
+      "Edoardo Bove",
+      "Federico Ravaglia",
+      "Hector Kyprianou",
+      "Iker Bravo",
+      "Matthew Pollock",
+      "Omar Haktab Traore",
+      "Stephy Mavididi"
+     ]
+    },
+    {
+     "lag": "QPR",
+     "ute": false,
+     "brukar": [
+      "Glen Kamara",
+      "Harvey Vale",
+      "Ilias Chair",
+      "Kealey Adamson",
+      "Liam Morrison",
+      "Nicolas Madsen",
+      "Pierce Charles",
+      "Ronnie Edwards",
+      "Rumarn Burrell"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "Watford",
+   "borta": "Queens Park Rangers"
+  },
+  "match|E1|2027-01-01T15:00:00Z|West Bromwich Albion|Stoke City": {
+   "lag": [
+    {
+     "lag": "West Brom",
+     "ute": false,
+     "brukar": [
+      "Aune Selland Heggebø",
+      "Callum Styles",
+      "Chris Mepham",
+      "Felix Horn Myhre",
+      "George Campbell",
+      "Harry Whitwell",
+      "Jayson Molumby",
+      "Jimmy-Jay Morgan",
+      "Max O'Leary",
+      "Nathaniel Phillips",
+      "Rabby Nzingoula"
+     ]
+    },
+    {
+     "lag": "Stoke",
+     "ute": false,
+     "brukar": [
+      "Ben Johnson",
+      "Ben Wilmot",
+      "Bosun Lawal",
+      "Ethan Galbraith",
+      "George Hirst",
+      "Jack McGlynn",
+      "Jun-Ho Bae",
+      "Justin Devenny",
+      "Luca Bombino",
+      "Luke Graham",
+      "Viktor Johansson"
+     ]
+    }
+   ],
+   "start": "2027-01-01T15:00:00Z",
+   "hemma": "West Bromwich Albion",
+   "borta": "Stoke City"
+  },
+  "match|E1|2027-01-01T12:30:00Z|Millwall|Wolverhampton Wanderers": {
+   "lag": [
+    {
+     "lag": "Millwall",
+     "ute": false,
+     "brukar": [
+      "Caleb Taylor",
+      "Camiel Neghli",
+      "Casper De Norre",
+      "Jake Cooper",
+      "Jenson Metcalfe",
+      "Lukas Jensen",
+      "Luke Cundle",
+      "Mark Sykes"
+     ]
+    },
+    {
+     "lag": "Wolves",
+     "ute": false,
+     "brukar": [
+      "Adam Armstrong",
+      "André",
+      "Fer López",
+      "Hugo Bueno",
+      "José Sá",
+      "Kieran Trippier",
+      "Ladislav Krejčí",
+      "Mateus Mané",
+      "Nasser Djiga",
+      "Tommy Doyle"
+     ]
+    }
+   ],
+   "start": "2027-01-01T12:30:00Z",
+   "hemma": "Millwall",
+   "borta": "Wolverhampton Wanderers"
+  }
+ }
+}
