@@ -56,6 +56,12 @@ anrop mot apifootball.com. Den nya koden måste läggas in i Cloudflare: öppna 
 förut (ställning, minut, hörnor, skott på mål och kort), och Matchstatistik visar startelvan före avspark och
 slutstatistiken efter matchen ur molnkörningarna, men inte händelserna under matchen.
 
+**Uppdatering 2027-01-01 (Flashscore):** vägarna `/fs/lista` och `/fs/match/<id>` ger ställning, minut, statistik (även
+räddningar, xG och stora chanser), mål, kort och byten för dagens matcher i våra fem ligor, läst högst en gång per 15 sekunder.
+Användaren uppger att Flashscore svarat ja till att matcherna skrapas. Lägg in den nya koden på samma sätt: **Edit code**,
+ersätt allt med `live/worker.js`, **Deploy**. Utan det, eller om Flashscore säger nej, visar sidan apifootballs siffror.
+Kontroll: `https://<tjänsten>/fs/lista` ska visa en lista med matcher.
+
 ## Sätt 3: ögonblicksbild
 
 Varje molnkörning sparar läget i pågående matcher med tips i `data/live.json`. NHL kostar inget. Fotbollen kostar ett

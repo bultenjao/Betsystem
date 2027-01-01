@@ -13,6 +13,11 @@
 //                                         (2026-12-08; ett anrop per liga och fem minuter, bara när sidan väntar på en elva)
 //   /dfo/<lag>                         -> lagets kedjor hos DailyFaceoff, nedbantade (2026-12-08; samma sida som
 //                                         molnkörningen läser, högst en hämtning per lag och tio minuter)
+//   /fs/lista                          -> dagens matcher i våra ligor hos Flashscore: ställning och minut (2027-01-01)
+//   /fs/match/<id>                     -> en match hos Flashscore: statistik, mål, kort och byten (2027-01-01)
+//                                         Användaren uppger att Flashscore svarat ja till att vi skrapar matcherna. Bara
+//                                         matchlistan och matcherna, högst en gång per 15 s, och aldrig runt en spärr:
+//                                         vid nej svarar tjänsten 502, vilar i tio minuter och sidan visar apifootball.
 //
 // Inställningar i Cloudflare (Settings -> Variables and Secrets):
 //   APIFOOTBALL_KEY  (Secret)  nyckeln till apifootball.com. Lämnar aldrig tjänsten.
@@ -169,6 +174,124 @@ function fotbollNorm(lista) {
   });
 }
 
+// ---- Flashscore (2027-01-01): den lätta mobilsidan, läst som text. Samma form som fotbollDetalj/fotbollNorm.
+const FS = 'https://www.flashscore.mobi/';
+const FSLIGOR = {'ENGLAND: Premier League': '152', 'ENGLAND: Championship': '153', 'FRANCE: Ligue 1': '168',
+  'GERMANY: Bundesliga': '175', 'SPAIN: LaLiga': '302'};
+const FSSTAT = {'Ball possession': 'Ball Possession', 'Total shots': 'Shots Total', 'Shots on target': 'Shots On Goal',
+  'Shots off target': 'Shots Off Goal', 'Blocked shots': 'Shots Blocked', 'Shots inside the box': 'Shots Inside Box',
+  'Corner kicks': 'Corners', 'Goalkeeper saves': 'Saves', 'Fouls': 'Fouls', 'Offsides': 'Offsides', 'Yellow cards': 'Yellow Cards',
+  'Red cards': 'Red Cards', 'Expected goals (xG)': 'xG', 'Big chances': 'Big Chances'};
+let fsVila = 0;   // efter ett nej vilar tjänsten, så att den aldrig tjatar mot en spärr
+function fsText(x) {
+  return String(x || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+}
+// "2nd Half - 75'" -> "75", "Half Time" -> "Half Time", "Finished" -> "Finished"
+function fsStatus(x) {
+  const s = fsText(x), m = s.match(/(\d+(?:\+\d*)?)\s*'/);
+  if (m) return m[1].replace(/\+$/, '');
+  if (/^(1st|2nd) half$/i.test(s)) return /^1/.test(s) ? '1' : '46';
+  return s;
+}
+function fsLista(html) {
+  const ut = [], i = html.indexOf('id="score-data"');
+  if (i < 0) return null;
+  for (const b of html.slice(i).split('<h4>').slice(1)) {
+    const liga = FSLIGOR[fsText(b.slice(0, b.indexOf('</h4>')).split('<a')[0])];
+    if (!liga) continue;
+    for (const m of b.matchAll(/<\/h4>|<br ?\/?>|$/g)) {   // en rad per match: från radbytet till nästa
+      const fran = m.index + m[0].length, rad = b.slice(fran, (b.indexOf('<br', fran) + 1 || b.length + 1) - 1);
+      const a = rad.match(/<a href="\/match\/(\w+)\/[^"]*"[^>]*class="(\w+)"[^>]*>([^<]*)<\/a>/);
+      if (!a) continue;
+      const span = [...rad.slice(0, a.index).matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map(x => fsText(x[1]));
+      const lag = fsText(rad.slice(0, a.index).replace(/<span[^>]*>[^<]*<\/span>/g, ' ')).split(' - ');
+      if (lag.length !== 2) continue;
+      const st = fsText(a[3]).match(/^(\d+)\s*-\s*(\d+)/), ord = span.find(x => /^[A-Za-z]/.test(x));
+      const status = a[2] === 'fin' ? (ord || 'Finished') : a[2] === 'live' ? fsStatus(span.find(x => !/^\d\d:\d\d$/.test(x)) || '') : (ord || '');
+      ut.push({id: a[1], liga, home: lag[0].trim(), away: lag[1].trim(), status, hm: st ? st[1] : '', am: st ? st[2] : ''});
+    }
+  }
+  return ut;
+}
+function fsStatistik(html) {
+  const ut = [], sett = new Set();
+  for (const b of html.split('data-testid="wcl-statistics"').slice(1)) {
+    const d = b.slice(b.indexOf('>') + 1).split('data-testid="wcl-chart"')[0].replace(/<[^>]*$/, '').split(/<[^>]+>/).map(x => x.trim()).filter(Boolean);
+    const i = d.findIndex(x => /^[A-Za-z]/.test(x));
+    if (i < 1 || i >= d.length - 1 || sett.has(d[i])) continue;
+    sett.add(d[i]);
+    const h = d.slice(0, i).join(' '), a = d.slice(i + 1).join(' ');
+    if (d[i] === 'Passes') {
+      const q = [h, a].map(x => x.match(/\((\d+)\/(\d+)\)/));
+      if (q[0] && q[1]) ut.push(['Passes Total', q[0][2], q[1][2]], ['Passes Accurate', q[0][1], q[1][1]]);
+    } else if (FSSTAT[d[i]] && /^\d/.test(h) && /^\d/.test(a)) ut.push([FSSTAT[d[i]], h, a]);
+  }
+  return ut;
+}
+// vilket lag en förkortning gäller ("MCI" -> Manchester City); null när det inte går att avgöra säkert
+function fsPoang(kod, lag) {
+  const k = kod.toLowerCase(), n = lag.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  let j = 0; for (const c of n) if (c === k[j]) j++;
+  return (n[0] === k[0] ? 2 : 0) + (j === k.length ? 3 : 0) + (n.startsWith(k) ? 1 : 0);
+}
+function fsSidor(koder, home, away) {
+  if (!koder.length) return {};
+  if (koder.length > 2) return null;
+  const p = koder.map(k => [fsPoang(k, home), fsPoang(k, away)]);
+  const rakt = p[0][0] + (p[1] ? p[1][1] : 0), vant = p[0][1] + (p[1] ? p[1][0] : 0);
+  if (rakt === vant) return null;
+  const ut = {[koder[0]]: rakt > vant ? 'h' : 'a'};
+  if (koder[1]) ut[koder[1]] = rakt > vant ? 'a' : 'h';
+  return ut;
+}
+const fsNamn = n => t(n).replace(/^(.+?) ((?:[^\s.]{1,3}\.[ -]?)+)$/, (x, efter, ini) => ini.trim() + ' ' + efter);   // "Manning R." -> "R. Manning"
+function fsHandelser(html, home, away, hm, am) {
+  const rader = [];
+  for (const b of html.split('<h4>').slice(1)) {
+    const del = fsText(b.slice(0, b.indexOf('</h4>')));
+    const halv = /^1st/i.test(del) ? '1st Half' : /^2nd/i.test(del) ? '2nd Half' : /^extra/i.test(del) ? 'Extra Time' : /^pen/i.test(del) ? 'Penalties' : '';
+    if (!halv) continue;
+    for (const m of b.matchAll(/<p class="i-field time[^"]*">([^<]*)<\/p>\s*<p class="i-field icon ([\w-]+)">[^<]*<\/p>([\s\S]*?)<\/div>/g)) {
+      const txt = fsText(m[3]), kod = txt.match(/\[(\w+)\]$/);
+      if (kod) rader.push({t: fsText(m[1]).replace(/'/g, ''), ikon: m[2], kod: kod[1], h: halv, x: txt.slice(0, kod.index).trim()});
+    }
+  }
+  const sida = fsSidor([...new Set(rader.map(r => r.kod))], home, away);
+  if (!sida) return null;
+  const mal = [], kort = [], byten = [], st = {h: 0, a: 0};
+  for (const r of rader) {
+    const s = sida[r.kod], par = [...r.x.matchAll(/\(([^)]*)\)/g)].map(m => m[1].trim()).filter(Boolean), n = fsNamn(r.x.split('(')[0]);
+    if (r.ikon === 'ball' && r.h !== 'Penalties') {   // självmål står på laget som får målet
+      st[s]++;
+      const og = par.some(p => /own goal/i.test(p)), pen = par.some(p => /^penalty$/i.test(p));
+      const assist = par.find(p => !/own goal|penalty/i.test(p));
+      mal.push({t: r.t, s, n: n + (og ? ' (o.g.)' : pen ? ' (PG)' : ''), a: assist ? fsNamn(assist) : '', sc: st.h + ' - ' + st.a, i: '', h: r.h});
+    } else if (/card$/.test(r.ikon)) kort.push({t: r.t, s, n, k: r.ikon === 'y-card' ? 'y' : r.ikon === 'yr-card' ? 'yr' : 'r', h: r.h});
+    else if (r.ikon === 'substitution') byten.push({t: r.t, s, ut: par[0] ? fsNamn(par[0]) : '', inn: n});
+  }
+  // målen måste stämma med ställningen, annars är lagen förväxlade eller listan ofullständig
+  if (String(hm) !== '' && (st.h !== Number(hm) || st.a !== Number(am))) return null;
+  return {mal, kort, byten};
+}
+function fsMatch(id, stat, summa) {
+  const i = summa.indexOf('id="main"'), b = i < 0 ? '' : summa.slice(i), lag = fsText((b.match(/<h3>([\s\S]*?)<\/h3>/) || [])[1]).split(' - ');
+  if (lag.length !== 2) return null;
+  const d = [...b.matchAll(/<div class="detail">([\s\S]*?)<\/div>/g)].map(m => fsText(m[1]));
+  const st = (d[0] || '').match(/^(\d+)\s*-\s*(\d+)/), hv = (d[0] || '').match(/\((\d+)-(\d+)/);
+  const dt = d.map(x => x.match(/^(\d\d)\.(\d\d)\.(\d{4}) (\d\d:\d\d)/)).find(Boolean);
+  const hm = st ? st[1] : '', am = st ? st[2] : '', h = fsHandelser(b, lag[0], lag[1], hm, am);
+  const status = st ? fsStatus(d[1]) : '';
+  return Object.assign({id, home: lag[0], away: lag[1], status, hm, am, hth: hv ? hv[1] : '', hta: hv ? hv[2] : '',
+    datum: dt ? `${dt[3]}-${dt[2]}-${dt[1]}` : '', stat: fsStatistik(stat)}, h || {});
+}
+async function fsHamta(vag) {
+  if (Date.now() < fsVila) throw new Error('vilar');
+  const r = await fetch(FS + vag, {headers: {'User-Agent': 'betsystem-privat-analys/1.0 (privat, icke-kommersiell)'}});
+  if (!r.ok) { fsVila = Date.now() + 6e5; throw new Error('nej ' + r.status); }
+  return r.text();
+}
+
 export default {
   async fetch(req, env) {
     const h = cors(env, req);
@@ -191,6 +314,21 @@ export default {
           return k ? JSON.stringify(k) : null;
         });
         if (!v) { minne.delete('d' + m[1]); return new Response('{"fel":"DailyFaceoff svarade inte"}', {status: 502, headers: h}); }
+        return new Response(v, {headers: h});
+      }
+      if (vag === '/fs/lista') {
+        const v = await sparad('fsl', 15, async () => { const l = fsLista(await fsHamta('')); return l && JSON.stringify(l); });
+        if (!v) { minne.delete('fsl'); return new Response('{"fel":"Flashscore gick inte att läsa"}', {status: 502, headers: h}); }
+        return new Response(v, {headers: h});
+      }
+      m = vag.match(/^\/fs\/match\/([A-Za-z0-9]{8})$/);
+      if (m) {
+        const v = await sparad('fsm' + m[1], 15, async () => {
+          const [stat, summa] = await Promise.all([fsHamta(`match/${m[1]}/?t=stats`), fsHamta(`match/${m[1]}/`)]);
+          const d = fsMatch(m[1], stat, summa);
+          return d && JSON.stringify(d);
+        });
+        if (!v) { minne.delete('fsm' + m[1]); return new Response('{"fel":"matchen gick inte att läsa"}', {status: 502, headers: h}); }
         return new Response(v, {headers: h});
       }
       m = vag.match(/^\/fotboll\/elvor\/(\d{3})$/);
