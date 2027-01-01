@@ -176,7 +176,7 @@ def test_inkorgen_tar_emot_fotbollsfiler_och_oversikter(tmp_path, monkeypatch):
     for kod in ("E1_2627", "E0_2627"):                                        # finns redan, även de nya ligorna: inget hämtas
         (mapp / f"{kod}.csv").write_text("Div\n", encoding="utf-8")
     from felodds import fotbollsmodell as M
-    monkeypatch.setattr(M, "las_historik", lambda m, ligor=None: historik())
+    monkeypatch.setattr(M, "las_historik", lambda m, ligor=None, egna=False: historik())
     monkeypatch.setattr(M, "hamta_historik", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ska inte hämtas")))
     ut = inkorg.analysera_fotboll(lage, NU)
     assert len(ut["matcher"]) == 1 and (lage / "data" / FF.RESULTAT).exists() and FF.las_bok(lage / "data")

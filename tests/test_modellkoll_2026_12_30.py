@@ -36,6 +36,8 @@ def test_hockeyns_brister_syns():
     MK.nolla()
     ok = MK.hockey(_logs([2024, 2025, 2026]), 3200, [.1, -.1], True, (4, 4), 2, 2, 1, _bets())
     assert not _brist(ok)
+    m = MK.hockey(_logs([2024, 2025, 2026]), 3200, [.1, -.1], True, (4, 4), 2, 2, 1, _bets(), saknas=["BOS - NJD 2026-12-19"])
+    assert _brist(m) == {"Lagens skott"}
     b = MK.hockey(_logs([2026]), 636, [0.0, 0.0], False, (0, 4), 2, 1, 0, _bets("v1"))
     assert _brist(b) == {"Spelarloggar", "Lagens skott", "Istid i powerplay", "PP-poäng", "Match dagen efter match", "Kedjor",
                          "Skottmodellens version"}

@@ -540,26 +540,13 @@ def svensk_dag(t: datetime) -> str:
     return t.astimezone(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d")
 
 
-def _saknad_historik(udata: Path, historik: pd.DataFrame, now: datetime) -> list[str]:
-    """Matcher vi själva rättat för minst fyra dygn sedan som football-datas filer borde ha men saknar."""
-    try:
-        rader = json.loads((Path(udata) / "fotboll_snabbresultat.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    grans = (now - timedelta(days=4)).strftime("%Y-%m-%d")
-    if historik is None or historik.empty:
-        return []
-    finns = set(zip(historik["liga"], historik["home"], historik["away"], historik["datum"].dt.strftime("%Y")))
-    return [f"{r.get('home')} - {r.get('away')}" for r in rader if str(r.get("datum")) < grans
-            and not {(r.get("liga"), r.get("home"), r.get("away"), str(r.get("datum"))[:4])} & finns]
-
-
 def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame, now: datetime | None = None,
               lagg_i_bok: bool = True) -> dict:
     """Granskar filerna, lägger nya spel i pappersboken och skriver resultatet för dashboarden.
 
     lagg_i_bok=False: sidan byggs om utan ny uppladdning. Då läggs inget i boken, eftersom oddsen i filerna kan vara gamla.
     """
+    from . import fotboll_luckor as LU
     now = now or datetime.now(timezone.utc)
     KAL.las_omladdade(udata)       # matcher som laddats upp på nytt efter testperiodens start (2026-12-19)
     mod = Modeller(root, historik)
@@ -592,7 +579,7 @@ def analysera(root: Path, udata: Path, filer: list[Path], historik: pd.DataFrame
     if matcher:      # vad som faktiskt räknades in, läst ur spelen själva
         kort = [b for b in bets if b.meta.get("stat") == "kort" and b.meta.get("liga") in KAL.DOMARLIGOR]
         MK.spara(udata, "fotboll", MK.fotboll(matcher, len({b.match for b in kort}),
-                                              len({b.match for b in kort if b.meta.get("domare")}), _saknad_historik(udata, historik, now),
+                                              len({b.match for b in kort if b.meta.get("domare")}), LU.brister(Path(udata) / "fotboll_historik", {b.meta.get("liga") for b in bets} - {None}),
                                               str(historik["datum"].max())[:10] if historik is not None and len(historik) else "–", bets,
                                               [A.NAMN[s] for s in ("hornor", "kort", "skott", "sot", "raddn")
                                                if s not in {b.meta.get("stat") for b in bets}]), now)

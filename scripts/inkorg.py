@@ -246,7 +246,12 @@ def analysera_fotboll(lage: Path, now: datetime | None = None, lagg_i_bok: bool 
     historik = M.las_historik(mapp, ligor=FF.ALLA_LIGOR)
     from felodds import kalibrering as KAL
     KAL.hamta_fixtures(mapp, now)              # domarna i Premier League och Championship (modellversion 2)
-    FF.avgor(data, historik, now)
+    FF.avgor(data, historik, now)              # rättas bara mot football-data
+    from felodds import fotboll_luckor
+    luckor = fotboll_luckor.hamta(data, now)   # spelade matcher som football-datas filer ännu saknar (2027-01-01)
+    print("Fotbollens underlag: " + ", ".join(f"{k} " + (v["fel"] if v.get("fel") else f"{v['egna']} egna matcher, {len(v['saknas'])} saknas")
+                                               for k, v in luckor.items()) + ".")
+    historik = M.las_historik(mapp, ligor=FF.ALLA_LIGOR, egna=True)
     ut = FF.analysera(ROOT, data, filer, historik, now, lagg_i_bok=lagg_i_bok)
     print(f"Fotbollsfiler: {len(ut['matcher'])} matcher, {ut['granskade']} spel granskade, {len(ut['felodds'])} felodds, "
           f"{len(ut['mojliga'])} möjliga, {ut['nya_i_boken']} nya i pappersboken"

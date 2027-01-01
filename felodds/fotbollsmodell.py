@@ -38,8 +38,12 @@ KOL = dict(HomeTeam="home", AwayTeam="away", FTHG="hg", FTAG="ag", FTR="res", HS
 UTFALL = ("H", "D", "A")
 
 
-def las_historik(mapp: str | Path, ligor=LIGOR) -> pd.DataFrame:
-    """Läser football-data-filer som heter <liga>_<säsong>.csv, t.ex. E1_2425.csv."""
+def las_historik(mapp: str | Path, ligor=LIGOR, egna: bool = False) -> pd.DataFrame:
+    """Läser football-data-filer som heter <liga>_<säsong>.csv, t.ex. E1_2425.csv.
+
+    egna=True: även spelade matcher som filerna ännu saknar (`fotboll_luckor`). Används för underlaget till spel och
+    prognoser, aldrig för rättningen eller prövningar av modellen.
+    """
     delar = []
     for f in sorted(Path(mapp).glob("*_*.csv")):
         liga, sasong = f.stem.split("_")[:2]
@@ -55,7 +59,11 @@ def las_historik(mapp: str | Path, ligor=LIGOR) -> pd.DataFrame:
         delar.append(d.drop(columns=["Date"]))
     d = pd.concat(delar, ignore_index=True)
     d = d.dropna(subset=["datum", "home", "away", "hg", "ag", "res"])
-    return d.sort_values(["datum", "liga", "home"]).reset_index(drop=True)
+    d = d.sort_values(["datum", "liga", "home"]).reset_index(drop=True)
+    if egna:
+        from .fotboll_luckor import komplettera
+        d = komplettera(d, mapp, ligor)
+    return d
 
 
 class _Liga:
@@ -392,7 +400,7 @@ def live_prognoser(mapp: str | Path, matcher: list[dict]) -> dict:
     Matcher där ett lag inte går att hitta eller har spelat för få matcher får ingen prognos.
     """
     tillstand: dict = {}
-    d = bygg_indata(las_historik(mapp), tillstand)
+    d = bygg_indata(las_historik(mapp, egna=True), tillstand)
     tran = d[anvandbara(d)]
     if tran.empty:
         return {}

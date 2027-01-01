@@ -124,10 +124,14 @@ def main(argv=None):
     logs, opp_latest = load_player_logs(today)
     player_params = load_params(ROOT / "data" / "spelarkalibrering.json")
     skott_T = None   # modellen för lagens skott på mål (plan avsnitt 33); kräver spelarloggarna
+    skott_saknas: list[str] = []     # säsongens spelade matcher som saknas i underlaget (ska vara tom, 2027-01-01)
     if logs is not None and not logs.empty:
         from felodds import skottmodell
         skott_m = skottmodell.skottmatcher(games, logs).sort_values("date", ascending=False)
         skott_T = skottmodell.tillstand_efter(skott_m)
+        ar = games["game_id"] // 1_000_000
+        skott_saknas = [f"{g.home} - {g.away} {str(g.date)[:10]}" for g in games[(ar == ar.max()) & (
+            pd.to_datetime(games["date"]) < pd.Timestamp(today))].itertuples() if g.game_id not in set(skott_m["game_id"])]
 
         def skott_senaste(lag):     # (lagets skott, matchens skott) i lagets senaste matcher, nyast först
             d = skott_m[(skott_m["home"] == lag) | (skott_m["away"] == lag)].head(10)
@@ -251,7 +255,7 @@ def main(argv=None):
                     for t in (r.home, r.away)} if dagen else set()
         MK.spara(udata, "hockey", MK.hockey(logs, skott_T.n if skott_T is not None else 0, koll["pp"], pp_lage is not None,
                                             (len(lag_igar(dagen)), len(igar_res)) if dagen == today else None,
-                                            len(koll["lag"]), len(koll["kedjor"]), len(uppst["malvakter"]), all_bets))
+                                            len(koll["lag"]), len(koll["kedjor"]), len(uppst["malvakter"]), all_bets, saknas=skott_saknas))
     cl = classify(all_bets)
     combo_stats = {}
     combos = find_combos(all_bets, stats=combo_stats)

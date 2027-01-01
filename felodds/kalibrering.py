@@ -192,6 +192,12 @@ class Domare:
                     if len(dom) > 1 and dom != "nan":
                         self.summa[(liga, dom)] = self.summa.get((liga, dom), 0.0) + float(k)
                         self.antal[(liga, dom)] = self.antal.get((liga, dom), 0) + 1
+            for r in self._egna(mapp, liga):
+                k = sum(float(r.get(x) or 0) for x in ("hy", "hr", "ay", "ar"))
+                tot, n = tot + k, n + 1
+                if r.get("domare"):
+                    self.summa[(liga, r["domare"])] = self.summa.get((liga, r["domare"]), 0.0) + k
+                    self.antal[(liga, r["domare"])] = self.antal.get((liga, r["domare"]), 0) + 1
             if n:
                 self.snitt[liga] = tot / n
         try:
@@ -201,6 +207,22 @@ class Domare:
                     self.kommande[(r.Div, str(r.HomeTeam).strip(), str(r.AwayTeam).strip())] = r.Referee.strip()
         except Exception as e:
             MK.fel("domarlistan", e)
+
+    @staticmethod
+    def _egna(mapp: Path, liga: str) -> list[dict]:
+        """Spelade matcher som football-datas fil ännu saknar (`fotboll_luckor`; 2027-01-01)."""
+        from . import fotboll_luckor as LU
+        ut = []
+        for r in LU.las(mapp).get("rader") or []:
+            if r.get("liga") != liga:
+                continue
+            try:
+                rubrik, *rader = (Path(mapp) / f"{liga}_{r['sasong']}.csv").read_text(encoding="latin-1").splitlines()
+            except (OSError, ValueError):
+                continue
+            if not any(f",{r['home']},{r['away']}," in x for x in rader):
+                ut.append(r)
+        return ut
 
     def faktor(self, liga: str, home: str, away: str) -> tuple[float, str] | None:
         """(faktor, domare) eller None om domaren inte är känd."""

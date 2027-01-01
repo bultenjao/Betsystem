@@ -304,6 +304,9 @@ def fotboll_data(udata: Path, now: datetime | None = None) -> dict:
     for kod in ("E0", "E1", "SP1", "D1", "F1"):      # Serie A borttagen 2026-12-19
         f = _senaste_fil(udata / "fotboll_historik", kod)
         rader = _csv(f) if f else []
+        if rader:          # omgången som football-data ännu inte har (2027-01-01)
+            from .fotboll_luckor import csv_rader
+            rader += csv_rader(f.parent, kod, f.stem.split("_")[1], {(r.get("HomeTeam"), r.get("AwayTeam")) for r in rader})
         if not rader:
             continue
         ordning, lag, marken = liga_tabell(rader)

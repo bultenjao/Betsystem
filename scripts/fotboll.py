@@ -84,6 +84,8 @@ def modell_for(con, udata: Path, rows: pd.DataFrame, now: datetime) -> dict:
     try:
         n = M.hamta_historik(mapp, now)
         print(f"football-data: {n} säsongsfiler hämtade.")
+        from felodds import fotboll_luckor
+        fotboll_luckor.hamta(udata, now)       # spelade matcher som filerna ännu saknar
         liga_for = dict(con.execute("SELECT event_id, liga FROM matcher").fetchall())
         ev = rows.drop_duplicates("event_id")
         matcher = [dict(event_id=r.event_id, liga=liga_for.get(r.event_id), home=r.home, away=r.away, start=r.start)

@@ -43,15 +43,17 @@ def _antal(n: int, en: str, flera: str) -> str:
 
 
 def hockey(logs, skott_n: int, pp_x: list[float], pp_lage: bool, igar: tuple[int, int] | None, lag: int, kedjor: int,
-           malvakter: int, bets: list) -> list[dict]:
-    """logs: spelarloggarna; igar: (lag som spelade i går enligt listan, enligt resultaten); lag: antal lag i filerna."""
+           malvakter: int, bets: list, saknas: list[str] = ()) -> list[dict]:
+    """logs: spelarloggarna; igar: (lag som spelade i går enligt listan, enligt resultaten); lag: antal lag i filerna;
+    saknas: säsongens spelade matcher enligt NHL som inte finns i skottunderlaget (2027-01-01)."""
     ar = sorted({int(s) for s in logs["season"].unique()}) if logs is not None and len(logs) else []
     skott = [b.meta for b in bets if b.meta.get("familj") in ("shots_team", "shots_total")]
     under = [m for m in skott if m.get("utfallstyp") == "OT_UNDER"]
     par = [b.meta for b in bets if b.meta.get("utfallstyp") in ("OT_OVER", "OT_UNDER", "OT_YES", "OT_NO")]
     ut = [punkt("Spelarloggar", len(ar) >= SASONGER, f"{_antal(len(ar), 'säsong', 'säsonger')}"
                 + (f", till och med {str(logs['date'].max())[:10]}" if ar else "")),
-          punkt("Lagens skott", skott_n >= MIN_SKOTTMATCHER, f"{skott_n} matcher i underlaget")]
+          punkt("Lagens skott", skott_n >= MIN_SKOTTMATCHER and not saknas, f"{skott_n} matcher i underlaget"
+                + (f"; saknar {', '.join(saknas[:4])}" if saknas else ", ingen spelad match saknas"))]
     if pp_x:
         med = sum(abs(x) > 1e-9 for x in pp_x)
         ut.append(punkt("Istid i powerplay", med >= .3 * len(pp_x), f"{med} av {len(pp_x)} spelare"))
@@ -78,7 +80,7 @@ def fotboll(matcher: list[dict], domarmatcher: int, domare: int, historik_saknas
     if domarmatcher:
         ut.append(punkt("Domaren", domare > 0, f"{domare} av {domarmatcher} matcher i Premier League och Championship"))
     ut.append(punkt("Matchbilden", mb >= .5 * len(matcher), f"{mb} av {_antal(len(matcher), 'match', 'matcher')}"))
-    ut.append(punkt("Resultat och statistik", not historik_saknas, f"till och med {senaste}"
+    ut.append(punkt("Resultat och statistik", not historik_saknas, ("alla spelade matcher " if not historik_saknas else "") + f"till och med {senaste}"
                     + (f"; saknar {', '.join(historik_saknas[:4])}" if historik_saknas else "")))
     kort = [m for m in par if str(m.get("familj")).startswith("fb_kort") and m["utfallstyp"] == "OT_UNDER"]
     if kort:             # kravet för kort under (variant 173)
