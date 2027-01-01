@@ -2400,6 +2400,11 @@ def _spelarrubrik(val: str, deltagare=None) -> str:
 def _rubrik(x: dict) -> str:
     """Spelets rubrik i klartext: "Minnesota Wild under 27,5 skott på mål" i stället för bara "Under 27.5" (plan avsnitt 53)."""
     val = str(x.get("val") or x.get("beskrivning") or "")
+    fam = str(x.get("familj") or "")
+    if fam in ("ml", "dnb_reg", "reg_1x2"):          # förut stod det bara "2" eller lagets namn (2027-01-02)
+        lag = {"1": x.get("home"), "2": x.get("away")}.get(val.strip(), val)
+        return "Oavgjort" if val.strip().upper() in ("X", "DRAW") else f"{lag or val} vinner" + (
+            ", pengarna tillbaka vid oavgjort" if fam == "dnb_reg" else "")
     sp = _spelarrubrik(val, x.get("deltagare"))
     if sp:
         return _komma(sp)
@@ -3714,29 +3719,33 @@ def _historikrad(typ: str, titel: str, under: str, odds, status, kr, tid, detalj
                 status={"vann": "vann", "forlorade": "forlorade", "ogiltigt": "ogiltigt"}.get(str(status or ""), "oppen"))
 
 
-def _historik_hockey(udata: Path, picks: list) -> list[dict]:
-    """Hockeyns historik: singlar och kombos ur filboken (bara de som visats som tips) och systemets spel."""
-    rader = []
-    try:
-        bok = Spelbok.load(udata / "spelbok_mojliga.json").spel if (udata / "spelbok_mojliga.json").exists() else []
-    except Exception:
-        bok = []
+def _historik_hockey(udata: Path, picks: list, bakom: bool = False) -> list[dict]:
+    """Hockeyns historik: singlar och kombos ur filboken (bara de som visats som tips) och systemets spel.
+    bakom: i stället spelen som räknats men aldrig visats (Bakom kulisserna, 2027-01-02), även ur den ordinarie boken."""
+    rader, bok = [], []
+    for fil in ("spelbok_mojliga.json", "spelbok.json") if bakom else ("spelbok_mojliga.json",):
+        try:
+            bok = bok + (Spelbok.load(udata / fil).spel if (udata / fil).exists() else [])
+        except Exception:
+            pass
     from .tips import raknas_ej, tackta_singlar
     singlar = tackta_singlar(bok)
     for x in bok:
         if x.get("niva") == "kombo":
+            if bakom:
+                continue
             ben = x.get("ben") or []
             rader.append(_historikrad("kombo", " + ".join(_rubrik(b) for b in ben),
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
                                       x.get("status"), x.get("utfall"),
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("tid")),
                                       str(x.get("forklaring") or ""), _histvarde(x), period=_hperiod(x, x.get("tid"))))
-        elif x.get("tips"):
+        elif bool(x.get("tips")) != bakom:
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")),
                                       x.get("odds"), x.get("status"), x.get("utfall"), x.get("start") or x.get("tid"),
                                       str(x.get("forklaring") or ""), _histvarde(x), _hber(x, "hockey"),
                                       dubbel=raknas_ej(x, singlar), period=_hperiod(x, x.get("tid"))))
-    return rader + _historik_system(picks)
+    return rader if bakom else rader + _historik_system(picks)
 
 
 def _historik_system(picks: list) -> list[dict]:
@@ -3751,8 +3760,8 @@ def _historik_system(picks: list) -> list[dict]:
     return rader
 
 
-def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
-    """Fotbollens historik: singlar och kombos ur fotbollsfilernas bok och systemets fotbollsspel."""
+def _historik_fotboll(udata: Path, picks: list, bakom: bool = False) -> list[dict]:
+    """Fotbollens historik: singlar och kombos ur fotbollsfilernas bok och systemets fotbollsspel (bakom: se hockeyn)."""
     from . import antalsmodell as A
     from . import fotbollsfiler as FF
     from .tips import _tal
@@ -3770,6 +3779,8 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
     singlar = tackta_singlar(bok)
     for x in bok:
         if x.get("niva") == "kombo":
+            if bakom:
+                continue
             ben = x.get("ben") or []
             rader.append(_historikrad("kombo", " + ".join(_rubrik(b) for b in ben),
                                       " · ".join(dict.fromkeys(str(b.get("match", "")) for b in ben)), x.get("odds"),
@@ -3777,13 +3788,13 @@ def _historik_fotboll(udata: Path, picks: list) -> list[dict]:
                                       min((str(b.get("start")) for b in ben if b.get("start")), default=x.get("registrerad")),
                                       " · ".join(t for t in [slut(b) for b in ben] + [elva(x)] if t), _histvarde(x),
                                       period=_hperiod(x, x.get("registrerad"))))
-        elif x.get("tips"):
+        elif bool(x.get("tips")) != bakom:
             rader.append(_historikrad("singel", _rubrik(x), str(x.get("match", "")), x.get("odds"), x.get("status"),
                                       x.get("vinst"), x.get("start") or x.get("registrerad"),
                                       " · ".join(t for t in (slut(x), elva(x)) if t), _histvarde(x),
                                       _hber(x, "fotboll"), dubbel=raknas_ej(x, singlar),
                                       period=_hperiod(x, x.get("registrerad"))))
-    return rader + _historik_system(picks)
+    return rader if bakom else rader + _historik_system(picks)
 
 
 def _hutfall(r: dict, ord_: dict) -> str:
@@ -3999,6 +4010,26 @@ def _sfrad(x: dict, sport: str, kombo: bool = False) -> str:
             f"<div class='sfh'>{dom}<small>{'Hockey' if sport == 'hockey' else 'Fotboll'}</small></div></div>")
 
 
+def _bakom_html(udata: Path, hrader: list, frader: list) -> str:
+    """Bakom kulisserna (användarens önskemål 2027-01-02): alla spel som räknats men aldrig visats som tips, hopfällt sist
+    på Sammanfattning, en sport i taget med summa, uppdelning och varje spel. Låset ligger också här."""
+    from . import pappersbok
+    from . import statistik as ST
+    delar = []
+    for sport, hist, rader in (("hockey", _historik_hockey, hrader), ("fotboll", _historik_fotboll, frader)):
+        spel = [r for r in hist(udata, [], bakom=True) if _visa_tidigare() or r["period"] == pappersbok.AKTIV]
+        bak = ST.bakom(rader)
+        delar.append((sport, (_historik_html(spel) + ST.uppdelning_html(bak) + ST.rorelse_html(bak)) if spel
+                      else "<p class='tomlage'>Inga spel än</p>"))
+    knappar = "".join(f"<button type='button' role='tab'{' class=vald' if i == 0 else ''} data-pv='{k}'>{k.capitalize()}</button>"
+                      for i, (k, _) in enumerate(delar))
+    return ("<details class='mer bakom'><summary>Bakom kulisserna</summary>"
+            "<p class='sub'>Spel som räknats men inte visats som tips.</p>"
+            f"{ST.las_html(udata)}<div class='pvaxel'><div class='lgseg pseg' role='tablist'>{knappar}</div>"
+            + "".join(f"<div class='pdel' data-pv='{k}'{' hidden' if i else ''}>{h}</div>" for i, (k, h) in enumerate(delar))
+            + "</div></details>")
+
+
 def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list,
                          h_tips: list | None = None, h_kombos: list | None = None) -> str:
     """Sammanfattning (2026-12-07, användarens val "Idag först"): båda sporterna på en sida, i den här ordningen:
@@ -4020,6 +4051,7 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
     if not rader and _pagar_nu(alla):
         idag = ""
     def del_(hr, fr, titel):
+        hr, fr = ST.visade(hr), ST.visade(fr)            # bara tipsen; resten under Bakom kulisserna
         vecka = VK.veckoval(hr + fr, "båda sporterna")
         return ("<section class='blk'>" + _blockrub(titel) + "<div class='skgrid'>"
                 + ST.kompakt_html(hr, "Hockey", "", "hockey") + ST.kompakt_html(fr, "Fotboll", "", "fotboll")
@@ -4037,7 +4069,7 @@ def _sammanfattning_html(udata: Path, hrader: list, frader: list, h_poster: list
             + _pagar_html(alla, kompakt=True, delar="pagar")
             + (f"<section class='blk{' tkdel' if rader else ''}'>{idag}</section>" if idag else "")
             + _pagar_html(alla, kompakt=True, delar="avgjort")
-            + perioder
+            + perioder + _bakom_html(udata, hrader, frader)
             + "</div>")
 
 
@@ -4352,12 +4384,13 @@ def _fotboll_matcher(udata: Path, jf: pd.DataFrame | None, liga_for: dict, fler:
 SPELANSVAR = "<p class='spelansvar'>18+ · Spelpaus.se · Stödlinjen 020-81 91 00 · Data: MoneyPuck.com</p>"
 
 
-def _statistik_topp(rader: list, alla: list, udata: Path) -> str:
-    """Statistik i samma ordning i båda sporterna: Träffar modellen? (med låset bredvid på datorn), veckan, uppdelat."""
+def _statistik_topp(rader: list, alla: list) -> str:
+    """Statistik i samma ordning i båda sporterna: Träffar modellen? (med resultatet bredvid på datorn), veckan, uppdelat.
+    Bara tipsen som visats, som i Historik (användaren 2027-01-02); resten står under Bakom kulisserna på Sammanfattning."""
     from . import statistik as ST
     from . import vecka as VK
-    vecka = VK.veckoval(alla)
-    return (f"<div class='sttva'>{ST.traff_html(rader)}{ST.las_html(udata)}</div>"
+    rader, vecka = ST.visade(rader), VK.veckoval(ST.visade(alla))
+    return (f"<div class='sttva'>{ST.traff_html(rader)}{ST.resultat_html(rader)}</div>"
             + (f"<section class='blk'>{_blockrub('Veckan')}{vecka}</section>" if vecka else "") + ST.uppdelning_html(rader))
 
 
@@ -4369,9 +4402,9 @@ def _fotboll_statistik(udata: Path) -> str:
     alla = ST.fotbollsrader(udata, "alla") if _visa_tidigare() else rader
     fynd = _fynd_sektion(_fran_perioden(_las_skanningar(udata / DB_NAMN))) if (udata / DB_NAMN).exists() else ""
     return ("<div id='fotbollstat' hidden><div class='hero'><h1>Statistik</h1></div>"
-            + _statistik_topp(rader, alla, udata) + _provperiod_html(udata, sport="fotboll")
+            + _statistik_topp(rader, alla)
             + _tidigare_perioder(udata, "fotboll")
-            + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{ST.rorelse_html(rader)}{fynd}{_modellkoll_html(udata, 'fotboll')}{SPELANSVAR}</details>"
+            + f"<details class='mer'><summary>Teknik</summary>{_provperiod_html(udata, sport='fotboll')}{_provperiod_html(udata, sport='fotboll', fyndbok=True)}{ST.rorelse_html(ST.visade(rader))}{fynd}{_modellkoll_html(udata, 'fotboll')}{SPELANSVAR}</details>"
             + "</div>")
 
 
@@ -4587,7 +4620,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     idag.append(filer["uppladdning"])                           # 4. en rad, med Att ladda upp och stegen bakom
     # Statistik (2026-12-06): veckan och träffar modellen först, tekniken hopfälld längst ned
     system.append("<div class='hero'><h1>Statistik</h1></div>")
-    system.append(_statistik_topp(hrader, ST.hockeyrader(udata, "alla") if _visa_tidigare() else hrader, udata))
+    system.append(_statistik_topp(hrader, ST.hockeyrader(udata, "alla") if _visa_tidigare() else hrader))
     teknik = [_korlogg(udata)]
     kvar = db["kvar"]
     from .budget import KVOT, KORNINGAR_PER_DAG, dagar_kvar
@@ -4601,8 +4634,7 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
              + _kort("Dagens spel", "–" if not an else f"{an[3]} av 3",
                      "ingen analys än" if not an else f"{an[2]} godkända ben av {an[1]} jämförda ({an[0]})")
              + budget_kort + "</div>")
-    system.append(_provperiod_html(udata, sport="hockey")
-                  + _tidigare_perioder(udata, "hockey"))
+    system.append(_tidigare_perioder(udata, "hockey"))
     teknik.append(_slar_vi_marknaden(alla_clv) + _fynd_sektion(_fran_perioden(sk_hockey)) + _varde_under_dygnet(udata))
 
     # ---- dagens spel
@@ -4721,8 +4753,8 @@ def build(root: str | Path, flags_today: pd.DataFrame | None = None, combo_stats
     p.append(f"<div class='flik' id='matcher'>{matcher_flik}</div>")
     p.append("<div class='flik' id='lag'><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='nhllag'></div></div>"
              "<div id='fotbolllag' hidden><div class='hero'><h1>Lag</h1></div><div class='lagvy' id='fblag'></div></div>")
-    system.append("<details class='mer'><summary>Teknik</summary>" + _provperiod_html(udata, sport="hockey", fyndbok=True)
-                  + ST.rorelse_html(hrader) + "".join(teknik + system_mer) + SPELANSVAR + "</details>")
+    system.append("<details class='mer'><summary>Teknik</summary>" + _provperiod_html(udata, sport="hockey") + _provperiod_html(udata, sport="hockey", fyndbok=True)
+                  + ST.rorelse_html(ST.visade(hrader)) + "".join(teknik + system_mer) + SPELANSVAR + "</details>")
     p.append(f"<div class='flik' id='system'>{''.join(system)}</div>")
     p.append(fotboll_html)
     frader = ST.fotbollsrader(udata)

@@ -50,7 +50,8 @@ def sammanfatta(rader: list[dict], fran: pd.Timestamp, till: pd.Timestamp) -> di
                 n=len(singlar), vunna=sum(r["status"] == "vann" for r in singlar), modell=sum(r["p"] for r in singlar),
                 tips_n=sum(1 for r in singlar if r.get("tips")), tips_vunna=sum(1 for r in singlar if r.get("tips") and r["status"] == "vann"),
                 kr=kr, roi=kr / (100 * len(klara)) if klara else 0.0,
-                basta=mk[0] if mk else None, samsta=mk[-1] if len(mk) > 1 else None,
+                basta=mk[0] if mk and mk[0]["kr"] > 0 else None,      # en förlust är aldrig "bäst" (2027-01-02)
+                samsta=mk[-1] if mk and mk[-1]["kr"] < 0 else None,
                 narmast_miss=missar[0][1] if missar else None, narmast_traff=traffar[0][1] if traffar else None)
 
 
@@ -84,7 +85,7 @@ def kort_html(s: dict, titel: str, sport: str = "", klass: str = "") -> str:
                f"<div class='kbar vkbar' role='img' aria-label='{andel:.0%} gick in, modellen väntade {mod:.0%}'>"
                f"<i style='width:{andel:.1%}'></i><s style='left:{mod:.1%}'></s></div>"
                f"<div class='vkleg'><span>Modellen väntade <b>{_tal(round(s['modell'], 1))}</b></span>"
-               + (f"<span>Dagens singlar: <b>{s['tips_vunna']} av {s['tips_n']}</b></span>" if s["tips_n"] else "") + "</div>")
+               + (f"<span>Dagens singlar: <b>{s['tips_vunna']} av {s['tips_n']}</b></span>" if 0 < s["tips_n"] < s["n"] else "") + "</div>")
     else:
         tal = "<div class='sttal'>Inga avgjorda singlar</div>"
     krk = "pos" if s["kr"] > 0 else "neg" if s["kr"] < 0 else ""

@@ -1700,6 +1700,8 @@ details.pk,details.hrad{margin:0;padding:0;border:0}
 .sttopp,.skh{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .sttal{font-size:var(--t3);color:var(--text-secondary)}
 .sttal b{margin-right:4px;font-size:var(--t7);font-weight:700;line-height:1.2;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sttal .pos{color:var(--good-text)}
+.sttal .neg{color:var(--neg-text)}
 .strad{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;align-items:center;gap:12px;font-size:var(--t2);color:var(--text-secondary)}
 .strad b{text-align:right;color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
 .stbar{margin:0;overflow:hidden}

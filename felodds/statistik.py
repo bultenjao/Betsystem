@@ -160,6 +160,16 @@ def fotbollsrader(udata: Path, period: str | None = None) -> list[dict]:
     return ut
 
 
+def visade(rader: list[dict]) -> list[dict]:
+    """Bara det som visats som tips: singlarna på Dagens spel och kombosarna, samma urval som Historik (användaren 2027-01-02)."""
+    return [r for r in rader if r.get("kombo") or r.get("tips")]
+
+
+def bakom(rader: list[dict]) -> list[dict]:
+    """Spelen som räknats men aldrig visats; redovisas under Bakom kulisserna på Sammanfattning (2027-01-02)."""
+    return [r for r in rader if not (r.get("kombo") or r.get("tips"))]
+
+
 def _wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     if not n:
         return 0.0, 1.0
@@ -258,7 +268,7 @@ def traff_html(rader: list[dict]) -> str:
         if mening:
             ut.append(f"<p class='sub'>{E(mening)}</p>")
         tips = traffbild([r for r in rader if r["tips"]])
-        if tips["n"]:
+        if tips["n"] and tips["n"] < n:
             vantat = f"{tips['modell']:.1f}".replace(".", ",")
             ut.append(f"<p class='sub'>Dagens singlar: {tips['vunna']} av {tips['n']} (modellen {vantat})</p>")
         if t["klasser"]:
@@ -270,6 +280,20 @@ def traff_html(rader: list[dict]) -> str:
                       f"<th class='num'>Oddset</th></tr>{rad}</table></details>")
     ut.append("</div></section>")
     return "".join(ut)
+
+
+def resultat_html(rader: list[dict]) -> str:
+    """Kronorna bredvid träffen på Statistik, räknade som i Historik (100 kr per spel)."""
+    klara = [r for r in _avgjorda(rader) if not r.get("dubbel")]
+    kr = sum(float(r["kr"] or 0) for r in klara)
+    vantar = sum(r["status"] == "oppen" for r in rader if not r.get("dubbel"))
+    odds = [r["odds"] for r in klara if r["odds"] > 1]
+    kl = "pos" if kr > 0 else "neg" if kr < 0 else ""
+    celler = "".join(f"<div class='vkrad'><span>{n}</span><b></b><i>{v}</i></div>" for n, v in (
+        ("Avkastning", f"{kr / len(klara):+.0f} %".replace("-", "−") if klara else "–"), ("Avgjorda", str(len(klara))),
+        ("Snittodds", f"{sum(odds) / len(odds):.2f}" if odds else "–"), ("Väntar", str(vantar))))
+    return ("<section class='blk'><div class='blkh'><h2 class='blkrub'>Resultat</h2></div><div class='panel'>"
+            f"<div class='sttal'><b class='{kl}'>{_kr(kr)} kr</b></div><div class='vkrader'>{celler}</div></div></section>")
 
 
 def lasraknare(udata: Path) -> dict:
@@ -336,6 +360,21 @@ def _tabell(titel: str, grupper: list[dict], namn=lambda g: str(g)) -> str:
 FLYTT = {"vart": "Med oss", "mot": "Mot oss", "samma": "Oförändrad"}
 
 
+ODDSKLASSER = ((0.0, 1.5, "Under 1.50"), (1.5, 1.7, "1.50–1.69"), (1.7, 1.85, "1.70–1.84"), (1.85, 2.0001, "1.85–2.00"),
+               (2.0001, 99.0, "Över 2.00"))
+VARDEKLASSER = ((-9.0, 0.05, "Under 5 %"), (0.05, 0.10, "5–9 %"), (0.10, 9.0, "10 % eller mer"))
+
+
+def _klass(v: float | None, klasser) -> str | None:
+    return None if v is None else next((namn for a, b, namn in klasser if a <= v < b), None)
+
+
+def _varde(r: dict) -> float | None:
+    """Värdet när tipset gavs, samma mått som på kortet: den sammanvägda chansen när den finns, annars modellens."""
+    p = r.get("pv") or r.get("p")
+    return float(p) * r["odds"] - 1 if p and r.get("odds") else None
+
+
 def uppdelning_html(rader: list[dict]) -> str:
     if not _avgjorda(rader) and not any(r.get("elva") for r in rader):       # tabeller med bara streck säger ingenting (2026-12-30)
         return ""
@@ -348,6 +387,13 @@ def uppdelning_html(rader: list[dict]) -> str:
     ligor = uppdelning([r for r in rader if r["liga"]], lambda r: r["liga"])
     if len(ligor) > 1:
         delar.append(_tabell("Per liga", ligor))
+    singlar = [r for r in rader if not r["kombo"]]
+    if len(singlar) < len(rader):
+        delar.append(_tabell("Singlar mot kombos", uppdelning(rader, lambda r: "Kombos" if r["kombo"] else "Singlar")))
+    for titel, klasser, matt in (("Per odds", ODDSKLASSER, lambda r: r["odds"]), ("Per värde", VARDEKLASSER, _varde)):
+        g = uppdelning(singlar, lambda r, k=klasser, m=matt: _klass(m(r), k))
+        i_ordning = [namn for _, _, namn in klasser]
+        delar.append(_tabell(titel, sorted(g, key=lambda x: i_ordning.index(x["namn"]))))
     return ("<section class='blk'><div class='blkh'><h2 class='blkrub'>Uppdelat</h2></div>"
             f"<div class='stgrid'>{''.join(delar)}</div></section>")
 

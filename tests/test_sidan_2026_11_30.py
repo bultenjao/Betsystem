@@ -278,7 +278,7 @@ def test_att_ladda_upp_visar_vilka_matcher_som_ar_inne_per_liga(tmp_path):
     assert [m["home"] for m in d["nhl"]] == ["New York Rangers", "Montréal Canadiens"] and list(d["fotboll"]) == ["SP1"]
 
     def fil(mapp, namn, home, away, start, dag=None):   # fotbollens mapp har uppladdningsdagen, här matchdagen
-        dag = dag or f"{start:%Y-%m-%d}"
+        dag = dag or (K.svensk_dag(start) if mapp == "odds_fotboll" else f"{start:%Y-%m-%d}")
         (data / mapp / dag).mkdir(parents=True, exist_ok=True)
         skott = [dict(criterion=dict(label="Antal skott på mål av NY Rangers - Inklusive förlängning"))] if mapp == "odds" else []
         (data / mapp / dag / f"{namn}.json").write_text(json.dumps(dict(events=[dict(
