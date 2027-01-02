@@ -1,0 +1,97 @@
+{
+ "hockey": {
+  "tid": "2027-01-01T20:09+00:00",
+  "punkter": [
+   {
+    "namn": "Spelarloggar",
+    "ok": true,
+    "text": "3 säsonger, till och med 2026-12-31"
+   },
+   {
+    "namn": "Lagens skott",
+    "ok": true,
+    "text": "3272 matcher i underlaget, ingen spelad match saknas"
+   },
+   {
+    "namn": "Istid i powerplay",
+    "ok": true,
+    "text": "140 av 140 spelare"
+   },
+   {
+    "namn": "PP-poäng",
+    "ok": true,
+    "text": "läget byggt"
+   },
+   {
+    "namn": "Match dagen efter match",
+    "ok": true,
+    "text": "16 lag spelade i går"
+   },
+   {
+    "namn": "Kedjor",
+    "ok": true,
+    "text": "8 av 8 lag"
+   },
+   {
+    "namn": "Målvakter",
+    "ok": true,
+    "text": "8 av 8 lag klara"
+   },
+   {
+    "namn": "Skottmodellens version",
+    "ok": true,
+    "text": "version 5 på 24 av 24 linjer"
+   },
+   {
+    "namn": "Unibets pris",
+    "ok": true,
+    "text": "726 utfall"
+   },
+   {
+    "namn": "Fel under räkningen",
+    "ok": true,
+    "text": "inga"
+   }
+  ]
+ },
+ "fotboll": {
+  "tid": "2027-01-01T18:08+00:00",
+  "punkter": [
+   {
+    "namn": "Domaren",
+    "ok": true,
+    "text": "1 av 1 matcher i Premier League och Championship"
+   },
+   {
+    "namn": "Matchbilden",
+    "ok": true,
+    "text": "1 av 1 match"
+   },
+   {
+    "namn": "Resultat och statistik",
+    "ok": true,
+    "text": "alla spelade matcher till och med 2027-01-01"
+   },
+   {
+    "namn": "Kort under med höjt antal",
+    "ok": true,
+    "text": "10 av 10 linjer"
+   },
+   {
+    "namn": "Statistiker",
+    "ok": true,
+    "text": "alla"
+   },
+   {
+    "namn": "Unibets pris",
+    "ok": true,
+    "text": "134 utfall"
+   },
+   {
+    "namn": "Fel under räkningen",
+    "ok": true,
+    "text": "inga"
+   }
+  ]
+ }
+}

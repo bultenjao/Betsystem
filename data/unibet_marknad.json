@@ -1,0 +1,116 @@
+{
+ "datum": "2027-01-01",
+ "tid": "2027-01-01T11:10:07+00:00",
+ "jamforda": 24,
+ "fynd": 0,
+ "rader": [
+  {
+   "match": "Pittsburgh Penguins - Minnesota Wild",
+   "val": "Över 6.5 mål (inkl. förlängning)",
+   "odds": 1.92,
+   "rattvist": 1.95,
+   "ev": -0.01434286967057219,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Pittsburgh Penguins - Minnesota Wild",
+   "val": "Minnesota Wild vinner (inkl. förlängning)",
+   "odds": 1.48,
+   "rattvist": 1.51,
+   "ev": -0.017352753888556616,
+   "godkand": false,
+   "skal": "EV under 3%; vår modell säger emot (58.3%)"
+  },
+  {
+   "match": "Chicago Blackhawks - Boston Bruins",
+   "val": "Chicago Blackhawks vinner (inkl. förlängning)",
+   "odds": 2.3,
+   "rattvist": 2.36,
+   "ev": -0.025556073416192038,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Chicago Blackhawks - Boston Bruins",
+   "val": "Chicago Blackhawks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.5,
+   "rattvist": 1.54,
+   "ev": -0.02588691256153275,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Nashville Predators - Florida Panthers",
+   "val": "Nashville Predators vinner (inkl. förlängning)",
+   "odds": 2.12,
+   "rattvist": 2.19,
+   "ev": -0.031028009011002555,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - New Jersey Devils",
+   "val": "Anaheim Ducks +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.49,
+   "rattvist": 1.54,
+   "ev": -0.03287535946606601,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - New Jersey Devils",
+   "val": "Anaheim Ducks vinner (inkl. förlängning)",
+   "odds": 2.23,
+   "rattvist": 2.31,
+   "ev": -0.03359394897568102,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - New Jersey Devils",
+   "val": "New Jersey Devils vinner (inkl. förlängning)",
+   "odds": 1.7,
+   "rattvist": 1.76,
+   "ev": -0.036722101677732044,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "San Jose Sharks - Philadelphia Flyers",
+   "val": "Philadelphia Flyers vinner (inkl. förlängning)",
+   "odds": 1.94,
+   "rattvist": 2.02,
+   "ev": -0.03990099009901005,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "San Jose Sharks - Philadelphia Flyers",
+   "val": "San Jose Sharks vinner (inkl. förlängning)",
+   "odds": 1.9,
+   "rattvist": 1.98,
+   "ev": -0.04030315402674278,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Anaheim Ducks - New Jersey Devils",
+   "val": "Under 6.5 mål (inkl. förlängning)",
+   "odds": 2.1,
+   "rattvist": 2.19,
+   "ev": -0.04295689074226938,
+   "godkand": false,
+   "skal": "EV under 3%"
+  },
+  {
+   "match": "Nashville Predators - Florida Panthers",
+   "val": "Nashville Predators +1.5 (handikapp inkl. förlängning)",
+   "odds": 1.42,
+   "rattvist": 1.49,
+   "ev": -0.043930437737638495,
+   "godkand": false,
+   "skal": "EV under 3%"
+  }
+ ]
+}

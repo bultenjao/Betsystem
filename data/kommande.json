@@ -1,0 +1,180 @@
+{
+ "tid": "2027-01-02T00:51+00:00",
+ "nhl": [
+  {
+   "home": "Florida Panthers",
+   "away": "Montréal Canadiens",
+   "start": "2027-01-02T18:10:00Z"
+  },
+  {
+   "home": "Detroit Red Wings",
+   "away": "Edmonton Oilers",
+   "start": "2027-01-02T20:30:00Z"
+  },
+  {
+   "home": "Columbus Blue Jackets",
+   "away": "Boston Bruins",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "Tampa Bay Lightning",
+   "away": "Buffalo Sabres",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "Winnipeg Jets",
+   "away": "Calgary Flames",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "Carolina Hurricanes",
+   "away": "Nashville Predators",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "Minnesota Wild",
+   "away": "St Louis Blues",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "Washington Capitals",
+   "away": "Ottawa Senators",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "San Jose Sharks",
+   "away": "Toronto Maple Leafs",
+   "start": "2027-01-03T00:10:00Z"
+  },
+  {
+   "home": "Dallas Stars",
+   "away": "Chicago Blackhawks",
+   "start": "2027-01-03T01:10:00Z"
+  },
+  {
+   "home": "Los Angeles Kings",
+   "away": "New Jersey Devils",
+   "start": "2027-01-03T02:10:00Z"
+  },
+  {
+   "home": "Vegas Golden Knights",
+   "away": "Colorado Avalanche",
+   "start": "2027-01-03T03:10:00Z"
+  },
+  {
+   "home": "Seattle Kraken",
+   "away": "New York Islanders",
+   "start": "2027-01-03T03:10:00Z"
+  },
+  {
+   "home": "Utah Mammoth",
+   "away": "Vancouver Canucks",
+   "start": "2027-01-03T03:10:00Z"
+  }
+ ],
+ "fotboll": {
+  "E0": [
+   {
+    "home": "Brighton and Hove Albion",
+    "away": "Manchester United",
+    "start": "2027-01-02T12:30:00Z"
+   },
+   {
+    "home": "Arsenal",
+    "away": "Ipswich Town",
+    "start": "2027-01-02T15:00:00Z"
+   },
+   {
+    "home": "Brentford",
+    "away": "Crystal Palace",
+    "start": "2027-01-02T15:00:00Z"
+   },
+   {
+    "home": "Liverpool",
+    "away": "Coventry City",
+    "start": "2027-01-02T15:00:00Z"
+   },
+   {
+    "home": "Nottingham Forest",
+    "away": "Fulham",
+    "start": "2027-01-02T15:00:00Z"
+   },
+   {
+    "home": "Sunderland",
+    "away": "Hull City",
+    "start": "2027-01-02T15:00:00Z"
+   },
+   {
+    "home": "Bournemouth",
+    "away": "Aston Villa",
+    "start": "2027-01-02T17:30:00Z"
+   }
+  ],
+  "SP1": [
+   {
+    "home": "Rayo Vallecano",
+    "away": "Atlético Madrid",
+    "start": "2027-01-02T13:00:00Z"
+   },
+   {
+    "home": "Levante",
+    "away": "Valencia",
+    "start": "2027-01-02T15:15:00Z"
+   },
+   {
+    "home": "Real Sociedad",
+    "away": "CA Osasuna",
+    "start": "2027-01-02T17:30:00Z"
+   },
+   {
+    "home": "Espanyol",
+    "away": "Barcelona",
+    "start": "2027-01-02T20:00:00Z"
+   }
+  ],
+  "F1": [
+   {
+    "home": "Brest",
+    "away": "Marseille",
+    "start": "2027-01-02T16:00:00Z"
+   },
+   {
+    "home": "AS Monaco",
+    "away": "Nice",
+    "start": "2027-01-02T20:00:00Z"
+   },
+   {
+    "home": "Toulouse",
+    "away": "Angers",
+    "start": "2027-01-02T20:00:00Z"
+   },
+   {
+    "home": "Lorient",
+    "away": "Auxerre",
+    "start": "2027-01-02T20:00:00Z"
+   },
+   {
+    "home": "Troyes",
+    "away": "Rennes",
+    "start": "2027-01-02T20:00:00Z"
+   }
+  ]
+ },
+ "fotboll_nasta": "2027-01-02T12:30:00Z",
+ "fotboll_startade": {
+  "E0": [
+   {
+    "home": "Leeds United",
+    "away": "Everton",
+    "start": "2027-01-01T20:00:00Z"
+   }
+  ],
+  "E1": [
+   {
+    "home": "Burnley",
+    "away": "Sheffield United",
+    "start": "2027-01-01T17:30:00Z"
+   }
+  ]
+ }
+}
