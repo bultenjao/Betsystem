@@ -65,7 +65,7 @@ def test_fotbollens_kombo_far_benens_lage_ur_faktiskt_antal(tmp_path):
     b1, b2 = p["k"]["ben"]
     assert b1["faktiskt"] == 4.0 and b1["status"] == "forlorade"           # hämtat från singeln på samma match och dag
     assert b2["faktiskt"] is None and b2["status"] == "oppen"
-    assert b1["live"]["hn"] == ["rennes"] and b1["live"]["typ"] == "hornor" and b1["live"]["sida"] == "home"
+    assert b1["live"]["hn"] == ["rennais", "rennes"] and b1["live"]["typ"] == "hornor" and b1["live"]["sida"] == "home"
 
 
 def test_marknader_som_inte_kan_foljas_live_far_ingen_raknare():

@@ -43,7 +43,7 @@ FOTBOLL = {
     "chelsea": ("#034694", "CHE"), "crystal palace": ("#1B458F", "CRY"), "everton": ("#003399", "EVE"),
     "fulham": ("#CCCCCC", "FUL"), "leeds": ("#FFCD00", "LEE"), "liverpool": ("#C8102E", "LIV"),
     "manchester city": ("#6CABDD", "MCI"), "man city": ("#6CABDD", "MCI"), "manchester united": ("#DA291C", "MUN"),
-    "man utd": ("#DA291C", "MUN"), "man united": ("#DA291C", "MUN"), "newcastle": ("#241F20", "NEW"),
+    "man utd": ("#DA291C", "MUN"), "man united": ("#DA291C", "MUN"), "manchester utd": ("#DA291C", "MUN"), "newcastle": ("#241F20", "NEW"),
     "nottingham": ("#DD0000", "NFO"), "nott'm forest": ("#DD0000", "NFO"), "sunderland": ("#EB172B", "SUN"),
     "tottenham": ("#132257", "TOT"), "west ham": ("#7A263A", "WHU"), "wolverhampton": ("#FDB913", "WOL"),
     "wolves": ("#FDB913", "WOL"),
@@ -58,14 +58,16 @@ FOTBOLL = {
     "southampton": ("#D71920", "SOU"), "stoke": ("#E03A3E", "STK"), "swansea": ("#FFFFFF", "SWA"),
     "watford": ("#FBEE23", "WAT"), "west brom": ("#122F67", "WBA"), "wrexham": ("#D50032", "WRE"),
     "luton": ("#F78F1E", "LUT"), "plymouth": ("#00513B", "PLY"), "cardiff": ("#0070B5", "CAR"),
+    "bolton": ("#263C7E", "BOL"), "lincoln": ("#E2001A", "LIN"),
     # La Liga
     "alaves": ("#0761AF", "ALA"), "athletic": ("#EE2523", "ATH"), "atletico": ("#CB3524", "ATM"),
     "barcelona": ("#A50044", "BAR"), "betis": ("#00954C", "BET"), "celta": ("#8AC3EE", "CEL"),
-    "elche": ("#05642C", "ELC"), "espanyol": ("#007FC8", "ESP"), "getafe": ("#005999", "GET"),
+    "elche": ("#05642C", "ELC"), "espanyol": ("#007FC8", "ESP"), "espanol": ("#007FC8", "ESP"), "getafe": ("#005999", "GET"),
     "girona": ("#CD2534", "GIR"), "levante": ("#B4053F", "LEV"), "mallorca": ("#E20613", "MLL"),
-    "osasuna": ("#D91A21", "OSA"), "oviedo": ("#0047AB", "OVI"), "rayo": ("#E53027", "RAY"),
-    "real madrid": ("#FEBE10", "RMA"), "real sociedad": ("#0067B1", "RSO"), "sevilla": ("#D81E05", "SEV"),
+    "osasuna": ("#D91A21", "OSA"), "oviedo": ("#0047AB", "OVI"), "rayo": ("#E53027", "RAY"), "vallecano": ("#E53027", "RAY"),
+    "real madrid": ("#FEBE10", "RMA"), "real sociedad": ("#0067B1", "RSO"), "sociedad": ("#0067B1", "RSO"), "sevilla": ("#D81E05", "SEV"),
     "valencia": ("#EE3524", "VAL"), "villarreal": ("#FFE667", "VIL"),
+    "coruna": ("#0072CE", "DEP"), "santander": ("#00A651", "RAC"), "malaga": ("#0073CF", "MAL"),
     # Ligue 1
     "angers": ("#231F20", "ANG"), "auxerre": ("#0E4C92", "AUX"), "brest": ("#E30613", "BRS"),
     "le havre": ("#5DA9DD", "HAC"), "lens": ("#FFD700", "RCL"), "lille": ("#E01E13", "LIL"),
@@ -73,7 +75,7 @@ FOTBOLL = {
     "metz": ("#82012E", "MET"), "monaco": ("#E7202E", "ASM"), "nantes": ("#FCD405", "NAN"),
     "nice": ("#C8102E", "NIC"), "paris fc": ("#1E3A8A", "PFC"), "paris sg": ("#004170", "PSG"),
     "paris saint": ("#004170", "PSG"), "psg": ("#004170", "PSG"), "rennes": ("#E13327", "REN"),
-    "strasbourg": ("#009FE3", "STR"), "toulouse": ("#5B2C83", "TFC"),
+    "strasbourg": ("#009FE3", "STR"), "troyes": ("#0054A6", "TRO"), "rennais": ("#E13327", "REN"), "toulouse": ("#5B2C83", "TFC"),
     # Serie A
     "atalanta": ("#1E71B8", "ATA"), "bologna": ("#1A2F48", "BOL"), "cagliari": ("#B01028", "CAG"),
     "como": ("#003DA5", "COM"), "cremonese": ("#C8102E", "CRE"), "fiorentina": ("#482E92", "FIO"),
@@ -126,7 +128,8 @@ def _ljus(farg: str) -> bool:
     return 0.299 * r + 0.587 * g + 0.114 * b > 160
 
 
-_FORKORTNING = ((r"^ath\.? ", "athletic "), (r"^atl\.? madrid", "atletico madrid"), (r"^spurs$", "tottenham"),
+_FORKORTNING = ((r"^ath\.? madrid", "atletico madrid"),          # football-datas "Ath Madrid" är inte Bilbao (2027-01-02)
+                (r"^ath\.? ", "athletic "), (r"^atl\.? madrid", "atletico madrid"), (r"^spurs$", "tottenham"),
                 (r"^sheffield wed$", "sheffield wednesday"), (r"^dep\.? ", "deportivo "))
 
 
