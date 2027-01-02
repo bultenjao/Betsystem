@@ -880,7 +880,10 @@ function fbUng(n){return fbOrd(n).some(o=>FBUNG.has(o));}
 function fbSvOff(t){const s=new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',hour12:false});const u=Date.parse(s.replace(' ','T')+'Z');return Number.isFinite(u)?u-t:0;}
 function fbKallStart(m){if(!m||!m.datum)return NaN;const t=Date.parse(m.datum+'T'+(String(m.tid||'').trim()||'12:00')+':00Z');return Number.isFinite(t)?t-fbSvOff(t):NaN;}
 function fbMatchar(m,o,exakt){if(!m||!m.home||!m.away||fbUng(m.home)||fbUng(m.away))return false;const f=exakt?lagExakt:sammaLag;
- if(!(f(m.home,o.hn||[])&&f(m.away,o.an||[])))return false;
+ // en okänd stavning på ena laget får inte stoppa matchen (2027-01-02: "Atl. Madrid"): i rätt liga och vid rätt tid
+ // räcker det att det andra laget stämmer exakt, eftersom ett lag bara spelar en match per dag
+ if(!(f(m.home,o.hn||[])&&f(m.away,o.an||[]))){if(exakt||!o.lid||String(m.liga||'')!==o.lid||!(lagExakt(m.home,o.hn||[])||lagExakt(m.away,o.an||[])))return false;
+  const t=fbKallStart(m);return Number.isFinite(t)&&Number.isFinite(o.start)?Math.abs(t-o.start)<=3*36e5:!m.datum&&Date.now()-o.start<12*36e5&&o.start-Date.now()<3*36e5;}
  if(Array.isArray(o.hs)&&!fbOrd(m.home).every(w=>!FBSKILJ.has(w)||o.hs.includes(w)))return false;
  if(Array.isArray(o.as)&&!fbOrd(m.away).every(w=>!FBSKILJ.has(w)||o.as.includes(w)))return false;
  if(o.lid&&m.liga&&String(m.liga)!==o.lid)return false;

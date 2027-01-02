@@ -60,7 +60,7 @@ FOTBOLL = {
     "luton": ("#F78F1E", "LUT"), "plymouth": ("#00513B", "PLY"), "cardiff": ("#0070B5", "CAR"),
     "bolton": ("#263C7E", "BOL"), "lincoln": ("#E2001A", "LIN"),
     # La Liga
-    "alaves": ("#0761AF", "ALA"), "athletic": ("#EE2523", "ATH"), "atletico": ("#CB3524", "ATM"),
+    "alaves": ("#0761AF", "ALA"), "athletic": ("#EE2523", "ATH"), "atletico": ("#CB3524", "ATM"), "atl madrid": ("#CB3524", "ATM"),
     "barcelona": ("#A50044", "BAR"), "betis": ("#00954C", "BET"), "celta": ("#8AC3EE", "CEL"),
     "elche": ("#05642C", "ELC"), "espanyol": ("#007FC8", "ESP"), "espanol": ("#007FC8", "ESP"), "getafe": ("#005999", "GET"),
     "girona": ("#CD2534", "GIR"), "levante": ("#B4053F", "LEV"), "mallorca": ("#E20613", "MLL"),
