@@ -1,0 +1,92 @@
+{
+ "hockey": {
+  "tid": "2027-01-02T18:10+00:00",
+  "punkter": [
+   {
+    "namn": "Spelarloggar",
+    "ok": true,
+    "text": "3 säsonger, till och med 2027-01-01"
+   },
+   {
+    "namn": "Lagens skott",
+    "ok": true,
+    "text": "3277 matcher i underlaget, ingen spelad match saknas"
+   },
+   {
+    "namn": "Istid i powerplay",
+    "ok": true,
+    "text": "491 av 492 spelare"
+   },
+   {
+    "namn": "PP-poäng",
+    "ok": true,
+    "text": "läget byggt"
+   },
+   {
+    "namn": "Match dagen efter match",
+    "ok": true,
+    "text": "10 lag spelade i går"
+   },
+   {
+    "namn": "Kedjor",
+    "ok": true,
+    "text": "28 av 28 lag"
+   },
+   {
+    "namn": "Målvakter",
+    "ok": true,
+    "text": "10 av 28 lag klara"
+   },
+   {
+    "namn": "Skottmodellens version",
+    "ok": true,
+    "text": "version 5 på 84 av 84 linjer"
+   },
+   {
+    "namn": "Unibets pris",
+    "ok": true,
+    "text": "2405 utfall"
+   },
+   {
+    "namn": "Fel under räkningen",
+    "ok": true,
+    "text": "inga"
+   }
+  ]
+ },
+ "fotboll": {
+  "tid": "2027-01-02T18:11+00:00",
+  "punkter": [
+   {
+    "namn": "Matchbilden",
+    "ok": true,
+    "text": "5 av 5 matcher"
+   },
+   {
+    "namn": "Resultat och statistik",
+    "ok": false,
+    "text": "till och med 2027-01-02; saknar F1 kunde inte kontrolleras (HTTP 500)"
+   },
+   {
+    "namn": "Kort under med höjt antal",
+    "ok": true,
+    "text": "23 av 23 linjer"
+   },
+   {
+    "namn": "Statistiker",
+    "ok": true,
+    "text": "alla"
+   },
+   {
+    "namn": "Unibets pris",
+    "ok": true,
+    "text": "523 utfall"
+   },
+   {
+    "namn": "Fel under räkningen",
+    "ok": true,
+    "text": "inga"
+   }
+  ]
+ }
+}

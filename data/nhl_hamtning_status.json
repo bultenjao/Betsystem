@@ -1,0 +1,30 @@
+{
+ "start": "2027-01-02T18:09:39+00:00",
+ "ok": true,
+ "steg": {
+  "matcher": "ok",
+  "lagstatistik": "HTTPError 400",
+  "malvakter": "HTTPError 400",
+  "moneypuck": "ok",
+  "nhl_loggar": "ok",
+  "nhl_lagmatcher": "ok",
+  "nhl_ppmal": "ok"
+ },
+ "slut": "2027-01-02T18:10:00+00:00",
+ "matcher_senaste": "2027-01-01",
+ "matcher_klara": 654,
+ "moneypuck_utespelare": "20270101",
+ "moneypuck_utespelare_andrad": "2027-01-02T18:09:58+00:00",
+ "moneypuck_lag": "20270101",
+ "moneypuck_lag_andrad": "2027-01-02T18:09:56+00:00",
+ "nhl_loggar_matcher": 108,
+ "nhl_loggar_senaste": "2027-01-01",
+ "farskhet": {
+  "NHL-resultat": "2027-01-01",
+  "Lagstatistik per match": "2027-01-01",
+  "Målvaktsstarter": "2027-01-01",
+  "Spelarloggar (skott, poäng)": "2027-01-01"
+ },
+ "efter": [],
+ "saknade_spelarfiler": []
+}

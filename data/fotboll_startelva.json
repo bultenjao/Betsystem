@@ -1,0 +1,1042 @@
+{
+ "tid": "2027-01-02T18:07+00:00",
+ "spel": {
+  "1027973817|fb_kort_total|4.5||OT_UNDER": {
+   "lag": [
+    {
+     "lag": "Monaco",
+     "ute": false,
+     "brukar": [
+      "Denis Zakaria",
+      "Eric Dier",
+      "Jordan Teze",
+      "Lamine Camara",
+      "Lukáš Hrádecký",
+      "Matthis Abline",
+      "Nazinho",
+      "Sadibou Sané",
+      "Takumi Minamino",
+      "Vanderson"
+     ]
+    },
+    {
+     "lag": "Nice",
+     "ute": false,
+     "brukar": [
+      "Alidu Seidu",
+      "Axel Witsel",
+      "Elye Wahi",
+      "Hicham Boudaoui",
+      "Jonathan Clauss",
+      "Mohamed Abdelmonem",
+      "Mohamed Amoura",
+      "Niels Nkounkou",
+      "Yehvann Diouf",
+      "Youssouf Ndayishimiye"
+     ]
+    }
+   ],
+   "start": "2027-01-02T20:00:00Z",
+   "hemma": "AS Monaco",
+   "borta": "Nice"
+  },
+  "match|SP1|2027-01-02T20:00:00Z|Espanyol|Barcelona": {
+   "lag": [
+    {
+     "lag": "Espanyol",
+     "ute": false,
+     "brukar": [
+      "Alejandro Santiago Vargas",
+      "Bryan Zaragoza",
+      "Edu Expósito",
+      "Javier Hernández",
+      "Leandro Cabrera",
+      "Omar El Hilali",
+      "Pol Lozano",
+      "Quilindschy Hartman",
+      "Roberto Fernández",
+      "Roger Hinojo",
+      "Vanja Drkušić",
+      "Ángel Fortuño"
+     ]
+    },
+    {
+     "lag": "Barcelona",
+     "ute": false,
+     "brukar": [
+      "Anthony Gordon",
+      "Eric García",
+      "Fermín López",
+      "Gerard Martín",
+      "Joan García",
+      "João Cancelo",
+      "Karim Adeyemi",
+      "Lamine Yamal",
+      "Pau Cubarsí",
+      "Pedri",
+      "Raphinha",
+      "Rodri"
+     ]
+    }
+   ],
+   "start": "2027-01-02T20:00:00Z",
+   "hemma": "Espanyol",
+   "borta": "Barcelona"
+  },
+  "match|F1|2027-01-02T20:00:00Z|Toulouse|Angers": {
+   "lag": [
+    {
+     "lag": "Toulouse",
+     "ute": false,
+     "brukar": [
+      "Casper Tengstedt",
+      "Christ Tapé",
+      "Cristian Cásseres Jr.",
+      "Guillaume Restes",
+      "Ismail Diallo",
+      "Jacen Russell Rowe",
+      "Mark McKenzie",
+      "Niko Sigur",
+      "Rasmus Nicolaisen",
+      "Thomas Jørgensen"
+     ]
+    },
+    {
+     "lag": "Angers",
+     "ute": false,
+     "brukar": [
+      "Amine El Ouazzani",
+      "Amine Sbai",
+      "Anthony Lopes",
+      "Branco Van den Boomen",
+      "Carlens Arcus",
+      "Haris Belkebla",
+      "Jordan Lefort",
+      "Joseph Kalulu",
+      "Lilian Raolisoa",
+      "Ousmane Camara",
+      "Yassin Belkhdim"
+     ]
+    }
+   ],
+   "start": "2027-01-02T20:00:00Z",
+   "hemma": "Toulouse",
+   "borta": "Angers"
+  },
+  "match|F1|2027-01-02T20:00:00Z|Lorient|Auxerre": {
+   "lag": [
+    {
+     "lag": "Lorient",
+     "ute": false,
+     "brukar": [
+      "Arsène Kouassi",
+      "Arthur Avom Ebong",
+      "Dembo Sylla",
+      "Isaak Touré",
+      "Jean Victor Makengo",
+      "Montassar Talbi",
+      "Nathaniel Adjei",
+      "Noah Cadiou",
+      "Souleymane Faye",
+      "Yvon Mvogo"
+     ]
+    },
+    {
+     "lag": "Auxerre",
+     "ute": false,
+     "brukar": [
+      "Axel Tuanzebe",
+      "Cameron Archer",
+      "Fredrik Oppegård",
+      "Marvin Senaya",
+      "Naouirou Ahamada",
+      "Paul Nardi",
+      "Pierre Ekwah",
+      "Romain Faivre",
+      "Sinaly Diomandé",
+      "Telli Siwe"
+     ]
+    }
+   ],
+   "start": "2027-01-02T20:00:00Z",
+   "hemma": "Lorient",
+   "borta": "Auxerre"
+  },
+  "match|F1|2027-01-02T20:00:00Z|Troyes|Rennes": {
+   "lag": [
+    {
+     "lag": "Troyes",
+     "ute": false,
+     "brukar": [
+      "Adrien Monfray",
+      "Antoine Mille",
+      "Hillel Konaté",
+      "Karim Dermane",
+      "Lucas Maronnier",
+      "Merwan Ifnaoui",
+      "Michel Diaz",
+      "Mouhamed Diop",
+      "Timothé Nkada"
+     ]
+    },
+    {
+     "lag": "Rennes",
+     "ute": false,
+     "brukar": [
+      "Adrien Thomasson",
+      "Anthony Rouault",
+      "Boulaye Dia",
+      "Charlie Cresswell",
+      "Mahamadou Nagida",
+      "Przemysław Frankowski",
+      "Sebastian Szymański",
+      "Valentin Rongier"
+     ]
+    }
+   ],
+   "start": "2027-01-02T20:00:00Z",
+   "hemma": "Troyes",
+   "borta": "Rennes"
+  },
+  "match|E0|2027-01-02T17:30:00Z|Bournemouth|Aston Villa": {
+   "lag": [
+    {
+     "lag": "Bournemouth",
+     "ute": false,
+     "brukar": [
+      "Adam Smith",
+      "Adrien Truffert",
+      "Alex Scott",
+      "António Silva",
+      "Evanilson",
+      "James Hill",
+      "Justin Kluivert",
+      "Marcus Tavernier",
+      "Rayan",
+      "Tyler Adams",
+      "Đorđe Petrović"
+     ]
+    },
+    {
+     "lag": "Aston Villa",
+     "ute": false,
+     "brukar": [
+      "Boubacar Kamara",
+      "Ian Maatsen",
+      "Johan Manzambi",
+      "John McGinn",
+      "Matty Cash",
+      "Nicolas Jackson",
+      "Pau Torres",
+      "Taylor Harwood-Bellis",
+      "Zion Suzuki"
+     ]
+    }
+   ],
+   "start": "2027-01-02T17:30:00Z",
+   "hemma": "Bournemouth",
+   "borta": "Aston Villa"
+  },
+  "match|SP1|2027-01-02T17:30:00Z|Real Sociedad|CA Osasuna": {
+   "lag": [
+    {
+     "lag": "Real Sociedad",
+     "ute": false,
+     "brukar": [
+      "Carlos Soler",
+      "Gonçalo Guedes",
+      "Jon Aramburu",
+      "Jon Gorrotxategi",
+      "Jon Martin",
+      "Luka Sučić",
+      "Mamadou Sarr",
+      "Mikel Oyarzabal",
+      "Sergio Gómez",
+      "Álex Remiro"
+     ]
+    },
+    {
+     "lag": "Osasuna",
+     "ute": false,
+     "brukar": [
+      "Aimar Oroz",
+      "Alejandro Catena",
+      "Ante Budimir",
+      "Diego Rico",
+      "Enzo Boyomo",
+      "Jon Moncayola",
+      "Moi Gómez",
+      "Raúl Moro",
+      "Rubén García",
+      "Sergio Herrera",
+      "Valentin Rosier"
+     ]
+    }
+   ],
+   "start": "2027-01-02T17:30:00Z",
+   "hemma": "Real Sociedad",
+   "borta": "CA Osasuna"
+  },
+  "match|SP1|2027-01-02T15:15:00Z|Levante|Valencia": {
+   "lag": [
+    {
+     "lag": "Levante",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 7,
+     "saknas": [
+      "Nacho Pérez",
+      "Thiago Fernández"
+     ]
+    },
+    {
+     "lag": "Valencia",
+     "ute": true,
+     "ordinarie": 12,
+     "startar": 10,
+     "saknas": [
+      "Arnaut Danjuma",
+      "Pablo Maffeo"
+     ]
+    }
+   ],
+   "start": "2027-01-02T15:15:00Z",
+   "hemma": "Levante",
+   "borta": "Valencia"
+  },
+  "match|F1|2027-01-02T16:00:00Z|Brest|Marseille": {
+   "lag": [
+    {
+     "lag": "Brest",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 10,
+     "saknas": [
+      "Pathé Mboup"
+     ]
+    },
+    {
+     "lag": "Marseille",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 10,
+     "saknas": [
+      "Ulisses Garcia"
+     ]
+    }
+   ],
+   "start": "2027-01-02T16:00:00Z",
+   "hemma": "Brest",
+   "borta": "Marseille"
+  },
+  "match|E0|2027-01-02T15:00:00Z|Arsenal|Ipswich Town": {
+   "lag": [
+    {
+     "lag": "Arsenal",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 4,
+     "saknas": [
+      "Bruno Guimarães",
+      "Christos Tzolis",
+      "Declan Rice",
+      "Kai Havertz",
+      "Noni Madueke"
+     ]
+    },
+    {
+     "lag": "Ipswich",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "Abdoul Ouattara",
+      "Saša Lukić"
+     ]
+    }
+   ],
+   "start": "2027-01-02T15:00:00Z",
+   "hemma": "Arsenal",
+   "borta": "Ipswich Town"
+  },
+  "match|E0|2027-01-02T15:00:00Z|Brentford|Crystal Palace": {
+   "lag": [
+    {
+     "lag": "Brentford",
+     "ute": true,
+     "ordinarie": 11,
+     "startar": 10,
+     "saknas": [
+      "Mamadou Sangare"
+     ]
+    },
+    {
+     "lag": "Crystal Palace",
+     "ute": true,
+     "ordinarie": 8,
+     "startar": 6,
+     "saknas": [
+      "Daichi Kamada",
+      "Jaydee Canvot"
+     ]
+    }
+   ],
+   "start": "2027-01-02T15:00:00Z",
+   "hemma": "Brentford",
+   "borta": "Crystal Palace"
+  },
+  "match|E0|2027-01-02T15:00:00Z|Liverpool|Coventry City": {
+   "lag": [
+    {
+     "lag": "Liverpool",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 9,
+     "saknas": [
+      "Trey Nyoni"
+     ]
+    },
+    {
+     "lag": "Coventry",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 7,
+     "saknas": [
+      "Ethan Pinnock",
+      "Tatsuhiro Sakamoto",
+      "Yann Gboho"
+     ]
+    }
+   ],
+   "start": "2027-01-02T15:00:00Z",
+   "hemma": "Liverpool",
+   "borta": "Coventry City"
+  },
+  "match|E0|2027-01-02T15:00:00Z|Nottingham Forest|Fulham": {
+   "lag": [
+    {
+     "lag": "Nottingham",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 8,
+     "saknas": [
+      "Dan Ndoye",
+      "Daniel Muñoz"
+     ]
+    },
+    {
+     "lag": "Fulham",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 8,
+     "saknas": [
+      "Kenny Tete"
+     ]
+    }
+   ],
+   "start": "2027-01-02T15:00:00Z",
+   "hemma": "Nottingham Forest",
+   "borta": "Fulham"
+  },
+  "match|E0|2027-01-02T15:00:00Z|Sunderland|Hull City": {
+   "lag": [
+    {
+     "lag": "Sunderland",
+     "ute": true,
+     "ordinarie": 10,
+     "startar": 9,
+     "saknas": [
+      "Chemsdine Talbi"
+     ]
+    },
+    {
+     "lag": "Hull",
+     "ute": true,
+     "ordinarie": 9,
+     "startar": 7,
+     "saknas": [
+      "Mohamed Belloumi",
+      "Nobel Mendy"
+     ]
+    }
+   ],
+   "start": "2027-01-02T15:00:00Z",
+   "hemma": "Sunderland",
+   "borta": "Hull City"
+  },
+  "1028209377|fb_skott_lag|13.5|home|OT_OVER": {
+   "lag": [
+    {
+     "lag": "Rayo Vallecano",
+     "ute": false,
+     "brukar": [
+      "Adrià Pedrosa",
+      "Andrei Rațiu",
+      "Emil Audero",
+      "Florian Lejeune",
+      "Isi Palazón",
+      "Jorge de Frutos",
+      "Mujaid Sadick",
+      "Pathé Ismaël Ciss",
+      "Pedro Díaz",
+      "Sergio Camello",
+      "Unai López",
+      "Álvaro García"
+     ]
+    }
+   ],
+   "start": "2027-01-02T13:00:00Z",
+   "hemma": "Rayo Vallecano",
+   "borta": "Atlético Madrid"
+  },
+  "match|E0|2027-01-02T12:30:00Z|Brighton and Hove Albion|Manchester United": {
+   "lag": [
+    {
+     "lag": "Brighton",
+     "ute": false,
+     "brukar": [
+      "Bart Verbruggen",
+      "Charalampos Kostoulas",
+      "Chema Andrés",
+      "Diego Gómez",
+      "Ferdi Kadıoğlu",
+      "Jack Hinshelwood",
+      "Luka Vušković",
+      "Maxim De Cuyper",
+      "Olivier Boscagli",
+      "Pascal Groß",
+      "Pascal Struijk"
+     ]
+    },
+    {
+     "lag": "Manchester Utd",
+     "ute": false,
+     "brukar": [
+      "Bruno Fernandes",
+      "Bryan Mbeumo",
+      "Diogo Dalot",
+      "Harry Maguire",
+      "Kobbie Mainoo",
+      "Luke Shaw",
+      "Patrick Dorgu",
+      "Senne Lammens",
+      "Youri Tielemans"
+     ]
+    }
+   ],
+   "start": "2027-01-02T12:30:00Z",
+   "hemma": "Brighton and Hove Albion",
+   "borta": "Manchester United"
+  },
+  "match|SP1|2027-01-02T13:00:00Z|Rayo Vallecano|Atlético Madrid": {
+   "lag": [
+    {
+     "lag": "Rayo Vallecano",
+     "ute": false,
+     "brukar": [
+      "Adrià Pedrosa",
+      "Andrei Rațiu",
+      "Emil Audero",
+      "Florian Lejeune",
+      "Isi Palazón",
+      "Jorge de Frutos",
+      "Mujaid Sadick",
+      "Pathé Ismaël Ciss",
+      "Pedro Díaz",
+      "Sergio Camello",
+      "Unai López",
+      "Álvaro García"
+     ]
+    },
+    {
+     "lag": "Atl. Madrid",
+     "ute": false,
+     "brukar": [
+      "Alejandro Grimaldo",
+      "Alex Baena",
+      "Dávid Hancko",
+      "Giuliano Simeone",
+      "Jan Oblak",
+      "Julián Alvarez",
+      "Kang-in Lee",
+      "Koke",
+      "Marcos Llorente",
+      "Pablo Barrios"
+     ]
+    }
+   ],
+   "start": "2027-01-02T13:00:00Z",
+   "hemma": "Rayo Vallecano",
+   "borta": "Atlético Madrid"
+  },
+  "match|E0|2027-01-03T16:30:00Z|Manchester City|Tottenham Hotspur": {
+   "lag": [
+    {
+     "lag": "Manchester City",
+     "ute": false,
+     "brukar": [
+      "Abdukodir Khusanov",
+      "Ayyoub Bouaddi",
+      "Elliot Anderson",
+      "Enzo Fernández",
+      "Erling Haaland",
+      "Gianluigi Donnarumma",
+      "Iliman Ndiaye",
+      "Joško Gvardiol",
+      "Jérémy Doku",
+      "Marc Guéhi",
+      "Rúben Dias"
+     ]
+    },
+    {
+     "lag": "Tottenham",
+     "ute": false,
+     "brukar": [
+      "Andy Robertson",
+      "Antonín Kinský",
+      "Dominic Solanke",
+      "James Maddison",
+      "Jan Paul van Hecke",
+      "Luca Williams-Barnett",
+      "Mateus Fernandes",
+      "Micky van de Ven",
+      "Mohammed Kudus",
+      "Pedro Porro",
+      "Sandro Tonali"
+     ]
+    }
+   ],
+   "start": "2027-01-03T16:30:00Z",
+   "hemma": "Manchester City",
+   "borta": "Tottenham Hotspur"
+  },
+  "match|SP1|2027-01-03T17:30:00Z|Real Racing Club de Santander|Athletic Bilbao": {
+   "lag": [
+    {
+     "lag": "Racing Santander",
+     "ute": false,
+     "brukar": [
+      "Iker Luque",
+      "Iván Martín",
+      "Iñigo Vicente",
+      "Jeanuël Belocian",
+      "Jorge Salinas",
+      "Julen Agirrezabala",
+      "Matteo Prati",
+      "Pablo Ramón",
+      "Pedro Felipe",
+      "Sergio Canales",
+      "Yassir Zabiri"
+     ]
+    },
+    {
+     "lag": "Ath Bilbao",
+     "ute": false,
+     "brukar": [
+      "Aymeric Laporte",
+      "Beñat Gerenabarrena",
+      "Hugo Rincón",
+      "Iñaki Williams",
+      "Nico Williams",
+      "Oihan Sancet",
+      "Peio Canales",
+      "Unai Simón",
+      "Yuri Berchiche",
+      "Álex Berenguer"
+     ]
+    }
+   ],
+   "start": "2027-01-03T17:30:00Z",
+   "hemma": "Real Racing Club de Santander",
+   "borta": "Athletic Bilbao"
+  },
+  "match|SP1|2027-01-03T17:30:00Z|Málaga|Elche CF": {
+   "lag": [
+    {
+     "lag": "Malaga",
+     "ute": false,
+     "brukar": [
+      "Adrián Niño",
+      "Alfonso Herrero",
+      "Carlos Puga",
+      "Dani Lorenzo",
+      "David Larrubia",
+      "Ángel Recio"
+     ]
+    },
+    {
+     "lag": "Elche",
+     "ute": false,
+     "brukar": [
+      "Buba Sangaré",
+      "Federico Redondo",
+      "Fernando Niño",
+      "Germán Valera",
+      "Gonzalo Villar",
+      "Javi Morcillo",
+      "Lucas Cepeda",
+      "Martim Neto",
+      "Matías Dituro",
+      "Roy Revivo",
+      "Víctor Chust"
+     ]
+    }
+   ],
+   "start": "2027-01-03T17:30:00Z",
+   "hemma": "Málaga",
+   "borta": "Elche CF"
+  },
+  "match|SP1|2027-01-03T20:00:00Z|Celta Vigo|Deportivo La Coruña": {
+   "lag": [
+    {
+     "lag": "Celta Vigo",
+     "ute": false,
+     "brukar": [
+      "Hugo Álvarez",
+      "Ilaix Moriba",
+      "Ionuț Radu",
+      "Javi Galán",
+      "Javi Rodríguez",
+      "Javier Rueda",
+      "Marcos Alonso",
+      "Pablo Durán",
+      "Yoel Lago"
+     ]
+    },
+    {
+     "lag": "Dep. A Coruna",
+     "ute": false,
+     "brukar": [
+      "Adrià Altimira",
+      "Bil Nsongo",
+      "David Mella",
+      "Giacomo Quagliata",
+      "José María Giménez",
+      "Leo Román",
+      "Lorenzo Amatucci",
+      "Mario Soriano",
+      "Miguel Loureiro",
+      "Pierre-Emerick Aubameyang",
+      "Yeremay Hernández"
+     ]
+    }
+   ],
+   "start": "2027-01-03T20:00:00Z",
+   "hemma": "Celta Vigo",
+   "borta": "Deportivo La Coruña"
+  },
+  "match|F1|2027-01-03T16:15:00Z|Paris FC|Le Havre": {
+   "lag": [
+    {
+     "lag": "Paris FC",
+     "ute": false,
+     "brukar": [
+      "Adama Camara",
+      "Diego Coppola",
+      "Hamari Traoré",
+      "Ilan Kebbal",
+      "Kevin Trapp",
+      "Lassine Sinayoko",
+      "Luca Koleosho",
+      "Maxime López",
+      "Otávio",
+      "Pablo Pagis",
+      "Pierre Lees Melou",
+      "Samir Chergui"
+     ]
+    },
+    {
+     "lag": "Le Havre",
+     "ute": false,
+     "brukar": [
+      "Ahmed Touba",
+      "Amir Richardson",
+      "Arnaud Bodart",
+      "Ayumu Seko",
+      "Djibril Ouziad",
+      "Josh Maja",
+      "Junior Mwanga",
+      "Kaito Mizuta",
+      "Simon Ebonog"
+     ]
+    }
+   ],
+   "start": "2027-01-03T16:15:00Z",
+   "hemma": "Paris FC",
+   "borta": "Le Havre"
+  },
+  "match|F1|2027-01-03T16:15:00Z|Lille|Strasbourg": {
+   "lag": [
+    {
+     "lag": "Lille",
+     "ute": false,
+     "brukar": [
+      "Alexsandro Ribeiro",
+      "Benjamin André",
+      "Berke Özer",
+      "Ethan Mbappé",
+      "Hakon Arnar Haraldsson",
+      "Nabil Bentaleb",
+      "Nathan Ngoy",
+      "Ngal'ayel Mukau",
+      "Romain Perraud",
+      "Soriba Diaoune"
+     ]
+    },
+    {
+     "lag": "Strasbourg",
+     "ute": false,
+     "brukar": [
+      "Conrad Harder",
+      "Dário Essugo",
+      "Filip Jørgensen",
+      "Gessime Yassine",
+      "Giovanni Reyna",
+      "Karim Coulibaly",
+      "Lucas Høgsberg",
+      "Martial Godo",
+      "Pape Diop",
+      "Samir El Mourabet"
+     ]
+    }
+   ],
+   "start": "2027-01-03T16:15:00Z",
+   "hemma": "Lille",
+   "borta": "Strasbourg"
+  },
+  "match|F1|2027-01-03T19:45:00Z|RC Lens|Paris Saint Germain": {
+   "lag": [
+    {
+     "lag": "Lens",
+     "ute": false,
+     "brukar": [
+      "Amadou Haidara",
+      "Florian Sotoca",
+      "Florian Thauvin",
+      "Jean-Clair Todibo",
+      "Matthieu Udol",
+      "Robin Risser",
+      "Samson Baidoo",
+      "Saud Abdulhamid",
+      "Yassine Titraoui"
+     ]
+    },
+    {
+     "lag": "PSG",
+     "ute": false,
+     "brukar": [
+      "Achraf Hakimi",
+      "Ferran Torres",
+      "Ilya Zabarnyi",
+      "Lucas Hernández",
+      "Matvey Safonov",
+      "Mika Godts",
+      "Senny Mayulu",
+      "Vitinha",
+      "Warren Zaïre-Emery"
+     ]
+    }
+   ],
+   "start": "2027-01-03T19:45:00Z",
+   "hemma": "RC Lens",
+   "borta": "Paris Saint Germain"
+  },
+  "match|E0|2027-01-03T14:00:00Z|Chelsea|Newcastle United": {
+   "lag": [
+    {
+     "lag": "Chelsea",
+     "ute": false,
+     "brukar": [
+      "Cole Palmer",
+      "Emiliano Martínez",
+      "Josh Acheampong",
+      "Levi Colwill",
+      "Moisés Caicedo",
+      "Morgan Rogers",
+      "Pedro Neto",
+      "Pep Chavarría",
+      "Roméo Lavia"
+     ]
+    },
+    {
+     "lag": "Newcastle",
+     "ute": false,
+     "brukar": [
+      "Dan Burn",
+      "Harvey Barnes",
+      "Jacob Murphy",
+      "Jacob Ramsey",
+      "Joe Willock",
+      "Lewis Hall",
+      "Lewis Miley",
+      "Lukáš Horníček",
+      "Malick Thiaw"
+     ]
+    }
+   ],
+   "start": "2027-01-03T14:00:00Z",
+   "hemma": "Chelsea",
+   "borta": "Newcastle United"
+  },
+  "match|SP1|2027-01-03T13:00:00Z|Villarreal|Sevilla": {
+   "lag": [
+    {
+     "lag": "Villarreal",
+     "ute": false,
+     "brukar": [
+      "Alberto Moleiro",
+      "Alexander Freeman",
+      "Carlos Maciá",
+      "Carlos Romero",
+      "Georges Mikautadze",
+      "Logan Costa",
+      "Pape Gueye",
+      "Péter Gulácsi",
+      "Renato Veiga",
+      "Santi Comesaña",
+      "Santiago Mouriño",
+      "Tajon Buchanan"
+     ]
+    },
+    {
+     "lag": "Sevilla",
+     "ute": false,
+     "brukar": [
+      "Andrés Castrin",
+      "Félix Correia",
+      "Gabriel Suazo",
+      "Juan Iglesias",
+      "Kike Salas",
+      "Lucas Stassin",
+      "Lucien Agoumé",
+      "Odysseas Vlachodimos",
+      "Rubén Vargas",
+      "Youssouf Fofana"
+     ]
+    }
+   ],
+   "start": "2027-01-03T13:00:00Z",
+   "hemma": "Villarreal",
+   "borta": "Sevilla"
+  },
+  "match|SP1|2027-01-03T15:15:00Z|Real Madrid|Getafe": {
+   "lag": [
+    {
+     "lag": "Real Madrid",
+     "ute": false,
+     "brukar": [
+      "Arda Güler",
+      "Aurélien Tchouaméni",
+      "Dean Huijsen",
+      "Eduardo Camavinga",
+      "Federico Valverde",
+      "Ibrahima Konaté",
+      "Jude Bellingham",
+      "Kylian Mbappé",
+      "Marc Cucurella",
+      "Thibaut Courtois",
+      "Yan Diomande"
+     ]
+    },
+    {
+     "lag": "Getafe",
+     "ute": false,
+     "brukar": [
+      "Andrés García",
+      "David Soria",
+      "Enes Ünal",
+      "Johan Mojica",
+      "Mario Martín",
+      "Martín Satriano",
+      "Nemanja Gudelj",
+      "Ramón Terrats",
+      "Sebastián Boselli",
+      "Zaid Romero"
+     ]
+    }
+   ],
+   "start": "2027-01-03T15:15:00Z",
+   "hemma": "Real Madrid",
+   "borta": "Getafe"
+  },
+  "match|F1|2027-01-03T14:00:00Z|Le Mans FC|Lyon": {
+   "lag": [
+    {
+     "lag": "Le Mans",
+     "ute": false,
+     "brukar": [
+      "Dame Gueye",
+      "Daouda Traore",
+      "Harold Voyer",
+      "Jean Vercruysse",
+      "Louis Mafouta",
+      "Lucas Bretelle",
+      "Lucas Buades",
+      "Lucas Calodat",
+      "Nicolas Kocik",
+      "Rayan Bamba",
+      "Samuel Yohou"
+     ]
+    },
+    {
+     "lag": "Lyon",
+     "ute": false,
+     "brukar": [
+      "Abner Vinícius",
+      "Corentin Tolisso",
+      "Dominik Greif",
+      "Ernest Nuamah",
+      "Felix Bacher",
+      "Keito Nakamura",
+      "Khalis Merah",
+      "Moussa Niakhaté",
+      "Tanner Tessmann",
+      "Zachary Athekame"
+     ]
+    }
+   ],
+   "start": "2027-01-03T14:00:00Z",
+   "hemma": "Le Mans FC",
+   "borta": "Lyon"
+  },
+  "match|F1|2027-01-02T20:00:00Z|AS Monaco|Nice": {
+   "lag": [
+    {
+     "lag": "Monaco",
+     "ute": false,
+     "brukar": [
+      "Denis Zakaria",
+      "Eric Dier",
+      "Jordan Teze",
+      "Lamine Camara",
+      "Lukáš Hrádecký",
+      "Matthis Abline",
+      "Nazinho",
+      "Sadibou Sané",
+      "Takumi Minamino",
+      "Vanderson"
+     ]
+    },
+    {
+     "lag": "Nice",
+     "ute": false,
+     "brukar": [
+      "Alidu Seidu",
+      "Axel Witsel",
+      "Elye Wahi",
+      "Hicham Boudaoui",
+      "Jonathan Clauss",
+      "Mohamed Abdelmonem",
+      "Mohamed Amoura",
+      "Niels Nkounkou",
+      "Yehvann Diouf",
+      "Youssouf Ndayishimiye"
+     ]
+    }
+   ],
+   "start": "2027-01-02T20:00:00Z",
+   "hemma": "AS Monaco",
+   "borta": "Nice"
+  }
+ }
+}

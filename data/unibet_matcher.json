@@ -1,0 +1,89 @@
+{
+ "datum": "2027-01-02",
+ "matcher": [
+  {
+   "id": 1028410463,
+   "home": "Florida Panthers",
+   "away": "Montreal Canadiens",
+   "start": "2027-01-02T18:12:00Z"
+  },
+  {
+   "id": 1028410475,
+   "home": "Detroit Red Wings",
+   "away": "Edmonton Oilers",
+   "start": "2027-01-02T20:30:00Z"
+  },
+  {
+   "id": 1028410698,
+   "home": "Columbus Blue Jackets",
+   "away": "Boston Bruins",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410717,
+   "home": "Tampa Bay Lightning",
+   "away": "Buffalo Sabres",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410713,
+   "home": "Carolina Hurricanes",
+   "away": "Nashville Predators",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410710,
+   "home": "Washington Capitals",
+   "away": "Ottawa Senators",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410704,
+   "home": "Minnesota Wild",
+   "away": "St Louis Blues",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410486,
+   "home": "Winnipeg Jets",
+   "away": "Calgary Flames",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410482,
+   "home": "San José Sharks",
+   "away": "Toronto Maple Leafs",
+   "start": "2027-01-03T00:00:00Z"
+  },
+  {
+   "id": 1028410483,
+   "home": "Dallas Stars",
+   "away": "Chicago Blackhawks",
+   "start": "2027-01-03T01:00:00Z"
+  },
+  {
+   "id": 1028410472,
+   "home": "Los Angeles Kings",
+   "away": "New Jersey Devils",
+   "start": "2027-01-03T02:00:00Z"
+  },
+  {
+   "id": 1030337843,
+   "home": "Seattle Kraken",
+   "away": "NY Islanders",
+   "start": "2027-01-03T03:00:00Z"
+  },
+  {
+   "id": 1030337842,
+   "home": "Utah Mammoth",
+   "away": "Vancouver Canucks",
+   "start": "2027-01-03T03:00:00Z"
+  },
+  {
+   "id": 1030387993,
+   "home": "Vegas Golden Knights",
+   "away": "Colorado Avalanche",
+   "start": "2027-01-03T03:00:00Z"
+  }
+ ]
+}

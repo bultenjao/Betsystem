@@ -1,0 +1,1111 @@
+{
+ "datum": "2027-01-02",
+ "tid": "2027-01-02T18:11+00:00",
+ "matcher": [
+  {
+   "match": "Troyes - Rennes",
+   "start": "2027-01-02T20:00:00Z",
+   "marknader": 101,
+   "odds": {
+    "ph": 0.2641,
+    "pa": 0.4886,
+    "po": 0.611
+   }
+  },
+  {
+   "match": "AS Monaco - Nice",
+   "start": "2027-01-02T20:00:00Z",
+   "marknader": 97,
+   "odds": {
+    "ph": 0.4957,
+    "pa": 0.2472,
+    "po": 0.567
+   }
+  },
+  {
+   "match": "Toulouse - Angers",
+   "start": "2027-01-02T20:00:00Z",
+   "marknader": 93,
+   "odds": {
+    "ph": 0.6333,
+    "pa": 0.15,
+    "po": 0.5852
+   }
+  },
+  {
+   "match": "Lorient - Auxerre",
+   "start": "2027-01-02T20:00:00Z",
+   "marknader": 89,
+   "odds": {
+    "ph": 0.5913,
+    "pa": 0.1692,
+    "po": 0.4817
+   }
+  },
+  {
+   "match": "Espanyol - FC Barcelona",
+   "start": "2027-01-02T20:00:00Z",
+   "marknader": 143,
+   "odds": {
+    "ph": 0.0689,
+    "pa": 0.8105,
+    "po": 0.777
+   }
+  }
+ ],
+ "granskade": 523,
+ "per_statistik": {
+  "raddn": 34,
+  "sot": 57,
+  "hornor": 186,
+  "mal": 156,
+  "skott": 44,
+  "kort": 46
+ },
+ "felodds": [],
+ "mojliga": [
+  {
+   "id": "1027973817|fb_kort_total|4.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "AS Monaco - Nice",
+   "liga": "F1",
+   "home": "Monaco",
+   "away": "Nice",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.82,
+   "p": 0.6880799128664782,
+   "ev": 0.2523054414169903,
+   "ev_lag": 0.1356798414169902,
+   "traff": 14,
+   "matcher": 20,
+   "oddschans": 0.5494505494505494,
+   "skal": [
+    "väntat 3.6 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     4.0,
+     3.0,
+     4.0,
+     1.0,
+     0.0,
+     4.0,
+     9.0,
+     6.0,
+     4.0,
+     2.0
+    ],
+    "a": [
+     2.0,
+     5.0,
+     1.0,
+     2.0,
+     4.0,
+     7.0,
+     8.0,
+     6.0,
+     2.0,
+     4.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Rennes",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Angers",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Lyon",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Auxerre",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Le Mans",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Paris FC",
+      "b",
+      "2026-11-01"
+     ],
+     [
+      "Lille",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Lorient",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Toulouse",
+      "h",
+      "2026-10-10"
+     ],
+     [
+      "Lens",
+      "h",
+      "2026-09-18"
+     ]
+    ],
+    "a": [
+     [
+      "Lens",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Marseille",
+      "b",
+      "2026-12-06"
+     ],
+     [
+      "Troyes",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Paris SG",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Angers",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Rennes",
+      "h",
+      "2026-10-30"
+     ],
+     [
+      "Brest",
+      "b",
+      "2026-10-23"
+     ],
+     [
+      "Lyon",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Strasbourg",
+      "h",
+      "2026-10-11"
+     ],
+     [
+      "Lille",
+      "h",
+      "2026-09-20"
+     ]
+    ]
+   },
+   "vantat": 3.568570469036888,
+   "p_unibet": 0.5041,
+   "p_vagd": 0.5996,
+   "lagsta_odds": 1.7011340893929285,
+   "grans": 4.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4957,
+    "pa": 0.2472,
+    "po": 0.567
+   }
+  },
+  {
+   "id": "1027973817|fb_kort_lag|2.5|away|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "AS Monaco - Nice",
+   "liga": "F1",
+   "home": "Monaco",
+   "away": "Nice",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - Nice",
+   "val": "Nice under 2.5 kort",
+   "odds": 1.83,
+   "p": 0.6834418879174137,
+   "ev": 0.250698654888867,
+   "ev_lag": 0.13343225488886712,
+   "traff": 5,
+   "matcher": 10,
+   "oddschans": 0.5464480874316939,
+   "skal": [
+    "väntat 2.0 kort för Nice"
+   ],
+   "senaste": [
+    1.0,
+    3.0,
+    1.0,
+    2.0,
+    1.0,
+    4.0,
+    5.0,
+    4.0,
+    1.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Lens",
+     "h",
+     "2026-12-12"
+    ],
+    [
+     "Marseille",
+     "b",
+     "2026-12-06"
+    ],
+    [
+     "Troyes",
+     "h",
+     "2026-11-28"
+    ],
+    [
+     "Paris SG",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Angers",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Rennes",
+     "h",
+     "2026-10-30"
+    ],
+    [
+     "Brest",
+     "b",
+     "2026-10-23"
+    ],
+    [
+     "Lyon",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Strasbourg",
+     "h",
+     "2026-10-11"
+    ],
+    [
+     "Lille",
+     "h",
+     "2026-09-20"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.9745437197440923,
+   "p_unibet": 0.5027,
+   "p_vagd": 0.5963,
+   "lagsta_odds": 1.7105483816870701,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4957,
+    "pa": 0.2472,
+    "po": 0.567
+   }
+  },
+  {
+   "id": "1028209316|fb_raddn_lag|2.5|away|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Espanyol - FC Barcelona",
+   "liga": "SP1",
+   "home": "Espanol",
+   "away": "Barcelona",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_raddn_lag",
+   "stat": "raddn",
+   "sida": "away",
+   "linje": 2.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal målvaktsräddningar - FC Barcelona (Avgörs genom användning av Opta-data)",
+   "val": "FC Barcelona över 2.5 räddningar",
+   "odds": 2.32,
+   "p": 0.5114623507203226,
+   "ev": 0.1865926536711484,
+   "ev_lag": 0.03792705367114846,
+   "traff": 7,
+   "matcher": 10,
+   "oddschans": 0.4310344827586207,
+   "skal": [
+    "väntat 2.8 räddningar för Barcelona"
+   ],
+   "senaste": [
+    4.0,
+    2.0,
+    4.0,
+    4.0,
+    4.0,
+    0.0,
+    3.0,
+    2.0,
+    3.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Sociedad",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-12-12"
+    ],
+    [
+     "Celta",
+     "h",
+     "2026-12-05"
+    ],
+    [
+     "Ath Madrid",
+     "h",
+     "2026-12-02"
+    ],
+    [
+     "La Coruna",
+     "b",
+     "2026-11-29"
+    ],
+    [
+     "Villarreal",
+     "h",
+     "2026-11-22"
+    ],
+    [
+     "Ath Madrid",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Alaves",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Betis",
+     "b",
+     "2026-10-17"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 2.775363511583929,
+   "p_unibet": 0.4095,
+   "p_vagd": 0.4601,
+   "lagsta_odds": 2.2169093675287983,
+   "grans": 2.5,
+   "over": true,
+   "modell": "v1",
+   "modellversion": "v5",
+   "domare": null,
+   "matchbild": null
+  },
+  {
+   "id": "1027973817|fb_kort_total|5.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "AS Monaco - Nice",
+   "liga": "F1",
+   "home": "Monaco",
+   "away": "Nice",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 5.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 5.5 kort i matchen",
+   "odds": 1.43,
+   "p": 0.8166674133776126,
+   "ev": 0.16783440112998593,
+   "ev_lag": 0.07620000112998593,
+   "traff": 15,
+   "matcher": 20,
+   "oddschans": 0.6993006993006994,
+   "skal": [
+    "väntat 3.6 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     4.0,
+     3.0,
+     4.0,
+     1.0,
+     0.0,
+     4.0,
+     9.0,
+     6.0,
+     4.0,
+     2.0
+    ],
+    "a": [
+     2.0,
+     5.0,
+     1.0,
+     2.0,
+     4.0,
+     7.0,
+     8.0,
+     6.0,
+     2.0,
+     4.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Rennes",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Angers",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Lyon",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Auxerre",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Le Mans",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Paris FC",
+      "b",
+      "2026-11-01"
+     ],
+     [
+      "Lille",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Lorient",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Toulouse",
+      "h",
+      "2026-10-10"
+     ],
+     [
+      "Lens",
+      "h",
+      "2026-09-18"
+     ]
+    ],
+    "a": [
+     [
+      "Lens",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Marseille",
+      "b",
+      "2026-12-06"
+     ],
+     [
+      "Troyes",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Paris SG",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Angers",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Rennes",
+      "h",
+      "2026-10-30"
+     ],
+     [
+      "Brest",
+      "b",
+      "2026-10-23"
+     ],
+     [
+      "Lyon",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Strasbourg",
+      "h",
+      "2026-10-11"
+     ],
+     [
+      "Lille",
+      "h",
+      "2026-09-20"
+     ]
+    ]
+   },
+   "vantat": 3.568570469036888,
+   "p_unibet": 0.6407,
+   "p_vagd": 0.7381,
+   "lagsta_odds": 1.381926568215689,
+   "grans": 5.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4957,
+    "pa": 0.2472,
+    "po": 0.567
+   }
+  },
+  {
+   "id": "1027973817|fb_kort_lag|2.5|home|OT_UNDER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "AS Monaco - Nice",
+   "liga": "F1",
+   "home": "Monaco",
+   "away": "Nice",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_kort_lag",
+   "stat": "kort",
+   "sida": "home",
+   "linje": 2.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort - AS Monaco",
+   "val": "AS Monaco under 2.5 kort",
+   "odds": 1.41,
+   "p": 0.7821714424934391,
+   "ev": 0.10286173391574893,
+   "ev_lag": 0.012508933915748921,
+   "traff": 8,
+   "matcher": 10,
+   "oddschans": 0.7092198581560284,
+   "skal": [
+    "väntat 1.6 kort för Monaco"
+   ],
+   "senaste": [
+    2.0,
+    1.0,
+    2.0,
+    0.0,
+    0.0,
+    2.0,
+    3.0,
+    4.0,
+    2.0,
+    1.0
+   ],
+   "motst": [
+    [
+     "Rennes",
+     "b",
+     "2026-12-13"
+    ],
+    [
+     "Angers",
+     "h",
+     "2026-12-05"
+    ],
+    [
+     "Lyon",
+     "b",
+     "2026-11-29"
+    ],
+    [
+     "Auxerre",
+     "h",
+     "2026-11-21"
+    ],
+    [
+     "Le Mans",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Paris FC",
+     "b",
+     "2026-11-01"
+    ],
+    [
+     "Lille",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Lorient",
+     "b",
+     "2026-10-18"
+    ],
+    [
+     "Toulouse",
+     "h",
+     "2026-10-10"
+    ],
+    [
+     "Lens",
+     "h",
+     "2026-09-18"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 1.5940267492927953,
+   "p_unibet": 0.651,
+   "p_vagd": 0.7213,
+   "lagsta_odds": 1.4141134063496463,
+   "grans": 2.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4957,
+    "pa": 0.2472,
+    "po": 0.567
+   }
+  },
+  {
+   "id": "1028209316|fb_raddn_lag|1.5|away|OT_OVER",
+   "niva": "mojligt",
+   "tips": false,
+   "match": "Espanyol - FC Barcelona",
+   "liga": "SP1",
+   "home": "Espanol",
+   "away": "Barcelona",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_raddn_lag",
+   "stat": "raddn",
+   "sida": "away",
+   "linje": 1.5,
+   "utfallstyp": "OT_OVER",
+   "marknad": "Antal målvaktsräddningar - FC Barcelona (Avgörs genom användning av Opta-data)",
+   "val": "FC Barcelona över 1.5 räddningar",
+   "odds": 1.49,
+   "p": 0.7369519172676278,
+   "ev": 0.0980583567287654,
+   "ev_lag": 0.0025791567287654082,
+   "traff": 9,
+   "matcher": 10,
+   "oddschans": 0.6711409395973155,
+   "skal": [
+    "väntat 2.8 räddningar för Barcelona"
+   ],
+   "senaste": [
+    4.0,
+    2.0,
+    4.0,
+    4.0,
+    4.0,
+    0.0,
+    3.0,
+    2.0,
+    3.0,
+    3.0
+   ],
+   "motst": [
+    [
+     "Sociedad",
+     "h",
+     "2026-12-19"
+    ],
+    [
+     "Malaga",
+     "b",
+     "2026-12-12"
+    ],
+    [
+     "Celta",
+     "h",
+     "2026-12-05"
+    ],
+    [
+     "Ath Madrid",
+     "h",
+     "2026-12-02"
+    ],
+    [
+     "La Coruna",
+     "b",
+     "2026-11-29"
+    ],
+    [
+     "Villarreal",
+     "h",
+     "2026-11-22"
+    ],
+    [
+     "Ath Madrid",
+     "b",
+     "2026-11-08"
+    ],
+    [
+     "Alaves",
+     "h",
+     "2026-10-31"
+    ],
+    [
+     "Real Madrid",
+     "h",
+     "2026-10-25"
+    ],
+    [
+     "Betis",
+     "b",
+     "2026-10-17"
+    ]
+   ],
+   "senaste_lag": {},
+   "motst_lag": {},
+   "vantat": 2.775363511583929,
+   "p_unibet": 0.6376,
+   "p_vagd": 0.6894,
+   "lagsta_odds": 1.4795474325500435,
+   "grans": 1.5,
+   "over": true,
+   "modell": "v1",
+   "modellversion": "v5",
+   "domare": null,
+   "matchbild": null
+  }
+ ],
+ "nya_i_boken": 0,
+ "tips": [
+  {
+   "id": "1027973817|fb_kort_total|4.5||OT_UNDER",
+   "niva": "mojligt",
+   "tips": true,
+   "match": "AS Monaco - Nice",
+   "liga": "F1",
+   "home": "Monaco",
+   "away": "Nice",
+   "start": "2027-01-02T20:00:00Z",
+   "familj": "fb_kort_total",
+   "stat": "kort",
+   "sida": null,
+   "linje": 4.5,
+   "utfallstyp": "OT_UNDER",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.82,
+   "p": 0.6880799128664782,
+   "ev": 0.2523054414169903,
+   "ev_lag": 0.1356798414169902,
+   "traff": 14,
+   "matcher": 20,
+   "oddschans": 0.5494505494505494,
+   "skal": [
+    "väntat 3.6 kort"
+   ],
+   "senaste": [],
+   "motst": [],
+   "senaste_lag": {
+    "h": [
+     4.0,
+     3.0,
+     4.0,
+     1.0,
+     0.0,
+     4.0,
+     9.0,
+     6.0,
+     4.0,
+     2.0
+    ],
+    "a": [
+     2.0,
+     5.0,
+     1.0,
+     2.0,
+     4.0,
+     7.0,
+     8.0,
+     6.0,
+     2.0,
+     4.0
+    ]
+   },
+   "motst_lag": {
+    "h": [
+     [
+      "Rennes",
+      "b",
+      "2026-12-13"
+     ],
+     [
+      "Angers",
+      "h",
+      "2026-12-05"
+     ],
+     [
+      "Lyon",
+      "b",
+      "2026-11-29"
+     ],
+     [
+      "Auxerre",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Le Mans",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Paris FC",
+      "b",
+      "2026-11-01"
+     ],
+     [
+      "Lille",
+      "h",
+      "2026-10-25"
+     ],
+     [
+      "Lorient",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Toulouse",
+      "h",
+      "2026-10-10"
+     ],
+     [
+      "Lens",
+      "h",
+      "2026-09-18"
+     ]
+    ],
+    "a": [
+     [
+      "Lens",
+      "h",
+      "2026-12-12"
+     ],
+     [
+      "Marseille",
+      "b",
+      "2026-12-06"
+     ],
+     [
+      "Troyes",
+      "h",
+      "2026-11-28"
+     ],
+     [
+      "Paris SG",
+      "h",
+      "2026-11-21"
+     ],
+     [
+      "Angers",
+      "b",
+      "2026-11-08"
+     ],
+     [
+      "Rennes",
+      "h",
+      "2026-10-30"
+     ],
+     [
+      "Brest",
+      "b",
+      "2026-10-23"
+     ],
+     [
+      "Lyon",
+      "b",
+      "2026-10-18"
+     ],
+     [
+      "Strasbourg",
+      "h",
+      "2026-10-11"
+     ],
+     [
+      "Lille",
+      "h",
+      "2026-09-20"
+     ]
+    ]
+   },
+   "vantat": 3.568570469036888,
+   "p_unibet": 0.5041,
+   "p_vagd": 0.5996,
+   "lagsta_odds": 1.743852800188151,
+   "grans": 4.5,
+   "over": false,
+   "modell": "matchbild",
+   "modellversion": "v2",
+   "domare": null,
+   "matchbild": {
+    "ph": 0.4957,
+    "pa": 0.2472,
+    "po": 0.567
+   }
+  }
+ ],
+ "kombos": [],
+ "bevakning": [
+  {
+   "match": "Espanyol - FC Barcelona",
+   "marknad": "Antal mål för FC Barcelona",
+   "val": "FC Barcelona under 1.5 mål",
+   "odds": 5.0,
+   "p": 0.3073963817619032,
+   "ev": 0.536981908809516
+  },
+  {
+   "match": "Espanyol - FC Barcelona",
+   "marknad": "Antal mål för FC Barcelona",
+   "val": "FC Barcelona under 0.5 mål",
+   "odds": 16.0,
+   "p": 0.09028322201660322,
+   "ev": 0.44453155226565144
+  },
+  {
+   "match": "Espanyol - FC Barcelona",
+   "marknad": "Antal mål",
+   "val": "Under 1.5 mål i matchen",
+   "odds": 10.0,
+   "p": 0.14237253331889455,
+   "ev": 0.42372533318894545
+  },
+  {
+   "match": "Espanyol - FC Barcelona",
+   "marknad": "Antal mål för FC Barcelona",
+   "val": "FC Barcelona under 2.5 mål",
+   "odds": 2.45,
+   "p": 0.5684535871862045,
+   "ev": 0.3927112886062012
+  },
+  {
+   "match": "Espanyol - FC Barcelona",
+   "marknad": "Antal mål",
+   "val": "Under 2.5 mål i matchen",
+   "odds": 4.25,
+   "p": 0.3273143561463685,
+   "ev": 0.3910860136220662
+  },
+  {
+   "match": "Espanyol - FC Barcelona",
+   "marknad": "Antal mål",
+   "val": "Under 3.5 mål i matchen",
+   "odds": 2.33,
+   "p": 0.538668074877496,
+   "ev": 0.25509661446456566
+  },
+  {
+   "match": "AS Monaco - Nice",
+   "marknad": "Antal kort",
+   "val": "Under 4.5 kort i matchen",
+   "odds": 1.82,
+   "p": 0.6880799128664782,
+   "ev": 0.2523054414169903
+  },
+  {
+   "match": "AS Monaco - Nice",
+   "marknad": "Antal kort - Nice",
+   "val": "Nice under 2.5 kort",
+   "odds": 1.83,
+   "p": 0.6834418879174137,
+   "ev": 0.250698654888867
+  }
+ ],
+ "avvisade": [],
+ "okanda": [
+  "Player's shots (Settled using Opta data)",
+  "Player's shots on target (Settled using Opta data)",
+  "Player's fouls conceded (Settled using Opta data)",
+  "Asian Total",
+  "Asian Total - 1st Half",
+  "Total Goals - 1st Half",
+  "Total Goals - 2nd Half",
+  "Total Corners - 1st Half",
+  "Player’s Shots on Target - 1st Half (Settled using Opta data)",
+  "Total Offsides (Settled using Opta data)",
+  "Total Corners - 2nd Half",
+  "Total Penalties Awarded",
+  "Total Corners Interval - 0:00-4:59",
+  "Total Penalties Scored",
+  "Total Corners Interval - 0:00-14:59",
+  "Total Goals - 0:00-14:59",
+  "Total Goals - 0:00-4:59",
+  "Total Goals by FC Barcelona - 2nd Half",
+  "Total Fouls conceded (Settled using Opta data)",
+  "Total Goals by Rennes - 2nd Half",
+  "Total Corners By Rennes - 1st Half",
+  "Total Corners By AS Monaco - 1st Half",
+  "Total Goals by AS Monaco - 2nd Half",
+  "Total Goals by Toulouse - 2nd Half",
+  "Total Corners By Toulouse - 1st Half"
+ ]
+}
